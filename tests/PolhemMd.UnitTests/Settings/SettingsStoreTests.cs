@@ -35,7 +35,7 @@ public sealed class SettingsStoreTests : IDisposable
         Assert.Equal("llama3.2", model.ModelName);
     }
 
-    [Fact(DisplayName = "The settings file holds no API key, and names the theme in words")]
+    [Fact(DisplayName = "The settings file holds no API key or derived values, and names the theme in words")]
     public void FileHasNoSecret()
     {
         var path = Path.Combine(_temp.Path, "settings.json");
@@ -48,6 +48,8 @@ public sealed class SettingsStoreTests : IDisposable
         var json = File.ReadAllText(path);
 
         Assert.DoesNotContain("key", json, StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain("credentialAccount", json, StringComparison.Ordinal);
+        Assert.DoesNotContain("isComplete", json, StringComparison.Ordinal);
         Assert.Contains("\"theme\": \"Light\"", json, StringComparison.Ordinal);
     }
 

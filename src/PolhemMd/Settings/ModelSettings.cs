@@ -1,3 +1,5 @@
+using System.Text.Json.Serialization;
+
 namespace PolhemMd.Settings;
 
 /// <summary>
@@ -15,9 +17,11 @@ internal sealed class ModelSettings
 
     public string ModelName { get; set; } = string.Empty;
 
+    [JsonIgnore]
     public string CredentialAccount => $"model:{Id}";
 
     /// <summary>Whether the model has what a request needs; the API key is optional, as local servers take none.</summary>
+    [JsonIgnore]
     public bool IsComplete =>
         !string.IsNullOrWhiteSpace(ModelName) && Uri.TryCreate(BaseUrl, UriKind.Absolute, out var uri) && IsHttp(uri);
 
