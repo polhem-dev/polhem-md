@@ -1,0 +1,102 @@
+using Avalonia.Headless;
+using Avalonia.Headless.XUnit;
+using Avalonia.Media.Imaging;
+using Avalonia.Styling;
+using Avalonia.Threading;
+using PolhemMd.Credentials;
+using PolhemMd.Settings;
+using PolhemMd.Views;
+
+namespace PolhemMd.UnitTests.Views;
+
+public sealed class DocumentWindowTests : IDisposable
+{
+    /// <summary>Set to a folder to save what the window looks like there, for a person to check the layout.</summary>
+    private const string CaptureVariable = "POLHEM_MD_CAPTURE_DIR";
+
+    private readonly TempDirectory _temp = new();
+
+    public void Dispose() => _temp.Dispose();
+
+    [AvaloniaFact(DisplayName = "A window opens a file into the editor and the preview")]
+    public async Task OpensFile()
+    {
+        var path = _temp.File(Path.Combine("notes", "hello.md"), "# Hello\n\nSome **bold** text.\n");
+        var workspace = NewWorkspace();
+
+        var window = workspace.NewWindow();
+        await window.LoadFileAsync(path);
+        Dispatcher.UIThread.RunJobs();
+
+        Assert.Equal(Path.GetFullPath(path), window.DocumentPath);
+        Assert.Equal("# Hello\n\nSome **bold** text.\n", window.Document.Text);
+        Assert.False(window.IsBlank);
+        Assert.Same(window, workspace.FindWindow(Path.GetFullPath(path)));
+        window.Close();
+    }
+
+    [AvaloniaFact(DisplayName = "The view mode switches between the editor, both, and the preview, and is remembered")]
+    public void SwitchesViewMode()
+    {
+        var workspace = NewWorkspace();
+        var window = workspace.NewWindow();
+
+        window.SetViewMode(ViewMode.PreviewOnly);
+        Assert.Equal(ViewMode.PreviewOnly, window.ViewMode);
+        Assert.Equal(ViewMode.PreviewOnly, workspace.Settings.ViewMode);
+
+        window.SetViewMode(ViewMode.EditorOnly);
+        Assert.Equal(ViewMode.EditorOnly, workspace.Settings.ViewMode);
+        window.Close();
+    }
+
+    [AvaloniaFact(DisplayName = "A file already open in a window is brought forward instead of opened twice")]
+    public async Task DoesNotOpenTwice()
+    {
+        var path = _temp.File("a.md", "a");
+        var workspace = NewWorkspace();
+
+        await workspace.OpenFileAsync(path, null);
+        await workspace.OpenFileAsync(path, null);
+
+        Assert.Single(workspace.Windows, w => w.DocumentPath == Path.GetFullPath(path));
+        foreach (var window in workspace.Windows.ToList())
+        {
+            window.Close();
+        }
+    }
+
+    [AvaloniaFact(DisplayName = "The window is captured in light and dark when a capture folder is given")]
+    public async Task Capture()
+    {
+        var folder = Environment.GetEnvironmentVariable(CaptureVariable);
+        Assert.SkipWhen(string.IsNullOrEmpty(folder), $"Set {CaptureVariable} to a folder to capture the window.");
+
+        var notes = Path.Combine(_temp.Path, "notes");
+        var path = _temp.File(Path.Combine("notes", "hello.md"),
+            "# Polhem MD\n\nA **Markdown** editor with a live preview.\n\n- Lists\n- `code`\n\n```csharp\nvar x = 1;\n```\n\n中文段落，**粗體中文**。\n\n> A quote.\n");
+        _temp.File(Path.Combine("notes", "guides", "setup.md"), "# Setup\n");
+        var workspace = NewWorkspace();
+        workspace.Settings.LastFolder = notes;
+
+        foreach (var (variant, name) in new[] { (ThemeVariant.Light, "light"), (ThemeVariant.Dark, "dark") })
+        {
+            Avalonia.Application.Current!.RequestedThemeVariant = variant;
+            var window = workspace.NewWindow();
+            await window.LoadFileAsync(path);
+            for (var i = 0; i < 5; i++)
+            {
+                Dispatcher.UIThread.RunJobs();
+                AvaloniaHeadlessPlatform.ForceRenderTimerTick();
+            }
+            using (var frame = window.CaptureRenderedFrame())
+            {
+                frame?.Save(Path.Combine(folder!, $"window-{name}.png"), PngBitmapEncoderOptions.Default);
+            }
+            window.Close();
+        }
+    }
+
+    private Workspace NewWorkspace() =>
+        new(new SettingsStore(Path.Combine(_temp.Path, "settings.json")), Task.FromResult<ICredentialStore>(new InMemoryCredentialStore()));
+}

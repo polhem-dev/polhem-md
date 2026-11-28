@@ -1,0 +1,133 @@
+namespace PolhemMd.Documents;
+
+/// <summary>
+/// One Markdown text and the file it belongs to: what the user is editing, what was last read from or written to disk,
+/// and whether the two differ.
+/// </summary>
+internal sealed class MarkdownDocument
+{
+    private DocumentText? _pendingDiskText;
+
+    private MarkdownDocument(string? path, DocumentText saved)
+    {
+        Path = path;
+        Saved = saved;
+        Text = saved.Text;
+    }
+
+    /// <summary>The full path of the file, or <see langword="null"/> for a document that was never saved.</summary>
+    public string? Path { get; private set; }
+
+    /// <summary>The text as the user has it now.</summary>
+    public string Text { get; set; }
+
+    /// <summary>The text as it was last read from or written to disk.</summary>
+    public DocumentText Saved { get; private set; }
+
+    /// <summary>Whether the text has changes that are not on disk.</summary>
+    public bool IsDirty => !string.Equals(Text, Saved.Text, StringComparison.Ordinal);
+
+    /// <summary>Whether the file was found missing the last time the disk was checked.</summary>
+    public bool IsMissingOnDisk { get; private set; }
+
+    /// <summary>The file name, or "Untitled" for a document that was never saved.</summary>
+    public string DisplayName => Path is null ? "Untitled" : System.IO.Path.GetFileName(Path);
+
+    public static MarkdownDocument CreateUntitled() => new(null, new DocumentText(string.Empty, false));
+
+    public static MarkdownDocument Load(string path)
+    {
+        var fullPath = System.IO.Path.GetFullPath(path);
+        return new MarkdownDocument(fullPath, DocumentFile.Read(fullPath));
+    }
+
+    /// <summary>Writes the text to <see cref="Path"/>.</summary>
+    /// <exception cref="InvalidOperationException">The document has no path yet; use <see cref="SaveAs"/>.</exception>
+    public void Save()
+    {
+        if (Path is null)
+        {
+            throw new InvalidOperationException("The document has no file yet.");
+        }
+        Write(Path);
+    }
+
+    /// <summary>Writes the text to a new file, which becomes the document's file.</summary>
+    public void SaveAs(string path)
+    {
+        var fullPath = System.IO.Path.GetFullPath(path);
+        Write(fullPath);
+        Path = fullPath;
+    }
+
+    /// <summary>
+    /// Compares the file on disk with what was last read or written, and tells whether another program changed it.
+    /// </summary>
+    /// <remarks>
+    /// The content is compared rather than the time stamp, so the document's own saves are never taken for a change,
+    /// whatever events the file system reports for them.
+    /// </remarks>
+    public DiskState CheckDisk()
+    {
+        if (Path is null)
+        {
+            return DiskState.Unchanged;
+        }
+        if (!File.Exists(Path))
+        {
+            IsMissingOnDisk = true;
+            return DiskState.Missing;
+        }
+
+        DocumentText onDisk;
+        try
+        {
+            onDisk = DocumentFile.Read(Path);
+        }
+        catch (IOException)
+        {
+            // Another program may still be writing it; its next event brings the finished file.
+            return DiskState.Unchanged;
+        }
+
+        IsMissingOnDisk = false;
+        if (string.Equals(onDisk.Text, Saved.Text, StringComparison.Ordinal))
+        {
+            return DiskState.Unchanged;
+        }
+        _pendingDiskText = onDisk;
+        return DiskState.Changed;
+    }
+
+    /// <summary>Replaces the text with the file's content that the last <see cref="CheckDisk"/> found changed.</summary>
+    public void AcceptDiskChange()
+    {
+        if (_pendingDiskText is { } onDisk)
+        {
+            Saved = onDisk;
+            Text = onDisk.Text;
+            _pendingDiskText = null;
+        }
+    }
+
+    /// <summary>Keeps the user's text after a change on disk: it stays dirty, and its next save replaces the file.</summary>
+    public void KeepOwnVersion()
+    {
+        if (_pendingDiskText is { } onDisk)
+        {
+            // What is on disk is now the base the text differs from, so the document reads as dirty until saved.
+            Saved = onDisk;
+            _pendingDiskText = null;
+        }
+    }
+
+    private void Write(string path)
+    {
+        var text = Text;
+        var written = new DocumentText(text, Saved.HasByteOrderMark);
+        DocumentFile.Write(path, written);
+        Saved = written;
+        IsMissingOnDisk = false;
+        _pendingDiskText = null;
+    }
+}

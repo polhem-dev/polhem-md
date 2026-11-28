@@ -1,0 +1,121 @@
+using Avalonia;
+using Avalonia.Styling;
+using Avalonia.Threading;
+using PolhemMd.Credentials;
+using PolhemMd.Settings;
+using PolhemMd.Views;
+
+namespace PolhemMd;
+
+/// <summary>
+/// What the app's windows share: the settings, the credential store, and the list of open document windows, one
+/// document to a window.
+/// </summary>
+internal sealed class Workspace(SettingsStore settingsStore, Task<ICredentialStore> credentialStore)
+{
+    private readonly List<DocumentWindow> _windows = [];
+    private SettingsWindow? _settingsWindow;
+
+    public AppSettings Settings { get; } = settingsStore.Load();
+
+    /// <summary>The credential store, found off the UI thread because the Linux keyring service may answer slowly.</summary>
+    public Task<ICredentialStore> CredentialStore { get; } = credentialStore;
+
+    public IReadOnlyList<DocumentWindow> Windows => _windows;
+
+    public void SaveSettings() => settingsStore.Save(Settings);
+
+    public void ApplyTheme()
+    {
+        if (Application.Current is { } app)
+        {
+            app.RequestedThemeVariant = Settings.Theme switch
+            {
+                ThemePreference.Light => ThemeVariant.Light,
+                ThemePreference.Dark => ThemeVariant.Dark,
+                _ => ThemeVariant.Default,
+            };
+        }
+    }
+
+    /// <summary>Opens a window with a new, empty document, showing the last folder in its sidebar.</summary>
+    public DocumentWindow NewWindow()
+    {
+        var window = new DocumentWindow(this);
+        if (Settings.LastFolder is { } folder && Directory.Exists(folder))
+        {
+            window.ShowFolder(folder);
+        }
+        Track(window);
+        return window;
+    }
+
+    /// <summary>
+    /// Brings forward the window that has the file open, or opens it in <paramref name="current"/> when that window
+    /// holds only an empty, untouched document, or else in a new window.
+    /// </summary>
+    public async Task OpenFileAsync(string path, DocumentWindow? current)
+    {
+        var fullPath = Path.GetFullPath(path);
+        if (FindWindow(fullPath) is { } open)
+        {
+            open.Activate();
+            return;
+        }
+        var target = current is { IsBlank: true } ? current : NewWindow();
+        await target.LoadFileAsync(fullPath);
+    }
+
+    public DocumentWindow? FindWindow(string fullPath) =>
+        _windows.FirstOrDefault(w => w.DocumentPath is { } p && PathsEqual(p, fullPath));
+
+    public void ShowSettings(Avalonia.Controls.Window? owner)
+    {
+        if (_settingsWindow is not null)
+        {
+            _settingsWindow.Activate();
+            return;
+        }
+        _settingsWindow = new SettingsWindow(this);
+        _settingsWindow.Closed += (_, _) => _settingsWindow = null;
+        if (owner is not null)
+        {
+            _settingsWindow.Show(owner);
+        }
+        else
+        {
+            _settingsWindow.Show();
+        }
+    }
+
+    /// <summary>Called by the settings window after the settings changed.</summary>
+    public void OnSettingsChanged()
+    {
+        SaveSettings();
+        ApplyTheme();
+        foreach (var window in _windows)
+        {
+            window.OnSettingsChanged();
+        }
+    }
+
+    private void Track(DocumentWindow window)
+    {
+        _windows.Add(window);
+        window.Closed += (_, _) => _windows.Remove(window);
+        // Cascade new windows a little, so one does not hide the other exactly.
+        if (_windows.Count > 1 && _windows[^2] is { } previous)
+        {
+            window.WindowStartupLocation = Avalonia.Controls.WindowStartupLocation.Manual;
+            window.Position = previous.Position + new PixelPoint(28, 28);
+        }
+        window.Show();
+    }
+
+    /// <summary>Compares paths as the file system does: case-insensitively on Windows and macOS.</summary>
+    public static bool PathsEqual(string a, string b) =>
+        string.Equals(a, b, OperatingSystem.IsLinux() ? StringComparison.Ordinal : StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>Runs an action on the UI thread, from the timer threads the watchers report on.</summary>
+    public static void Post(Action action) => Dispatcher.UIThread.Post(action);
+}

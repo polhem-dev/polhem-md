@@ -1,0 +1,17 @@
+namespace PolhemMd.Settings;
+
+/// <summary>
+/// A starting point for a model's settings: a known service's address, and for a local server a model name it accepts.
+/// Hosted services leave the model name to the user, as their model lists change often.
+/// </summary>
+internal sealed record ModelPreset(string Name, string BaseUrl, string ModelName)
+{
+    /// <summary>Services with an OpenAI-compatible Chat Completions endpoint, the hosted ones first.</summary>
+    public static IReadOnlyList<ModelPreset> All { get; } =
+    [
+        new("OpenAI", "https://api.openai.com/v1", ""),
+        new("OpenRouter", "https://openrouter.ai/api/v1", ""),
+        new("Ollama", "http://localhost:11434/v1", "llama3.2"),
+        new("LM Studio", "http://localhost:1234/v1", "local-model"),
+    ];
+}

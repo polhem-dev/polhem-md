@@ -1,0 +1,78 @@
+using PolhemMd.Settings;
+
+namespace PolhemMd.UnitTests.Settings;
+
+public sealed class SettingsStoreTests : IDisposable
+{
+    private readonly TempDirectory _temp = new();
+
+    public void Dispose() => _temp.Dispose();
+
+    [Fact(DisplayName = "Settings that were saved load back the same")]
+    public void RoundTrip()
+    {
+        var store = new SettingsStore(Path.Combine(_temp.Path, "settings.json"));
+        var settings = new AppSettings
+        {
+            Theme = ThemePreference.Dark,
+            AutoSave = false,
+            ViewMode = ViewMode.PreviewOnly,
+            ShowSidebar = false,
+            LastFolder = "/notes",
+            Models = [new ModelSettings { Name = "Local", BaseUrl = "http://localhost:11434/v1", ModelName = "llama3.2" }],
+        };
+
+        store.Save(settings);
+        var loaded = store.Load();
+
+        Assert.Equal(ThemePreference.Dark, loaded.Theme);
+        Assert.False(loaded.AutoSave);
+        Assert.Equal(ViewMode.PreviewOnly, loaded.ViewMode);
+        Assert.False(loaded.ShowSidebar);
+        Assert.Equal("/notes", loaded.LastFolder);
+        var model = Assert.Single(loaded.Models);
+        Assert.Equal(settings.Models[0].Id, model.Id);
+        Assert.Equal("llama3.2", model.ModelName);
+    }
+
+    [Fact(DisplayName = "The settings file holds no API key or derived values, and names the theme in words")]
+    public void FileHasNoSecret()
+    {
+        var path = Path.Combine(_temp.Path, "settings.json");
+        new SettingsStore(path).Save(new AppSettings
+        {
+            Theme = ThemePreference.Light,
+            Models = [new ModelSettings { Name = "OpenAI", BaseUrl = "https://api.openai.com/v1", ModelName = "m" }],
+        });
+
+        var json = File.ReadAllText(path);
+
+        Assert.DoesNotContain("key", json, StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain("credentialAccount", json, StringComparison.Ordinal);
+        Assert.DoesNotContain("isComplete", json, StringComparison.Ordinal);
+        Assert.Contains("\"theme\": \"Light\"", json, StringComparison.Ordinal);
+    }
+
+    [Fact(DisplayName = "A missing or damaged settings file gives the defaults")]
+    public void DefaultsWhenUnreadable()
+    {
+        var path = Path.Combine(_temp.Path, "settings.json");
+        var store = new SettingsStore(path);
+        Assert.True(store.Load().AutoSave);
+
+        File.WriteAllText(path, "{ not json");
+        var loaded = store.Load();
+
+        Assert.Equal(ThemePreference.System, loaded.Theme);
+        Assert.Empty(loaded.Models);
+    }
+
+    [Theory(DisplayName = "A model is complete with an http or https base URL and a model name")]
+    [InlineData("https://api.openai.com/v1", "gpt", true)]
+    [InlineData("http://localhost:11434/v1", "llama3.2", true)]
+    [InlineData("ftp://example.com", "x", false)]
+    [InlineData("not a url", "x", false)]
+    [InlineData("https://api.openai.com/v1", "", false)]
+    public void ModelIsComplete(string baseUrl, string modelName, bool expected) =>
+        Assert.Equal(expected, new ModelSettings { BaseUrl = baseUrl, ModelName = modelName }.IsComplete);
+}
