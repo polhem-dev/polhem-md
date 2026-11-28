@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/PolhemMd/PolhemMd.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/PolhemMd.UnitTests/PolhemMd.UnitTests.csproj" />
+  </Folder>
+</Solution>

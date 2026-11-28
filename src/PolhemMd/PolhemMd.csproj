@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <AssemblyName>PolhemMd</AssemblyName>
+    <RootNamespace>PolhemMd</RootNamespace>
+    <Product>Polhem MD</Product>
+    <Version>0.1.0</Version>
+    <!-- The Linux keyring interop lays out a native structure by hand. -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia" Version="12.2.0" />
+    <PackageReference Include="Avalonia.Desktop" Version="12.2.0" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="12.2.0" />
+    <PackageReference Include="Avalonia.Fonts.Inter" Version="12.2.0" />
+    <PackageReference Include="Polhem.Markdown.Avalonia" Version="0.5.0" />
+    <!-- The chat panel arrives in P3; the reference is here so both Polhem packages are resolved together from the start. -->
+    <PackageReference Include="Polhem.Chat.Avalonia" Version="0.4.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="PolhemMd.UnitTests" />
+  </ItemGroup>
+
+</Project>

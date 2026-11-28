@@ -16,6 +16,19 @@ Polhem MD is built with the polhem-dev packages and shared for free:
   repository holds the packages; this one is the editor app made with them.
 - [Polhem.Chat](https://github.com/polhem-dev/polhem-chat): the chat panel.
 
+## Build from source
+
+With the [.NET 10 SDK](https://dotnet.microsoft.com/download):
+
+```bash
+dotnet run --project src/PolhemMd
+dotnet test PolhemMd.slnx
+```
+
+API keys are kept in the system's credential store (the macOS Keychain, the Windows Credential Manager, or the
+Secret Service on Linux), never in the settings file. On Linux without a keyring service, a key lasts for the session
+only.
+
 ## License
 
 [MIT](LICENSE)

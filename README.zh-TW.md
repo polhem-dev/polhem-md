@@ -15,6 +15,18 @@ Polhem MD 以 polhem-dev 的套件打造，免費分享：
   那個 repo 放的是套件，這個 repo 是用它們做出來的編輯器 App。
 - [Polhem.Chat](https://github.com/polhem-dev/polhem-chat)：對話面板。
 
+## 從原始碼建置
+
+需要 [.NET 10 SDK](https://dotnet.microsoft.com/download)：
+
+```bash
+dotnet run --project src/PolhemMd
+dotnet test PolhemMd.slnx
+```
+
+API key 存在系統的憑證庫（macOS Keychain、Windows 認證管理員、Linux 的 Secret Service），不會寫進設定檔。
+Linux 沒有密鑰環服務時，key 只在本次執行期間有效。
+
 ## 授權
 
 [MIT](LICENSE)
