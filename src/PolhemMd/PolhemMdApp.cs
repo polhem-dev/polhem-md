@@ -2,6 +2,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Themes.Fluent;
+using Polhem.Chat.Avalonia;
 using PolhemMd.Credentials;
 using PolhemMd.Settings;
 using PolhemMd.Views;
@@ -16,6 +17,7 @@ public sealed class PolhemMdApp : Application
     {
         Name = "Polhem MD";
         Styles.Add(new FluentTheme());
+        Styles.Add(new ChatTheme());
     }
 
     public override void OnFrameworkInitializationCompleted()
