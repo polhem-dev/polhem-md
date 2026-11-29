@@ -45,6 +45,11 @@ internal static class AppMenu
             Item("Preview Only", () => window.SetViewMode(ViewMode.PreviewOnly), Shortcuts.Command(Key.D3)),
             new NativeMenuItemSeparator(),
             Item("Toggle Sidebar", window.ToggleSidebar, Shortcuts.Command(Key.L, shift: true)),
+        };
+
+        var ai = new NativeMenu
+        {
+            Item("Edit with AI…", window.EditWithAi, Shortcuts.Command(Key.J)),
             Item("Toggle AI Chat", window.ToggleChat, Shortcuts.Command(Key.J, shift: true)),
         };
 
@@ -52,6 +57,7 @@ internal static class AppMenu
         {
             new NativeMenuItem("File") { Menu = file },
             new NativeMenuItem("View") { Menu = view },
+            new NativeMenuItem("AI") { Menu = ai },
         };
         if (!OperatingSystem.IsMacOS())
         {

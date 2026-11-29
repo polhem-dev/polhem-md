@@ -78,6 +78,54 @@ public sealed class ChatPanelTests : IDisposable
         window.Close();
     }
 
+    [AvaloniaFact(DisplayName = "The chat can switch to another model and keeps the conversation, and offers the commands")]
+    public async Task SwitchModel()
+    {
+        var workspace = NewWorkspace(model: true, client: null);
+        var second = new ModelSettings { Name = "Second", BaseUrl = "http://localhost:2/v1", ModelName = "b" };
+        workspace.Settings.Models.Add(second);
+        var used = new List<string>();
+        workspace.CreateChatClient = (model, _) =>
+        {
+            used.Add(model.Name);
+            return new ScriptedChatClient(ScriptedChatClient.Text($"Hello from {model.Name}."));
+        };
+        var window = workspace.NewWindow();
+        await window.ChatPanel.UpdateModelAsync();
+        await window.ChatPanel.Runner!.SendAsync("Hi");
+
+        await window.ChatPanel.UseModelAsync(second.Id);
+        await window.ChatPanel.Runner!.SendAsync("Hi again");
+
+        Assert.Equal(second.Id, window.ChatPanel.ModelId);
+        Assert.Equal("Second", used[^1]);
+        var replies = window.ChatPanel.Runner.Conversation.History.Where(m => m.Role == ChatRole.Assistant).Select(m => m.Text);
+        Assert.Equal(["Hello from Test.", "Hello from Second."], replies);
+        window.Close();
+    }
+
+    [AvaloniaFact(DisplayName = "A chat follows the default model until a model is chosen for it")]
+    public async Task FollowsDefault()
+    {
+        var workspace = NewWorkspace(model: true, client: null);
+        var second = new ModelSettings { Name = "Second", BaseUrl = "http://localhost:2/v1", ModelName = "b" };
+        workspace.Settings.Models.Add(second);
+        workspace.CreateChatClient = (_, _) => new ScriptedChatClient(ScriptedChatClient.Text("x"));
+        var window = workspace.NewWindow();
+        await window.ChatPanel.UpdateModelAsync();
+        Assert.Equal(workspace.Settings.Models[0].Id, window.ChatPanel.ModelId);
+
+        workspace.Settings.DefaultModelId = second.Id;
+        await window.ChatPanel.UpdateModelAsync();
+        Assert.Equal(second.Id, window.ChatPanel.ModelId);
+
+        await window.ChatPanel.UseModelAsync(workspace.Settings.Models[0].Id);
+        workspace.Settings.DefaultModelId = second.Id;
+        await window.ChatPanel.UpdateModelAsync();
+        Assert.Equal(workspace.Settings.Models[0].Id, window.ChatPanel.ModelId);
+        window.Close();
+    }
+
     private Workspace NewWorkspace(bool model, IChatClient? client)
     {
         var workspace = new Workspace(

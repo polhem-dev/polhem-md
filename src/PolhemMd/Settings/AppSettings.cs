@@ -1,3 +1,5 @@
+using System.Text.Json.Serialization;
+
 namespace PolhemMd.Settings;
 
 /// <summary>The settings kept between runs. Nothing secret is stored here.</summary>
@@ -17,6 +19,21 @@ internal sealed class AppSettings
     /// <summary>The folder last opened in the sidebar, which a new window shows again.</summary>
     public string? LastFolder { get; set; }
 
-    /// <summary>The connected models. The app uses the first; choosing among several comes later.</summary>
+    /// <summary>The connected models, in the order the settings list them.</summary>
     public List<ModelSettings> Models { get; set; } = [];
+
+    /// <summary>The model a new chat and a command without its own model use; the first usable one when unset.</summary>
+    public string? DefaultModelId { get; set; }
+
+    /// <summary>The user's own commands, offered after the built-in ones.</summary>
+    public List<CustomCommand> Commands { get; set; } = [];
+
+    /// <summary>The model the default applies to: <see cref="DefaultModelId"/> when usable, or else the first usable one.</summary>
+    [JsonIgnore]
+    public ModelSettings? DefaultModel =>
+        Models.FirstOrDefault(m => m.Id == DefaultModelId && m.IsComplete) ?? Models.FirstOrDefault(m => m.IsComplete);
+
+    /// <summary>The usable model with the ID, or the default model when there is none.</summary>
+    public ModelSettings? ModelOrDefault(string? id) =>
+        Models.FirstOrDefault(m => m.Id == id && m.IsComplete) ?? DefaultModel;
 }
