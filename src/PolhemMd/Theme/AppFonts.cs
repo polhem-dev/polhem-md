@@ -1,24 +1,26 @@
 using System.Globalization;
 using Avalonia.Media;
+using Avalonia.Media.Fonts;
 using PolhemMd.Settings;
 
 namespace PolhemMd.Theme;
 
 /// <summary>
-/// The fonts the app draws in: Inter for the interface, as Polhem's DefineEditor does, the platforms' CJK fonts for
-/// Chinese and Japanese, and the font the user chose for the document.
+/// The fonts the app draws in: Geist and Geist Mono, shipped with the app, for the interface, the document and code;
+/// the platforms' CJK fonts for Chinese and Japanese; and the kind of font the user chose for the document.
 /// </summary>
 /// <remarks>
-/// Each family is a list of names; Avalonia uses the first one installed, so one value covers macOS, Windows and Linux.
-/// macOS's own interface font (San Francisco) is not among them: Skia cannot find it by name, and it may not be shipped.
+/// Geist is the open (SIL OFL) family that Claude Desktop's own interface font is drawn from. Each family is a list of
+/// names; Avalonia uses the first one it has, so one value covers macOS, Windows and Linux. macOS's own interface font
+/// (San Francisco) is not among them: Skia cannot find it by name, and it may not be shipped.
 /// </remarks>
 internal static class AppFonts
 {
-    public const string Interface = "fonts:Inter#Inter";
+    public const string Interface = "fonts:Geist#Geist";
 
     private const string Serif = "Georgia, Cambria, Times New Roman, Noto Serif, DejaVu Serif";
 
-    private const string Mono = "Menlo, Cascadia Mono, Consolas, DejaVu Sans Mono, Liberation Mono";
+    private const string Mono = "fonts:Geist#Geist Mono, Menlo, Cascadia Mono, Consolas, DejaVu Sans Mono";
 
     /// <summary>
     /// The CJK families, the language's own first: Simplified Chinese, Japanese, or else Traditional Chinese. A
@@ -51,6 +53,10 @@ internal static class AppFonts
         };
         return new FontFamily($"{main}, {string.Join(", ", CjkFamilies(culture))}");
     }
+
+    /// <summary>The fonts shipped in the app's resources, under the name <c>fonts:Geist</c>.</summary>
+    public static EmbeddedFontCollection Collection() =>
+        new(new Uri("fonts:Geist", UriKind.Absolute), new Uri("avares://PolhemMd/Assets/Fonts", UriKind.Absolute));
 
     /// <summary>The font of code: inline code and code blocks in the preview, and the AI's text in the editor's cards.</summary>
     public static FontFamily Code { get; } = new(Mono);
