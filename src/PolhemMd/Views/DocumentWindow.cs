@@ -120,6 +120,7 @@ internal sealed partial class DocumentWindow : Window, IDocumentHost, IDisposabl
 
         _chatPanel = OnPanelBackground(new ChatPanel(workspace, this), Avalonia.Controls.Primitives.TemplatedControl.BackgroundProperty);
         _sidebar.IncludedChanged += (_, _) => _chatPanel.ShowReferences(OtherIncludedFiles());
+        _chatPanel.HideRequested += (_, _) => ToggleChat();
 
         _panes = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto,*,Auto,360") };
         _panes.Children.Add(editorArea);

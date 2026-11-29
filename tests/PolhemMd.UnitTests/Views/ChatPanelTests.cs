@@ -1,6 +1,7 @@
 using System.Text.Json;
 using Avalonia.Headless.XUnit;
 using Avalonia.Threading;
+using Avalonia.VisualTree;
 using Microsoft.Extensions.AI;
 using Polhem.Chat;
 using PolhemMd.AI;
@@ -206,6 +207,23 @@ public sealed class ChatPanelTests : IDisposable
         window.ChatPanel.OnDocumentSaved(path);
 
         Assert.Equal(2, workspace.ChatHistory.Load(path)?.Count);
+        window.Close();
+    }
+
+    [AvaloniaFact(DisplayName = "The chat's header has icon buttons for a new chat and for hiding the panel, which hides it")]
+    public void HeaderButtons()
+    {
+        var workspace = NewWorkspace(model: true, client: new ScriptedChatClient(ScriptedChatClient.Text("Hello.")));
+        var window = workspace.NewWindow();
+        Avalonia.Threading.Dispatcher.UIThread.RunJobs();
+        var buttons = window.ChatPanel.GetVisualDescendants().OfType<PolhemMd.Theme.IconButton>().ToList();
+        Assert.Contains(buttons, b => Avalonia.Automation.AutomationProperties.GetName(b) == "New Chat");
+        var hide = Assert.Single(buttons, b => Avalonia.Automation.AutomationProperties.GetName(b) == "Hide AI Chat");
+
+        hide.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Avalonia.Controls.Button.ClickEvent));
+
+        Assert.False(window.ChatPanel.IsVisible);
+        Assert.False(workspace.Settings.ShowChat);
         window.Close();
     }
 
