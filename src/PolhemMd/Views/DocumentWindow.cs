@@ -9,6 +9,7 @@ using Polhem.Markdown.Avalonia;
 using PolhemMd.AI;
 using PolhemMd.Documents;
 using PolhemMd.Settings;
+using PolhemMd.Theme;
 
 namespace PolhemMd.Views;
 
@@ -115,12 +116,12 @@ internal sealed partial class DocumentWindow : Window, IDocumentHost, IDisposabl
 
         _panes = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto,*,Auto,360") };
         _panes.Children.Add(editorArea);
-        var paneSplitter = new GridSplitter { ResizeDirection = GridResizeDirection.Columns, Width = 1, Background = DividerBrush() };
+        var paneSplitter = Divider(new GridSplitter { ResizeDirection = GridResizeDirection.Columns, Width = 1 }, Panel.BackgroundProperty);
         Grid.SetColumn(paneSplitter, 1);
         _panes.Children.Add(paneSplitter);
         Grid.SetColumn(_viewerScroll, 2);
         _panes.Children.Add(_viewerScroll);
-        var chatSplitter = new GridSplitter { ResizeDirection = GridResizeDirection.Columns, Width = 1, Background = DividerBrush() };
+        var chatSplitter = Divider(new GridSplitter { ResizeDirection = GridResizeDirection.Columns, Width = 1 }, Panel.BackgroundProperty);
         Grid.SetColumn(chatSplitter, 3);
         _panes.Children.Add(chatSplitter);
         Grid.SetColumn(_chatPanel, 4);
@@ -128,7 +129,7 @@ internal sealed partial class DocumentWindow : Window, IDocumentHost, IDisposabl
 
         _body = new Grid { ColumnDefinitions = new ColumnDefinitions("240,Auto,*") };
         _body.Children.Add(_sidebar);
-        var sidebarSplitter = new GridSplitter { ResizeDirection = GridResizeDirection.Columns, Width = 1, Background = DividerBrush() };
+        var sidebarSplitter = Divider(new GridSplitter { ResizeDirection = GridResizeDirection.Columns, Width = 1 }, Panel.BackgroundProperty);
         Grid.SetColumn(sidebarSplitter, 1);
         _body.Children.Add(sidebarSplitter);
         Grid.SetColumn(_panes, 2);
@@ -187,10 +188,10 @@ internal sealed partial class DocumentWindow : Window, IDocumentHost, IDisposabl
             root.Children.Add(menuBar);
             AppMenu.BindShortcuts(this, menu);
         }
-        var toolbarBorder = new Border { Child = toolbar, BorderBrush = DividerBrush(), BorderThickness = new Thickness(0, 0, 0, 1) };
+        var toolbarBorder = Divider(new Border { Child = toolbar, BorderThickness = new Thickness(0, 0, 0, 1) }, Border.BorderBrushProperty);
         DockPanel.SetDock(toolbarBorder, Dock.Top);
         root.Children.Add(toolbarBorder);
-        var statusBorder = new Border { Child = statusBar, BorderBrush = DividerBrush(), BorderThickness = new Thickness(0, 1, 0, 0) };
+        var statusBorder = Divider(new Border { Child = statusBar, BorderThickness = new Thickness(0, 1, 0, 0) }, Border.BorderBrushProperty);
         DockPanel.SetDock(statusBorder, Dock.Bottom);
         root.Children.Add(statusBorder);
         root.Children.Add(_body);
@@ -388,5 +389,7 @@ internal sealed partial class DocumentWindow : Window, IDocumentHost, IDisposabl
     private static string GestureText(Avalonia.Input.KeyGesture gesture) =>
         gesture.ToString("p", null);
 
-    private static SolidColorBrush DividerBrush() => new SolidColorBrush(Color.FromArgb(0x30, 0x80, 0x80, 0x80));
+
+    private static T Divider<T>(T control, AvaloniaProperty property)
+        where T : Control => AppTheme.Bind(control, property, AppTheme.Divider);
 }

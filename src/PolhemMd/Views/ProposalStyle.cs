@@ -1,6 +1,7 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media;
+using PolhemMd.Theme;
 
 namespace PolhemMd.Views;
 
@@ -23,8 +24,8 @@ internal static class ProposalStyle
     {
         var card = new Border
         {
-            Padding = new Thickness(8),
-            CornerRadius = new CornerRadius(6),
+            Padding = new Thickness(AppTheme.Space2),
+            CornerRadius = AppTheme.MediumRadius,
             BorderThickness = new Thickness(1),
             BorderBrush = border,
             BoxShadow = BoxShadows.Parse("0 2 8 0 #30000000"),

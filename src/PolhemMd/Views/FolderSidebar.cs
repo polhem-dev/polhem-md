@@ -7,6 +7,7 @@ using Avalonia.Layout;
 using Avalonia.Media;
 using PolhemMd.Documents;
 using PolhemMd.Folders;
+using PolhemMd.Theme;
 
 namespace PolhemMd.Views;
 
@@ -65,7 +66,7 @@ internal sealed class FolderSidebar : UserControl, IDisposable
             Margin = new Thickness(16, 24),
             Children =
             {
-                new TextBlock { Text = "No folder open", Opacity = 0.6, HorizontalAlignment = HorizontalAlignment.Center },
+                AppTheme.Secondary(new TextBlock { Text = "No folder open", HorizontalAlignment = HorizontalAlignment.Center }),
                 openButton,
             },
         };

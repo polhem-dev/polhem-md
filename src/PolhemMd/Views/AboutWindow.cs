@@ -4,6 +4,7 @@ using Avalonia.Controls;
 using Avalonia.Controls.Documents;
 using Avalonia.Layout;
 using Avalonia.Media;
+using PolhemMd.Theme;
 
 namespace PolhemMd.Views;
 
@@ -34,7 +35,7 @@ internal static class AboutWindow
                 Children =
                 {
                     new TextBlock { Text = "Polhem MD", FontSize = 22, FontWeight = FontWeight.SemiBold, HorizontalAlignment = HorizontalAlignment.Center },
-                    new TextBlock { Text = $"Version {version}", Opacity = 0.7, HorizontalAlignment = HorizontalAlignment.Center },
+                    AppTheme.Secondary(new TextBlock { Text = $"Version {version}", HorizontalAlignment = HorizontalAlignment.Center }),
                     new TextBlock
                     {
                         Margin = new Thickness(0, 8, 0, 0),
@@ -47,7 +48,8 @@ internal static class AboutWindow
                             new Run("Free and open source under the MIT License."),
                         ],
                     },
-                    new TextBlock { Text = "github.com/polhem-dev/polhem-md", Opacity = 0.7, HorizontalAlignment = HorizontalAlignment.Center },
+                    AppTheme.Secondary(new TextBlock { Text = "github.com/polhem-dev/polhem-md", HorizontalAlignment = HorizontalAlignment.Center }),
+                    NoticesButton(),
                 },
             },
         };
@@ -59,5 +61,49 @@ internal static class AboutWindow
         {
             window.Show();
         }
+    }
+
+    /// <summary>The licenses of the material the app includes, as the file shipped inside it.</summary>
+    internal static string Notices()
+    {
+        using var stream = typeof(AboutWindow).Assembly.GetManifestResourceStream("THIRD-PARTY-NOTICES.md")
+            ?? throw new InvalidOperationException("The third-party notices are missing from the app.");
+        using var reader = new StreamReader(stream);
+        return reader.ReadToEnd();
+    }
+
+    private static Button NoticesButton()
+    {
+        var button = new Button { Content = "Third-Party Notices", HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, AppTheme.Space2, 0, 0) };
+        button.Click += (_, _) =>
+        {
+            var owner = TopLevel.GetTopLevel(button) as Window;
+            var window = new Window
+            {
+                Title = "Third-Party Notices",
+                Width = 600,
+                Height = 520,
+                WindowStartupLocation = WindowStartupLocation.CenterOwner,
+                Content = new ScrollViewer
+                {
+                    Content = new SelectableTextBlock
+                    {
+                        Text = Notices(),
+                        TextWrapping = TextWrapping.Wrap,
+                        Margin = new Thickness(AppTheme.Space4),
+                        FontSize = 12,
+                    },
+                },
+            };
+            if (owner is not null)
+            {
+                window.Show(owner);
+            }
+            else
+            {
+                window.Show();
+            }
+        };
+        return button;
     }
 }

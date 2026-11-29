@@ -11,6 +11,7 @@ using Microsoft.Extensions.AI;
 using Polhem.Markdown.Avalonia;
 using PolhemMd.AI;
 using PolhemMd.Settings;
+using PolhemMd.Theme;
 
 namespace PolhemMd.Views;
 
@@ -62,7 +63,7 @@ internal sealed class InlineAssist
         _input.AddHandler(InputElement.KeyDownEvent, OnInputKeyDown, RoutingStrategies.Tunnel);
         _commandList = new ListBox { MaxHeight = 220, FontSize = 13 };
         _commandList.DoubleTapped += (_, _) => RunSelectedOrTyped();
-        _modelLabel = new TextBlock { FontSize = 11, Opacity = 0.6, TextTrimming = TextTrimming.CharacterEllipsis };
+        _modelLabel = AppTheme.Secondary(new TextBlock { FontSize = 11, TextTrimming = TextTrimming.CharacterEllipsis });
         _body = new ContentControl();
         // Built once: the input keeps what was typed while the card shows the model's answer, and moves back after.
         _promptPanel = new StackPanel
@@ -267,7 +268,7 @@ internal sealed class InlineAssist
         discard.Click += (_, _) => Close();
         _acceptButton = accept;
         Control text = replacement.Length == 0
-            ? new TextBlock { Text = "Delete the marked text", FontStyle = FontStyle.Italic, Opacity = 0.75 }
+            ? AppTheme.Secondary(new TextBlock { Text = "Delete the marked text", FontStyle = FontStyle.Italic })
             : new ScrollViewer
             {
                 MaxHeight = 240,
@@ -295,7 +296,7 @@ internal sealed class InlineAssist
             Spacing = 6,
             Children =
             {
-                new TextBlock { Text = message, TextWrapping = TextWrapping.Wrap, Foreground = Brushes.IndianRed, MaxWidth = 480 },
+                AppTheme.Bind(new TextBlock { Text = message, TextWrapping = TextWrapping.Wrap, MaxWidth = 480 }, TextBlock.ForegroundProperty, AppTheme.ErrorText),
                 Buttons(retry, close),
             },
         };
@@ -495,7 +496,7 @@ internal sealed class InlineAssist
     }
 
     private static TextBlock Hint(string text) =>
-        new() { Text = text, FontSize = 11, Opacity = 0.6, TextWrapping = TextWrapping.Wrap };
+        AppTheme.Secondary(new TextBlock { Text = text, FontSize = 11, TextWrapping = TextWrapping.Wrap });
 
     /// <summary>A command in the list, with the model it runs on when that is not the default.</summary>
     private sealed record CommandItem(AssistCommand Command, string? ModelName)

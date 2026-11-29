@@ -2,6 +2,7 @@ using Avalonia.Controls;
 using Avalonia.Media;
 using PolhemMd.AI;
 using PolhemMd.Settings;
+using PolhemMd.Theme;
 
 namespace PolhemMd.Views;
 
@@ -33,11 +34,9 @@ internal sealed class CommandSettingsPage : UserControl
 
         _list = new ListBox();
         _list.SelectionChanged += (_, _) => ShowSelected();
-        var add = new Button();
-        ToolTip.SetTip(add, "Add a command");
+        var add = new IconButton(AppIcons.Plus, "Add a command");
         add.Click += (_, _) => AddCommand();
-        var remove = new Button();
-        ToolTip.SetTip(remove, "Remove the command");
+        var remove = new IconButton(AppIcons.Minus, "Remove the command");
         remove.Click += (_, _) => RemoveSelected();
 
         _name = new TextBox { PlaceholderText = "Newsletter tone" };
