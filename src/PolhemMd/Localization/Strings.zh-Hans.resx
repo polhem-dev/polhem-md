@@ -89,7 +89,7 @@
   <data name="Model_ModelPlaceholder" xml:space="preserve"><value>服务所用的模型名称</value></data>
   <data name="Model_UseByDefault" xml:space="preserve"><value>设为默认</value></data>
   <data name="Model_Empty" xml:space="preserve"><value>尚未连接模型。按 + 添加一个就能请 AI 帮忙；没有模型时编辑器照常可用。</value></data>
-  <data name="Model_KeyKept" xml:space="preserve"><value>密钥保存在{0}，不在设置文件中。</value></data>
+  <data name="Model_KeyKept" xml:space="preserve"><value>密钥保存在“{0}”中，不在设置文件中。</value></data>
   <data name="Model_KeyInMemory" xml:space="preserve"><value>此系统没有密钥环，所以密钥只保存在内存中，Polhem MD 重新启动后需要再次输入。</value></data>
   <data name="Model_KeyNotNeeded" xml:space="preserve"><value>本机服务器不需要</value></data>
   <data name="Model_BaseUrlError" xml:space="preserve"><value>请输入完整的 http 或 https 地址，例如 https://api.openai.com/v1。</value></data>

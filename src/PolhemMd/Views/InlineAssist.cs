@@ -53,7 +53,7 @@ internal sealed class InlineAssist
         _overlay = overlay;
         _documentName = documentName;
 
-        _input = Loc.Bind(new TextBox { MinWidth = 380 }, TextBox.PlaceholderTextProperty, nameof(Strings.Inline_Placeholder));
+        _input = Loc.Bind(new TextBox(), TextBox.PlaceholderTextProperty, nameof(Strings.Inline_Placeholder));
         _input.PropertyChanged += (_, e) =>
         {
             if (e.Property == TextBox.TextProperty)
@@ -75,12 +75,14 @@ internal sealed class InlineAssist
 
         _card = ProposalStyle.Card(new StackPanel { Spacing = 6, Children = { _body, _modelLabel } }, ProposalStyle.TargetBackground);
         _card.IsVisible = false;
-        // One width for every step, so the card does not jump as it goes from the prompt to the answer.
-        _card.MinWidth = 340;
+        // One width for every step, so the card does not jump as it goes from the prompt to the answer; Place keeps it
+        // within the editor when the editor is narrower.
+        _card.MinWidth = CardWidth;
         _card.AddHandler(InputElement.KeyDownEvent, OnCardKeyDown, RoutingStrategies.Tunnel);
         overlay.Children.Add(_card);
 
         editor.ViewChanged += (_, _) => Place();
+        overlay.SizeChanged += (_, _) => Place();
         editor.PropertyChanged += (_, e) =>
         {
             if (e.Property == MarkdownEditor.MarkdownProperty && IsOpen)
@@ -103,6 +105,9 @@ internal sealed class InlineAssist
     internal Task? Running { get; private set; }
 
     internal TextBox Input => _input;
+
+    /// <summary>The card and the canvas it floats on, for tests of where it goes.</summary>
+    internal (Control Card, Control Overlay) Layout => (_card, _overlay);
 
     internal IReadOnlyList<AssistCommand> CommandMatches => [.. _commandList.Items.OfType<CommandItem>().Select(i => i.Command)];
 
@@ -453,6 +458,12 @@ internal sealed class InlineAssist
         }
     }
 
+    /// <summary>How wide the card is when the editor has room for it.</summary>
+    private const double CardWidth = 340;
+
+    /// <summary>The space kept between the card and the editor's edges.</summary>
+    private const double CardMargin = 4;
+
     /// <summary>Puts the card under the range, keeping it inside the editor when the range is out of view.</summary>
     private void Place()
     {
@@ -473,13 +484,17 @@ internal sealed class InlineAssist
         {
             return;
         }
+        // The card stays inside the editor, narrowing when the editor is narrower than the card would be.
         var width = _overlay.Bounds.Width;
-        _card.MaxWidth = Math.Max(240, Math.Min(560, width - 16));
+        var room = Math.Max(0, width - 2 * CardMargin);
+        _card.MinWidth = Math.Min(CardWidth, room);
+        _card.MaxWidth = Math.Max(_card.MinWidth, Math.Min(560, room));
         if (_editor.GetTextBounds(range.Start, range.Length) is { } bounds
             && _editor.TranslatePoint(bounds.BottomLeft, _overlay) is { } point)
         {
             var top = Math.Min(point.Y + 4, Math.Max(0, _overlay.Bounds.Height - _card.Bounds.Height - 8));
-            Canvas.SetLeft(_card, Math.Max(4, Math.Min(point.X, width - _card.MaxWidth - 8)));
+            var cardWidth = Math.Min(_card.MaxWidth, Math.Max(_card.MinWidth, _card.Bounds.Width));
+            Canvas.SetLeft(_card, Math.Max(CardMargin, Math.Min(point.X, width - cardWidth - CardMargin)));
             Canvas.SetTop(_card, Math.Max(4, top));
         }
     }

@@ -33,6 +33,16 @@ public sealed partial class LocTests
         Assert.Empty(translated.Keys.Except(english.Keys));
     }
 
+    [Theory(DisplayName = "Chinese text keeps a space, or a quotation mark, between Chinese characters and Latin letters or values")]
+    [InlineData("zh-Hant")]
+    [InlineData("zh-Hans")]
+    public void ChineseSpacing(string language)
+    {
+        var translated = Entries(Strings.ResourceManager, CultureInfo.GetCultureInfo(language));
+
+        Assert.All(translated, entry => Assert.DoesNotMatch(CjkNextToLatin(), entry.Value));
+    }
+
     [Fact(DisplayName = "Every formatting button and part of the find bar has a label")]
     public void PackageLabelsComplete()
     {
@@ -115,6 +125,9 @@ public sealed partial class LocTests
 
     private static List<string> Placeholders(string text) =>
         [.. PlaceholderPattern().Matches(text).Select(m => m.Groups[1].Value).Order(StringComparer.Ordinal)];
+
+    [GeneratedRegex(@"[\u3400-\u9fff][A-Za-z0-9{]|[A-Za-z0-9}][\u3400-\u9fff]")]
+    private static partial Regex CjkNextToLatin();
 
     [GeneratedRegex(@"\{(\d+)")]
     private static partial Regex PlaceholderPattern();
