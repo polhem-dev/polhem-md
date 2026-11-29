@@ -73,6 +73,10 @@ internal sealed partial class DocumentWindow : Window, IDocumentHost, IDisposabl
         _autoSave = new Debouncer(s_autoSaveDelay, () => Workspace.Post(AutoSaveNow));
 
         _editor = new MarkdownEditor { WordWrap = true };
+        // The toolbar's undo and redo are disabled until there is a step to take, and the theme fills a disabled button
+        // with gray; the other toolbar buttons have no fill, so neither do these.
+        _editor.Resources["ButtonBackgroundDisabled"] = Brushes.Transparent;
+        _editor.Resources["ButtonBorderBrushDisabled"] = Brushes.Transparent;
         _viewer = new MarkdownViewer { CjkFontFamily = new FontFamily(CjkFonts), ZoomImages = true };
         _viewer.LinkActivated += OnLinkActivated;
         _viewerScroll = new ScrollViewer
