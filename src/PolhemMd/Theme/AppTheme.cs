@@ -2,6 +2,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media;
 using Avalonia.Styling;
+using Avalonia.Themes.Fluent;
 
 namespace PolhemMd.Theme;
 
@@ -9,6 +10,11 @@ namespace PolhemMd.Theme;
 /// The spacing, corners and colors the app's own controls use, so every view follows one set of values in light and
 /// dark. Colors are theme resources: <see cref="Bind"/> one to a property and it changes with the theme.
 /// </summary>
+/// <remarks>
+/// The colors are those of VS Code's "Dark (Visual Studio)" and "Light (Visual Studio)" themes, the same ones
+/// Polhem's DefineEditor uses: <see cref="CreateFluentTheme"/> gives them to the Fluent theme's controls, and the
+/// resources below to the app's own views.
+/// </remarks>
 internal static class AppTheme
 {
     /// <summary>The steps of spacing between and inside controls.</summary>
@@ -30,13 +36,19 @@ internal static class AppTheme
     /// The light accent tint behind something chosen: a toggle that is on, the selected file. It reads on light and dark
     /// alike, so it is not a theme resource.
     /// </summary>
-    public static SolidColorBrush AccentTint { get; } = new(Color.FromArgb(0x26, 0x0A, 0x84, 0xFF));
+    public static SolidColorBrush AccentTint { get; } = new(Color.FromArgb(0x33, 0x00, 0x7A, 0xCC));
 
     /// <summary>The accent tint while it is pressed.</summary>
-    public static SolidColorBrush AccentTintPressed { get; } = new(Color.FromArgb(0x40, 0x0A, 0x84, 0xFF));
+    public static SolidColorBrush AccentTintPressed { get; } = new(Color.FromArgb(0x55, 0x00, 0x7A, 0xCC));
 
     /// <summary>An icon or mark in the accent color, on the tint or on the background.</summary>
-    public static SolidColorBrush AccentForeground { get; } = new(Color.FromRgb(0x0A, 0x7A, 0xF0));
+    public static SolidColorBrush AccentForeground { get; } = new(Color.FromRgb(0x1C, 0x8C, 0xE0));
+
+    /// <summary>The font size of the interface, as VS Code and DefineEditor draw it.</summary>
+    public const double FontSize = 13;
+
+    /// <summary>The background of the panes around the document: the sidebar, the toolbar, the status bar and the chat.</summary>
+    public const string PanelBackground = "PolhemPanelBackgroundBrush";
 
     /// <summary>Text that supports the main text: notes, hints, counts and labels.</summary>
     public const string SecondaryText = "PolhemSecondaryTextBrush";
@@ -50,22 +62,61 @@ internal static class AppTheme
     /// <summary>The theme resources the keys above name, added to the application's resources at start.</summary>
     public static ResourceDictionary CreateResources() => new()
     {
+        // The Fluent controls' own text size.
+        ["ControlContentThemeFontSize"] = FontSize,
         ThemeDictionaries =
         {
+            // sideBar.background, descriptionForeground, panel.border and errorForeground of each theme.
             [ThemeVariant.Light] = new ResourceDictionary
             {
-                [SecondaryText] = Brush(0x9E, 0x00, 0x00, 0x00),
-                [Divider] = Brush(0x1F, 0x00, 0x00, 0x00),
-                [ErrorText] = Brush(0xFF, 0xC4, 0x2B, 0x1C),
+                [PanelBackground] = Brush(0xFF, 0xF3, 0xF3, 0xF3),
+                [SecondaryText] = Brush(0xFF, 0x71, 0x71, 0x71),
+                [Divider] = Brush(0x59, 0x80, 0x80, 0x80),
+                [ErrorText] = Brush(0xFF, 0xE5, 0x14, 0x00),
             },
             [ThemeVariant.Dark] = new ResourceDictionary
             {
-                [SecondaryText] = Brush(0xC5, 0xFF, 0xFF, 0xFF),
-                [Divider] = Brush(0x24, 0xFF, 0xFF, 0xFF),
-                [ErrorText] = Brush(0xFF, 0xFF, 0x99, 0xA4),
+                [PanelBackground] = Brush(0xFF, 0x25, 0x25, 0x26),
+                [SecondaryText] = Brush(0xB3, 0xCC, 0xCC, 0xCC),
+                [Divider] = Brush(0x59, 0x80, 0x80, 0x80),
+                [ErrorText] = Brush(0xFF, 0xF4, 0x87, 0x71),
             },
         },
     };
+
+    /// <summary>
+    /// The Fluent theme in the Visual Studio colors: the document on editor.background, text in foreground rather than
+    /// pure white or black, and the blue accent. A color not set keeps Fluent's.
+    /// </summary>
+    public static FluentTheme CreateFluentTheme()
+    {
+        var accent = Color.FromRgb(0x00, 0x7A, 0xCC);
+        var editor = Color.FromRgb(0x1E, 0x1E, 0x1E);
+        var theme = new FluentTheme();
+        theme.Palettes[ThemeVariant.Dark] = new ColorPaletteResources
+        {
+            Accent = accent,
+            RegionColor = editor,
+            AltHigh = editor,
+            AltMediumHigh = WithAlpha(editor, 0xCC),
+            AltMedium = WithAlpha(editor, 0x99),
+            AltMediumLow = WithAlpha(editor, 0x66),
+            AltLow = WithAlpha(editor, 0x33),
+            BaseHigh = Color.FromRgb(0xCC, 0xCC, 0xCC),
+            ChromeLow = Color.FromRgb(0x25, 0x25, 0x26),
+            ChromeMedium = Color.FromRgb(0x2D, 0x2D, 0x2D),
+            ChromeMediumLow = Color.FromRgb(0x33, 0x33, 0x33),
+            ChromeDisabledHigh = Color.FromRgb(0x3C, 0x3C, 0x3C),
+            ErrorText = Color.FromRgb(0xF4, 0x87, 0x71),
+        };
+        theme.Palettes[ThemeVariant.Light] = new ColorPaletteResources
+        {
+            Accent = accent,
+            BaseHigh = Color.FromRgb(0x3B, 0x3B, 0x3B),
+            ErrorText = Color.FromRgb(0xE5, 0x14, 0x00),
+        };
+        return theme;
+    }
 
     /// <summary>Gives a property one of the colors above, following the theme. Returns the control.</summary>
     public static T Bind<T>(T control, AvaloniaProperty property, string key)
@@ -77,6 +128,8 @@ internal static class AppTheme
 
     /// <summary>Shows a text block in <see cref="SecondaryText"/>. Returns it.</summary>
     public static TextBlock Secondary(TextBlock text) => Bind(text, TextBlock.ForegroundProperty, SecondaryText);
+
+    private static Color WithAlpha(Color color, byte alpha) => Color.FromArgb(alpha, color.R, color.G, color.B);
 
     private static SolidColorBrush Brush(byte a, byte r, byte g, byte b) => new(Color.FromArgb(a, r, g, b));
 }

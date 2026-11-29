@@ -73,6 +73,10 @@ internal sealed partial class DocumentWindow : Window, IDocumentHost, IDisposabl
         _autoSave = new Debouncer(s_autoSaveDelay, () => Workspace.Post(AutoSaveNow));
 
         _editor = new MarkdownEditor { WordWrap = true };
+        // The toolbar's undo and redo are disabled until there is a step to take, and the theme fills a disabled button
+        // with gray; the other toolbar buttons have no fill, so neither do these.
+        _editor.Resources["ButtonBackgroundDisabled"] = Brushes.Transparent;
+        _editor.Resources["ButtonBorderBrushDisabled"] = Brushes.Transparent;
         _viewer = new MarkdownViewer { CjkFontFamily = new FontFamily(CjkFonts), ZoomImages = true };
         _viewer.LinkActivated += OnLinkActivated;
         _viewerScroll = new ScrollViewer
@@ -114,26 +118,27 @@ internal sealed partial class DocumentWindow : Window, IDocumentHost, IDisposabl
         editorArea.Children.Add(new Panel { Children = { _editor, overlay } });
         _editorArea = editorArea;
 
-        _chatPanel = new ChatPanel(workspace, this);
+        _chatPanel = OnPanelBackground(new ChatPanel(workspace, this), Avalonia.Controls.Primitives.TemplatedControl.BackgroundProperty);
         _sidebar.IncludedChanged += (_, _) => _chatPanel.ShowReferences(OtherIncludedFiles());
 
         _panes = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto,*,Auto,360") };
         _panes.Children.Add(editorArea);
-        var paneSplitter = Divider(new GridSplitter { ResizeDirection = GridResizeDirection.Columns, Width = 1 }, Panel.BackgroundProperty);
+        var paneSplitter = PaneSplitter();
         Grid.SetColumn(paneSplitter, 1);
         _panes.Children.Add(paneSplitter);
         Grid.SetColumn(_viewerScroll, 2);
         _panes.Children.Add(_viewerScroll);
-        var chatSplitter = Divider(new GridSplitter { ResizeDirection = GridResizeDirection.Columns, Width = 1 }, Panel.BackgroundProperty);
+        var chatSplitter = PaneSplitter();
         Grid.SetColumn(chatSplitter, 3);
         _panes.Children.Add(chatSplitter);
         Grid.SetColumn(_chatPanel, 4);
         _panes.Children.Add(_chatPanel);
 
-        _sidebarColumn = OperatingSystem.IsMacOS() ? _sidebar : WithSettingsButton(_sidebar);
+        OnPanelBackground(_sidebar, Avalonia.Controls.Primitives.TemplatedControl.BackgroundProperty);
+        _sidebarColumn = OperatingSystem.IsMacOS() ? _sidebar : OnPanelBackground(WithSettingsButton(_sidebar), Avalonia.Controls.Panel.BackgroundProperty);
         _body = new Grid { ColumnDefinitions = new ColumnDefinitions("240,Auto,*") };
         _body.Children.Add(_sidebarColumn);
-        var sidebarSplitter = Divider(new GridSplitter { ResizeDirection = GridResizeDirection.Columns, Width = 1 }, Panel.BackgroundProperty);
+        var sidebarSplitter = PaneSplitter();
         Grid.SetColumn(sidebarSplitter, 1);
         _body.Children.Add(sidebarSplitter);
         Grid.SetColumn(_panes, 2);
