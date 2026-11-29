@@ -45,6 +45,7 @@ internal static class AppMenu
             Item("Preview Only", () => window.SetViewMode(ViewMode.PreviewOnly), Shortcuts.Command(Key.D3)),
             new NativeMenuItemSeparator(),
             Item("Toggle Sidebar", window.ToggleSidebar, Shortcuts.Command(Key.L, shift: true)),
+            Item("Toggle AI Chat", window.ToggleChat, Shortcuts.Command(Key.J, shift: true)),
         };
 
         var menu = new NativeMenu

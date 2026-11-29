@@ -6,6 +6,7 @@ using Avalonia.Media;
 using Avalonia.Platform.Storage;
 using Polhem.Markdown;
 using Polhem.Markdown.Avalonia;
+using PolhemMd.AI;
 using PolhemMd.Documents;
 using PolhemMd.Settings;
 
@@ -14,9 +15,9 @@ namespace PolhemMd.Views;
 /// <summary>
 /// A window with one Markdown document: the folder sidebar, the editor and the preview side by side, and a status bar.
 /// </summary>
-internal sealed class DocumentWindow : Window, IDisposable
+internal sealed class DocumentWindow : Window, IDocumentHost, IDisposable
 {
-    private const string CjkFonts = "PingFang TC, PingFang SC, Hiragino Sans, Microsoft JhengHei UI, Microsoft YaHei UI, Yu Gothic UI, Noto Sans CJK TC, Noto Sans CJK SC";
+    internal const string CjkFonts = "PingFang TC, PingFang SC, Hiragino Sans, Microsoft JhengHei UI, Microsoft YaHei UI, Yu Gothic UI, Noto Sans CJK TC, Noto Sans CJK SC";
 
     private static readonly TimeSpan s_autoSaveDelay = TimeSpan.FromSeconds(1);
 
@@ -34,16 +35,21 @@ internal sealed class DocumentWindow : Window, IDisposable
     private readonly FolderSidebar _sidebar;
     private readonly Grid _body;
     private readonly Grid _panes;
+    private readonly Control _editorArea;
     private readonly TextBlock _status;
     private readonly TextBlock _counts;
     private readonly ToggleButton _sidebarButton;
     private readonly Dictionary<ViewMode, ToggleButton> _viewButtons = [];
     private readonly Debouncer _autoSave;
+    private readonly EditReview _review;
+    private readonly ChatPanel _chatPanel;
+    private readonly ToggleButton _chatButton;
 
     private MarkdownDocument _document = MarkdownDocument.CreateUntitled();
     private FileChangeWatcher? _fileWatcher;
     private ViewMode _viewMode;
     private bool _showSidebar;
+    private bool _showChat;
     private bool _loadingText;
     private bool _closeConfirmed;
     private bool _askingAboutDiskChange;
@@ -81,13 +87,28 @@ internal sealed class DocumentWindow : Window, IDisposable
         _sidebar.FileActivated += (_, path) => _ = OpenFromSidebarAsync(path);
         _sidebar.OpenFolderRequested += (_, _) => _ = OpenFolderAsync();
 
-        _panes = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto,*") };
-        _panes.Children.Add(_editor);
+        var overlay = new Canvas();
+        _review = new EditReview(_editor, overlay);
+        var editorArea = new DockPanel();
+        DockPanel.SetDock(_review.Bar, Dock.Top);
+        editorArea.Children.Add(_review.Bar);
+        editorArea.Children.Add(new Panel { Children = { _editor, overlay } });
+        _editorArea = editorArea;
+
+        _chatPanel = new ChatPanel(workspace, this);
+
+        _panes = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto,*,Auto,360") };
+        _panes.Children.Add(editorArea);
         var paneSplitter = new GridSplitter { ResizeDirection = GridResizeDirection.Columns, Width = 1, Background = DividerBrush() };
         Grid.SetColumn(paneSplitter, 1);
         _panes.Children.Add(paneSplitter);
         Grid.SetColumn(_viewerScroll, 2);
         _panes.Children.Add(_viewerScroll);
+        var chatSplitter = new GridSplitter { ResizeDirection = GridResizeDirection.Columns, Width = 1, Background = DividerBrush() };
+        Grid.SetColumn(chatSplitter, 3);
+        _panes.Children.Add(chatSplitter);
+        Grid.SetColumn(_chatPanel, 4);
+        _panes.Children.Add(_chatPanel);
 
         _body = new Grid { ColumnDefinitions = new ColumnDefinitions("240,Auto,*") };
         _body.Children.Add(_sidebar);
@@ -118,12 +139,17 @@ internal sealed class DocumentWindow : Window, IDisposable
 
         var settingsButton = new Button { Content = "Settings", Padding = new Thickness(10, 3) };
         settingsButton.Click += (_, _) => _workspace.ShowSettings(this);
+        _chatButton = new ToggleButton { Content = "AI Chat", Padding = new Thickness(10, 3), Margin = new Thickness(0, 0, 6, 0) };
+        ToolTip.SetTip(_chatButton, $"Show or hide the AI chat ({GestureText(Shortcuts.Command(Avalonia.Input.Key.J, shift: true))})");
+        _chatButton.Click += (_, _) => ToggleChat();
 
         var toolbar = new DockPanel { Margin = new Thickness(8, 6), LastChildFill = false };
         DockPanel.SetDock(_sidebarButton, Dock.Left);
         DockPanel.SetDock(settingsButton, Dock.Right);
         toolbar.Children.Add(_sidebarButton);
         toolbar.Children.Add(settingsButton);
+        DockPanel.SetDock(_chatButton, Dock.Right);
+        toolbar.Children.Add(_chatButton);
         viewButtons.Margin = new Thickness(12, 0, 0, 0);
         DockPanel.SetDock(viewButtons, Dock.Left);
         toolbar.Children.Add(viewButtons);
@@ -155,8 +181,10 @@ internal sealed class DocumentWindow : Window, IDisposable
         Content = root;
 
         _showSidebar = workspace.Settings.ShowSidebar;
+        _showChat = workspace.Settings.ShowChat;
         SetViewMode(workspace.Settings.ViewMode);
         ApplySidebar();
+        ApplyChat();
         UpdateTitle();
         UpdateStatus();
 
@@ -174,6 +202,45 @@ internal sealed class DocumentWindow : Window, IDisposable
     internal MarkdownDocument Document => _document;
 
     internal ViewMode ViewMode => _viewMode;
+
+    internal EditReview Review => _review;
+
+    internal ChatPanel ChatPanel => _chatPanel;
+
+    string IDocumentHost.Text => _editor.Markdown ?? string.Empty;
+
+    (int Start, int Length) IDocumentHost.Selection => (_editor.SelectionStart, _editor.SelectionLength);
+
+    string IDocumentHost.DocumentName => _document.DisplayName;
+
+    void IDocumentHost.ShowProposedEdits(EditPlan plan)
+    {
+        if (_viewMode == ViewMode.PreviewOnly)
+        {
+            SetViewMode(ViewMode.Split);
+        }
+        _review.Show(plan);
+    }
+
+    public void ToggleChat()
+    {
+        _showChat = !_showChat;
+        ApplyChat();
+        _workspace.Settings.ShowChat = _showChat;
+        _workspace.SaveSettings();
+        if (_showChat)
+        {
+            _chatPanel.FocusPrompt();
+        }
+    }
+
+    private void ApplyChat()
+    {
+        _panes.ColumnDefinitions[4].Width = _showChat ? new GridLength(Math.Max(_chatPanel.Bounds.Width, 360)) : new GridLength(0);
+        _chatPanel.IsVisible = _showChat;
+        _panes.Children[3].IsVisible = _showChat;
+        _chatButton.IsChecked = _showChat;
+    }
 
     public void ShowFolder(string folder) => _sidebar.ShowFolder(folder);
 
@@ -267,7 +334,7 @@ internal sealed class DocumentWindow : Window, IDisposable
         var columns = _panes.ColumnDefinitions;
         columns[0].Width = mode == ViewMode.PreviewOnly ? new GridLength(0) : GridLength.Star;
         columns[2].Width = mode == ViewMode.EditorOnly ? new GridLength(0) : GridLength.Star;
-        _editor.IsVisible = mode != ViewMode.PreviewOnly;
+        _editorArea.IsVisible = mode != ViewMode.PreviewOnly;
         _viewerScroll.IsVisible = mode != ViewMode.EditorOnly;
         _panes.Children[1].IsVisible = mode == ViewMode.Split;
         foreach (var (buttonMode, button) in _viewButtons)
@@ -292,6 +359,7 @@ internal sealed class DocumentWindow : Window, IDisposable
     /// <summary>Called when the settings change, from this window or another.</summary>
     public void OnSettingsChanged()
     {
+        _ = _chatPanel.UpdateModelAsync();
         if (_workspace.Settings.AutoSave)
         {
             ScheduleAutoSave();
@@ -307,6 +375,9 @@ internal sealed class DocumentWindow : Window, IDisposable
     private void SetDocument(MarkdownDocument document)
     {
         _autoSave.Cancel();
+        _review.Clear();
+        // The conversation belongs to the document, so a document that takes the window starts a new one.
+        _chatPanel.Reset();
         _document = document;
         _error = null;
         _loadingText = true;

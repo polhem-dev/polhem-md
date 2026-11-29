@@ -23,6 +23,9 @@ internal sealed class Workspace(SettingsStore settingsStore, Task<ICredentialSto
 
     public IReadOnlyList<DocumentWindow> Windows => _windows;
 
+    /// <summary>Makes the client for a model and its API key; tests put a scripted model here.</summary>
+    internal Func<ModelSettings, string?, Microsoft.Extensions.AI.IChatClient> CreateChatClient { get; set; } = AI.ChatClientFactory.Create;
+
     public void SaveSettings() => settingsStore.Save(Settings);
 
     public void ApplyTheme()

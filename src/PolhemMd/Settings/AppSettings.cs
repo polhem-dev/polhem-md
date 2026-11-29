@@ -12,6 +12,8 @@ internal sealed class AppSettings
 
     public bool ShowSidebar { get; set; } = true;
 
+    public bool ShowChat { get; set; } = true;
+
     /// <summary>The folder last opened in the sidebar, which a new window shows again.</summary>
     public string? LastFolder { get; set; }
 
