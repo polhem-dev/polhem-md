@@ -214,6 +214,7 @@ public sealed class ChatPanelTests : IDisposable
     public void HeaderButtons()
     {
         var workspace = NewWorkspace(model: true, client: new ScriptedChatClient(ScriptedChatClient.Text("Hello.")));
+        workspace.Settings.ShowChat = true;
         var window = workspace.NewWindow();
         Avalonia.Threading.Dispatcher.UIThread.RunJobs();
         var buttons = window.ChatPanel.GetVisualDescendants().OfType<PolhemMd.Theme.IconButton>().ToList();

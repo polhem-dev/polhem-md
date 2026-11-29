@@ -37,11 +37,10 @@ public sealed class IconButtonTests : IDisposable
             Task.FromResult<ICredentialStore>(new InMemoryCredentialStore()));
         var window = new SettingsWindow(workspace);
         window.Show();
-        var tabs = window.GetVisualDescendants().OfType<TabControl>().Single();
         var buttons = new List<Button>();
-        for (var i = 0; i < tabs.ItemCount; i++)
+        for (var i = 0; i < window.PageCount; i++)
         {
-            tabs.SelectedIndex = i;
+            window.SelectPage(i);
             Dispatcher.UIThread.RunJobs();
             buttons.AddRange(window.GetVisualDescendants().OfType<Button>().Where(b => b is IconButton));
         }

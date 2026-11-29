@@ -3,6 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Media;
+using PolhemMd.Theme;
 
 namespace PolhemMd.Views;
 
@@ -26,7 +27,7 @@ internal static class MessageDialog
             WindowStartupLocation = WindowStartupLocation.CenterOwner,
         };
 
-        var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, HorizontalAlignment = HorizontalAlignment.Right };
+        var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = AppTheme.Space2, HorizontalAlignment = HorizontalAlignment.Right };
         for (var i = 0; i < buttons.Length; i++)
         {
             var index = i;
@@ -43,16 +44,25 @@ internal static class MessageDialog
             row.Children.Add(button);
         }
 
-        dialog.Content = new StackPanel
+        var text = new StackPanel
         {
-            Margin = new Thickness(20),
-            Spacing = 16,
+            Spacing = AppTheme.Space2,
             Children =
             {
                 new TextBlock { Text = title, FontWeight = FontWeight.SemiBold, FontSize = 15 },
-                new TextBlock { Text = message, TextWrapping = TextWrapping.Wrap },
-                row,
+                AppTheme.Secondary(new TextBlock { Text = message, TextWrapping = TextWrapping.Wrap }),
             },
+        };
+        var icon = new Image { Source = AppTheme.AppIcon, Width = 48, Height = 48, VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(0, 0, AppTheme.Space4, 0) };
+        var body = new DockPanel();
+        DockPanel.SetDock(icon, Dock.Left);
+        body.Children.Add(icon);
+        body.Children.Add(text);
+        dialog.Content = new StackPanel
+        {
+            Margin = new Thickness(AppTheme.Space4 + AppTheme.Space1),
+            Spacing = AppTheme.Space4 + AppTheme.Space1,
+            Children = { body, row },
         };
         dialog.KeyDown += (_, e) =>
         {

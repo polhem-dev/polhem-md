@@ -118,6 +118,12 @@ internal static class AppTheme
         return theme;
     }
 
+    /// <summary>The app's icon, as the windows and About show it.</summary>
+    public static Avalonia.Media.Imaging.Bitmap AppIcon => s_appIcon.Value;
+
+    private static readonly Lazy<Avalonia.Media.Imaging.Bitmap> s_appIcon =
+        new(() => new Avalonia.Media.Imaging.Bitmap(Avalonia.Platform.AssetLoader.Open(new Uri("avares://PolhemMd/Assets/AppIcon.png"))));
+
     /// <summary>Gives a property one of the colors above, following the theme. Returns the control.</summary>
     public static T Bind<T>(T control, AvaloniaProperty property, string key)
         where T : Control
