@@ -28,6 +28,21 @@ internal sealed class Workspace(SettingsStore settingsStore, Task<ICredentialSto
 
     public void SaveSettings() => settingsStore.Save(Settings);
 
+    /// <summary>Connects a model with its API key from the credential store.</summary>
+    public async Task<Microsoft.Extensions.AI.IChatClient> ConnectAsync(ModelSettings model)
+    {
+        string? key = null;
+        try
+        {
+            key = (await CredentialStore).Get(model.CredentialAccount);
+        }
+        catch (CredentialStoreException)
+        {
+            // Without its key the request fails with the service's own message, which the app shows.
+        }
+        return CreateChatClient(model, key);
+    }
+
     public void ApplyTheme()
     {
         if (Application.Current is { } app)
@@ -72,14 +87,23 @@ internal sealed class Workspace(SettingsStore settingsStore, Task<ICredentialSto
     public DocumentWindow? FindWindow(string fullPath) =>
         _windows.FirstOrDefault(w => w.DocumentPath is { } p && PathsEqual(p, fullPath));
 
-    public void ShowSettings(Avalonia.Controls.Window? owner)
+    /// <summary>Shows the settings window, on the models page when <paramref name="models"/> is set.</summary>
+    public void ShowSettings(Avalonia.Controls.Window? owner, bool models = false)
     {
         if (_settingsWindow is not null)
         {
+            if (models)
+            {
+                _settingsWindow.ShowModels();
+            }
             _settingsWindow.Activate();
             return;
         }
         _settingsWindow = new SettingsWindow(this);
+        if (models)
+        {
+            _settingsWindow.ShowModels();
+        }
         _settingsWindow.Closed += (_, _) => _settingsWindow = null;
         if (owner is not null)
         {

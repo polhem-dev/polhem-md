@@ -20,7 +20,10 @@ public sealed class SettingsStoreTests : IDisposable
             ShowSidebar = false,
             LastFolder = "/notes",
             Models = [new ModelSettings { Name = "Local", BaseUrl = "http://localhost:11434/v1", ModelName = "llama3.2" }],
+            Commands = [new CustomCommand { Name = "Newsletter", Prompt = "Rewrite for a newsletter." }],
         };
+        settings.DefaultModelId = settings.Models[0].Id;
+        settings.Commands[0].ModelId = settings.Models[0].Id;
 
         store.Save(settings);
         var loaded = store.Load();
@@ -33,6 +36,27 @@ public sealed class SettingsStoreTests : IDisposable
         var model = Assert.Single(loaded.Models);
         Assert.Equal(settings.Models[0].Id, model.Id);
         Assert.Equal("llama3.2", model.ModelName);
+        Assert.Equal(model.Id, loaded.DefaultModelId);
+        var command = Assert.Single(loaded.Commands);
+        Assert.Equal(("Newsletter", "Rewrite for a newsletter.", model.Id), (command.Name, command.Prompt, command.ModelId));
+    }
+
+    [Fact(DisplayName = "The default model is the one chosen while it is usable, and otherwise the first usable one")]
+    public void DefaultModel()
+    {
+        var incomplete = new ModelSettings { Name = "Draft" };
+        var first = new ModelSettings { Name = "First", BaseUrl = "http://localhost:1/v1", ModelName = "a" };
+        var second = new ModelSettings { Name = "Second", BaseUrl = "http://localhost:2/v1", ModelName = "b" };
+        var settings = new AppSettings { Models = [incomplete, first, second] };
+
+        Assert.Same(first, settings.DefaultModel);
+        settings.DefaultModelId = second.Id;
+        Assert.Same(second, settings.DefaultModel);
+        Assert.Same(first, settings.ModelOrDefault(first.Id));
+        Assert.Same(second, settings.ModelOrDefault("removed"));
+        settings.DefaultModelId = incomplete.Id;
+        Assert.Same(first, settings.DefaultModel);
+        Assert.Null(new AppSettings().DefaultModel);
     }
 
     [Fact(DisplayName = "The settings file holds no API key or derived values, and names the theme in words")]
@@ -48,6 +72,7 @@ public sealed class SettingsStoreTests : IDisposable
         var json = File.ReadAllText(path);
 
         Assert.DoesNotContain("key", json, StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain("\"defaultModel\"", json, StringComparison.Ordinal);
         Assert.DoesNotContain("credentialAccount", json, StringComparison.Ordinal);
         Assert.DoesNotContain("isComplete", json, StringComparison.Ordinal);
         Assert.Contains("\"theme\": \"Light\"", json, StringComparison.Ordinal);

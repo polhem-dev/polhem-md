@@ -19,11 +19,6 @@ namespace PolhemMd.Views;
 /// </remarks>
 internal sealed class EditReview
 {
-    private static readonly SolidColorBrush s_removedBackground = new(Color.FromArgb(0x30, 0xE5, 0x48, 0x4D));
-    private static readonly SolidColorBrush s_removedLine = new(Color.FromRgb(0xE5, 0x48, 0x4D));
-    private static readonly SolidColorBrush s_addedBackground = new(Color.FromArgb(0x30, 0x22, 0xA3, 0x5A));
-    private static readonly SolidColorBrush s_addedBorder = new(Color.FromArgb(0x90, 0x22, 0xA3, 0x5A));
-
     private readonly MarkdownEditor _editor;
     private readonly Canvas _overlay;
     private readonly List<Proposal> _proposals = [];
@@ -50,8 +45,8 @@ internal sealed class EditReview
         Bar = new Border
         {
             Child = bar,
-            Background = s_addedBackground,
-            BorderBrush = s_addedBorder,
+            Background = ProposalStyle.AddedBackground,
+            BorderBrush = ProposalStyle.AddedBorder,
             BorderThickness = new Thickness(0, 0, 0, 1),
             IsVisible = false,
         };
@@ -87,8 +82,8 @@ internal sealed class EditReview
             {
                 Remove(old);
             }
-            var background = _editor.AddMark(edit.Start, edit.Length, MarkdownRangeMarkStyle.Background, s_removedBackground, this);
-            var strike = _editor.AddMark(edit.Start, edit.Length, MarkdownRangeMarkStyle.Strikethrough, s_removedLine, this);
+            var background = _editor.AddMark(edit.Start, edit.Length, MarkdownRangeMarkStyle.Background, ProposalStyle.RemovedBackground, this);
+            var strike = _editor.AddMark(edit.Start, edit.Length, MarkdownRangeMarkStyle.Strikethrough, ProposalStyle.RemovedLine, this);
             var proposal = new Proposal(edit, background, strike);
             proposal.Card = CreateCard(proposal);
             _overlay.Children.Add(proposal.Card);
@@ -218,26 +213,18 @@ internal sealed class EditReview
                 },
             };
 
-        var card = new Border
-        {
-            Padding = new Thickness(8),
-            CornerRadius = new CornerRadius(6),
-            BorderThickness = new Thickness(1),
-            BorderBrush = s_addedBorder,
-            BoxShadow = BoxShadows.Parse("0 2 8 0 #30000000"),
-            MaxWidth = 560,
-            Child = new StackPanel
+        var card = ProposalStyle.Card(
+            new StackPanel
             {
                 Spacing = 6,
                 Children =
                 {
-                    new Border { Background = s_addedBackground, CornerRadius = new CornerRadius(3), Padding = new Thickness(6, 4), Child = body },
+                    new Border { Background = ProposalStyle.AddedBackground, CornerRadius = new CornerRadius(3), Padding = new Thickness(6, 4), Child = body },
                     new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6, Children = { accept, reject } },
                 },
             },
-            IsVisible = false,
-        };
-        card.Bind(Border.BackgroundProperty, card.GetResourceObservable("SystemControlBackgroundAltHighBrush"));
+            ProposalStyle.AddedBorder);
+        card.IsVisible = false;
         return card;
     }
 

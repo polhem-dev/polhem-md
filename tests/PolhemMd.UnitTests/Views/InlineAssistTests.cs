@@ -1,0 +1,145 @@
+using Avalonia.Headless.XUnit;
+using Avalonia.Threading;
+using Microsoft.Extensions.AI;
+using PolhemMd.Credentials;
+using PolhemMd.Settings;
+using PolhemMd.Views;
+
+namespace PolhemMd.UnitTests.Views;
+
+public sealed class InlineAssistTests : IDisposable
+{
+    private const string Text = "# Notes\n\nThis paragraph is rather long.\n\nThe end.\n";
+
+    private readonly TempDirectory _temp = new();
+
+    public void Dispose() => _temp.Dispose();
+
+    [AvaloniaFact(DisplayName = "A command on the paragraph at the caret shows the model's text and changes the document only on accept, in one undo step")]
+    public async Task RunAndAccept()
+    {
+        var model = new ScriptedChatClient(ScriptedChatClient.Text("This is short."));
+        var (window, _) = await OpenAsync(model);
+        window.Editor.CaretOffset = 15;
+
+        Assert.True(window.Inline.Open());
+        await window.Inline.RunAsync("Shorten it", null);
+
+        Assert.Equal("This is short.", window.Inline.Result);
+        Assert.Equal(Text, window.Editor.Markdown);
+        Assert.Contains("This paragraph is rather long.", model.Requests[0][1].Text, StringComparison.Ordinal);
+
+        window.Inline.Accept();
+        Assert.False(window.Inline.IsOpen);
+        Assert.Equal("# Notes\n\nThis is short.\n\nThe end.\n", window.Editor.Markdown);
+        Assert.True(window.Editor.Undo());
+        Assert.Equal(Text, window.Editor.Markdown);
+        window.Close();
+    }
+
+    [AvaloniaFact(DisplayName = "A command with a model of its own runs on that model")]
+    public async Task CommandModel()
+    {
+        var (window, workspace) = await OpenAsync(new ScriptedChatClient(ScriptedChatClient.Text("x")));
+        var second = new ModelSettings { Name = "Second", BaseUrl = "http://localhost:2/v1", ModelName = "b" };
+        workspace.Settings.Models.Add(second);
+        var used = new List<string>();
+        var create = workspace.CreateChatClient;
+        workspace.CreateChatClient = (model, key) =>
+        {
+            used.Add(model.Name);
+            return create(model, key);
+        };
+        window.Editor.Select(0, 7);
+
+        window.Inline.Open();
+        await window.Inline.RunAsync("Polish", second.Id);
+        window.Inline.Close();
+        window.Inline.Open();
+        await window.Inline.RunAsync("Polish", null);
+
+        Assert.Equal(["Second", "Test"], used);
+        window.Close();
+    }
+
+    [AvaloniaFact(DisplayName = "Typing in the passage while the model answers means its text can no longer be accepted")]
+    public async Task ChangedPassage()
+    {
+        var (window, _) = await OpenAsync(new ScriptedChatClient(ScriptedChatClient.Text("New.")));
+        window.Editor.Select(9, 30);
+        window.Inline.Open();
+        await window.Inline.RunAsync("Shorten it", null);
+
+        window.Editor.Replace(14, 9, "sentence");
+        Dispatcher.UIThread.RunJobs();
+        window.Inline.Accept();
+
+        Assert.Equal("# Notes\n\nThis sentence is rather long.\n\nThe end.\n", window.Editor.Markdown);
+        window.Close();
+    }
+
+    [AvaloniaFact(DisplayName = "Closing the card leaves the document and drops the marks")]
+    public async Task Close()
+    {
+        var (window, _) = await OpenAsync(new ScriptedChatClient(ScriptedChatClient.Text("New.")));
+        window.Editor.Select(9, 30);
+        window.Inline.Open();
+        await window.Inline.RunAsync("Shorten it", null);
+
+        window.Inline.Close();
+
+        Assert.Equal(Text, window.Editor.Markdown);
+        Assert.Empty(window.Editor.Marks);
+        Assert.Null(window.Inline.Result);
+        window.Close();
+    }
+
+    [AvaloniaFact(DisplayName = "The command list offers the built-in commands and the user's own, filtered by what is typed")]
+    public async Task CommandList()
+    {
+        var (window, workspace) = await OpenAsync(new ScriptedChatClient(ScriptedChatClient.Text("x")));
+        workspace.Settings.Commands = [new CustomCommand { Name = "Newsletter", Prompt = "Rewrite for a newsletter." }];
+        window.Editor.CaretOffset = 15;
+
+        window.Inline.Open();
+        Dispatcher.UIThread.RunJobs();
+        Assert.True(window.Inline.Input.IsFocused);
+        Assert.Contains(window.Inline.CommandMatches, c => c.Name == "Polish");
+        Assert.Contains(window.Inline.CommandMatches, c => c.Name == "Newsletter");
+
+        window.Inline.Input.Text = "news";
+        Assert.Equal("Newsletter", Assert.Single(window.Inline.CommandMatches).Name);
+        window.Close();
+    }
+
+    [AvaloniaFact(DisplayName = "Without a model the card says to connect one and the document stays as it was")]
+    public async Task NoModel()
+    {
+        var workspace = new Workspace(
+            new SettingsStore(Path.Combine(_temp.Path, "settings.json")),
+            Task.FromResult<ICredentialStore>(new InMemoryCredentialStore()));
+        var window = workspace.NewWindow();
+        await window.LoadFileAsync(_temp.File("doc.md", Text));
+        window.Editor.CaretOffset = 15;
+
+        window.Inline.Open();
+        await window.Inline.RunAsync("Shorten it", null);
+
+        Assert.True(window.Inline.IsOpen);
+        Assert.Null(window.Inline.Result);
+        Assert.Equal(Text, window.Editor.Markdown);
+        window.Close();
+    }
+
+    private async Task<(DocumentWindow Window, Workspace Workspace)> OpenAsync(IChatClient client)
+    {
+        var workspace = new Workspace(
+            new SettingsStore(Path.Combine(_temp.Path, "settings.json")),
+            Task.FromResult<ICredentialStore>(new InMemoryCredentialStore()));
+        workspace.Settings.Models = [new ModelSettings { Name = "Test", BaseUrl = "http://localhost:1/v1", ModelName = "test" }];
+        workspace.CreateChatClient = (_, _) => client;
+        var window = workspace.NewWindow();
+        await window.LoadFileAsync(_temp.File("doc.md", Text));
+        return (window, workspace);
+    }
+}

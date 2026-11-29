@@ -8,7 +8,7 @@ using Microsoft.Extensions.AI;
 using Polhem.Chat;
 using Polhem.Chat.Avalonia;
 using PolhemMd.AI;
-using PolhemMd.Credentials;
+using PolhemMd.Settings;
 
 namespace PolhemMd.Views;
 
@@ -26,9 +26,13 @@ internal sealed class ChatPanel : UserControl
     private readonly ComboBox _context;
     private readonly Control _placeholder;
     private readonly TextBlock _modelName;
+    private readonly ComboBox _modelChoice;
     private readonly AIFunction _proposeEdits;
     private ChatRunner? _runner;
     private (int Start, int Length)? _sentRange;
+    private string? _modelId;
+    private string? _chosenModelId;
+    private bool _listingModels;
 
     public ChatPanel(Workspace workspace, IDocumentHost host)
     {
@@ -44,12 +48,16 @@ internal sealed class ChatPanel : UserControl
         _context = new ComboBox { ItemsSource = s_contextChoices, SelectedIndex = 0, FontSize = 12, MinWidth = 170 };
         ToolTip.SetTip(_context, "What is sent to the model with your message");
         _modelName = new TextBlock { FontSize = 12, Opacity = 0.6, VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis };
+        _modelChoice = new ComboBox { FontSize = 12, MaxWidth = 160, HorizontalAlignment = HorizontalAlignment.Right };
+        ToolTip.SetTip(_modelChoice, "The model this chat uses");
+        _modelChoice.SelectionChanged += (_, _) => OnModelChosen();
         var footer = new DockPanel { LastChildFill = true };
         DockPanel.SetDock(_context, Dock.Left);
         footer.Children.Add(_context);
         _modelName.Margin = new Thickness(8, 0, 0, 0);
         _modelName.HorizontalAlignment = HorizontalAlignment.Right;
-        footer.Children.Add(_modelName);
+        _modelChoice.Margin = new Thickness(8, 0, 0, 0);
+        footer.Children.Add(new Panel { Children = { _modelName, _modelChoice } });
 
         _chat = new ChatView
         {
@@ -67,7 +75,7 @@ internal sealed class ChatPanel : UserControl
         };
 
         var openSettings = new Button { Content = "Open Settings", HorizontalAlignment = HorizontalAlignment.Center };
-        openSettings.Click += (_, _) => _workspace.ShowSettings(TopLevel.GetTopLevel(this) as Window);
+        openSettings.Click += (_, _) => _workspace.ShowSettings(TopLevel.GetTopLevel(this) as Window, models: true);
         _placeholder = new StackPanel
         {
             Margin = new Thickness(24),
@@ -108,23 +116,22 @@ internal sealed class ChatPanel : UserControl
         }
     }
 
-    /// <summary>Connects the model in the settings, keeping the conversation, or shows how to connect one.</summary>
+    /// <summary>
+    /// Connects the model chosen for this chat, or the default one, keeping the conversation; or shows how to connect
+    /// one. The commands are read again too.
+    /// </summary>
     public async Task UpdateModelAsync()
     {
-        var model = _workspace.Settings.Models.FirstOrDefault(m => m.IsComplete);
-        IChatClient? client = null;
+        var settings = _workspace.Settings;
+        // A chat follows the default model until the user chooses one for it.
+        var model = settings.ModelOrDefault(_chosenModelId);
+        _modelId = model?.Id;
+        ListModels(model);
+        _chat.Commands = ChatCommands(settings);
+
+        var client = model is null ? null : await _workspace.ConnectAsync(model);
         if (model is not null)
         {
-            string? key = null;
-            try
-            {
-                key = (await _workspace.CredentialStore).Get(model.CredentialAccount);
-            }
-            catch (CredentialStoreException)
-            {
-                // Without its key the request fails with the service's own message, which the chat shows.
-            }
-            client = _workspace.CreateChatClient(model, key);
             _modelName.Text = model.Name;
             ToolTip.SetTip(_modelName, $"{model.ModelName} at {model.BaseUrl}");
         }
@@ -148,6 +155,46 @@ internal sealed class ChatPanel : UserControl
         _chat.IsVisible = _runner is not null;
         _placeholder.IsVisible = _runner is null;
     }
+
+    /// <summary>The model this chat uses, or <see langword="null"/> without one.</summary>
+    internal string? ModelId => _modelId;
+
+    /// <summary>Switches this chat to another model, keeping the conversation.</summary>
+    internal Task UseModelAsync(string modelId)
+    {
+        _chosenModelId = modelId;
+        return UpdateModelAsync();
+    }
+
+    private void ListModels(ModelSettings? current)
+    {
+        var usable = _workspace.Settings.Models.Where(m => m.IsComplete).ToList();
+        _listingModels = true;
+        _modelChoice.ItemsSource = usable.Select(m => m.Name).ToList();
+        _modelChoice.SelectedIndex = current is null ? -1 : usable.IndexOf(current);
+        _listingModels = false;
+        // With one model there is nothing to choose, so its name is shown as text.
+        _modelChoice.IsVisible = usable.Count > 1;
+        _modelName.IsVisible = usable.Count == 1;
+    }
+
+    private void OnModelChosen()
+    {
+        var usable = _workspace.Settings.Models.Where(m => m.IsComplete).ToList();
+        if (!_listingModels && _modelChoice.SelectedIndex >= 0 && _modelChoice.SelectedIndex < usable.Count)
+        {
+            _ = UseModelAsync(usable[_modelChoice.SelectedIndex].Id);
+        }
+    }
+
+    /// <summary>The commands as the chat's slash commands, which put their prompt in the box; a later duplicate name is left out.</summary>
+    private static List<PromptCommand> ChatCommands(AppSettings settings) =>
+    [
+        .. CommandLibrary.All(settings)
+            .Where(c => c.SlashName.Length > 0)
+            .DistinctBy(c => c.SlashName, StringComparer.Ordinal)
+            .Select(c => new PromptCommand(c.SlashName, c.Prompt) { Description = c.Prompt }),
+    ];
 
     public void FocusPrompt() => _chat.Focus();
 
