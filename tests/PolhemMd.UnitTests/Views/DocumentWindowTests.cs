@@ -132,6 +132,38 @@ public sealed class DocumentWindowTests : IDisposable
         window.Close();
     }
 
+    [AvaloniaFact(DisplayName = "The View and AI menus check the view mode, and whether the sidebar, the formatting bar and the chat are shown")]
+    public void MenuChecks()
+    {
+        var workspace = NewWorkspace();
+        var window = workspace.NewWindow();
+        var menu = Avalonia.Controls.NativeMenu.GetMenu(window)!;
+        Avalonia.Controls.NativeMenuItem Find(string header) => Items(menu).Single(i => (i.Header as string) == header);
+
+        Assert.Equal(Avalonia.Controls.MenuItemToggleType.Radio, Find("Editor Only").ToggleType);
+        Assert.True(Find("Editor and Preview").IsChecked);
+        Assert.False(Find("Preview Only").IsChecked);
+        Assert.Equal(Avalonia.Controls.MenuItemToggleType.CheckBox, Find("Show or Hide Sidebar").ToggleType);
+        Assert.Equal(window.ShowsSidebar, Find("Show or Hide Sidebar").IsChecked);
+        Assert.False(Find("Show or Hide Formatting Bar").IsChecked);
+        Assert.False(Find("Show or Hide AI Chat").IsChecked);
+
+        window.SetViewMode(ViewMode.PreviewOnly);
+        window.ToggleSidebar();
+        window.ToggleFormattingBar();
+        window.ToggleChat();
+
+        Assert.False(Find("Editor and Preview").IsChecked);
+        Assert.True(Find("Preview Only").IsChecked);
+        Assert.Equal(window.ShowsSidebar, Find("Show or Hide Sidebar").IsChecked);
+        Assert.True(Find("Show or Hide Formatting Bar").IsChecked);
+        Assert.True(Find("Show or Hide AI Chat").IsChecked);
+        window.Close();
+
+        static IEnumerable<Avalonia.Controls.NativeMenuItem> Items(Avalonia.Controls.NativeMenu menu) =>
+            menu.Items.OfType<Avalonia.Controls.NativeMenuItem>().SelectMany(i => i.Menu is { } sub ? Items(sub).Prepend(i) : [i]);
+    }
+
     [AvaloniaFact(DisplayName = "The formatting bar is hidden at first, and showing it is remembered for new windows")]
     public void FormattingBar()
     {

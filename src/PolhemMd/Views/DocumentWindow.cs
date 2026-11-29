@@ -222,6 +222,18 @@ internal sealed partial class DocumentWindow : Window, IDocumentHost, IDisposabl
 
     internal ViewMode ViewMode => _viewMode;
 
+    /// <summary>Whether the folder sidebar is shown.</summary>
+    internal bool ShowsSidebar => _showSidebar;
+
+    /// <summary>Whether the AI chat is shown.</summary>
+    internal bool ShowsChat => _showChat;
+
+    /// <summary>Whether the editor's formatting buttons are shown.</summary>
+    internal bool ShowsFormattingBar => _editor.ShowToolbar;
+
+    /// <summary>Raised when the view mode, or what the window shows beside the document, changes; the menu follows it.</summary>
+    internal event EventHandler? ViewChanged;
+
     internal EditReview Review => _review;
 
     internal ChatPanel ChatPanel => _chatPanel;
@@ -363,6 +375,7 @@ internal sealed partial class DocumentWindow : Window, IDocumentHost, IDisposabl
         _chatPanel.IsVisible = _showChat;
         _panes.Children[3].IsVisible = _showChat;
         _chatButton.IsChecked = _showChat;
+        ViewChanged?.Invoke(this, EventArgs.Empty);
     }
 
     public void ShowFolder(string folder) => _sidebar.ShowFolder(folder);
@@ -380,6 +393,7 @@ internal sealed partial class DocumentWindow : Window, IDocumentHost, IDisposabl
         {
             button.IsChecked = buttonMode == mode;
         }
+        ViewChanged?.Invoke(this, EventArgs.Empty);
         if (_workspace.Settings.ViewMode != mode)
         {
             _workspace.Settings.ViewMode = mode;
@@ -393,6 +407,7 @@ internal sealed partial class DocumentWindow : Window, IDocumentHost, IDisposabl
         _editor.ShowToolbar = !_editor.ShowToolbar;
         _workspace.Settings.ShowFormattingBar = _editor.ShowToolbar;
         _workspace.SaveSettings();
+        ViewChanged?.Invoke(this, EventArgs.Empty);
     }
 
     public void ToggleSidebar()
@@ -442,6 +457,7 @@ internal sealed partial class DocumentWindow : Window, IDocumentHost, IDisposabl
         _sidebarColumn.IsVisible = _showSidebar;
         _body.Children[1].IsVisible = _showSidebar;
         _sidebarButton.IsChecked = _showSidebar;
+        ViewChanged?.Invoke(this, EventArgs.Empty);
     }
 
     private void UpdateTitle()

@@ -52,6 +52,31 @@ public sealed class SettingsWindowTests : IDisposable
         window.Close();
     }
 
+    [AvaloniaFact(DisplayName = "Save turns on only once a model or a command was changed")]
+    public void SaveAfterEdit()
+    {
+        var workspace = new Workspace(
+            new SettingsStore(Path.Combine(_temp.Path, "settings.json")),
+            Task.FromResult<ICredentialStore>(new InMemoryCredentialStore()));
+        workspace.Settings.Models.Add(new ModelSettings { Name = "Local", BaseUrl = "http://localhost:11434/v1", ModelName = "llama" });
+        workspace.Settings.Commands.Add(new CustomCommand { Name = "Polish", Prompt = "Polish it." });
+        var window = new SettingsWindow(workspace);
+        window.Show();
+        Dispatcher.UIThread.RunJobs();
+        Assert.False(window.CanSave);
+        window.SelectPage(2);
+        Dispatcher.UIThread.RunJobs();
+        Assert.False(window.CanSave);
+
+        var add = window.GetVisualDescendants().OfType<CommandSettingsPage>().Single()
+            .GetVisualDescendants().OfType<Button>().First(b => Avalonia.Automation.AutomationProperties.GetName(b) == "Add a command");
+        add.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
+        Dispatcher.UIThread.RunJobs();
+
+        Assert.True(window.CanSave);
+        window.Close();
+    }
+
     [AvaloniaFact(DisplayName = "The app icon loads from the app's resources")]
     public void AppIcon()
     {

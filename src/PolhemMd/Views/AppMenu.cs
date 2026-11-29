@@ -50,20 +50,40 @@ internal static class AppMenu
             Item(nameof(Strings.MenuItem_Replace), window.Replace, Shortcuts.Replace),
         };
 
+        // The view modes are marked as a group of choices, and what the window shows beside the document with a check.
+        var editorOnly = Toggle(Item(nameof(Strings.View_EditorOnly), () => window.SetViewMode(ViewMode.EditorOnly), Shortcuts.Command(Key.D1)), MenuItemToggleType.Radio);
+        var split = Toggle(Item(nameof(Strings.View_Split), () => window.SetViewMode(ViewMode.Split), Shortcuts.Command(Key.D2)), MenuItemToggleType.Radio);
+        var previewOnly = Toggle(Item(nameof(Strings.View_PreviewOnly), () => window.SetViewMode(ViewMode.PreviewOnly), Shortcuts.Command(Key.D3)), MenuItemToggleType.Radio);
+        var sidebar = Toggle(Item(nameof(Strings.Action_ToggleSidebar), window.ToggleSidebar, Shortcuts.Command(Key.L, shift: true)), MenuItemToggleType.CheckBox);
+        var formattingBar = Toggle(Item(nameof(Strings.Action_ToggleFormattingBar), window.ToggleFormattingBar), MenuItemToggleType.CheckBox);
+        var chat = Toggle(Item(nameof(Strings.Action_ToggleChat), window.ToggleChat, Shortcuts.Command(Key.J, shift: true)), MenuItemToggleType.CheckBox);
+
+        void ShowViewState()
+        {
+            editorOnly.IsChecked = window.ViewMode == ViewMode.EditorOnly;
+            split.IsChecked = window.ViewMode == ViewMode.Split;
+            previewOnly.IsChecked = window.ViewMode == ViewMode.PreviewOnly;
+            sidebar.IsChecked = window.ShowsSidebar;
+            formattingBar.IsChecked = window.ShowsFormattingBar;
+            chat.IsChecked = window.ShowsChat;
+        }
+        ShowViewState();
+        window.ViewChanged += (_, _) => ShowViewState();
+
         var view = new NativeMenu
         {
-            Item(nameof(Strings.View_EditorOnly), () => window.SetViewMode(ViewMode.EditorOnly), Shortcuts.Command(Key.D1)),
-            Item(nameof(Strings.View_Split), () => window.SetViewMode(ViewMode.Split), Shortcuts.Command(Key.D2)),
-            Item(nameof(Strings.View_PreviewOnly), () => window.SetViewMode(ViewMode.PreviewOnly), Shortcuts.Command(Key.D3)),
+            editorOnly,
+            split,
+            previewOnly,
             new NativeMenuItemSeparator(),
-            Item(nameof(Strings.Action_ToggleSidebar), window.ToggleSidebar, Shortcuts.Command(Key.L, shift: true)),
-            Item(nameof(Strings.Action_ToggleFormattingBar), window.ToggleFormattingBar),
+            sidebar,
+            formattingBar,
         };
 
         var ai = new NativeMenu
         {
             Item(nameof(Strings.MenuItem_EditWithAi), window.EditWithAi, Shortcuts.Command(Key.J)),
-            Item(nameof(Strings.Action_ToggleChat), window.ToggleChat, Shortcuts.Command(Key.J, shift: true)),
+            chat,
         };
 
         var menu = new NativeMenu
@@ -103,6 +123,12 @@ internal static class AppMenu
     /// <summary>A menu item whose header is a key of <see cref="Strings"/>, following the interface language.</summary>
     private static NativeMenuItem Item(string key, Action action, KeyGesture? gesture = null) =>
         Loc.Bind(new NativeMenuItem { Gesture = gesture, Command = new RelayCommand(action) }, NativeMenuItem.HeaderProperty, key);
+
+    private static NativeMenuItem Toggle(NativeMenuItem item, MenuItemToggleType type)
+    {
+        item.ToggleType = type;
+        return item;
+    }
 
     /// <summary>A menu of the menu bar whose title is a key of <see cref="Strings"/>.</summary>
     /// <remarks>macOS may keep showing a menu bar title in the language the app started in; the items follow at once.</remarks>

@@ -82,6 +82,9 @@ internal sealed class ModelSettingsPage : UserControl
     /// <summary>Raised when a model is added, removed or renamed, for the pages that offer the models.</summary>
     public event EventHandler? ModelsChanged;
 
+    /// <summary>Raised when the user adds, removes or changes a model, so there is something to save.</summary>
+    public event EventHandler? Edited;
+
     /// <summary>The models as they stand on the page, by ID and name.</summary>
     public IReadOnlyList<(string Id, string Name)> Models =>
         [.. _drafts.Where(d => !d.IsBlank).Select(d => (d.Id, d.DisplayName))];
@@ -183,6 +186,7 @@ internal sealed class ModelSettingsPage : UserControl
         _drafts.Add(draft);
         _defaultId ??= draft.Id;
         RefreshList(draft);
+        Edited?.Invoke(this, EventArgs.Empty);
         _preset.Focus();
     }
 
@@ -199,6 +203,7 @@ internal sealed class ModelSettingsPage : UserControl
             _defaultId = _drafts.FirstOrDefault()?.Id;
         }
         RefreshList(_drafts.Count == 0 ? null : _drafts[Math.Min(index, _drafts.Count - 1)]);
+        Edited?.Invoke(this, EventArgs.Empty);
     }
 
     private void RefreshList(Draft? select)
@@ -243,6 +248,10 @@ internal sealed class ModelSettingsPage : UserControl
         }
         var renamed = !string.Equals(draft.Name, _name.Text ?? string.Empty, StringComparison.Ordinal)
             || !string.Equals(draft.ModelName, _modelName.Text ?? string.Empty, StringComparison.Ordinal);
+        // Filling the fields also lands here, so only a value that differs counts as an edit.
+        var changed = renamed
+            || !string.Equals(draft.BaseUrl, _baseUrl.Text ?? string.Empty, StringComparison.Ordinal)
+            || !string.Equals(draft.Key, _apiKey.Text ?? string.Empty, StringComparison.Ordinal);
         draft.Name = _name.Text ?? string.Empty;
         draft.BaseUrl = _baseUrl.Text ?? string.Empty;
         draft.Key = _apiKey.Text ?? string.Empty;
@@ -263,6 +272,10 @@ internal sealed class ModelSettingsPage : UserControl
         if (renamed || defaultChanged)
         {
             RefreshList(draft);
+        }
+        if (changed || defaultChanged)
+        {
+            Edited?.Invoke(this, EventArgs.Empty);
         }
     }
 

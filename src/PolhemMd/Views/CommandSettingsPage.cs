@@ -119,6 +119,9 @@ internal sealed class CommandSettingsPage : UserControl
         ];
     }
 
+    /// <summary>Raised when the user adds, removes or changes a command, so there is something to save.</summary>
+    public event EventHandler? Edited;
+
     private CustomCommand? Selected => _list.SelectedIndex >= 0 && _list.SelectedIndex < _drafts.Count ? _drafts[_list.SelectedIndex] : null;
 
     private void AddCommand()
@@ -126,6 +129,7 @@ internal sealed class CommandSettingsPage : UserControl
         var draft = new CustomCommand();
         _drafts.Add(draft);
         RefreshList(draft);
+        Edited?.Invoke(this, EventArgs.Empty);
         _name.Focus();
     }
 
@@ -138,6 +142,7 @@ internal sealed class CommandSettingsPage : UserControl
         var index = _drafts.IndexOf(draft);
         _drafts.Remove(draft);
         RefreshList(_drafts.Count == 0 ? null : _drafts[Math.Min(index, _drafts.Count - 1)]);
+        Edited?.Invoke(this, EventArgs.Empty);
     }
 
     private void RefreshList(CustomCommand? select)
@@ -177,12 +182,21 @@ internal sealed class CommandSettingsPage : UserControl
             return;
         }
         var renamed = !string.Equals(draft.Name, _name.Text ?? string.Empty, StringComparison.Ordinal);
+        var modelId = _model.SelectedIndex > 0 && _model.SelectedIndex <= _modelChoices.Count ? _modelChoices[_model.SelectedIndex - 1].Id : null;
+        // Filling the fields and the model list also lands here, so only a value that differs counts as an edit.
+        var changed = renamed
+            || !string.Equals(draft.Prompt, _prompt.Text ?? string.Empty, StringComparison.Ordinal)
+            || !string.Equals(draft.ModelId, modelId, StringComparison.Ordinal);
         draft.Name = _name.Text ?? string.Empty;
         draft.Prompt = _prompt.Text ?? string.Empty;
-        draft.ModelId = _model.SelectedIndex > 0 && _model.SelectedIndex <= _modelChoices.Count ? _modelChoices[_model.SelectedIndex - 1].Id : null;
+        draft.ModelId = modelId;
         if (renamed)
         {
             RefreshList(draft);
+        }
+        if (changed)
+        {
+            Edited?.Invoke(this, EventArgs.Empty);
         }
     }
 
