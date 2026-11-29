@@ -154,13 +154,13 @@ public sealed class DocumentWindowTests : IDisposable
     {
         var workspace = NewWorkspace();
         var window = workspace.NewWindow();
-        Assert.Equal("Inter", window.Editor.CodeFontFamily.FamilyNames[0]);
+        Assert.Equal("Geist", window.Editor.CodeFontFamily.FamilyNames[0]);
 
         workspace.Settings.EditorFont = EditorFont.Mono;
         workspace.Settings.EditorFontSize = 18;
         workspace.OnSettingsChanged();
 
-        Assert.Equal("Menlo", window.Editor.CodeFontFamily.FamilyNames[0]);
+        Assert.Equal("Geist Mono", window.Editor.CodeFontFamily.FamilyNames[0]);
         Assert.Equal(18, Avalonia.Controls.Documents.TextElement.GetFontSize(window.Editor));
         window.Close();
     }
