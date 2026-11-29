@@ -39,14 +39,17 @@ internal sealed partial class DocumentWindow : Window, IDocumentHost, IDisposabl
     private readonly Control _editorArea;
     private readonly TextBlock _status;
     private readonly TextBlock _counts;
-    private readonly ToggleButton _sidebarButton;
-    private readonly Dictionary<ViewMode, ToggleButton> _viewButtons = [];
+    private readonly TextBlock _titleText;
+    private readonly Control _editedDot;
+    private readonly Control _sidebarColumn;
+    private readonly IconToggleButton _sidebarButton;
+    private readonly Dictionary<ViewMode, IconToggleButton> _viewButtons = [];
     private readonly Debouncer _autoSave;
     private readonly EditReview _review;
     private readonly InlineAssist _inline;
     private readonly AiTextMarks _aiText;
     private readonly ChatPanel _chatPanel;
-    private readonly ToggleButton _chatButton;
+    private readonly IconToggleButton _chatButton;
 
     private MarkdownDocument _document = MarkdownDocument.CreateUntitled();
     private FileChangeWatcher? _fileWatcher;
@@ -127,56 +130,36 @@ internal sealed partial class DocumentWindow : Window, IDocumentHost, IDisposabl
         Grid.SetColumn(_chatPanel, 4);
         _panes.Children.Add(_chatPanel);
 
+        _sidebarColumn = OperatingSystem.IsMacOS() ? _sidebar : WithSettingsButton(_sidebar);
         _body = new Grid { ColumnDefinitions = new ColumnDefinitions("240,Auto,*") };
-        _body.Children.Add(_sidebar);
+        _body.Children.Add(_sidebarColumn);
         var sidebarSplitter = Divider(new GridSplitter { ResizeDirection = GridResizeDirection.Columns, Width = 1 }, Panel.BackgroundProperty);
         Grid.SetColumn(sidebarSplitter, 1);
         _body.Children.Add(sidebarSplitter);
         Grid.SetColumn(_panes, 2);
         _body.Children.Add(_panes);
 
-        _sidebarButton = new ToggleButton { Content = "Sidebar", Padding = new Thickness(10, 3) };
-        ToolTip.SetTip(_sidebarButton, $"Show or hide the folder sidebar ({GestureText(Shortcuts.Command(Avalonia.Input.Key.L, shift: true))})");
+        _sidebarButton = new IconToggleButton(AppIcons.PanelLeft, "Show or Hide Sidebar", Shortcuts.Command(Avalonia.Input.Key.L, shift: true));
         _sidebarButton.Click += (_, _) => ToggleSidebar();
-
-        var viewButtons = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 2 };
-        foreach (var (mode, label, key) in new[]
+        foreach (var (mode, name, icon, key) in new[]
         {
-            (ViewMode.EditorOnly, "Editor", Avalonia.Input.Key.D1),
-            (ViewMode.Split, "Split", Avalonia.Input.Key.D2),
-            (ViewMode.PreviewOnly, "Preview", Avalonia.Input.Key.D3),
+            (ViewMode.EditorOnly, "Editor Only", AppIcons.PencilLine, Avalonia.Input.Key.D1),
+            (ViewMode.Split, "Editor and Preview", AppIcons.Columns2, Avalonia.Input.Key.D2),
+            (ViewMode.PreviewOnly, "Preview Only", AppIcons.Eye, Avalonia.Input.Key.D3),
         })
         {
-            var button = new ToggleButton { Content = label, Padding = new Thickness(10, 3) };
-            ToolTip.SetTip(button, GestureText(Shortcuts.Command(key)));
+            var button = new IconToggleButton(icon, name, Shortcuts.Command(key));
             button.Click += (_, _) => SetViewMode(mode);
             _viewButtons[mode] = button;
-            viewButtons.Children.Add(button);
         }
-
-        var settingsButton = new Button { Content = "Settings", Padding = new Thickness(10, 3) };
-        settingsButton.Click += (_, _) => _workspace.ShowSettings(this);
-        _chatButton = new ToggleButton { Content = "AI Chat", Padding = new Thickness(10, 3), Margin = new Thickness(0, 0, 6, 0) };
-        ToolTip.SetTip(_chatButton, $"Show or hide the AI chat ({GestureText(Shortcuts.Command(Avalonia.Input.Key.J, shift: true))})");
+        _chatButton = new IconToggleButton(AppIcons.Sparkles, "Show or Hide AI Chat", Shortcuts.Command(Avalonia.Input.Key.J, shift: true));
         _chatButton.Click += (_, _) => ToggleChat();
+        _titleText = new TextBlock { FontWeight = FontWeight.SemiBold, FontSize = 13, VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis };
+        _editedDot = AppTheme.Bind(new Avalonia.Controls.Shapes.Ellipse { Width = 7, Height = 7, VerticalAlignment = VerticalAlignment.Center, IsVisible = false }, Avalonia.Controls.Shapes.Shape.FillProperty, AppTheme.SecondaryText);
+        ToolTip.SetTip(_editedDot, "Edited");
 
-        var toolbar = new DockPanel { Margin = new Thickness(8, 6), LastChildFill = false };
-        DockPanel.SetDock(_sidebarButton, Dock.Left);
-        DockPanel.SetDock(settingsButton, Dock.Right);
-        toolbar.Children.Add(_sidebarButton);
-        toolbar.Children.Add(settingsButton);
-        DockPanel.SetDock(_chatButton, Dock.Right);
-        toolbar.Children.Add(_chatButton);
-        viewButtons.Margin = new Thickness(12, 0, 0, 0);
-        DockPanel.SetDock(viewButtons, Dock.Left);
-        toolbar.Children.Add(viewButtons);
-
-        _status = new TextBlock { VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis };
-        _counts = new TextBlock { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(12, 0, 0, 0) };
-        var statusBar = new DockPanel { Margin = new Thickness(10, 3) };
-        DockPanel.SetDock(_counts, Dock.Right);
-        statusBar.Children.Add(_counts);
-        statusBar.Children.Add(_status);
+        _status = AppTheme.Bind(new TextBlock { FontSize = 11, VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis }, TextBlock.ForegroundProperty, AppTheme.ErrorText);
+        _counts = AppTheme.Secondary(new TextBlock { FontSize = 11, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(AppTheme.Space3, 0, 0, 0) });
 
         var root = new DockPanel();
         var menu = AppMenu.CreateWindowMenu(this, workspace);
@@ -188,12 +171,12 @@ internal sealed partial class DocumentWindow : Window, IDocumentHost, IDisposabl
             root.Children.Add(menuBar);
             AppMenu.BindShortcuts(this, menu);
         }
-        var toolbarBorder = Divider(new Border { Child = toolbar, BorderThickness = new Thickness(0, 0, 0, 1) }, Border.BorderBrushProperty);
-        DockPanel.SetDock(toolbarBorder, Dock.Top);
-        root.Children.Add(toolbarBorder);
-        var statusBorder = Divider(new Border { Child = statusBar, BorderThickness = new Thickness(0, 1, 0, 0) }, Border.BorderBrushProperty);
-        DockPanel.SetDock(statusBorder, Dock.Bottom);
-        root.Children.Add(statusBorder);
+        var toolbar = BuildToolbar();
+        DockPanel.SetDock(toolbar, Dock.Top);
+        root.Children.Add(toolbar);
+        var statusBar = BuildStatusBar();
+        DockPanel.SetDock(statusBar, Dock.Bottom);
+        root.Children.Add(statusBar);
         root.Children.Add(_body);
         Content = root;
 
@@ -353,8 +336,8 @@ internal sealed partial class DocumentWindow : Window, IDocumentHost, IDisposabl
 
     private void ApplySidebar()
     {
-        _body.ColumnDefinitions[0].Width = _showSidebar ? new GridLength(Math.Max(_sidebar.Bounds.Width, 240)) : new GridLength(0);
-        _sidebar.IsVisible = _showSidebar;
+        _body.ColumnDefinitions[0].Width = _showSidebar ? new GridLength(Math.Max(_sidebarColumn.Bounds.Width, 240)) : new GridLength(0);
+        _sidebarColumn.IsVisible = _showSidebar;
         _body.Children[1].IsVisible = _showSidebar;
         _sidebarButton.IsChecked = _showSidebar;
     }
@@ -362,18 +345,19 @@ internal sealed partial class DocumentWindow : Window, IDocumentHost, IDisposabl
     private void UpdateTitle()
     {
         var name = _document.DisplayName;
-        var edited = _document.IsDirty && !CanAutoSave ? " — Edited" : string.Empty;
-        Title = OperatingSystem.IsMacOS() ? name + edited : $"{name}{edited} - Polhem MD";
+        // Changes that auto save writes in a moment are not shown as unsaved.
+        var edited = _document.IsDirty && !CanAutoSave;
+        Title = OperatingSystem.IsMacOS() ? name + (edited ? " — Edited" : string.Empty) : $"{name}{(edited ? " — Edited" : string.Empty)} - Polhem MD";
+        _titleText.Text = name;
+        ToolTip.SetTip(_titleText, _document.Path);
+        _editedDot.IsVisible = edited;
     }
 
+    /// <summary>The status bar's left side says only what needs the user's attention; the counts are always there.</summary>
     private void UpdateStatus()
     {
         _status.Text = _error
-            ?? (_document.IsMissingOnDisk ? "The file was moved or deleted. Save to write it again."
-            : _document.Path is null ? (_document.IsDirty ? "Not saved" : "New document")
-            : _document.IsDirty ? (CanAutoSave ? "Saving…" : "Edited")
-            : "Saved");
-        ToolTip.SetTip(_status, _document.Path);
+            ?? (_document.IsMissingOnDisk ? "The file was moved or deleted. Save to write it again." : null);
         var text = _document.Text;
         _counts.Text = $"{TextStatistics.CountWords(text):N0} words  {text.Length:N0} characters";
     }
@@ -385,9 +369,6 @@ internal sealed partial class DocumentWindow : Window, IDocumentHost, IDisposabl
         _sidebar.Dispose();
         _autoSave.Dispose();
     }
-
-    private static string GestureText(Avalonia.Input.KeyGesture gesture) =>
-        gesture.ToString("p", null);
 
 
     private static T Divider<T>(T control, AvaloniaProperty property)

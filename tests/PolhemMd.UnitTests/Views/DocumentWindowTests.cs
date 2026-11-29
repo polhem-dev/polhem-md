@@ -97,6 +97,41 @@ public sealed class DocumentWindowTests : IDisposable
         }
     }
 
+    [AvaloniaFact(DisplayName = "Unsaved changes show as a dot by the name only when auto save will not write them")]
+    public async Task EditedDot()
+    {
+        var path = _temp.File("a.md", "a");
+        var workspace = NewWorkspace();
+        workspace.Settings.AutoSave = false;
+        var window = workspace.NewWindow();
+        await window.LoadFileAsync(path);
+        Assert.False(window.ShowsEdited);
+        Assert.Null(window.StatusText);
+
+        window.Editor.Replace(1, 0, "b");
+        Dispatcher.UIThread.RunJobs();
+        Assert.True(window.ShowsEdited);
+
+        workspace.Settings.AutoSave = true;
+        window.OnSettingsChanged();
+        Assert.False(window.ShowsEdited);
+        window.Close();
+    }
+
+    [AvaloniaFact(DisplayName = "The toolbar's toggles are icons named for screen readers, and show the view mode, sidebar and chat")]
+    public void ToolbarToggles()
+    {
+        var workspace = NewWorkspace();
+        var window = workspace.NewWindow();
+        window.SetViewMode(ViewMode.PreviewOnly);
+
+        var toggles = window.ToolbarToggles.ToList();
+        Assert.All(toggles, t => Assert.False(string.IsNullOrWhiteSpace(Avalonia.Automation.AutomationProperties.GetName(t))));
+        Assert.Contains(toggles, t => Avalonia.Automation.AutomationProperties.GetName(t) == "Preview Only" && t.IsChecked == true);
+        Assert.Contains(toggles, t => Avalonia.Automation.AutomationProperties.GetName(t) == "Editor Only" && t.IsChecked == false);
+        window.Close();
+    }
+
     private Workspace NewWorkspace() =>
         new(new SettingsStore(Path.Combine(_temp.Path, "settings.json")), Task.FromResult<ICredentialStore>(new InMemoryCredentialStore()));
 }
