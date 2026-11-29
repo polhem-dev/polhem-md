@@ -13,6 +13,12 @@ internal interface IDocumentHost
 
     string DocumentName { get; }
 
+    /// <summary>The document's file, or <see langword="null"/> while it has never been saved.</summary>
+    string? DocumentPath { get; }
+
+    /// <summary>The other documents the user included in the chat, with their text as it is now.</summary>
+    IReadOnlyList<ReferenceDocument> ReferenceDocuments();
+
     /// <summary>Shows edits the model proposed for the user to accept or reject.</summary>
     void ShowProposedEdits(EditPlan plan);
 }

@@ -32,6 +32,9 @@ internal sealed class ChatPanel : UserControl
     private (int Start, int Length)? _sentRange;
     private string? _modelId;
     private string? _chosenModelId;
+    private string? _documentPath;
+    private readonly TextBlock _references;
+    private readonly Button _newChat;
     private bool _listingModels;
 
     public ChatPanel(Workspace workspace, IDocumentHost host)
@@ -51,9 +54,12 @@ internal sealed class ChatPanel : UserControl
         _modelChoice = new ComboBox { FontSize = 12, MaxWidth = 160, HorizontalAlignment = HorizontalAlignment.Right };
         ToolTip.SetTip(_modelChoice, "The model this chat uses");
         _modelChoice.SelectionChanged += (_, _) => OnModelChosen();
+        _references = new TextBlock { FontSize = 12, Opacity = 0.7, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(8, 0, 0, 0), IsVisible = false };
         var footer = new DockPanel { LastChildFill = true };
         DockPanel.SetDock(_context, Dock.Left);
         footer.Children.Add(_context);
+        DockPanel.SetDock(_references, Dock.Left);
+        footer.Children.Add(_references);
         _modelName.Margin = new Thickness(8, 0, 0, 0);
         _modelName.HorizontalAlignment = HorizontalAlignment.Right;
         _modelChoice.Margin = new Thickness(8, 0, 0, 0);
@@ -96,7 +102,18 @@ internal sealed class ChatPanel : UserControl
             },
         };
 
-        Content = new Panel { Children = { _chat, _placeholder } };
+        _newChat = new Button { Content = "New Chat", Padding = new Thickness(10, 2), FontSize = 12 };
+        ToolTip.SetTip(_newChat, "Clear this document's conversation");
+        _newChat.Click += (_, _) => NewChat();
+        var header = new DockPanel { Margin = new Thickness(12, 6, 8, 2) };
+        DockPanel.SetDock(_newChat, Dock.Right);
+        header.Children.Add(_newChat);
+        header.Children.Add(new TextBlock { Text = "AI Chat", FontWeight = FontWeight.SemiBold, VerticalAlignment = VerticalAlignment.Center });
+        var root = new DockPanel();
+        DockPanel.SetDock(header, Dock.Top);
+        root.Children.Add(header);
+        root.Children.Add(new Panel { Children = { _chat, _placeholder } });
+        Content = root;
         _ = UpdateModelAsync();
     }
 
@@ -105,15 +122,55 @@ internal sealed class ChatPanel : UserControl
 
     internal ChatRunner? Runner => _runner;
 
-    /// <summary>Starts a new conversation, as when another document takes the window.</summary>
-    public void Reset()
+    /// <summary>What goes with a message: the selection or document, the whole document, or nothing.</summary>
+    internal ComboBox ContextChoice => _context;
+
+    /// <summary>
+    /// Shows the conversation of the document that took the window: the one kept for its file, or a new one.
+    /// </summary>
+    public void ShowDocument(string? path)
     {
         _runner?.Stop();
+        _documentPath = path;
         if (_runner is { } previous)
         {
             _runner = NewRunner(previous.Client);
             _chat.Runner = _runner;
         }
+        _newChat.IsEnabled = _runner is not null;
+    }
+
+    /// <summary>Keeps the conversation under the document's file, once it has one or after Save As gave it another.</summary>
+    public void OnDocumentSaved(string path)
+    {
+        if (_documentPath is { } current && Workspace.PathsEqual(current, path))
+        {
+            return;
+        }
+        _documentPath = path;
+        SaveHistory();
+    }
+
+    /// <summary>Shows how many other documents go with each request.</summary>
+    public void ShowReferences(IReadOnlyList<string> paths)
+    {
+        _references.IsVisible = paths.Count > 0;
+        _references.Text = paths.Count == 1 ? "+1 file" : $"+{paths.Count} files";
+        ToolTip.SetTip(_references, paths.Count == 0 ? null
+            : "Also sent for the model to read:\n" + string.Join("\n", paths.Select(Path.GetFileName)));
+    }
+
+    /// <summary>Clears the conversation and what was kept of it.</summary>
+    internal void NewChat()
+    {
+        if (_runner is null)
+        {
+            return;
+        }
+        _runner.Stop();
+        _runner.Conversation.Clear();
+        SaveHistory();
+        FocusPrompt();
     }
 
     /// <summary>
@@ -154,6 +211,7 @@ internal sealed class ChatPanel : UserControl
         }
         _chat.IsVisible = _runner is not null;
         _placeholder.IsVisible = _runner is null;
+        _newChat.IsEnabled = _runner is not null;
     }
 
     /// <summary>The model this chat uses, or <see langword="null"/> without one.</summary>
@@ -207,6 +265,17 @@ internal sealed class ChatPanel : UserControl
         runner.Conversation.DescribeToolCall = call =>
             call.Name == AssistantInstructions.ProposeEditsToolName ? "Proposing changes" : null;
         runner.MessageSending += OnMessageSending;
+        if (_documentPath is { } path && _workspace.ChatHistory.Load(path) is { } history)
+        {
+            runner.Conversation.LoadHistory(history);
+        }
+        runner.Conversation.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(ChatConversation.CurrentTurn) && runner.Conversation.CurrentTurn is null && runner == _runner)
+            {
+                SaveHistory();
+            }
+        };
         return runner;
     }
 
@@ -230,7 +299,28 @@ internal sealed class ChatPanel : UserControl
                 break;
             default:
                 _sentRange = null;
-                break;
+                return;
+        }
+        foreach (var reference in _host.ReferenceDocuments())
+        {
+            e.Context.Add(new PromptContext($"Reference: {reference.Name}", reference.ContextText));
+        }
+    }
+
+    /// <summary>Keeps the conversation for the document's file; a document without one keeps it only in memory.</summary>
+    private void SaveHistory()
+    {
+        if (_documentPath is not { } path || _runner is null)
+        {
+            return;
+        }
+        try
+        {
+            _workspace.ChatHistory.Save(path, _runner.Conversation.SaveHistory());
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            // Losing the kept copy of a conversation is not worth interrupting the user; it stays on screen.
         }
     }
 
