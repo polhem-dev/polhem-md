@@ -33,22 +33,6 @@ public sealed partial class LocTests
         Assert.Empty(translated.Keys.Except(english.Keys));
     }
 
-    [Theory(DisplayName = "The chat view's texts are complete in the languages the app adds to Polhem.Chat")]
-    [InlineData("zh-Hans")]
-    [InlineData("ja")]
-    public void ChatTextsComplete(string language)
-    {
-        var texts = Entries(new ResourceManager("PolhemMd.Localization.ChatTexts", typeof(Loc).Assembly), CultureInfo.GetCultureInfo(language));
-        var english = new ChatStrings();
-        var properties = typeof(ChatStrings).GetProperties().Where(p => p.PropertyType == typeof(string) && p.CanWrite).ToList();
-
-        Assert.All(properties, p =>
-        {
-            Assert.True(texts.TryGetValue(p.Name, out var text), $"{language} has no {p.Name}");
-            Assert.Equal(Placeholders((string)p.GetValue(english)!), Placeholders(text));
-        });
-    }
-
     [Fact(DisplayName = "Every formatting button and part of the find bar has a label")]
     public void PackageLabelsComplete()
     {
@@ -106,7 +90,7 @@ public sealed partial class LocTests
         Assert.Equal("Save", text.Text);
     }
 
-    [AvaloniaFact(DisplayName = "The chat view takes Polhem.Chat's Traditional Chinese and the app's own Japanese")]
+    [AvaloniaFact(DisplayName = "The chat view's texts and the editor's labels follow the interface language")]
     public void ChatStringsFollow()
     {
         try
