@@ -4,6 +4,7 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Media;
+using PolhemMd.Localization;
 
 namespace PolhemMd.Theme;
 
@@ -29,8 +30,9 @@ internal static class IconButtonLook
         button.Resources["ToggleButtonBorderBrushDisabled"] = Brushes.Transparent;
         button.HorizontalContentAlignment = HorizontalAlignment.Center;
         button.VerticalContentAlignment = VerticalAlignment.Center;
-        ToolTip.SetTip(button, Tooltip(name, shortcut));
-        AutomationProperties.SetName(button, name);
+        // The name follows the interface language, in the tooltip and for screen readers alike.
+        Loc.Bind(button, ToolTip.TipProperty, () => Tooltip(Loc.T(name), shortcut));
+        Loc.Bind(button, AutomationProperties.NameProperty, () => Loc.T(name));
     }
 
     /// <summary>The tooltip of an icon button: its name, and its keys when it has some.</summary>

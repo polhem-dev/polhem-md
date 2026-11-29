@@ -10,6 +10,7 @@ using Microsoft.Extensions.AI;
 using Polhem.Chat;
 using Polhem.Chat.Avalonia;
 using PolhemMd.AI;
+using PolhemMd.Localization;
 using PolhemMd.Settings;
 using PolhemMd.Theme;
 
@@ -21,11 +22,15 @@ namespace PolhemMd.Views;
 /// </summary>
 internal sealed class ChatPanel : UserControl
 {
-    private static readonly string[] s_contextChoices = ["Selection or document", "Whole document", "No context"];
+    private static readonly string[] s_contextChoices =
+        [nameof(Strings.Context_SelectionOrDocument), nameof(Strings.Context_WholeDocument), nameof(Strings.Context_None)];
 
-    private static readonly string[] s_suggestions = ["Summarize this document", "Suggest a clearer title", "Fix spelling and grammar"];
+    private static readonly string[] s_suggestions =
+        [nameof(Strings.Suggest_Summarize), nameof(Strings.Suggest_Title), nameof(Strings.Suggest_Spelling)];
 
     private readonly Workspace _workspace;
+    private IReadOnlyList<string> _referencePaths = [];
+    private ModelSettings? _shownModel;
     private readonly IDocumentHost _host;
     private readonly ChatView _chat;
     private readonly StatusPicker _context;
@@ -56,11 +61,11 @@ internal sealed class ChatPanel : UserControl
 
         // Like a status line under the prompt: the model, then what goes with the message, as plain text at the right
         // that opens its list when clicked.
-        _context = AppTheme.Bind(new StatusPicker { Items = s_contextChoices, SelectedIndex = 0 }, TemplatedControl.ForegroundProperty, AppTheme.SecondaryText);
-        ToolTip.SetTip(_context, "What is sent to the model with your message");
+        _context = AppTheme.Bind(new StatusPicker { Items = Texts(s_contextChoices), SelectedIndex = 0 }, TemplatedControl.ForegroundProperty, AppTheme.SecondaryText);
+        Loc.Bind(_context, ToolTip.TipProperty, nameof(Strings.Chat_ContextTip));
         _modelName = new TextBlock { FontSize = 12, VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis, MaxWidth = 160, Margin = new Thickness(6, 0) };
         _modelChoice = new StatusPicker { MaxWidth = 160 };
-        ToolTip.SetTip(_modelChoice, "The model this chat uses");
+        Loc.Bind(_modelChoice, ToolTip.TipProperty, nameof(Strings.Chat_ModelTip));
         _modelChoice.SelectionChanged += (_, _) => OnModelChosen();
         _referenceCount = AppTheme.Secondary(new TextBlock { FontSize = 12, VerticalAlignment = VerticalAlignment.Center });
         var clip = AppTheme.Bind(new IconGlyph(AppIcons.Paperclip, 13) { VerticalAlignment = VerticalAlignment.Center }, TextElement.ForegroundProperty, AppTheme.SecondaryText);
@@ -84,41 +89,56 @@ internal sealed class ChatPanel : UserControl
         _chat = new ChatView
         {
             PromptFooterContent = footer,
-            CjkFontFamily = AppFonts.Cjk(System.Globalization.CultureInfo.CurrentUICulture),
-            EmptyContent = EmptyState(
-                AppIcons.Sparkles,
-                "Ask about this document",
-                "Or ask for a change: proposed changes show in the editor for you to accept or reject."),
-            Suggestions = s_suggestions,
+            EmptyContent = EmptyState(AppIcons.Sparkles, nameof(Strings.Chat_EmptyTitle), nameof(Strings.Chat_EmptyText)),
         };
 
         // Without a model the panel's one way forward keeps its words.
-        var openSettings = new Button { Content = "Open Settings", HorizontalAlignment = HorizontalAlignment.Center };
+        var openSettings = Loc.Bind(new Button { HorizontalAlignment = HorizontalAlignment.Center }, ContentProperty, nameof(Strings.Action_OpenSettings));
         openSettings.Classes.Add("accent");
         openSettings.Click += (_, _) => _workspace.ShowSettings(TopLevel.GetTopLevel(this) as Window, models: true);
-        var noModel = EmptyState(
-            AppIcons.Sparkles,
-            "Connect a model",
-            "Use your own API key, or a local Ollama or LM Studio server, to ask about the document and have changes proposed.");
+        var noModel = EmptyState(AppIcons.Sparkles, nameof(Strings.Chat_ConnectTitle), nameof(Strings.Chat_ConnectText));
         noModel.Children.Add(new Border { Height = AppTheme.Space1 });
         noModel.Children.Add(openSettings);
         _placeholder = noModel;
 
-        _newChat = new IconButton(AppIcons.SquarePen, "New Chat");
+        _newChat = new IconButton(AppIcons.SquarePen, nameof(Strings.Chat_NewChat));
         _newChat.Click += (_, _) => NewChat();
-        var hide = new IconButton(AppIcons.PanelRightClose, "Hide AI Chat", Shortcuts.Command(Avalonia.Input.Key.J, shift: true));
+        var hide = new IconButton(AppIcons.PanelRightClose, nameof(Strings.Chat_Hide), Shortcuts.Command(Avalonia.Input.Key.J, shift: true));
         hide.Click += (_, _) => HideRequested?.Invoke(this, EventArgs.Empty);
         var actions = new StackPanel { Orientation = Orientation.Horizontal, Children = { _newChat, hide } };
         var header = new DockPanel { Margin = new Thickness(AppTheme.Space3, AppTheme.Space1, AppTheme.Space1, AppTheme.Space1), Height = 32 };
         DockPanel.SetDock(actions, Dock.Right);
         header.Children.Add(actions);
-        header.Children.Add(AppTheme.Secondary(new TextBlock { Text = "AI Chat", FontSize = 11, FontWeight = FontWeight.SemiBold, VerticalAlignment = VerticalAlignment.Center }));
+        header.Children.Add(Loc.Bind(
+            AppTheme.Secondary(new TextBlock { FontSize = 11, FontWeight = FontWeight.SemiBold, VerticalAlignment = VerticalAlignment.Center }),
+            TextBlock.TextProperty,
+            nameof(Strings.Chat_Title)));
         var root = new DockPanel();
         DockPanel.SetDock(header, Dock.Top);
         root.Children.Add(header);
         root.Children.Add(new Panel { Children = { _chat, _placeholder } });
         Content = root;
+        // The chat view's own texts, the suggestions and the texts set in code follow the interface language.
+        Loc.Follow(this, () =>
+        {
+            _chat.Strings = PackageTexts.Chat();
+            _chat.CjkFontFamily = AppFonts.Cjk(Loc.Culture);
+            _chat.Suggestions = Texts(s_suggestions);
+            _context.Items = Texts(s_contextChoices);
+            ShowReferences(_referencePaths);
+            ShowModelTip();
+        });
         _ = UpdateModelAsync();
+    }
+
+    private static List<string> Texts(IEnumerable<string> keys) => [.. keys.Select(Loc.T)];
+
+    private void ShowModelTip()
+    {
+        if (_shownModel is { } model)
+        {
+            ToolTip.SetTip(_modelName, Loc.F(nameof(Strings.Chat_ModelAt), model.ModelName, model.BaseUrl));
+        }
     }
 
     /// <summary>Whether a model is connected; without one the panel only says how to connect one.</summary>
@@ -161,10 +181,11 @@ internal sealed class ChatPanel : UserControl
     /// <summary>Shows how many other documents go with each request.</summary>
     public void ShowReferences(IReadOnlyList<string> paths)
     {
+        _referencePaths = paths;
         _references.IsVisible = paths.Count > 0;
-        _referenceCount.Text = paths.Count.ToString(System.Globalization.CultureInfo.CurrentCulture);
+        _referenceCount.Text = paths.Count.ToString(Loc.Culture);
         ToolTip.SetTip(_references, paths.Count == 0 ? null
-            : "Also sent for the model to read:\n" + string.Join("\n", paths.Select(Path.GetFileName)));
+            : Loc.T(nameof(Strings.Chat_ReferencesTip)) + "\n" + string.Join("\n", paths.Select(Path.GetFileName)));
     }
 
     /// <summary>Clears the conversation and what was kept of it.</summary>
@@ -197,7 +218,8 @@ internal sealed class ChatPanel : UserControl
         if (model is not null)
         {
             _modelName.Text = model.Name;
-            ToolTip.SetTip(_modelName, $"{model.ModelName} at {model.BaseUrl}");
+            _shownModel = model;
+            ShowModelTip();
         }
 
         if (client is null)
@@ -270,7 +292,7 @@ internal sealed class ChatPanel : UserControl
             Options = new ChatOptions { Instructions = AssistantInstructions.Text, Tools = [_proposeEdits] },
         };
         runner.Conversation.DescribeToolCall = call =>
-            call.Name == AssistantInstructions.ProposeEditsToolName ? "Proposing changes" : null;
+            call.Name == AssistantInstructions.ProposeEditsToolName ? Loc.T(nameof(Strings.Chat_ProposingChanges)) : null;
         runner.MessageSending += OnMessageSending;
         if (_documentPath is { } path && _workspace.ChatHistory.Load(path) is { } history)
         {
@@ -287,6 +309,9 @@ internal sealed class ChatPanel : UserControl
     }
 
     /// <summary>An empty panel's look: an icon, a title and a line of text, centered.</summary>
+    /// <param name="icon">One of <see cref="AppIcons"/>.</param>
+    /// <param name="title">A key of <see cref="Strings"/>.</param>
+    /// <param name="text">A key of <see cref="Strings"/>.</param>
     private static StackPanel EmptyState(Avalonia.Media.Geometry icon, string title, string text) => new()
     {
         Margin = new Thickness(AppTheme.Space4 * 2, 0),
@@ -295,8 +320,11 @@ internal sealed class ChatPanel : UserControl
         Children =
         {
             AppTheme.Bind(new IconGlyph(icon, 28) { HorizontalAlignment = HorizontalAlignment.Center }, TextElement.ForegroundProperty, AppTheme.SecondaryText),
-            new TextBlock { Text = title, FontWeight = FontWeight.SemiBold, HorizontalAlignment = HorizontalAlignment.Center },
-            AppTheme.Secondary(new TextBlock { Text = text, FontSize = 12, TextWrapping = TextWrapping.Wrap, TextAlignment = TextAlignment.Center }),
+            Loc.Bind(new TextBlock { FontWeight = FontWeight.SemiBold, HorizontalAlignment = HorizontalAlignment.Center }, TextBlock.TextProperty, title),
+            Loc.Bind(
+                AppTheme.Secondary(new TextBlock { FontSize = 12, TextWrapping = TextWrapping.Wrap, TextAlignment = TextAlignment.Center }),
+                TextBlock.TextProperty,
+                text),
         },
     };
 

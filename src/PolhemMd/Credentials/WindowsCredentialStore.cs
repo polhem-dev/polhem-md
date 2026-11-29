@@ -13,7 +13,7 @@ internal sealed partial class WindowsCredentialStore(string service) : ICredenti
     private const uint CredPersistLocalMachine = 2;
     private const int ErrorNotFound = 1168;
 
-    public string Description => "the Windows Credential Manager";
+    public string Description => Localization.Loc.T(nameof(Localization.Strings.Store_CredentialManager));
 
     public bool IsPersistent => true;
 

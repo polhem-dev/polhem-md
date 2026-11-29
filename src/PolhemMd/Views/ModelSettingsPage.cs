@@ -2,6 +2,7 @@ using Avalonia.Controls;
 using PolhemMd.Credentials;
 using PolhemMd.Settings;
 using PolhemMd.Theme;
+using PolhemMd.Localization;
 
 namespace PolhemMd.Views;
 
@@ -11,7 +12,6 @@ namespace PolhemMd.Views;
 /// </summary>
 internal sealed class ModelSettingsPage : UserControl
 {
-    private static readonly string[] s_presets = ["Choose a template…", .. ModelPreset.All.Select(p => p.Name)];
 
     private readonly List<Draft> _drafts;
     private readonly HashSet<string> _savedIds;
@@ -25,6 +25,8 @@ internal sealed class ModelSettingsPage : UserControl
     private readonly TextBlock _keyNote;
     private readonly Control _form;
     private readonly TextBlock _empty;
+    private readonly System.Runtime.CompilerServices.StrongBox<bool> _filling = new();
+    private ICredentialStore? _store;
     private string? _defaultId;
     private bool _updating;
 
@@ -36,19 +38,20 @@ internal sealed class ModelSettingsPage : UserControl
 
         _list = new ListBox();
         _list.SelectionChanged += (_, _) => ShowSelected();
-        var add = new IconButton(AppIcons.Plus, "Add a model");
+        var add = new IconButton(AppIcons.Plus, nameof(Strings.Model_Add));
         add.Click += (_, _) => AddModel();
-        var remove = new IconButton(AppIcons.Minus, "Remove the model");
+        var remove = new IconButton(AppIcons.Minus, nameof(Strings.Model_Remove));
         remove.Click += (_, _) => RemoveSelected();
 
-        _preset = new ComboBox { ItemsSource = s_presets, SelectedIndex = 0, MinWidth = 200 };
+        _preset = new ComboBox { MinWidth = 200 };
+        SettingsLayout.Choices(_preset, () => [Loc.T(nameof(Strings.Model_ChooseTemplate)), .. ModelPreset.All.Select(p => p.Name)], 0, _filling);
         _preset.SelectionChanged += (_, _) => ApplyPreset();
-        _name = new TextBox { PlaceholderText = "My model" };
+        _name = Loc.Bind(new TextBox(), TextBox.PlaceholderTextProperty, nameof(Strings.Model_NamePlaceholder));
         _baseUrl = new TextBox { PlaceholderText = "https://api.openai.com/v1" };
-        _apiKey = new TextBox { PasswordChar = '•', PlaceholderText = "Loading…", IsEnabled = false };
-        _modelName = new TextBox { PlaceholderText = "The model name the service expects" };
-        _isDefault = new CheckBox { Content = "Use by default" };
-        _keyNote = SettingsLayout.Note(string.Empty);
+        _apiKey = new TextBox { PasswordChar = '•', IsEnabled = false };
+        _modelName = Loc.Bind(new TextBox(), TextBox.PlaceholderTextProperty, nameof(Strings.Model_ModelPlaceholder));
+        _isDefault = Loc.Bind(new CheckBox(), ContentProperty, nameof(Strings.Model_UseByDefault));
+        _keyNote = AppTheme.Secondary(new TextBlock { TextWrapping = Avalonia.Media.TextWrapping.Wrap, FontSize = 12 });
         foreach (var box in new[] { _name, _baseUrl, _apiKey, _modelName })
         {
             box.TextChanged += (_, _) => StoreFields();
@@ -56,18 +59,24 @@ internal sealed class ModelSettingsPage : UserControl
         _isDefault.IsCheckedChanged += (_, _) => StoreFields();
 
         _form = SettingsLayout.Form(
-            ("Template", _preset),
-            ("Name", _name),
-            ("Base URL", _baseUrl),
-            ("API key", _apiKey),
+            (nameof(Strings.Label_Template), _preset),
+            (nameof(Strings.Label_Name), _name),
+            (nameof(Strings.Label_BaseUrl), _baseUrl),
+            (nameof(Strings.Label_ApiKey), _apiKey),
             (string.Empty, _keyNote),
-            ("Model", _modelName),
+            (nameof(Strings.Label_Model), _modelName),
             (string.Empty, _isDefault));
-        _empty = SettingsLayout.Note("No model is connected. Add one with + to ask the AI for help; the editor works without one.");
+        _empty = SettingsLayout.Note(nameof(Strings.Model_Empty));
         var right = new Panel { Children = { _form, _empty } };
 
         Content = SettingsLayout.ListAndForm(_list, add, remove, right);
         RefreshList(_drafts.FirstOrDefault());
+        // The texts that depend on the page's state are set again in a new language.
+        Loc.Follow(this, () =>
+        {
+            ShowKeyState();
+            RefreshList(Selected);
+        });
     }
 
     /// <summary>Raised when a model is added, removed or renamed, for the pages that offer the models.</summary>
@@ -93,10 +102,8 @@ internal sealed class ModelSettingsPage : UserControl
                 error = ex.Message;
             }
         }
-        _keyNote.Text = store.IsPersistent
-            ? $"The key is kept in {store.Description}, not in the settings file."
-            : "This system has no keyring, so the key is kept in memory and must be entered again after Polhem MD restarts.";
-        _apiKey.PlaceholderText = "Not needed for a local server";
+        _store = store;
+        ShowKeyState();
         _apiKey.IsEnabled = true;
         ShowSelected();
         return error;
@@ -108,8 +115,8 @@ internal sealed class ModelSettingsPage : UserControl
         foreach (var draft in _drafts.Where(d => !d.IsBlank))
         {
             var error = !Uri.TryCreate(draft.BaseUrl.Trim(), UriKind.Absolute, out var uri) || !ModelSettings.IsHttp(uri)
-                ? "Enter the base URL as a full http or https address, such as https://api.openai.com/v1."
-                : draft.ModelName.Trim().Length == 0 ? "Enter the name of the model to use." : null;
+                ? Loc.T(nameof(Strings.Model_BaseUrlError))
+                : draft.ModelName.Trim().Length == 0 ? Loc.T(nameof(Strings.Model_NameError)) : null;
             if (error is not null)
             {
                 _list.SelectedIndex = _drafts.IndexOf(draft);
@@ -159,6 +166,15 @@ internal sealed class ModelSettingsPage : UserControl
         settings.DefaultModelId = kept.Any(d => d.Id == _defaultId) ? _defaultId : null;
     }
 
+    /// <summary>Says where the keys are kept, once the store is known, and what the key box is for.</summary>
+    private void ShowKeyState()
+    {
+        _keyNote.Text = _store is null ? string.Empty
+            : _store.IsPersistent ? Loc.F(nameof(Strings.Model_KeyKept), _store.Description)
+            : Loc.T(nameof(Strings.Model_KeyInMemory));
+        _apiKey.PlaceholderText = Loc.T(_store is null ? nameof(Strings.Model_Loading) : nameof(Strings.Model_KeyNotNeeded));
+    }
+
     private Draft? Selected => _list.SelectedIndex >= 0 && _list.SelectedIndex < _drafts.Count ? _drafts[_list.SelectedIndex] : null;
 
     private void AddModel()
@@ -188,7 +204,7 @@ internal sealed class ModelSettingsPage : UserControl
     private void RefreshList(Draft? select)
     {
         _updating = true;
-        _list.ItemsSource = _drafts.Select(d => d.Id == _defaultId && _drafts.Count > 1 ? $"{d.DisplayName} (default)" : d.DisplayName).ToList();
+        _list.ItemsSource = _drafts.Select(d => d.Id == _defaultId && _drafts.Count > 1 ? Loc.F(nameof(Strings.Model_Default), d.DisplayName) : d.DisplayName).ToList();
         _list.SelectedIndex = select is null ? -1 : _drafts.IndexOf(select);
         _updating = false;
         ShowSelected();
@@ -252,7 +268,7 @@ internal sealed class ModelSettingsPage : UserControl
 
     private void ApplyPreset()
     {
-        if (_updating || _preset.SelectedIndex <= 0 || Selected is null)
+        if (_updating || _filling.Value || _preset.SelectedIndex <= 0 || Selected is null)
         {
             return;
         }
@@ -278,7 +294,7 @@ internal sealed class ModelSettingsPage : UserControl
         public string? StoredKey { get; set; }
 
         public string DisplayName =>
-            Name.Trim().Length > 0 ? Name.Trim() : ModelName.Trim().Length > 0 ? ModelName.Trim() : "New model";
+            Name.Trim().Length > 0 ? Name.Trim() : ModelName.Trim().Length > 0 ? ModelName.Trim() : Loc.T(nameof(Strings.Model_New));
 
         public bool IsBlank =>
             Name.Trim().Length == 0 && BaseUrl.Trim().Length == 0 && ModelName.Trim().Length == 0 && Key.Trim().Length == 0;

@@ -26,6 +26,9 @@ internal sealed class AppSettings
     /// <summary>Whether a new window shows the AI chat; off by default, so the first window has room for the document.</summary>
     public bool ShowChat { get; set; }
 
+    /// <summary>The interface language as a culture name, such as zh-TW, or <see langword="null"/> to follow the system.</summary>
+    public string? Language { get; set; }
+
     /// <summary>Whether the editor shows its formatting buttons above the text; off by default, as Markdown is typed.</summary>
     public bool ShowFormattingBar { get; set; }
 

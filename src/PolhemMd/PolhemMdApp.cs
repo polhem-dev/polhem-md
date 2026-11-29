@@ -5,6 +5,7 @@ using Avalonia.Controls.Primitives;
 using Avalonia.Styling;
 using Polhem.Chat.Avalonia;
 using PolhemMd.Credentials;
+using PolhemMd.Localization;
 using PolhemMd.Settings;
 using PolhemMd.Views;
 using PolhemMd.Theme;
@@ -35,6 +36,8 @@ public sealed class PolhemMdApp : Application
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime)
         {
             _workspace = new Workspace(SettingsStore.ForCurrentUser(), Task.Run(CredentialStores.CreateForCurrentPlatform));
+            // The language is set before any text is shown, so the first window is drawn in it.
+            Loc.SetCulture(Loc.Resolve(_workspace.Settings.Language));
             NativeMenu.SetMenu(this, AppMenu.CreateApplicationMenu(_workspace));
         }
     }

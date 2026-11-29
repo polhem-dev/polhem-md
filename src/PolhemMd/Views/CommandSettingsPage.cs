@@ -1,6 +1,7 @@
 using Avalonia.Controls;
 using Avalonia.Media;
 using PolhemMd.AI;
+using PolhemMd.Localization;
 using PolhemMd.Settings;
 using PolhemMd.Theme;
 
@@ -12,8 +13,6 @@ namespace PolhemMd.Views;
 /// </summary>
 internal sealed class CommandSettingsPage : UserControl
 {
-    private const string DefaultModelChoice = "Default model";
-
     private readonly List<CustomCommand> _drafts;
     private readonly Func<IReadOnlyList<(string Id, string Name)>> _models;
     private readonly ListBox _list;
@@ -34,43 +33,48 @@ internal sealed class CommandSettingsPage : UserControl
 
         _list = new ListBox();
         _list.SelectionChanged += (_, _) => ShowSelected();
-        var add = new IconButton(AppIcons.Plus, "Add a command");
+        var add = new IconButton(AppIcons.Plus, nameof(Strings.Command_Add));
         add.Click += (_, _) => AddCommand();
-        var remove = new IconButton(AppIcons.Minus, "Remove the command");
+        var remove = new IconButton(AppIcons.Minus, nameof(Strings.Command_Remove));
         remove.Click += (_, _) => RemoveSelected();
 
-        _name = new TextBox { PlaceholderText = "Newsletter tone" };
-        _prompt = new TextBox
-        {
-            PlaceholderText = "What to do with the text, such as: Rewrite this in a friendly tone for a newsletter.",
-            AcceptsReturn = true,
-            TextWrapping = TextWrapping.Wrap,
-            Height = 110,
-        };
+        _name = Loc.Bind(new TextBox(), TextBox.PlaceholderTextProperty, nameof(Strings.Command_NamePlaceholder));
+        _prompt = Loc.Bind(
+            new TextBox { AcceptsReturn = true, TextWrapping = TextWrapping.Wrap, Height = 110 },
+            TextBox.PlaceholderTextProperty,
+            nameof(Strings.Command_PromptPlaceholder));
         _model = new ComboBox { MinWidth = 200 };
         _name.TextChanged += (_, _) => StoreFields();
         _prompt.TextChanged += (_, _) => StoreFields();
         _model.SelectionChanged += (_, _) => StoreFields();
 
-        _form = SettingsLayout.Form(("Name", _name), ("Instruction", _prompt), ("Model", _model));
-        _empty = SettingsLayout.Note("Save the instructions you use often as commands with +.");
-        var builtIn = string.Join(", ", CommandLibrary.BuiltIn.Select(c => c.Name));
+        _form = SettingsLayout.Form(
+            (nameof(Strings.Label_Name), _name),
+            (nameof(Strings.Label_Instruction), _prompt),
+            (nameof(Strings.Label_Model), _model));
+        _empty = SettingsLayout.Note(nameof(Strings.Command_Empty));
         var notes = new StackPanel
         {
             Spacing = 6,
             Children =
             {
                 new Panel { Children = { _form, _empty } },
-                SettingsLayout.Note(
-                    $"Commands run on the selection with {Shortcuts.Command(Avalonia.Input.Key.J).ToString("p", null)} in the editor, "
-                    + "and type / in the chat to put one in the prompt. In the chat, a command uses the chat's model. "
-                    + $"Built in: {builtIn}."),
+                SettingsLayout.Note(() => Loc.F(
+                    nameof(Strings.Command_Note),
+                    Shortcuts.Command(Avalonia.Input.Key.J).ToString("p", null),
+                    string.Join(Loc.T(nameof(Strings.List_Separator)), CommandLibrary.BuiltIn.Select(c => c.Name)))),
             },
         };
 
         Content = SettingsLayout.ListAndForm(_list, add, remove, notes);
         RefreshModels();
         RefreshList(_drafts.FirstOrDefault());
+        // "Default model" and "New command" are in the interface language.
+        Loc.Follow(this, () =>
+        {
+            RefreshModels();
+            RefreshList(Selected);
+        });
     }
 
     /// <summary>Reads the models again, after they were changed on the models page.</summary>
@@ -78,7 +82,7 @@ internal sealed class CommandSettingsPage : UserControl
     {
         _modelChoices = _models();
         _updating = true;
-        _model.ItemsSource = new[] { DefaultModelChoice }.Concat(_modelChoices.Select(m => m.Name)).ToList();
+        _model.ItemsSource = new[] { Loc.T(nameof(Strings.Command_DefaultModel)) }.Concat(_modelChoices.Select(m => m.Name)).ToList();
         _updating = false;
         ShowSelected();
     }
@@ -88,8 +92,8 @@ internal sealed class CommandSettingsPage : UserControl
     {
         foreach (var draft in _drafts.Where(d => !IsBlank(d)))
         {
-            var error = draft.Name.Trim().Length == 0 ? "Enter a name for the command."
-                : draft.Prompt.Trim().Length == 0 ? $"{draft.Name.Trim()}: enter the instruction the command sends."
+            var error = draft.Name.Trim().Length == 0 ? Loc.T(nameof(Strings.Command_NameError))
+                : draft.Prompt.Trim().Length == 0 ? Loc.F(nameof(Strings.Command_PromptError), draft.Name.Trim())
                 : null;
             if (error is not null)
             {
@@ -139,7 +143,7 @@ internal sealed class CommandSettingsPage : UserControl
     private void RefreshList(CustomCommand? select)
     {
         _updating = true;
-        _list.ItemsSource = _drafts.Select(d => d.Name.Trim().Length > 0 ? d.Name.Trim() : "New command").ToList();
+        _list.ItemsSource = _drafts.Select(d => d.Name.Trim().Length > 0 ? d.Name.Trim() : Loc.T(nameof(Strings.Command_New))).ToList();
         _list.SelectedIndex = select is null ? -1 : _drafts.IndexOf(select);
         _updating = false;
         ShowSelected();

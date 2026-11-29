@@ -9,6 +9,7 @@ using Polhem.Markdown;
 using Polhem.Markdown.Avalonia;
 using PolhemMd.AI;
 using PolhemMd.Documents;
+using PolhemMd.Localization;
 using PolhemMd.Settings;
 using PolhemMd.Theme;
 
@@ -109,7 +110,7 @@ internal sealed partial class DocumentWindow : Window, IDocumentHost, IDisposabl
             }
         };
         _inline.Applied += (_, range) => _aiText.Add(range.Start, range.Length);
-        var editWithAi = new MenuItem { Header = "Edit with AI…", InputGesture = Shortcuts.Command(Avalonia.Input.Key.J) };
+        var editWithAi = Loc.Bind(new MenuItem { InputGesture = Shortcuts.Command(Avalonia.Input.Key.J) }, HeaderedSelectingItemsControl.HeaderProperty, nameof(Strings.MenuItem_EditWithAi));
         editWithAi.Click += (_, _) => EditWithAi();
         _editor.ContextMenu = new ContextMenu { Items = { editWithAi } };
         var editorArea = new DockPanel();
@@ -145,24 +146,24 @@ internal sealed partial class DocumentWindow : Window, IDocumentHost, IDisposabl
         Grid.SetColumn(_panes, 2);
         _body.Children.Add(_panes);
 
-        _sidebarButton = new IconToggleButton(AppIcons.PanelLeft, "Show or Hide Sidebar", Shortcuts.Command(Avalonia.Input.Key.L, shift: true));
+        _sidebarButton = new IconToggleButton(AppIcons.PanelLeft, nameof(Strings.Action_ToggleSidebar), Shortcuts.Command(Avalonia.Input.Key.L, shift: true));
         _sidebarButton.Click += (_, _) => ToggleSidebar();
         foreach (var (mode, name, icon, key) in new[]
         {
-            (ViewMode.EditorOnly, "Editor Only", AppIcons.PencilLine, Avalonia.Input.Key.D1),
-            (ViewMode.Split, "Editor and Preview", AppIcons.Columns2, Avalonia.Input.Key.D2),
-            (ViewMode.PreviewOnly, "Preview Only", AppIcons.Eye, Avalonia.Input.Key.D3),
+            (ViewMode.EditorOnly, nameof(Strings.View_EditorOnly), AppIcons.PencilLine, Avalonia.Input.Key.D1),
+            (ViewMode.Split, nameof(Strings.View_Split), AppIcons.Columns2, Avalonia.Input.Key.D2),
+            (ViewMode.PreviewOnly, nameof(Strings.View_PreviewOnly), AppIcons.Eye, Avalonia.Input.Key.D3),
         })
         {
             var button = new IconToggleButton(icon, name, Shortcuts.Command(key));
             button.Click += (_, _) => SetViewMode(mode);
             _viewButtons[mode] = button;
         }
-        _chatButton = new IconToggleButton(AppIcons.Sparkles, "Show or Hide AI Chat", Shortcuts.Command(Avalonia.Input.Key.J, shift: true));
+        _chatButton = new IconToggleButton(AppIcons.Sparkles, nameof(Strings.Action_ToggleChat), Shortcuts.Command(Avalonia.Input.Key.J, shift: true));
         _chatButton.Click += (_, _) => ToggleChat();
         _titleText = new TextBlock { FontWeight = FontWeight.SemiBold, FontSize = 13, VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis };
         _editedDot = AppTheme.Bind(new Avalonia.Controls.Shapes.Ellipse { Width = 7, Height = 7, VerticalAlignment = VerticalAlignment.Center, IsVisible = false }, Avalonia.Controls.Shapes.Shape.FillProperty, AppTheme.SecondaryText);
-        ToolTip.SetTip(_editedDot, "Edited");
+        Loc.Bind(_editedDot, ToolTip.TipProperty, nameof(Strings.Document_Edited));
 
         _status = AppTheme.Bind(new TextBlock { FontSize = 11, VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis }, TextBlock.ForegroundProperty, AppTheme.ErrorText);
         _counts = AppTheme.Secondary(new TextBlock { FontSize = 11, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(AppTheme.Space3, 0, 0, 0) });
@@ -192,8 +193,16 @@ internal sealed partial class DocumentWindow : Window, IDocumentHost, IDisposabl
         ApplyDocumentFont();
         ApplySidebar();
         ApplyChat();
-        UpdateTitle();
-        UpdateStatus();
+        // The texts set in code, rather than bound, are set again in the new language.
+        Loc.Follow(this, () =>
+        {
+            ApplyDocumentFont();
+            _editor.ToolbarLabels = PackageTexts.ToolbarLabels();
+            _editor.FindBarLabels = PackageTexts.FindBarLabels();
+            _viewer.FindBarLabels = PackageTexts.FindBarLabels();
+            UpdateTitle();
+            UpdateStatus();
+        });
 
         Deactivated += (_, _) => FlushAutoSave();
         Closing += OnClosing;
@@ -340,7 +349,8 @@ internal sealed partial class DocumentWindow : Window, IDocumentHost, IDisposabl
     private void ApplyDocumentFont()
     {
         var settings = _workspace.Settings;
-        var family = AppFonts.Document(settings.EditorFont, CultureInfo.CurrentUICulture);
+        var family = AppFonts.Document(settings.EditorFont, Loc.Culture);
+        _viewer.CjkFontFamily = AppFonts.Cjk(Loc.Culture);
         _editor.CodeFontFamily = family;
         Avalonia.Controls.Documents.TextElement.SetFontSize(_editor, settings.EditorFontSize);
         Avalonia.Controls.Documents.TextElement.SetFontFamily(_viewer, family);
@@ -377,7 +387,8 @@ internal sealed partial class DocumentWindow : Window, IDocumentHost, IDisposabl
         var name = _document.DisplayName;
         // Changes that auto save writes in a moment are not shown as unsaved.
         var edited = _document.IsDirty && !CanAutoSave;
-        Title = OperatingSystem.IsMacOS() ? name + (edited ? " — Edited" : string.Empty) : $"{name}{(edited ? " — Edited" : string.Empty)} - Polhem MD";
+        var title = edited ? Loc.F(nameof(Strings.Document_EditedTitle), name) : name;
+        Title = OperatingSystem.IsMacOS() ? title : $"{title} - Polhem MD";
         _titleText.Text = name;
         ToolTip.SetTip(_titleText, _document.Path);
         _editedDot.IsVisible = edited;
@@ -387,9 +398,9 @@ internal sealed partial class DocumentWindow : Window, IDocumentHost, IDisposabl
     private void UpdateStatus()
     {
         _status.Text = _error
-            ?? (_document.IsMissingOnDisk ? "The file was moved or deleted. Save to write it again." : null);
+            ?? (_document.IsMissingOnDisk ? Loc.T(nameof(Strings.Status_Missing)) : null);
         var text = _document.Text;
-        _counts.Text = $"{TextStatistics.CountWords(text):N0} words  {text.Length:N0} characters";
+        _counts.Text = Loc.F(nameof(Strings.Status_Counts), TextStatistics.CountWords(text), text.Length);
     }
 
     public void Dispose()

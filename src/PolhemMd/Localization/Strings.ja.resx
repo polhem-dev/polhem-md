@@ -1,0 +1,198 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Menu_File" xml:space="preserve"><value>ファイル</value></data>
+  <data name="Menu_View" xml:space="preserve"><value>表示</value></data>
+  <data name="Menu_Ai" xml:space="preserve"><value>AI</value></data>
+  <data name="Menu_Help" xml:space="preserve"><value>ヘルプ</value></data>
+  <data name="MenuItem_About" xml:space="preserve"><value>Polhem MD について</value></data>
+  <data name="MenuItem_Settings" xml:space="preserve"><value>設定…</value></data>
+  <data name="MenuItem_New" xml:space="preserve"><value>新規</value></data>
+  <data name="MenuItem_Open" xml:space="preserve"><value>開く…</value></data>
+  <data name="MenuItem_OpenFolder" xml:space="preserve"><value>フォルダを開く…</value></data>
+  <data name="MenuItem_Save" xml:space="preserve"><value>保存</value></data>
+  <data name="MenuItem_SaveAs" xml:space="preserve"><value>別名で保存…</value></data>
+  <data name="MenuItem_CloseWindow" xml:space="preserve"><value>ウインドウを閉じる</value></data>
+  <data name="MenuItem_EditWithAi" xml:space="preserve"><value>AI で編集…</value></data>
+  <data name="View_EditorOnly" xml:space="preserve"><value>エディタのみ</value></data>
+  <data name="View_Split" xml:space="preserve"><value>エディタとプレビュー</value></data>
+  <data name="View_PreviewOnly" xml:space="preserve"><value>プレビューのみ</value></data>
+  <data name="Action_ToggleSidebar" xml:space="preserve"><value>サイドバーの表示／非表示</value></data>
+  <data name="Action_ToggleFormattingBar" xml:space="preserve"><value>書式バーの表示／非表示</value></data>
+  <data name="Action_ToggleChat" xml:space="preserve"><value>AI チャットの表示／非表示</value></data>
+  <data name="Action_Settings" xml:space="preserve"><value>設定</value></data>
+  <data name="Action_OK" xml:space="preserve"><value>OK</value></data>
+  <data name="Action_Save" xml:space="preserve"><value>保存</value></data>
+  <data name="Action_DontSave" xml:space="preserve"><value>保存しない</value></data>
+  <data name="Action_Cancel" xml:space="preserve"><value>キャンセル</value></data>
+  <data name="Action_Close" xml:space="preserve"><value>閉じる</value></data>
+  <data name="Action_Stop" xml:space="preserve"><value>停止</value></data>
+  <data name="Action_Accept" xml:space="preserve"><value>採用</value></data>
+  <data name="Action_Reject" xml:space="preserve"><value>却下</value></data>
+  <data name="Action_TryAgain" xml:space="preserve"><value>やり直す</value></data>
+  <data name="Action_Discard" xml:space="preserve"><value>破棄</value></data>
+  <data name="Action_OpenSettings" xml:space="preserve"><value>設定を開く</value></data>
+  <data name="Action_ReloadFromDisk" xml:space="preserve"><value>ディスクから再読み込み</value></data>
+  <data name="Action_KeepMine" xml:space="preserve"><value>自分の版を残す</value></data>
+  <data name="Document_Untitled" xml:space="preserve"><value>名称未設定</value></data>
+  <data name="Document_Edited" xml:space="preserve"><value>編集済み</value></data>
+  <data name="Document_EditedTitle" xml:space="preserve"><value>{0} — 編集済み</value></data>
+  <data name="Status_Missing" xml:space="preserve"><value>ファイルが移動または削除されました。保存すると書き直します。</value></data>
+  <data name="Status_AutoSaveFailed" xml:space="preserve"><value>自動保存に失敗しました：{0}</value></data>
+  <data name="Status_Counts" xml:space="preserve"><value>{0:N0} 語　{1:N0} 文字</value></data>
+  <data name="Picker_Open" xml:space="preserve"><value>開く</value></data>
+  <data name="Picker_OpenFolder" xml:space="preserve"><value>フォルダを開く</value></data>
+  <data name="Picker_SaveAs" xml:space="preserve"><value>別名で保存</value></data>
+  <data name="Dialog_CannotOpenTitle" xml:space="preserve"><value>ファイルを開けません</value></data>
+  <data name="Dialog_CannotOpenMessage" xml:space="preserve"><value>{0} を読み込めませんでした。
+
+{1}</value></data>
+  <data name="Dialog_FileOpenTitle" xml:space="preserve"><value>ファイルは開かれています</value></data>
+  <data name="Dialog_FileOpenMessage" xml:space="preserve"><value>{0} は別のウインドウで開かれています。先にそちらで閉じてください。</value></data>
+  <data name="Dialog_CannotSaveTitle" xml:space="preserve"><value>保存できません</value></data>
+  <data name="Dialog_ChangedTitle" xml:space="preserve"><value>ディスク上のファイルが変更されました</value></data>
+  <data name="Dialog_ChangedMessage" xml:space="preserve"><value>{0} は別のプログラムで変更されましたが、このウインドウには保存していない編集があります。</value></data>
+  <data name="Dialog_SaveChangesTitle" xml:space="preserve"><value>変更を保存しますか？</value></data>
+  <data name="Dialog_SaveChangesMessage" xml:space="preserve"><value>{0} への変更を保存しますか？</value></data>
+  <data name="Settings_Title" xml:space="preserve"><value>設定</value></data>
+  <data name="Page_General" xml:space="preserve"><value>一般</value></data>
+  <data name="Page_Models" xml:space="preserve"><value>モデル</value></data>
+  <data name="Page_Commands" xml:space="preserve"><value>コマンド</value></data>
+  <data name="Choice_System" xml:space="preserve"><value>システム</value></data>
+  <data name="Theme_Light" xml:space="preserve"><value>ライト</value></data>
+  <data name="Theme_Dark" xml:space="preserve"><value>ダーク</value></data>
+  <data name="Font_Sans" xml:space="preserve"><value>サンセリフ</value></data>
+  <data name="Font_Serif" xml:space="preserve"><value>セリフ</value></data>
+  <data name="Font_Mono" xml:space="preserve"><value>等幅</value></data>
+  <data name="Settings_Language" xml:space="preserve"><value>言語</value></data>
+  <data name="Settings_Theme" xml:space="preserve"><value>テーマ</value></data>
+  <data name="Settings_DocumentFont" xml:space="preserve"><value>文書のフォント</value></data>
+  <data name="Settings_FontSize" xml:space="preserve"><value>文字サイズ</value></data>
+  <data name="Settings_AutoSave" xml:space="preserve"><value>変更を自動的に保存</value></data>
+  <data name="Settings_MarkAiText" xml:space="preserve"><value>AI が書いた文章を、編集するまで色付けする</value></data>
+  <data name="Settings_AppliesAtOnce" xml:space="preserve"><value>これらの設定は変更するとすぐに反映されます。</value></data>
+  <data name="Settings_ModelsIntro" xml:space="preserve"><value>任意です。OpenAI 互換の Chat Completions API を提供するサービス（OpenAI、OpenRouter、ローカルの Ollama や LM Studio サーバーなど）に接続できます。リクエストはこのコンピュータから入力したアドレスへ直接送られます。Polhem MD は独自のサーバーを持たず、何も収集しません。</value></data>
+  <data name="Label_Template" xml:space="preserve"><value>テンプレート</value></data>
+  <data name="Label_Name" xml:space="preserve"><value>名前</value></data>
+  <data name="Label_BaseUrl" xml:space="preserve"><value>ベース URL</value></data>
+  <data name="Label_ApiKey" xml:space="preserve"><value>API キー</value></data>
+  <data name="Label_Model" xml:space="preserve"><value>モデル</value></data>
+  <data name="Label_Instruction" xml:space="preserve"><value>指示</value></data>
+  <data name="Model_ChooseTemplate" xml:space="preserve"><value>テンプレートを選択…</value></data>
+  <data name="Model_Add" xml:space="preserve"><value>モデルを追加</value></data>
+  <data name="Model_Remove" xml:space="preserve"><value>モデルを削除</value></data>
+  <data name="Model_NamePlaceholder" xml:space="preserve"><value>マイモデル</value></data>
+  <data name="Model_Loading" xml:space="preserve"><value>読み込み中…</value></data>
+  <data name="Model_ModelPlaceholder" xml:space="preserve"><value>サービスが求めるモデル名</value></data>
+  <data name="Model_UseByDefault" xml:space="preserve"><value>既定で使う</value></data>
+  <data name="Model_Empty" xml:space="preserve"><value>モデルが接続されていません。+ で追加すると AI に手伝ってもらえます。モデルがなくてもエディタは使えます。</value></data>
+  <data name="Model_KeyKept" xml:space="preserve"><value>キーは設定ファイルではなく{0}に保存されます。</value></data>
+  <data name="Model_KeyInMemory" xml:space="preserve"><value>このシステムにはキーリングがないため、キーはメモリにのみ保存され、Polhem MD を再起動したら入力し直す必要があります。</value></data>
+  <data name="Model_KeyNotNeeded" xml:space="preserve"><value>ローカルサーバーでは不要</value></data>
+  <data name="Model_BaseUrlError" xml:space="preserve"><value>ベース URL は https://api.openai.com/v1 のように、http または https の完全なアドレスで入力してください。</value></data>
+  <data name="Model_NameError" xml:space="preserve"><value>使用するモデルの名前を入力してください。</value></data>
+  <data name="Model_Default" xml:space="preserve"><value>{0}（既定）</value></data>
+  <data name="Model_New" xml:space="preserve"><value>新しいモデル</value></data>
+  <data name="Store_Keychain" xml:space="preserve"><value>macOS のキーチェーン</value></data>
+  <data name="Store_CredentialManager" xml:space="preserve"><value>Windows 資格情報マネージャー</value></data>
+  <data name="Store_SecretService" xml:space="preserve"><value>システムのキーリング（Secret Service）</value></data>
+  <data name="Store_Memory" xml:space="preserve"><value>メモリ（今回の実行中のみ）</value></data>
+  <data name="Command_DefaultModel" xml:space="preserve"><value>既定のモデル</value></data>
+  <data name="Command_Add" xml:space="preserve"><value>コマンドを追加</value></data>
+  <data name="Command_Remove" xml:space="preserve"><value>コマンドを削除</value></data>
+  <data name="Command_NamePlaceholder" xml:space="preserve"><value>ニュースレター風</value></data>
+  <data name="Command_PromptPlaceholder" xml:space="preserve"><value>文章をどうするか。例：ニュースレター向けに親しみやすい口調で書き直す。</value></data>
+  <data name="Command_Empty" xml:space="preserve"><value>よく使う指示は + でコマンドとして保存できます。</value></data>
+  <data name="Command_Note" xml:space="preserve"><value>エディタでは {0} で選択範囲にコマンドを実行し、チャットでは / を入力するとプロンプトに入れられます。チャットのコマンドはチャットのモデルを使います。組み込み：{1}。</value></data>
+  <data name="Command_NameError" xml:space="preserve"><value>コマンドの名前を入力してください。</value></data>
+  <data name="Command_PromptError" xml:space="preserve"><value>{0}：コマンドが送る指示を入力してください。</value></data>
+  <data name="Command_New" xml:space="preserve"><value>新しいコマンド</value></data>
+  <data name="List_Separator" xml:space="preserve"><value>、</value></data>
+  <data name="Cmd_Polish" xml:space="preserve"><value>推敲</value></data>
+  <data name="Cmd_Shorten" xml:space="preserve"><value>短くする</value></data>
+  <data name="Cmd_Expand" xml:space="preserve"><value>詳しくする</value></data>
+  <data name="Cmd_Translate" xml:space="preserve"><value>翻訳</value></data>
+  <data name="Cmd_FixGrammar" xml:space="preserve"><value>文法を直す</value></data>
+  <data name="Cmd_MakeTable" xml:space="preserve"><value>表にする</value></data>
+  <data name="Context_SelectionOrDocument" xml:space="preserve"><value>選択範囲または文書</value></data>
+  <data name="Context_WholeDocument" xml:space="preserve"><value>文書全体</value></data>
+  <data name="Context_None" xml:space="preserve"><value>内容を送らない</value></data>
+  <data name="Suggest_Summarize" xml:space="preserve"><value>この文書を要約して</value></data>
+  <data name="Suggest_Title" xml:space="preserve"><value>もっと分かりやすいタイトルを提案して</value></data>
+  <data name="Suggest_Spelling" xml:space="preserve"><value>誤字と文法を直して</value></data>
+  <data name="Chat_Title" xml:space="preserve"><value>AI チャット</value></data>
+  <data name="Chat_ContextTip" xml:space="preserve"><value>メッセージと一緒にモデルへ送る内容</value></data>
+  <data name="Chat_ModelTip" xml:space="preserve"><value>このチャットで使うモデル</value></data>
+  <data name="Chat_EmptyTitle" xml:space="preserve"><value>この文書について質問</value></data>
+  <data name="Chat_EmptyText" xml:space="preserve"><value>変更を頼むこともできます。提案された変更はエディタに表示され、採用するか却下するかを選べます。</value></data>
+  <data name="Chat_ConnectTitle" xml:space="preserve"><value>モデルを接続</value></data>
+  <data name="Chat_ConnectText" xml:space="preserve"><value>自分の API キー、またはローカルの Ollama や LM Studio サーバーを使って、文書について質問したり変更の提案を受けたりできます。</value></data>
+  <data name="Chat_NewChat" xml:space="preserve"><value>新しいチャット</value></data>
+  <data name="Chat_Hide" xml:space="preserve"><value>AI チャットを隠す</value></data>
+  <data name="Chat_ReferencesTip" xml:space="preserve"><value>モデルが読むために一緒に送るファイル：</value></data>
+  <data name="Chat_ModelAt" xml:space="preserve"><value>{1} の {0}</value></data>
+  <data name="Chat_ProposingChanges" xml:space="preserve"><value>変更を提案しています</value></data>
+  <data name="Inline_Placeholder" xml:space="preserve"><value>AI にしてほしいことを入力するか、コマンドを選択</value></data>
+  <data name="Inline_PromptHint" xml:space="preserve"><value>↩ 実行　↑↓ コマンドを選択　Esc キャンセル</value></data>
+  <data name="Inline_StopHint" xml:space="preserve"><value>Esc 停止</value></data>
+  <data name="Inline_ResultHint" xml:space="preserve"><value>↩ または Tab で採用　Esc で破棄</value></data>
+  <data name="Inline_NoText" xml:space="preserve"><value>モデルから文章が返ってきませんでした。</value></data>
+  <data name="Inline_NoModel" xml:space="preserve"><value>モデルが接続されていません</value></data>
+  <data name="Inline_NothingToEdit" xml:space="preserve"><value>AI で編集するには、文章を選択するか、段落の中にカーソルを置いてください。</value></data>
+  <data name="Inline_ConnectModel" xml:space="preserve"><value>AI コマンドを使うには、設定でモデルを接続してください。</value></data>
+  <data name="Inline_TextChanged" xml:space="preserve"><value>コマンドの実行後に文章が変更されました。</value></data>
+  <data name="Review_DeleteMarked" xml:space="preserve"><value>マークした文章を削除</value></data>
+  <data name="Review_Previous" xml:space="preserve"><value>前の変更</value></data>
+  <data name="Review_Next" xml:space="preserve"><value>次の変更</value></data>
+  <data name="Review_RejectAll" xml:space="preserve"><value>すべて却下</value></data>
+  <data name="Review_AcceptAll" xml:space="preserve"><value>すべて採用</value></data>
+  <data name="Review_TextChanged" xml:space="preserve"><value>この変更が提案された後に文章が変更されました。</value></data>
+  <data name="Review_OneChange" xml:space="preserve"><value>1 件の変更</value></data>
+  <data name="Review_Changes" xml:space="preserve"><value>{0} 件の変更</value></data>
+  <data name="Sidebar_NewFile" xml:space="preserve"><value>新規ファイル</value></data>
+  <data name="Sidebar_Refresh" xml:space="preserve"><value>更新</value></data>
+  <data name="Sidebar_Collapse" xml:space="preserve"><value>フォルダを折りたたむ</value></data>
+  <data name="Sidebar_NewFilePlaceholder" xml:space="preserve"><value>新しいファイルの名前</value></data>
+  <data name="Sidebar_NoFolder" xml:space="preserve"><value>フォルダが開かれていません</value></data>
+  <data name="Sidebar_NoFolderText" xml:space="preserve"><value>フォルダを開くと、その中の Markdown ファイルがここに表示されます。</value></data>
+  <data name="Sidebar_Include" xml:space="preserve"><value>AI チャットに含める</value></data>
+  <data name="Sidebar_Exclude" xml:space="preserve"><value>AI チャットから外す</value></data>
+  <data name="Sidebar_IncludedTip" xml:space="preserve"><value>AI チャットの各メッセージと一緒に送られます</value></data>
+  <data name="Sidebar_Included" xml:space="preserve"><value>AI チャットに含まれています</value></data>
+  <data name="NewFile_Empty" xml:space="preserve"><value>ファイルの名前を入力してください。</value></data>
+  <data name="NewFile_Invalid" xml:space="preserve"><value>ファイル名に / や \ などの特殊文字は使えません。</value></data>
+  <data name="NewFile_Exists" xml:space="preserve"><value>{0} はすでに存在します。</value></data>
+  <data name="About_Version" xml:space="preserve"><value>バージョン {0}</value></data>
+  <data name="About_Description" xml:space="preserve"><value>Polhem.Markdown と Polhem.Chat で作られた Markdown エディタ。</value></data>
+  <data name="About_License" xml:space="preserve"><value>MIT ライセンスの無料オープンソースです。</value></data>
+  <data name="About_Notices" xml:space="preserve"><value>サードパーティの表示</value></data>
+  <data name="Md_Bold" xml:space="preserve"><value>太字</value></data>
+  <data name="Md_Italic" xml:space="preserve"><value>斜体</value></data>
+  <data name="Md_Strikethrough" xml:space="preserve"><value>取り消し線</value></data>
+  <data name="Md_Heading" xml:space="preserve"><value>見出し</value></data>
+  <data name="Md_InlineCode" xml:space="preserve"><value>インラインコード</value></data>
+  <data name="Md_CodeBlock" xml:space="preserve"><value>コードブロック</value></data>
+  <data name="Md_Quote" xml:space="preserve"><value>引用</value></data>
+  <data name="Md_BulletList" xml:space="preserve"><value>箇条書き</value></data>
+  <data name="Md_NumberedList" xml:space="preserve"><value>番号付きリスト</value></data>
+  <data name="Md_TaskList" xml:space="preserve"><value>タスクリスト</value></data>
+  <data name="Md_Link" xml:space="preserve"><value>リンク</value></data>
+  <data name="Md_Image" xml:space="preserve"><value>画像</value></data>
+  <data name="Md_Table" xml:space="preserve"><value>表</value></data>
+  <data name="Md_HorizontalRule" xml:space="preserve"><value>区切り線</value></data>
+  <data name="Md_Undo" xml:space="preserve"><value>取り消す</value></data>
+  <data name="Md_Redo" xml:space="preserve"><value>やり直す</value></data>
+  <data name="Find_Field" xml:space="preserve"><value>検索</value></data>
+  <data name="Find_ReplaceField" xml:space="preserve"><value>置換後</value></data>
+  <data name="Find_MatchCase" xml:space="preserve"><value>大文字と小文字を区別</value></data>
+  <data name="Find_WholeWord" xml:space="preserve"><value>単語単位</value></data>
+  <data name="Find_RegularExpression" xml:space="preserve"><value>正規表現</value></data>
+  <data name="Find_Previous" xml:space="preserve"><value>前を検索</value></data>
+  <data name="Find_Next" xml:space="preserve"><value>次を検索</value></data>
+  <data name="Find_Replace" xml:space="preserve"><value>置換</value></data>
+  <data name="Find_ReplaceAll" xml:space="preserve"><value>すべて置換</value></data>
+  <data name="Find_Close" xml:space="preserve"><value>閉じる</value></data>
+</root>

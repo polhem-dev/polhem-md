@@ -8,7 +8,7 @@ namespace PolhemMd.Theme;
 internal sealed class IconButton : Button
 {
     /// <param name="icon">One of <see cref="AppIcons"/>.</param>
-    /// <param name="name">What the button does, shown in its tooltip and read out by screen readers.</param>
+    /// <param name="name">What the button does, as a key of <see cref="Localization.Strings"/>, shown in its tooltip and read out by screen readers; a text that is no key shows as it is.</param>
     /// <param name="shortcut">The keys that do the same, shown in the tooltip.</param>
     public IconButton(Geometry icon, string name, KeyGesture? shortcut = null) =>
         IconButtonLook.Apply(this, icon, name, shortcut);

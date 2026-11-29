@@ -7,7 +7,7 @@ internal sealed class InMemoryCredentialStore : ICredentialStore
 {
     private readonly ConcurrentDictionary<string, string> _secrets = new(StringComparer.Ordinal);
 
-    public string Description => "memory, for this session only";
+    public string Description => Localization.Loc.T(nameof(Localization.Strings.Store_Memory));
 
     public bool IsPersistent => false;
 

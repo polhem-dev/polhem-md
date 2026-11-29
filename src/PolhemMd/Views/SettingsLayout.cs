@@ -1,7 +1,9 @@
+using System.Runtime.CompilerServices;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.Media;
+using PolhemMd.Localization;
 using PolhemMd.Theme;
 
 namespace PolhemMd.Views;
@@ -9,9 +11,35 @@ namespace PolhemMd.Views;
 /// <summary>The pieces the settings pages are laid out with.</summary>
 internal static class SettingsLayout
 {
-    public static TextBlock Note(string text) => AppTheme.Secondary(new TextBlock { Text = text, TextWrapping = TextWrapping.Wrap, FontSize = 12 });
+    /// <summary>A note in the secondary color: a key of <see cref="Strings"/>, following the interface language.</summary>
+    public static TextBlock Note(string key) => Note(() => Loc.T(key));
 
-    /// <summary>Rows of a label and a control; a row with an empty label puts its control under the one above.</summary>
+    /// <summary>A note in the secondary color whose text is worked out again whenever the language changes.</summary>
+    public static TextBlock Note(Func<string> text) =>
+        Loc.Bind(AppTheme.Secondary(new TextBlock { TextWrapping = TextWrapping.Wrap, FontSize = 12 }), TextBlock.TextProperty, text);
+
+    /// <summary>
+    /// Fills a list with texts that follow the interface language, keeping the choice made. The list is filled anew on
+    /// a change of language, while <paramref name="filling"/> is set so a handler can tell that apart from the user's choice.
+    /// </summary>
+    public static void Choices(ComboBox box, Func<IReadOnlyList<string>> items, int selected, StrongBox<bool> filling)
+    {
+        var first = true;
+        Loc.Follow(box, () =>
+        {
+            var index = first ? selected : box.SelectedIndex;
+            first = false;
+            filling.Value = true;
+            box.ItemsSource = items();
+            box.SelectedIndex = index;
+            filling.Value = false;
+        });
+    }
+
+    /// <summary>
+    /// Rows of a label, a key of <see cref="Strings"/>, and a control; a row with an empty label puts its control under the
+    /// one above.
+    /// </summary>
     public static Grid Form(params (string Label, Control Control)[] rows)
     {
         var grid = new Grid { ColumnDefinitions = new ColumnDefinitions("120,*"), RowSpacing = 8 };
@@ -21,7 +49,7 @@ internal static class SettingsLayout
             var (label, control) = rows[i];
             if (label.Length > 0)
             {
-                var text = new TextBlock { Text = label, VerticalAlignment = VerticalAlignment.Center };
+                var text = Loc.Bind(new TextBlock { VerticalAlignment = VerticalAlignment.Center }, TextBlock.TextProperty, label);
                 Grid.SetRow(text, i);
                 grid.Children.Add(text);
             }

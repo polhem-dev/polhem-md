@@ -1,3 +1,4 @@
+using System.Runtime.CompilerServices;
 using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Controls;
@@ -6,6 +7,7 @@ using Avalonia.Layout;
 using Avalonia.Media;
 using PolhemMd.Credentials;
 using PolhemMd.Settings;
+using PolhemMd.Localization;
 using PolhemMd.Theme;
 
 namespace PolhemMd.Views;
@@ -24,13 +26,12 @@ internal sealed class SettingsWindow : Window
     private const int ModelsPage = 1;
     private const int CommandsPage = 2;
 
-    private static readonly string[] s_themes = ["System", "Light", "Dark"];
-
-    private static readonly string[] s_fonts = ["Sans serif", "Serif", "Monospaced"];
 
     private static readonly double[] s_fontSizes = [12, 13, 14, 15, 16, 17, 18, 20, 22, 24];
 
     private readonly Workspace _workspace;
+    private readonly StrongBox<bool> _filling = new();
+    private readonly ComboBox _language;
     private readonly ComboBox _theme;
     private readonly ComboBox _font;
     private readonly ComboBox _fontSize;
@@ -50,15 +51,32 @@ internal sealed class SettingsWindow : Window
     public SettingsWindow(Workspace workspace)
     {
         _workspace = workspace;
-        Title = "Settings";
+        Loc.Bind(this, TitleProperty, nameof(Strings.Settings_Title));
         Width = 680;
         Height = 560;
         CanResize = false;
         WindowStartupLocation = WindowStartupLocation.CenterOwner;
 
         var settings = workspace.Settings;
-        _theme = new ComboBox { ItemsSource = s_themes, SelectedIndex = (int)settings.Theme, MinWidth = 160 };
-        _font = new ComboBox { ItemsSource = s_fonts, SelectedIndex = (int)settings.EditorFont, MinWidth = 160 };
+        _language = new ComboBox { MinWidth = 160 };
+        SettingsLayout.Choices(
+            _language,
+            () => [Loc.T(nameof(Strings.Choice_System)), .. Loc.Languages.Select(l => l.Name)],
+            1 + Loc.Languages.ToList().FindIndex(l => string.Equals(l.Culture, settings.Language, StringComparison.OrdinalIgnoreCase)),
+            _filling);
+        _language.SelectionChanged += (_, _) => ApplyLanguage();
+        _theme = new ComboBox { MinWidth = 160 };
+        SettingsLayout.Choices(
+            _theme,
+            () => [Loc.T(nameof(Strings.Choice_System)), Loc.T(nameof(Strings.Theme_Light)), Loc.T(nameof(Strings.Theme_Dark))],
+            (int)settings.Theme,
+            _filling);
+        _font = new ComboBox { MinWidth = 160 };
+        SettingsLayout.Choices(
+            _font,
+            () => [Loc.T(nameof(Strings.Font_Sans)), Loc.T(nameof(Strings.Font_Serif)), Loc.T(nameof(Strings.Font_Mono))],
+            (int)settings.EditorFont,
+            _filling);
         _fontSize = new ComboBox
         {
             ItemsSource = s_fontSizes.Select(s => $"{s} pt").ToList(),
@@ -67,8 +85,8 @@ internal sealed class SettingsWindow : Window
         };
         _font.SelectionChanged += (_, _) => ApplyGeneral();
         _fontSize.SelectionChanged += (_, _) => ApplyGeneral();
-        _autoSave = new CheckBox { Content = "Save changes automatically", IsChecked = settings.AutoSave };
-        _markAiText = new CheckBox { Content = "Tint text written by AI until you change it", IsChecked = settings.MarkAiText };
+        _autoSave = Loc.Bind(new CheckBox { IsChecked = settings.AutoSave }, ContentProperty, nameof(Strings.Settings_AutoSave));
+        _markAiText = Loc.Bind(new CheckBox { IsChecked = settings.MarkAiText }, ContentProperty, nameof(Strings.Settings_MarkAiText));
         _theme.SelectionChanged += (_, _) => ApplyGeneral();
         _autoSave.IsCheckedChanged += (_, _) => ApplyGeneral();
         _markAiText.IsCheckedChanged += (_, _) => ApplyGeneral();
@@ -82,19 +100,17 @@ internal sealed class SettingsWindow : Window
             Children =
             {
                 SettingsLayout.Form(
-                    ("Theme", _theme),
-                    ("Document font", _font),
-                    ("Font size", _fontSize),
+                    (nameof(Strings.Settings_Language), _language),
+                    (nameof(Strings.Settings_Theme), _theme),
+                    (nameof(Strings.Settings_DocumentFont), _font),
+                    (nameof(Strings.Settings_FontSize), _fontSize),
                     (string.Empty, _autoSave),
                     (string.Empty, _markAiText)),
-                SettingsLayout.Note("These settings apply as soon as you change them."),
+                SettingsLayout.Note(nameof(Strings.Settings_AppliesAtOnce)),
             },
         };
         var models = new DockPanel();
-        var modelsIntro = SettingsLayout.Note(
-            "Optional. Connect any service with an OpenAI-compatible Chat Completions API, such as OpenAI, "
-            + "OpenRouter, or a local Ollama or LM Studio server. Requests go straight from this computer to the "
-            + "address you enter; Polhem MD has no server of its own and collects nothing.");
+        var modelsIntro = SettingsLayout.Note(nameof(Strings.Settings_ModelsIntro));
         modelsIntro.Margin = new Thickness(0, 0, 0, AppTheme.Space3);
         DockPanel.SetDock(modelsIntro, Dock.Top);
         models.Children.Add(modelsIntro);
@@ -103,9 +119,9 @@ internal sealed class SettingsWindow : Window
 
         _pageButtons =
         [
-            PageButton(AppIcons.Settings, "General", GeneralPage),
-            PageButton(AppIcons.Bot, "Models", ModelsPage),
-            PageButton(AppIcons.Command, "Commands", CommandsPage),
+            PageButton(AppIcons.Settings, nameof(Strings.Page_General), GeneralPage),
+            PageButton(AppIcons.Bot, nameof(Strings.Page_Models), ModelsPage),
+            PageButton(AppIcons.Command, nameof(Strings.Page_Commands), CommandsPage),
         ];
         var pageBar = new StackPanel
         {
@@ -122,10 +138,10 @@ internal sealed class SettingsWindow : Window
         _page = new ContentControl { Margin = new Thickness(AppTheme.Space4 * 2, AppTheme.Space4 + AppTheme.Space1, AppTheme.Space4 * 2, AppTheme.Space3) };
 
         _error = AppTheme.Bind(new TextBlock { TextWrapping = TextWrapping.Wrap, IsVisible = false, Margin = new Thickness(0, 0, 0, AppTheme.Space2) }, TextBlock.ForegroundProperty, AppTheme.ErrorText);
-        _save = new Button { Content = "Save", MinWidth = 84, IsDefault = true, HorizontalContentAlignment = HorizontalAlignment.Center, IsEnabled = false };
+        _save = Loc.Bind(new Button { MinWidth = 84, IsDefault = true, HorizontalContentAlignment = HorizontalAlignment.Center, IsEnabled = false }, ContentProperty, nameof(Strings.Action_Save));
         _save.Classes.Add("accent");
         _save.Click += (_, _) => Save();
-        var cancel = new Button { Content = "Cancel", MinWidth = 84, IsCancel = true, HorizontalContentAlignment = HorizontalAlignment.Center };
+        var cancel = Loc.Bind(new Button { MinWidth = 84, IsCancel = true, HorizontalContentAlignment = HorizontalAlignment.Center }, ContentProperty, nameof(Strings.Action_Cancel));
         cancel.Click += (_, _) => Close();
         _footer = new StackPanel
         {
@@ -169,7 +185,7 @@ internal sealed class SettingsWindow : Window
         _footer.IsVisible = index != GeneralPage;
     }
 
-    private ToggleButton PageButton(Geometry icon, string name, int index)
+    private ToggleButton PageButton(Geometry icon, string key, int index)
     {
         var button = new ToggleButton
         {
@@ -187,7 +203,7 @@ internal sealed class SettingsWindow : Window
                 Children =
                 {
                     new IconGlyph(icon, 20) { HorizontalAlignment = HorizontalAlignment.Center },
-                    new TextBlock { Text = name, FontSize = 11, HorizontalAlignment = HorizontalAlignment.Center },
+                    Loc.Bind(new TextBlock { FontSize = 11, HorizontalAlignment = HorizontalAlignment.Center }, TextBlock.TextProperty, key),
                 },
             },
         };
@@ -198,7 +214,7 @@ internal sealed class SettingsWindow : Window
             button.Resources["ToggleButtonForegroundChecked" + state] = AppTheme.AccentForeground;
             button.Resources["ToggleButtonBorderBrushChecked" + state] = Brushes.Transparent;
         }
-        AutomationProperties.SetName(button, name);
+        Loc.Bind(button, AutomationProperties.NameProperty, key);
         // A click on the chosen page leaves it chosen.
         button.Click += (_, _) => SelectPage(index);
         return button;
@@ -214,8 +230,24 @@ internal sealed class SettingsWindow : Window
         _save.IsEnabled = true;
     }
 
+    private void ApplyLanguage()
+    {
+        if (_filling.Value || _language.SelectedIndex < 0)
+        {
+            return;
+        }
+        var language = _language.SelectedIndex == 0 ? null : Loc.Languages[_language.SelectedIndex - 1].Culture;
+        _workspace.Settings.Language = language;
+        _workspace.SaveSettings();
+        Loc.SetCulture(Loc.Resolve(language));
+    }
+
     private void ApplyGeneral()
     {
+        if (_filling.Value)
+        {
+            return;
+        }
         var settings = _workspace.Settings;
         settings.Theme = (ThemePreference)Math.Max(0, _theme.SelectedIndex);
         settings.EditorFont = (EditorFont)Math.Max(0, _font.SelectedIndex);

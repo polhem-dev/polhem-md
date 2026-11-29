@@ -3,6 +3,7 @@ using Avalonia.Platform.Storage;
 using Polhem.Markdown;
 using Polhem.Markdown.Avalonia;
 using PolhemMd.Documents;
+using PolhemMd.Localization;
 
 namespace PolhemMd.Views;
 
@@ -18,7 +19,7 @@ internal sealed partial class DocumentWindow
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            await MessageDialog.ShowAsync(this, "Cannot Open the File", $"{Path.GetFileName(path)} could not be read.\n\n{ex.Message}", "OK");
+            await MessageDialog.ShowAsync(this, Loc.T(nameof(Strings.Dialog_CannotOpenTitle)), Loc.F(nameof(Strings.Dialog_CannotOpenMessage), Path.GetFileName(path), ex.Message), Loc.T(nameof(Strings.Action_OK)));
             return;
         }
         SetDocument(document);
@@ -28,7 +29,7 @@ internal sealed partial class DocumentWindow
     {
         var files = await StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
         {
-            Title = "Open",
+            Title = Loc.T(nameof(Strings.Picker_Open)),
             AllowMultiple = true,
             FileTypeFilter = [s_markdownFiles, FilePickerFileTypes.All],
         });
@@ -43,7 +44,7 @@ internal sealed partial class DocumentWindow
 
     public async Task OpenFolderAsync()
     {
-        var folders = await StorageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions { Title = "Open Folder" });
+        var folders = await StorageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions { Title = Loc.T(nameof(Strings.Picker_OpenFolder)) });
         if (folders is [var folder, ..] && folder.TryGetLocalPath() is { } path)
         {
             _sidebar.ShowFolder(path);
@@ -69,8 +70,8 @@ internal sealed partial class DocumentWindow
     {
         var file = await StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
         {
-            Title = "Save As",
-            SuggestedFileName = _document.Path is null ? "Untitled.md" : Path.GetFileName(_document.Path),
+            Title = Loc.T(nameof(Strings.Picker_SaveAs)),
+            SuggestedFileName = _document.Path is null ? Loc.T(nameof(Strings.Document_Untitled)) + ".md" : Path.GetFileName(_document.Path),
             DefaultExtension = "md",
             FileTypeChoices = [s_markdownFiles],
             ShowOverwritePrompt = true,
@@ -81,7 +82,7 @@ internal sealed partial class DocumentWindow
         }
         if (_workspace.FindWindow(Path.GetFullPath(path)) is { } other && other != this)
         {
-            await MessageDialog.ShowAsync(this, "File Is Open", $"{Path.GetFileName(path)} is open in another window. Close it there first.", "OK");
+            await MessageDialog.ShowAsync(this, Loc.T(nameof(Strings.Dialog_FileOpenTitle)), Loc.F(nameof(Strings.Dialog_FileOpenMessage), Path.GetFileName(path)), Loc.T(nameof(Strings.Action_OK)));
             return false;
         }
         if (!await TrySaveAsync(() => _document.SaveAs(path)))
@@ -165,7 +166,7 @@ internal sealed partial class DocumentWindow
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            _error = $"Auto save failed: {ex.Message}";
+            _error = Loc.F(nameof(Strings.Status_AutoSaveFailed), ex.Message);
         }
         UpdateTitle();
         UpdateStatus();
@@ -186,7 +187,7 @@ internal sealed partial class DocumentWindow
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            await MessageDialog.ShowAsync(this, "Cannot Save", ex.Message, "OK");
+            await MessageDialog.ShowAsync(this, Loc.T(nameof(Strings.Dialog_CannotSaveTitle)), ex.Message, Loc.T(nameof(Strings.Action_OK)));
             return false;
         }
     }
@@ -241,10 +242,10 @@ internal sealed partial class DocumentWindow
                 _autoSave.Cancel();
                 var choice = await MessageDialog.ShowAsync(
                     this,
-                    "File Changed on Disk",
-                    $"{_document.DisplayName} was changed by another program, and this window has edits that are not saved.",
-                    "Reload from Disk",
-                    "Keep My Version");
+                    Loc.T(nameof(Strings.Dialog_ChangedTitle)),
+                    Loc.F(nameof(Strings.Dialog_ChangedMessage), _document.DisplayName),
+                    Loc.T(nameof(Strings.Action_ReloadFromDisk)),
+                    Loc.T(nameof(Strings.Action_KeepMine)));
                 _askingAboutDiskChange = false;
                 if (choice == 0)
                 {
@@ -342,11 +343,11 @@ internal sealed partial class DocumentWindow
         e.Cancel = true;
         var choice = await MessageDialog.ShowAsync(
             this,
-            "Save Changes?",
-            $"Do you want to save the changes to {_document.DisplayName}?",
-            "Save",
-            "Don't Save",
-            "Cancel");
+            Loc.T(nameof(Strings.Dialog_SaveChangesTitle)),
+            Loc.F(nameof(Strings.Dialog_SaveChangesMessage), _document.DisplayName),
+            Loc.T(nameof(Strings.Action_Save)),
+            Loc.T(nameof(Strings.Action_DontSave)),
+            Loc.T(nameof(Strings.Action_Cancel)));
         if (choice == 0 && !await SaveAsync())
         {
             return;

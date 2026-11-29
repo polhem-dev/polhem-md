@@ -1,4 +1,5 @@
 using PolhemMd.Documents;
+using PolhemMd.Localization;
 
 namespace PolhemMd.Folders;
 
@@ -14,18 +15,18 @@ internal static class NewFile
         var name = typed.Trim();
         if (name.Length == 0)
         {
-            return (null, "Enter a name for the file.");
+            return (null, Loc.T(nameof(Strings.NewFile_Empty)));
         }
         if (name is "." or ".." || name.IndexOfAny([.. Path.GetInvalidFileNameChars(), '/', '\\']) >= 0)
         {
-            return (null, "A file name cannot contain / or \\ or other special characters.");
+            return (null, Loc.T(nameof(Strings.NewFile_Invalid)));
         }
         if (!DocumentFile.IsMarkdownFile(name))
         {
             name += ".md";
         }
         var path = Path.Combine(Path.GetFullPath(folder), name);
-        return File.Exists(path) || Directory.Exists(path) ? (null, $"{name} already exists.") : (path, null);
+        return File.Exists(path) || Directory.Exists(path) ? (null, Loc.F(nameof(Strings.NewFile_Exists), name)) : (path, null);
     }
 
     /// <summary>Creates the empty file, failing rather than replacing one that appeared in the meantime.</summary>

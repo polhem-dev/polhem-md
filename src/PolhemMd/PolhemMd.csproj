@@ -4,6 +4,7 @@
     <OutputType>WinExe</OutputType>
     <AssemblyName>PolhemMd</AssemblyName>
     <RootNamespace>PolhemMd</RootNamespace>
+    <NeutralLanguage>en</NeutralLanguage>
     <Product>Polhem MD</Product>
     <Version>0.1.0</Version>
     <!-- The Linux keyring interop lays out a native structure by hand. -->
@@ -33,6 +34,12 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- Generates Strings with a property for each key, so code names keys the compiler checks. -->
+    <EmbeddedResource Update="Localization\Strings.resx"
+                      StronglyTypedLanguage="C#"
+                      StronglyTypedNamespace="PolhemMd.Localization"
+                      StronglyTypedClassName="Strings"
+                      StronglyTypedFileName="$(IntermediateOutputPath)Strings.Designer.cs" />
     <EmbeddedResource Include="..\..\THIRD-PARTY-NOTICES.md" LogicalName="THIRD-PARTY-NOTICES.md" />
   </ItemGroup>
 

@@ -1,0 +1,198 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Menu_File" xml:space="preserve"><value>文件</value></data>
+  <data name="Menu_View" xml:space="preserve"><value>视图</value></data>
+  <data name="Menu_Ai" xml:space="preserve"><value>AI</value></data>
+  <data name="Menu_Help" xml:space="preserve"><value>帮助</value></data>
+  <data name="MenuItem_About" xml:space="preserve"><value>关于 Polhem MD</value></data>
+  <data name="MenuItem_Settings" xml:space="preserve"><value>设置…</value></data>
+  <data name="MenuItem_New" xml:space="preserve"><value>新建</value></data>
+  <data name="MenuItem_Open" xml:space="preserve"><value>打开…</value></data>
+  <data name="MenuItem_OpenFolder" xml:space="preserve"><value>打开文件夹…</value></data>
+  <data name="MenuItem_Save" xml:space="preserve"><value>保存</value></data>
+  <data name="MenuItem_SaveAs" xml:space="preserve"><value>另存为…</value></data>
+  <data name="MenuItem_CloseWindow" xml:space="preserve"><value>关闭窗口</value></data>
+  <data name="MenuItem_EditWithAi" xml:space="preserve"><value>用 AI 编辑…</value></data>
+  <data name="View_EditorOnly" xml:space="preserve"><value>仅编辑器</value></data>
+  <data name="View_Split" xml:space="preserve"><value>编辑器和预览</value></data>
+  <data name="View_PreviewOnly" xml:space="preserve"><value>仅预览</value></data>
+  <data name="Action_ToggleSidebar" xml:space="preserve"><value>显示或隐藏侧栏</value></data>
+  <data name="Action_ToggleFormattingBar" xml:space="preserve"><value>显示或隐藏格式栏</value></data>
+  <data name="Action_ToggleChat" xml:space="preserve"><value>显示或隐藏 AI 对话</value></data>
+  <data name="Action_Settings" xml:space="preserve"><value>设置</value></data>
+  <data name="Action_OK" xml:space="preserve"><value>确定</value></data>
+  <data name="Action_Save" xml:space="preserve"><value>保存</value></data>
+  <data name="Action_DontSave" xml:space="preserve"><value>不保存</value></data>
+  <data name="Action_Cancel" xml:space="preserve"><value>取消</value></data>
+  <data name="Action_Close" xml:space="preserve"><value>关闭</value></data>
+  <data name="Action_Stop" xml:space="preserve"><value>停止</value></data>
+  <data name="Action_Accept" xml:space="preserve"><value>接受</value></data>
+  <data name="Action_Reject" xml:space="preserve"><value>拒绝</value></data>
+  <data name="Action_TryAgain" xml:space="preserve"><value>再试一次</value></data>
+  <data name="Action_Discard" xml:space="preserve"><value>放弃</value></data>
+  <data name="Action_OpenSettings" xml:space="preserve"><value>打开设置</value></data>
+  <data name="Action_ReloadFromDisk" xml:space="preserve"><value>从磁盘重新载入</value></data>
+  <data name="Action_KeepMine" xml:space="preserve"><value>保留我的版本</value></data>
+  <data name="Document_Untitled" xml:space="preserve"><value>未命名</value></data>
+  <data name="Document_Edited" xml:space="preserve"><value>已编辑</value></data>
+  <data name="Document_EditedTitle" xml:space="preserve"><value>{0} — 已编辑</value></data>
+  <data name="Status_Missing" xml:space="preserve"><value>文件已被移动或删除，保存即可重新写入。</value></data>
+  <data name="Status_AutoSaveFailed" xml:space="preserve"><value>自动保存失败：{0}</value></data>
+  <data name="Status_Counts" xml:space="preserve"><value>{0:N0} 个词　{1:N0} 个字符</value></data>
+  <data name="Picker_Open" xml:space="preserve"><value>打开</value></data>
+  <data name="Picker_OpenFolder" xml:space="preserve"><value>打开文件夹</value></data>
+  <data name="Picker_SaveAs" xml:space="preserve"><value>另存为</value></data>
+  <data name="Dialog_CannotOpenTitle" xml:space="preserve"><value>无法打开文件</value></data>
+  <data name="Dialog_CannotOpenMessage" xml:space="preserve"><value>无法读取 {0}。
+
+{1}</value></data>
+  <data name="Dialog_FileOpenTitle" xml:space="preserve"><value>文件已打开</value></data>
+  <data name="Dialog_FileOpenMessage" xml:space="preserve"><value>{0} 已在另一个窗口中打开，请先在那里关闭。</value></data>
+  <data name="Dialog_CannotSaveTitle" xml:space="preserve"><value>无法保存</value></data>
+  <data name="Dialog_ChangedTitle" xml:space="preserve"><value>磁盘上的文件已更改</value></data>
+  <data name="Dialog_ChangedMessage" xml:space="preserve"><value>{0} 已被其他程序修改，而此窗口还有未保存的编辑。</value></data>
+  <data name="Dialog_SaveChangesTitle" xml:space="preserve"><value>要保存更改吗？</value></data>
+  <data name="Dialog_SaveChangesMessage" xml:space="preserve"><value>要保存对 {0} 的更改吗？</value></data>
+  <data name="Settings_Title" xml:space="preserve"><value>设置</value></data>
+  <data name="Page_General" xml:space="preserve"><value>通用</value></data>
+  <data name="Page_Models" xml:space="preserve"><value>模型</value></data>
+  <data name="Page_Commands" xml:space="preserve"><value>指令</value></data>
+  <data name="Choice_System" xml:space="preserve"><value>跟随系统</value></data>
+  <data name="Theme_Light" xml:space="preserve"><value>浅色</value></data>
+  <data name="Theme_Dark" xml:space="preserve"><value>深色</value></data>
+  <data name="Font_Sans" xml:space="preserve"><value>无衬线</value></data>
+  <data name="Font_Serif" xml:space="preserve"><value>衬线</value></data>
+  <data name="Font_Mono" xml:space="preserve"><value>等宽</value></data>
+  <data name="Settings_Language" xml:space="preserve"><value>语言</value></data>
+  <data name="Settings_Theme" xml:space="preserve"><value>外观</value></data>
+  <data name="Settings_DocumentFont" xml:space="preserve"><value>文档字体</value></data>
+  <data name="Settings_FontSize" xml:space="preserve"><value>字号</value></data>
+  <data name="Settings_AutoSave" xml:space="preserve"><value>自动保存更改</value></data>
+  <data name="Settings_MarkAiText" xml:space="preserve"><value>为 AI 写的文字加上底色，直到你修改为止</value></data>
+  <data name="Settings_AppliesAtOnce" xml:space="preserve"><value>这些设置一改就会生效。</value></data>
+  <data name="Settings_ModelsIntro" xml:space="preserve"><value>可选。可连接任何提供 OpenAI 兼容 Chat Completions API 的服务，例如 OpenAI、OpenRouter，或本机的 Ollama、LM Studio 服务器。请求会从这台电脑直接发送到你输入的地址；Polhem MD 没有自己的服务器，也不收集任何数据。</value></data>
+  <data name="Label_Template" xml:space="preserve"><value>模板</value></data>
+  <data name="Label_Name" xml:space="preserve"><value>名称</value></data>
+  <data name="Label_BaseUrl" xml:space="preserve"><value>基础 URL</value></data>
+  <data name="Label_ApiKey" xml:space="preserve"><value>API 密钥</value></data>
+  <data name="Label_Model" xml:space="preserve"><value>模型</value></data>
+  <data name="Label_Instruction" xml:space="preserve"><value>指示</value></data>
+  <data name="Model_ChooseTemplate" xml:space="preserve"><value>选择模板…</value></data>
+  <data name="Model_Add" xml:space="preserve"><value>添加模型</value></data>
+  <data name="Model_Remove" xml:space="preserve"><value>移除模型</value></data>
+  <data name="Model_NamePlaceholder" xml:space="preserve"><value>我的模型</value></data>
+  <data name="Model_Loading" xml:space="preserve"><value>加载中…</value></data>
+  <data name="Model_ModelPlaceholder" xml:space="preserve"><value>服务所用的模型名称</value></data>
+  <data name="Model_UseByDefault" xml:space="preserve"><value>设为默认</value></data>
+  <data name="Model_Empty" xml:space="preserve"><value>尚未连接模型。按 + 添加一个就能请 AI 帮忙；没有模型时编辑器照常可用。</value></data>
+  <data name="Model_KeyKept" xml:space="preserve"><value>密钥保存在{0}，不在设置文件中。</value></data>
+  <data name="Model_KeyInMemory" xml:space="preserve"><value>此系统没有密钥环，所以密钥只保存在内存中，Polhem MD 重新启动后需要再次输入。</value></data>
+  <data name="Model_KeyNotNeeded" xml:space="preserve"><value>本机服务器不需要</value></data>
+  <data name="Model_BaseUrlError" xml:space="preserve"><value>请输入完整的 http 或 https 地址，例如 https://api.openai.com/v1。</value></data>
+  <data name="Model_NameError" xml:space="preserve"><value>请输入要使用的模型名称。</value></data>
+  <data name="Model_Default" xml:space="preserve"><value>{0}（默认）</value></data>
+  <data name="Model_New" xml:space="preserve"><value>新模型</value></data>
+  <data name="Store_Keychain" xml:space="preserve"><value>macOS 钥匙串</value></data>
+  <data name="Store_CredentialManager" xml:space="preserve"><value>Windows 凭据管理器</value></data>
+  <data name="Store_SecretService" xml:space="preserve"><value>系统密钥环（Secret Service）</value></data>
+  <data name="Store_Memory" xml:space="preserve"><value>内存（仅限本次运行）</value></data>
+  <data name="Command_DefaultModel" xml:space="preserve"><value>默认模型</value></data>
+  <data name="Command_Add" xml:space="preserve"><value>添加指令</value></data>
+  <data name="Command_Remove" xml:space="preserve"><value>移除指令</value></data>
+  <data name="Command_NamePlaceholder" xml:space="preserve"><value>电子报语气</value></data>
+  <data name="Command_PromptPlaceholder" xml:space="preserve"><value>要对文字做什么，例如：改写成适合电子报的亲切语气。</value></data>
+  <data name="Command_Empty" xml:space="preserve"><value>按 + 把常用的指示保存为指令。</value></data>
+  <data name="Command_Note" xml:space="preserve"><value>在编辑器中按 {0} 对所选内容运行指令；在对话中输入 / 可把指令放进提问。对话中的指令使用对话的模型。内置：{1}。</value></data>
+  <data name="Command_NameError" xml:space="preserve"><value>请输入指令名称。</value></data>
+  <data name="Command_PromptError" xml:space="preserve"><value>{0}：请输入指令要发送的指示。</value></data>
+  <data name="Command_New" xml:space="preserve"><value>新指令</value></data>
+  <data name="List_Separator" xml:space="preserve"><value>、</value></data>
+  <data name="Cmd_Polish" xml:space="preserve"><value>润色</value></data>
+  <data name="Cmd_Shorten" xml:space="preserve"><value>缩短</value></data>
+  <data name="Cmd_Expand" xml:space="preserve"><value>扩写</value></data>
+  <data name="Cmd_Translate" xml:space="preserve"><value>翻译</value></data>
+  <data name="Cmd_FixGrammar" xml:space="preserve"><value>修正语法</value></data>
+  <data name="Cmd_MakeTable" xml:space="preserve"><value>转成表格</value></data>
+  <data name="Context_SelectionOrDocument" xml:space="preserve"><value>所选内容或整份文档</value></data>
+  <data name="Context_WholeDocument" xml:space="preserve"><value>整份文档</value></data>
+  <data name="Context_None" xml:space="preserve"><value>不附内容</value></data>
+  <data name="Suggest_Summarize" xml:space="preserve"><value>总结这份文档</value></data>
+  <data name="Suggest_Title" xml:space="preserve"><value>建议更清楚的标题</value></data>
+  <data name="Suggest_Spelling" xml:space="preserve"><value>修正拼写和语法</value></data>
+  <data name="Chat_Title" xml:space="preserve"><value>AI 对话</value></data>
+  <data name="Chat_ContextTip" xml:space="preserve"><value>随消息一起发送给模型的内容</value></data>
+  <data name="Chat_ModelTip" xml:space="preserve"><value>此对话使用的模型</value></data>
+  <data name="Chat_EmptyTitle" xml:space="preserve"><value>询问这份文档</value></data>
+  <data name="Chat_EmptyText" xml:space="preserve"><value>也可以请它修改：建议的修改会显示在编辑器里，由你接受或拒绝。</value></data>
+  <data name="Chat_ConnectTitle" xml:space="preserve"><value>连接模型</value></data>
+  <data name="Chat_ConnectText" xml:space="preserve"><value>使用你自己的 API 密钥，或本机的 Ollama、LM Studio 服务器，就能询问文档内容并获得修改建议。</value></data>
+  <data name="Chat_NewChat" xml:space="preserve"><value>新对话</value></data>
+  <data name="Chat_Hide" xml:space="preserve"><value>隐藏 AI 对话</value></data>
+  <data name="Chat_ReferencesTip" xml:space="preserve"><value>也会发送给模型阅读：</value></data>
+  <data name="Chat_ModelAt" xml:space="preserve"><value>{0}，位于 {1}</value></data>
+  <data name="Chat_ProposingChanges" xml:space="preserve"><value>正在提出修改</value></data>
+  <data name="Inline_Placeholder" xml:space="preserve"><value>告诉 AI 要做什么，或选择一个指令</value></data>
+  <data name="Inline_PromptHint" xml:space="preserve"><value>↩ 运行　↑↓ 选择指令　Esc 取消</value></data>
+  <data name="Inline_StopHint" xml:space="preserve"><value>Esc 停止</value></data>
+  <data name="Inline_ResultHint" xml:space="preserve"><value>↩ 或 Tab 接受　Esc 放弃</value></data>
+  <data name="Inline_NoText" xml:space="preserve"><value>模型没有返回任何文字。</value></data>
+  <data name="Inline_NoModel" xml:space="preserve"><value>尚未连接模型</value></data>
+  <data name="Inline_NothingToEdit" xml:space="preserve"><value>先选择文字，或把光标放在段落中，才能用 AI 编辑。</value></data>
+  <data name="Inline_ConnectModel" xml:space="preserve"><value>请在设置中连接模型，才能运行 AI 指令。</value></data>
+  <data name="Inline_TextChanged" xml:space="preserve"><value>指令运行后文字已被修改。</value></data>
+  <data name="Review_DeleteMarked" xml:space="preserve"><value>删除标记的文字</value></data>
+  <data name="Review_Previous" xml:space="preserve"><value>上一处修改</value></data>
+  <data name="Review_Next" xml:space="preserve"><value>下一处修改</value></data>
+  <data name="Review_RejectAll" xml:space="preserve"><value>全部拒绝</value></data>
+  <data name="Review_AcceptAll" xml:space="preserve"><value>全部接受</value></data>
+  <data name="Review_TextChanged" xml:space="preserve"><value>提出这项修改后文字已被修改。</value></data>
+  <data name="Review_OneChange" xml:space="preserve"><value>1 处修改</value></data>
+  <data name="Review_Changes" xml:space="preserve"><value>{0} 处修改</value></data>
+  <data name="Sidebar_NewFile" xml:space="preserve"><value>新建文件</value></data>
+  <data name="Sidebar_Refresh" xml:space="preserve"><value>刷新</value></data>
+  <data name="Sidebar_Collapse" xml:space="preserve"><value>折叠文件夹</value></data>
+  <data name="Sidebar_NewFilePlaceholder" xml:space="preserve"><value>新文件的名称</value></data>
+  <data name="Sidebar_NoFolder" xml:space="preserve"><value>尚未打开文件夹</value></data>
+  <data name="Sidebar_NoFolderText" xml:space="preserve"><value>打开文件夹后，这里会列出其中的 Markdown 文件。</value></data>
+  <data name="Sidebar_Include" xml:space="preserve"><value>加入 AI 对话</value></data>
+  <data name="Sidebar_Exclude" xml:space="preserve"><value>从 AI 对话移除</value></data>
+  <data name="Sidebar_IncludedTip" xml:space="preserve"><value>会随 AI 对话的每条消息一起发送</value></data>
+  <data name="Sidebar_Included" xml:space="preserve"><value>已加入 AI 对话</value></data>
+  <data name="NewFile_Empty" xml:space="preserve"><value>请输入文件名称。</value></data>
+  <data name="NewFile_Invalid" xml:space="preserve"><value>文件名称不能包含 / 或 \ 等特殊字符。</value></data>
+  <data name="NewFile_Exists" xml:space="preserve"><value>{0} 已经存在。</value></data>
+  <data name="About_Version" xml:space="preserve"><value>版本 {0}</value></data>
+  <data name="About_Description" xml:space="preserve"><value>基于 Polhem.Markdown 和 Polhem.Chat 构建的 Markdown 编辑器。</value></data>
+  <data name="About_License" xml:space="preserve"><value>以 MIT 许可证免费开源。</value></data>
+  <data name="About_Notices" xml:space="preserve"><value>第三方声明</value></data>
+  <data name="Md_Bold" xml:space="preserve"><value>粗体</value></data>
+  <data name="Md_Italic" xml:space="preserve"><value>斜体</value></data>
+  <data name="Md_Strikethrough" xml:space="preserve"><value>删除线</value></data>
+  <data name="Md_Heading" xml:space="preserve"><value>标题</value></data>
+  <data name="Md_InlineCode" xml:space="preserve"><value>行内代码</value></data>
+  <data name="Md_CodeBlock" xml:space="preserve"><value>代码块</value></data>
+  <data name="Md_Quote" xml:space="preserve"><value>引用</value></data>
+  <data name="Md_BulletList" xml:space="preserve"><value>项目符号列表</value></data>
+  <data name="Md_NumberedList" xml:space="preserve"><value>编号列表</value></data>
+  <data name="Md_TaskList" xml:space="preserve"><value>任务列表</value></data>
+  <data name="Md_Link" xml:space="preserve"><value>链接</value></data>
+  <data name="Md_Image" xml:space="preserve"><value>图片</value></data>
+  <data name="Md_Table" xml:space="preserve"><value>表格</value></data>
+  <data name="Md_HorizontalRule" xml:space="preserve"><value>分隔线</value></data>
+  <data name="Md_Undo" xml:space="preserve"><value>撤销</value></data>
+  <data name="Md_Redo" xml:space="preserve"><value>重做</value></data>
+  <data name="Find_Field" xml:space="preserve"><value>查找</value></data>
+  <data name="Find_ReplaceField" xml:space="preserve"><value>替换为</value></data>
+  <data name="Find_MatchCase" xml:space="preserve"><value>区分大小写</value></data>
+  <data name="Find_WholeWord" xml:space="preserve"><value>全字匹配</value></data>
+  <data name="Find_RegularExpression" xml:space="preserve"><value>正则表达式</value></data>
+  <data name="Find_Previous" xml:space="preserve"><value>上一个</value></data>
+  <data name="Find_Next" xml:space="preserve"><value>下一个</value></data>
+  <data name="Find_Replace" xml:space="preserve"><value>替换</value></data>
+  <data name="Find_ReplaceAll" xml:space="preserve"><value>全部替换</value></data>
+  <data name="Find_Close" xml:space="preserve"><value>关闭</value></data>
+</root>
