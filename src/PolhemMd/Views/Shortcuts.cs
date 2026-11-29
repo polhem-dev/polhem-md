@@ -11,4 +11,8 @@ internal static class Shortcuts
 
     public static KeyGesture Command(Key key, bool shift = false) =>
         new(key, CommandModifier() | (shift ? KeyModifiers.Shift : KeyModifiers.None));
+
+    /// <summary>Replace, as the editor itself takes it: Option+Cmd+F on macOS, Ctrl+H on Windows and Linux.</summary>
+    public static KeyGesture Replace =>
+        OperatingSystem.IsMacOS() ? new(Key.F, KeyModifiers.Meta | KeyModifiers.Alt) : new(Key.H, KeyModifiers.Control);
 }

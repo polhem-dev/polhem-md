@@ -6,6 +6,7 @@ using Avalonia.Controls.Documents;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Threading;
+using Avalonia.VisualTree;
 using Microsoft.Extensions.AI;
 using Polhem.Chat;
 using Polhem.Chat.Avalonia;
@@ -283,7 +284,21 @@ internal sealed class ChatPanel : UserControl
             .Select(c => new PromptCommand(c.SlashName, c.Prompt) { Description = c.Prompt }),
     ];
 
-    public void FocusPrompt() => _chat.Focus();
+    /// <summary>Puts the caret in the prompt box, once the panel is laid out after being shown.</summary>
+    public void FocusPrompt() =>
+        Dispatcher.UIThread.Post(
+            () =>
+            {
+                if (_chat.GetVisualDescendants().OfType<ChatPromptBox>().FirstOrDefault() is { } prompt)
+                {
+                    prompt.Focus();
+                }
+                else
+                {
+                    _chat.Focus();
+                }
+            },
+            DispatcherPriority.Loaded);
 
     private ChatRunner NewRunner(IChatClient client)
     {
