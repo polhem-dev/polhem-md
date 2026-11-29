@@ -26,6 +26,18 @@ internal static class AppTheme
     /// <summary>The corners of cards and panels.</summary>
     public static CornerRadius MediumRadius { get; } = new(6);
 
+    /// <summary>
+    /// The light accent tint behind something chosen: a toggle that is on, the selected file. It reads on light and dark
+    /// alike, so it is not a theme resource.
+    /// </summary>
+    public static SolidColorBrush AccentTint { get; } = new(Color.FromArgb(0x26, 0x0A, 0x84, 0xFF));
+
+    /// <summary>The accent tint while it is pressed.</summary>
+    public static SolidColorBrush AccentTintPressed { get; } = new(Color.FromArgb(0x40, 0x0A, 0x84, 0xFF));
+
+    /// <summary>An icon or mark in the accent color, on the tint or on the background.</summary>
+    public static SolidColorBrush AccentForeground { get; } = new(Color.FromRgb(0x0A, 0x7A, 0xF0));
+
     /// <summary>Text that supports the main text: notes, hints, counts and labels.</summary>
     public const string SecondaryText = "PolhemSecondaryTextBrush";
 
