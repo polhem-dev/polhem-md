@@ -228,6 +228,22 @@ public sealed class ChatPanelTests : IDisposable
         window.Close();
     }
 
+    [AvaloniaFact(DisplayName = "Showing the chat puts the caret in its prompt box")]
+    public void ShowingFocusesPrompt()
+    {
+        var workspace = NewWorkspace(model: true, client: new ScriptedChatClient(ScriptedChatClient.Text("Hello.")));
+        var window = workspace.NewWindow();
+        window.Show();
+        Dispatcher.UIThread.RunJobs();
+
+        window.ToggleChat();
+        Dispatcher.UIThread.RunJobs();
+
+        var prompt = window.ChatPanel.GetVisualDescendants().OfType<Polhem.Chat.Avalonia.ChatPromptBox>().Single();
+        Assert.True(prompt.IsFocused);
+        window.Close();
+    }
+
     private Workspace NewWorkspace(bool model, IChatClient? client)
     {
         var workspace = new Workspace(

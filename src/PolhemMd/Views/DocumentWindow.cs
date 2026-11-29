@@ -5,6 +5,7 @@ using Avalonia.Controls.Primitives;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Platform.Storage;
+using Avalonia.VisualTree;
 using Polhem.Markdown;
 using Polhem.Markdown.Avalonia;
 using PolhemMd.AI;
@@ -72,7 +73,8 @@ internal sealed partial class DocumentWindow : Window, IDocumentHost, IDisposabl
 
         _autoSave = new Debouncer(s_autoSaveDelay, () => Workspace.Post(AutoSaveNow));
 
-        _editor = new MarkdownEditor { WordWrap = true, ShowToolbar = workspace.Settings.ShowFormattingBar };
+        // The Edit menu's Find and Replace take the find keys, so the editor leaves them to it.
+        _editor = new MarkdownEditor { WordWrap = true, ShowToolbar = workspace.Settings.ShowFormattingBar, HandleFindShortcuts = false };
         // The toolbar's undo and redo are disabled until there is a step to take, and the theme fills a disabled button
         // with gray; the other toolbar buttons have no fill, so neither do these.
         _editor.Resources["ButtonBackgroundDisabled"] = Brushes.Transparent;
@@ -96,6 +98,7 @@ internal sealed partial class DocumentWindow : Window, IDocumentHost, IDisposabl
 
         _sidebar = new FolderSidebar();
         _sidebar.FileActivated += (_, path) => _ = OpenFromSidebarAsync(path);
+        _sidebar.FileCreated += (_, path) => _ = OpenNewFileAsync(path);
         _sidebar.OpenFolderRequested += (_, _) => _ = OpenFolderAsync();
 
         var overlay = new Canvas();
@@ -282,6 +285,65 @@ internal sealed partial class DocumentWindow : Window, IDocumentHost, IDisposabl
         }
         _inline.Open();
     }
+
+    /// <summary>Undoes in the text box that has the caret, or else in the document.</summary>
+    public void Undo()
+    {
+        if (FocusedTextBox() is { } box)
+        {
+            box.Undo();
+        }
+        else
+        {
+            _editor.Undo();
+        }
+    }
+
+    /// <summary>Redoes in the text box that has the caret, or else in the document.</summary>
+    public void Redo()
+    {
+        if (FocusedTextBox() is { } box)
+        {
+            box.Redo();
+        }
+        else
+        {
+            _editor.Redo();
+        }
+    }
+
+    /// <summary>Opens find in the preview while it has the focus or is all that shows, and else in the editor.</summary>
+    public void Find()
+    {
+        if (_viewMode == ViewMode.PreviewOnly || FocusIsWithin(_viewer))
+        {
+            _viewer.OpenFind();
+        }
+        else
+        {
+            _editor.OpenFind();
+        }
+    }
+
+    /// <summary>Opens find and replace in the editor, showing it when only the preview shows.</summary>
+    public void Replace()
+    {
+        if (_viewMode == ViewMode.PreviewOnly)
+        {
+            SetViewMode(ViewMode.Split);
+        }
+        _editor.OpenReplace();
+    }
+
+    /// <summary>
+    /// The text box that has the caret, such as the chat's prompt or a find box. The editor's text is not a text box, so
+    /// with the caret there this is <see langword="null"/>.
+    /// </summary>
+    private TextBox? FocusedTextBox() => FocusManager?.GetFocusedElement() as TextBox;
+
+    private bool FocusIsWithin(Visual? container) =>
+        container is not null && FocusManager?.GetFocusedElement() is Visual focused
+        && (focused == container || focused.GetVisualAncestors().Contains(container));
 
     public void ToggleChat()
     {

@@ -1,5 +1,6 @@
 using Avalonia.Controls;
 using Avalonia.Platform.Storage;
+using Avalonia.Threading;
 using Polhem.Markdown;
 using Polhem.Markdown.Avalonia;
 using PolhemMd.Documents;
@@ -279,6 +280,16 @@ internal sealed partial class DocumentWindow
         _editor.CaretOffset = Math.Min(caret, _document.Text.Length);
         _editor.ScrollToSourceOffset(Math.Min(top, _document.Text.Length));
         UpdateStatus();
+    }
+
+    /// <summary>Opens a file New File created, with the caret in the editor ready to write.</summary>
+    private async Task OpenNewFileAsync(string path)
+    {
+        await OpenFromSidebarAsync(path);
+        if (_document.Path is { } current && Workspace.PathsEqual(current, path))
+        {
+            Dispatcher.UIThread.Post(() => _editor.Focus(), DispatcherPriority.Loaded);
+        }
     }
 
     private async Task OpenFromSidebarAsync(string path)

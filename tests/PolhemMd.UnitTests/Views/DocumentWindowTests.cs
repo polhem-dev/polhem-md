@@ -165,6 +165,45 @@ public sealed class DocumentWindowTests : IDisposable
         window.Close();
     }
 
+    [AvaloniaFact(DisplayName = "A file made with New File opens with the caret in the editor, ready to write")]
+    public async Task NewFileFocusesEditor()
+    {
+        _temp.File("a.md", "a");
+        var workspace = NewWorkspace();
+        var window = workspace.NewWindow();
+        window.Show();
+        window.ShowFolder(_temp.Path);
+
+        window.Sidebar.StartNewFile("ideas");
+        window.Sidebar.ConfirmNewFile();
+        for (var i = 0; i < 5 && window.DocumentPath is null; i++)
+        {
+            await Task.Delay(20);
+            Dispatcher.UIThread.RunJobs();
+        }
+        Dispatcher.UIThread.RunJobs();
+
+        Assert.EndsWith("ideas.md", window.DocumentPath, StringComparison.Ordinal);
+        Assert.True(window.Editor.IsKeyboardFocusWithin);
+        window.Close();
+    }
+
+    [AvaloniaFact(DisplayName = "The Edit menu's Undo and Redo work on the document when the editor has the caret")]
+    public async Task EditMenuUndoRedo()
+    {
+        var path = _temp.File("a.md", "one");
+        var workspace = NewWorkspace();
+        var window = workspace.NewWindow();
+        await window.LoadFileAsync(path);
+        window.Editor.Replace(3, 0, " two");
+
+        window.Undo();
+        Assert.Equal("one", window.Editor.Markdown);
+        window.Redo();
+        Assert.Equal("one two", window.Editor.Markdown);
+        window.Close();
+    }
+
     private Workspace NewWorkspace() =>
         new(new SettingsStore(Path.Combine(_temp.Path, "settings.json")), Task.FromResult<ICredentialStore>(new InMemoryCredentialStore()));
 }

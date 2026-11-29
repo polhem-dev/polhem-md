@@ -83,18 +83,24 @@ internal static class AboutWindow
             var window = new Window
             {
                 Title = Loc.T(nameof(Strings.About_Notices)),
-                Width = 600,
+                // Wide enough for the licenses' lines, which keep their breaks in code blocks.
+                Width = 760,
                 Height = 520,
                 WindowStartupLocation = WindowStartupLocation.CenterOwner,
+                // The notices are Markdown, drawn as the preview draws a document.
                 Content = new ScrollViewer
                 {
-                    Content = new SelectableTextBlock
+                    Content = new Border
                     {
-                        Text = Notices(),
-                        TextWrapping = TextWrapping.Wrap,
-                        Margin = new Thickness(AppTheme.Space4),
-                        FontSize = 12,
+                        Padding = new Thickness(AppTheme.Space4 + AppTheme.Space2),
+                        Child = new Polhem.Markdown.Avalonia.MarkdownViewer
+                        {
+                            Markdown = Notices(),
+                            CodeFontFamily = AppFonts.Code,
+                            CjkFontFamily = AppFonts.Cjk(Loc.Culture),
+                        },
                     },
+                    HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled,
                 },
             };
             if (owner is not null)

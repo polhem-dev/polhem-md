@@ -10,13 +10,13 @@ public sealed class FolderSidebarTests : IDisposable
 
     public void Dispose() => _temp.Dispose();
 
-    [AvaloniaFact(DisplayName = "New File creates an empty Markdown file in the folder and opens it")]
+    [AvaloniaFact(DisplayName = "New File creates an empty Markdown file in the folder and asks for it to be opened")]
     public void CreatesFile()
     {
         _temp.File("a.md", "a");
         var sidebar = new FolderSidebar();
         string? opened = null;
-        sidebar.FileActivated += (_, path) => opened = path;
+        sidebar.FileCreated += (_, path) => opened = path;
         sidebar.ShowFolder(_temp.Path);
 
         sidebar.StartNewFile("ideas");
@@ -34,6 +34,7 @@ public sealed class FolderSidebarTests : IDisposable
         _temp.File("a.md", "a");
         var sidebar = new FolderSidebar();
         var opened = false;
+        sidebar.FileCreated += (_, _) => opened = true;
         sidebar.FileActivated += (_, _) => opened = true;
         sidebar.ShowFolder(_temp.Path);
 

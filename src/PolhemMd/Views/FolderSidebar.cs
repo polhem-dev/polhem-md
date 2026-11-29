@@ -149,6 +149,9 @@ internal sealed class FolderSidebar : UserControl, IDisposable
 
     public event EventHandler? OpenFolderRequested;
 
+    /// <summary>New File created a file, to be opened for writing in it.</summary>
+    public event EventHandler<string>? FileCreated;
+
     /// <summary>The files the user included in the AI chat changed.</summary>
     public event EventHandler? IncludedChanged;
 
@@ -328,7 +331,7 @@ internal sealed class FolderSidebar : UserControl, IDisposable
             }
             EndNewFile();
             Refresh();
-            FileActivated?.Invoke(this, path!);
+            FileCreated?.Invoke(this, path!);
         }
     }
 
