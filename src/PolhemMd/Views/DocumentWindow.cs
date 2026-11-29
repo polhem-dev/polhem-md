@@ -72,7 +72,7 @@ internal sealed partial class DocumentWindow : Window, IDocumentHost, IDisposabl
 
         _autoSave = new Debouncer(s_autoSaveDelay, () => Workspace.Post(AutoSaveNow));
 
-        _editor = new MarkdownEditor { WordWrap = true };
+        _editor = new MarkdownEditor { WordWrap = true, ShowToolbar = workspace.Settings.ShowFormattingBar };
         // The toolbar's undo and redo are disabled until there is a step to take, and the theme fills a disabled button
         // with gray; the other toolbar buttons have no fill, so neither do these.
         _editor.Resources["ButtonBackgroundDisabled"] = Brushes.Transparent;
@@ -312,6 +312,14 @@ internal sealed partial class DocumentWindow : Window, IDocumentHost, IDisposabl
             _workspace.Settings.ViewMode = mode;
             _workspace.SaveSettings();
         }
+    }
+
+    /// <summary>Shows or hides the editor's formatting buttons, and remembers the choice for new windows.</summary>
+    public void ToggleFormattingBar()
+    {
+        _editor.ShowToolbar = !_editor.ShowToolbar;
+        _workspace.Settings.ShowFormattingBar = _editor.ShowToolbar;
+        _workspace.SaveSettings();
     }
 
     public void ToggleSidebar()

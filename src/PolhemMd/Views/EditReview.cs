@@ -24,6 +24,7 @@ internal sealed class EditReview
     private readonly Canvas _overlay;
     private readonly List<Proposal> _proposals = [];
     private readonly TextBlock _barText;
+    private int _current;
 
     /// <param name="editor">The editor the edits are shown in.</param>
     /// <param name="overlay">A canvas laid over the editor, where the cards go.</param>
@@ -32,14 +33,23 @@ internal sealed class EditReview
         _editor = editor;
         _overlay = overlay;
 
-        _barText = new TextBlock { VerticalAlignment = VerticalAlignment.Center, FontWeight = FontWeight.SemiBold };
-        var acceptAll = new Button { Content = "Accept All", Padding = new Thickness(10, 3) };
-        acceptAll.Classes.Add("accent");
-        acceptAll.Click += (_, _) => AcceptAll();
-        var rejectAll = new Button { Content = "Reject All", Padding = new Thickness(10, 3) };
+        _barText = new TextBlock { VerticalAlignment = VerticalAlignment.Center, FontSize = 12 };
+        var previous = new IconButton(AppIcons.ChevronUp, "Previous Change");
+        previous.Click += (_, _) => ShowChange(-1);
+        var next = new IconButton(AppIcons.ChevronDown, "Next Change");
+        next.Click += (_, _) => ShowChange(1);
+        var rejectAll = new IconButton(AppIcons.X, "Reject All");
         rejectAll.Click += (_, _) => RejectAll();
-        var bar = new DockPanel { Margin = new Thickness(10, 5) };
-        var buttons = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6, Children = { acceptAll, rejectAll } };
+        var acceptAll = AcceptLook(new IconButton(AppIcons.CheckCheck, "Accept All"));
+        acceptAll.Click += (_, _) => AcceptAll();
+        var bar = new DockPanel { Margin = new Thickness(AppTheme.Space3, 0, AppTheme.Space1, 0), Height = 32 };
+        var buttons = new StackPanel
+        {
+            Orientation = Orientation.Horizontal,
+            Spacing = 2,
+            VerticalAlignment = VerticalAlignment.Center,
+            Children = { previous, next, new Border { Width = AppTheme.Space2 }, rejectAll, acceptAll },
+        };
         DockPanel.SetDock(buttons, Dock.Right);
         bar.Children.Add(buttons);
         bar.Children.Add(_barText);
@@ -94,6 +104,7 @@ internal sealed class EditReview
             _proposals.Add(proposal);
         }
         _proposals.Sort((a, b) => a.Background.Start.CompareTo(b.Background.Start));
+        _current = 0;
         Refresh();
         if (_proposals.FirstOrDefault() is { } first)
         {
@@ -122,6 +133,21 @@ internal sealed class EditReview
         }
         _editor.Focus();
     }
+
+    /// <summary>Scrolls to the next change waiting, or with a negative step the previous one, going round at the ends.</summary>
+    internal void ShowChange(int step)
+    {
+        var count = _proposals.Count;
+        if (count == 0)
+        {
+            return;
+        }
+        _current = (((_current + step) % count) + count) % count;
+        _editor.ScrollToSourceOffset(_proposals[_current].Background.Start);
+    }
+
+    /// <summary>Which change <see cref="ShowChange"/> went to last, counted from the first in the document.</summary>
+    internal int CurrentChange => _current;
 
     public void RejectAll()
     {
@@ -196,20 +222,21 @@ internal sealed class EditReview
         foreach (var proposal in _proposals)
         {
             proposal.AcceptButton!.IsEnabled = IsApplicable(proposal);
-            ToolTip.SetTip(proposal.AcceptButton, proposal.AcceptButton.IsEnabled ? null : "The text was changed since this edit was proposed.");
+            ToolTip.SetTip(proposal.AcceptButton, proposal.AcceptButton.IsEnabled ? "Accept" : "The text was changed since this edit was proposed.");
         }
         var count = _proposals.Count;
         Bar.IsVisible = count > 0;
-        _barText.Text = count == 1 ? "1 proposed change" : $"{count} proposed changes";
+        _barText.Text = count == 1 ? "1 change" : $"{count} changes";
+        _current = Math.Min(_current, Math.Max(0, count - 1));
         Place();
     }
 
     private Border CreateCard(Proposal proposal)
     {
-        var accept = new Button { Content = "Accept", Padding = new Thickness(10, 2) };
-        accept.Classes.Add("accent");
+        var accept = AcceptLook(new IconButton(AppIcons.Check, "Accept"));
+        ToolTip.SetShowOnDisabled(accept, true);
         accept.Click += (_, _) => Accept(proposal);
-        var reject = new Button { Content = "Reject", Padding = new Thickness(10, 2) };
+        var reject = new IconButton(AppIcons.X, "Reject");
         reject.Click += (_, _) => Reject(proposal);
         proposal.AcceptButton = accept;
 
@@ -234,12 +261,19 @@ internal sealed class EditReview
                 Children =
                 {
                     new Border { Background = ProposalStyle.AddedBackground, CornerRadius = new CornerRadius(3), Padding = new Thickness(6, 4), Child = body },
-                    new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6, Children = { accept, reject } },
+                    new StackPanel { Orientation = Orientation.Horizontal, Spacing = 2, Children = { accept, reject } },
                 },
             },
             ProposalStyle.AddedBorder);
         card.IsVisible = false;
         return card;
+    }
+
+    /// <summary>Draws the icon of a button that accepts an edit in the green of added text.</summary>
+    internal static IconButton AcceptLook(IconButton button)
+    {
+        button.Foreground = ProposalStyle.AcceptForeground;
+        return button;
     }
 
     /// <summary>Puts each card under its marked text, or hides it while that text is out of view.</summary>

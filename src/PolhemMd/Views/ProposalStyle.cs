@@ -14,6 +14,9 @@ internal static class ProposalStyle
 
     public static SolidColorBrush AddedBackground { get; } = new(Color.FromArgb(0x30, 0x22, 0xA3, 0x5A));
 
+    /// <summary>The icon of a button that accepts an edit.</summary>
+    public static SolidColorBrush AcceptForeground { get; } = new(Color.FromRgb(0x2E, 0xA0, 0x43));
+
     public static SolidColorBrush AddedBorder { get; } = new(Color.FromArgb(0x90, 0x22, 0xA3, 0x5A));
 
     /// <summary>The range a command is about to work on.</summary>
