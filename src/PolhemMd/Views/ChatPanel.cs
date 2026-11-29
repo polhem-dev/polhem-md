@@ -9,6 +9,7 @@ using Polhem.Chat;
 using Polhem.Chat.Avalonia;
 using PolhemMd.AI;
 using PolhemMd.Settings;
+using PolhemMd.Theme;
 
 namespace PolhemMd.Views;
 
@@ -59,7 +60,7 @@ internal sealed class ChatPanel : UserControl
         _modelChoice.MaxWidth = 160;
         ToolTip.SetTip(_modelChoice, "The model this chat uses");
         _modelChoice.SelectionChanged += (_, _) => OnModelChosen();
-        _references = new TextBlock { FontSize = 12, Opacity = 0.6, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(2, 0, 4, 0), IsVisible = false };
+        _references = AppTheme.Secondary(new TextBlock { FontSize = 12, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(2, 0, 4, 0), IsVisible = false });
         var footer = new StackPanel
         {
             Orientation = Orientation.Horizontal,
@@ -72,15 +73,14 @@ internal sealed class ChatPanel : UserControl
         {
             PromptFooterContent = footer,
             CjkFontFamily = new FontFamily(DocumentWindow.CjkFonts),
-            EmptyContent = new TextBlock
+            EmptyContent = AppTheme.Secondary(new TextBlock
             {
                 Text = "Ask about the document, or ask for a change. Proposed changes show in the editor for you to accept or reject.",
                 TextWrapping = TextWrapping.Wrap,
                 TextAlignment = TextAlignment.Center,
-                Opacity = 0.6,
                 Margin = new Thickness(24),
                 VerticalAlignment = VerticalAlignment.Center,
-            },
+            }),
         };
 
         var openSettings = new Button { Content = "Open Settings", HorizontalAlignment = HorizontalAlignment.Center };
@@ -93,14 +93,13 @@ internal sealed class ChatPanel : UserControl
             Children =
             {
                 new TextBlock { Text = "AI chat", FontWeight = FontWeight.SemiBold, FontSize = 15, HorizontalAlignment = HorizontalAlignment.Center },
-                new TextBlock
+                AppTheme.Secondary(new TextBlock
                 {
                     Text = "Connect a model in Settings to ask questions about the document and have changes proposed. "
                         + "Use your own API key, or a local Ollama or LM Studio server.",
                     TextWrapping = TextWrapping.Wrap,
                     TextAlignment = TextAlignment.Center,
-                    Opacity = 0.7,
-                },
+                }),
                 openSettings,
             },
         };
@@ -283,8 +282,9 @@ internal sealed class ChatPanel : UserControl
     }
 
     /// <summary>A list shown as plain text, without the box a combo box usually has, for the line under the prompt.</summary>
-    private static ComboBox StatusChoice(bool dim) =>
-        new()
+    private static ComboBox StatusChoice(bool dim)
+    {
+        var choice = new ComboBox
         {
             FontSize = 12,
             MinHeight = 0,
@@ -292,9 +292,10 @@ internal sealed class ChatPanel : UserControl
             Padding = new Thickness(6, 2, 2, 2),
             Background = Brushes.Transparent,
             BorderThickness = new Thickness(0),
-            Opacity = dim ? 0.65 : 1,
             VerticalAlignment = VerticalAlignment.Center,
         };
+        return dim ? AppTheme.Bind(choice, Avalonia.Controls.Primitives.TemplatedControl.ForegroundProperty, AppTheme.SecondaryText) : choice;
+    }
 
     private void OnMessageSending(object? sender, MessageSendingEventArgs e)
     {

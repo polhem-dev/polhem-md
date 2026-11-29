@@ -5,6 +5,7 @@ using Avalonia.Media;
 using Polhem.Markdown;
 using Polhem.Markdown.Avalonia;
 using PolhemMd.AI;
+using PolhemMd.Theme;
 
 namespace PolhemMd.Views;
 
@@ -214,7 +215,7 @@ internal sealed class EditReview
 
         var replacement = proposal.Edit.Replacement;
         Control body = replacement.Length == 0
-            ? new TextBlock { Text = "Delete the marked text", FontStyle = FontStyle.Italic, Opacity = 0.75 }
+            ? AppTheme.Secondary(new TextBlock { Text = "Delete the marked text", FontStyle = FontStyle.Italic })
             : new ScrollViewer
             {
                 MaxHeight = 180,

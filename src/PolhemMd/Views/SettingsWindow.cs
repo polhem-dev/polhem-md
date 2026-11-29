@@ -4,6 +4,7 @@ using Avalonia.Layout;
 using Avalonia.Media;
 using PolhemMd.Credentials;
 using PolhemMd.Settings;
+using PolhemMd.Theme;
 
 namespace PolhemMd.Views;
 
@@ -68,7 +69,7 @@ internal sealed class SettingsWindow : Window
             },
         };
 
-        _error = new TextBlock { TextWrapping = TextWrapping.Wrap, Foreground = Brushes.IndianRed, IsVisible = false, Margin = new Thickness(0, 0, 0, 8) };
+        _error = AppTheme.Bind(new TextBlock { TextWrapping = TextWrapping.Wrap, IsVisible = false, Margin = new Thickness(0, 0, 0, AppTheme.Space2) }, TextBlock.ForegroundProperty, AppTheme.ErrorText);
         _save = new Button { Content = "Save", MinWidth = 84, IsDefault = true, HorizontalContentAlignment = HorizontalAlignment.Center, IsEnabled = false };
         _save.Classes.Add("accent");
         _save.Click += (_, _) => Save();

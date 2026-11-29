@@ -1,6 +1,7 @@
 using Avalonia.Controls;
 using PolhemMd.Credentials;
 using PolhemMd.Settings;
+using PolhemMd.Theme;
 
 namespace PolhemMd.Views;
 
@@ -35,11 +36,9 @@ internal sealed class ModelSettingsPage : UserControl
 
         _list = new ListBox();
         _list.SelectionChanged += (_, _) => ShowSelected();
-        var add = new Button();
-        ToolTip.SetTip(add, "Add a model");
+        var add = new IconButton(AppIcons.Plus, "Add a model");
         add.Click += (_, _) => AddModel();
-        var remove = new Button();
-        ToolTip.SetTip(remove, "Remove the model");
+        var remove = new IconButton(AppIcons.Minus, "Remove the model");
         remove.Click += (_, _) => RemoveSelected();
 
         _preset = new ComboBox { ItemsSource = s_presets, SelectedIndex = 0, MinWidth = 200 };

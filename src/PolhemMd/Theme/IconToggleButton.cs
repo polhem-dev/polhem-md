@@ -1,0 +1,17 @@
+using Avalonia.Controls.Primitives;
+using Avalonia.Input;
+using Avalonia.Media;
+
+namespace PolhemMd.Theme;
+
+/// <summary>A toggle that shows an icon instead of words, in the accent color while it is on.</summary>
+internal sealed class IconToggleButton : ToggleButton
+{
+    /// <param name="icon">One of <see cref="AppIcons"/>.</param>
+    /// <param name="name">What the toggle shows or hides, shown in its tooltip and read out by screen readers.</param>
+    /// <param name="shortcut">The keys that do the same, shown in the tooltip.</param>
+    public IconToggleButton(Geometry icon, string name, KeyGesture? shortcut = null) =>
+        IconButtonLook.Apply(this, icon, name, shortcut);
+
+    protected override Type StyleKeyOverride => typeof(ToggleButton);
+}

@@ -1,0 +1,34 @@
+using Avalonia;
+using Avalonia.Automation;
+using Avalonia.Controls;
+using Avalonia.Input;
+using Avalonia.Layout;
+using Avalonia.Media;
+
+namespace PolhemMd.Theme;
+
+/// <summary>What <see cref="IconButton"/> and <see cref="IconToggleButton"/> share: size, look, tooltip and name.</summary>
+internal static class IconButtonLook
+{
+    public const double Size = 28;
+
+    public static void Apply(ContentControl button, Geometry icon, string name, KeyGesture? shortcut)
+    {
+        button.Content = new IconGlyph(icon);
+        button.Width = Size;
+        button.Height = Size;
+        button.Padding = new Thickness(0);
+        button.CornerRadius = AppTheme.SmallRadius;
+        button.BorderThickness = new Thickness(0);
+        // Transparent until the theme's hover and pressed states give it a background.
+        button.Background = Brushes.Transparent;
+        button.HorizontalContentAlignment = HorizontalAlignment.Center;
+        button.VerticalContentAlignment = VerticalAlignment.Center;
+        ToolTip.SetTip(button, Tooltip(name, shortcut));
+        AutomationProperties.SetName(button, name);
+    }
+
+    /// <summary>The tooltip of an icon button: its name, and its keys when it has some.</summary>
+    public static string Tooltip(string name, KeyGesture? shortcut) =>
+        shortcut is null ? name : $"{name} ({shortcut.ToString("p", null)})";
+}

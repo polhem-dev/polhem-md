@@ -6,6 +6,7 @@ using Polhem.Chat.Avalonia;
 using PolhemMd.Credentials;
 using PolhemMd.Settings;
 using PolhemMd.Views;
+using PolhemMd.Theme;
 
 namespace PolhemMd;
 
@@ -18,10 +19,15 @@ public sealed class PolhemMdApp : Application
         Name = "Polhem MD";
         Styles.Add(new FluentTheme());
         Styles.Add(new ChatTheme());
-        // macOS builds its application menu while the app starts up; a menu set later leaves Avalonia's own in place,
-        // with its "About Avalonia" item.
-        _workspace = new Workspace(SettingsStore.ForCurrentUser(), Task.Run(CredentialStores.CreateForCurrentPlatform));
-        NativeMenu.SetMenu(this, AppMenu.CreateApplicationMenu(_workspace));
+        Resources.MergedDictionaries.Add(AppTheme.CreateResources());
+        // Only the desktop app reads the user's settings and keyring; the tests' headless app does not. macOS builds its
+        // application menu while the app starts up, and a menu set later leaves Avalonia's own in place, with its
+        // "About Avalonia" item.
+        if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime)
+        {
+            _workspace = new Workspace(SettingsStore.ForCurrentUser(), Task.Run(CredentialStores.CreateForCurrentPlatform));
+            NativeMenu.SetMenu(this, AppMenu.CreateApplicationMenu(_workspace));
+        }
     }
 
     public override void OnFrameworkInitializationCompleted()
