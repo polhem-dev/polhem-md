@@ -1,4 +1,9 @@
+using Avalonia.Controls;
+using Avalonia.Headless;
+using Avalonia.Headless.XUnit;
 using Avalonia.Input;
+using PolhemMd.Credentials;
+using PolhemMd.Settings;
 using PolhemMd.Views;
 
 namespace PolhemMd.UnitTests.Views;
@@ -11,4 +16,51 @@ public sealed class ShortcutsTests
         Assert.Equal(KeyModifiers.Meta, Shortcuts.CommandModifier(isMacOS: true));
         Assert.Equal(KeyModifiers.Control, Shortcuts.CommandModifier(isMacOS: false));
     }
+
+    [AvaloniaTheory(DisplayName = "A window without a menu bar of its own closes with the command key and W, and with Escape when asked")]
+    [InlineData(false, PhysicalKey.W, true)]
+    [InlineData(true, PhysicalKey.Escape, false)]
+    [InlineData(true, PhysicalKey.W, true)]
+    public void BindClose(bool escape, PhysicalKey key, bool command)
+    {
+        var window = new Window();
+        Shortcuts.BindClose(window, escape);
+        var closed = false;
+        window.Closed += (_, _) => closed = true;
+        window.Show();
+
+        window.KeyPressQwerty(key, command ? CommandKey : RawInputModifiers.None);
+
+        Assert.True(closed);
+    }
+
+    [AvaloniaFact(DisplayName = "Escape does not close a window that did not ask for it")]
+    public void EscapeNotBound()
+    {
+        var window = new Window();
+        Shortcuts.BindClose(window);
+        window.Show();
+
+        window.KeyPressQwerty(PhysicalKey.Escape, RawInputModifiers.None);
+
+        Assert.True(window.IsVisible);
+        window.Close();
+    }
+
+    [AvaloniaFact(DisplayName = "The settings window closes with the command key and W")]
+    public void SettingsCloses()
+    {
+        using var temp = new TempDirectory();
+        var workspace = new Workspace(new SettingsStore(Path.Combine(temp.Path, "settings.json")), Task.FromResult<ICredentialStore>(new InMemoryCredentialStore()));
+        var window = new SettingsWindow(workspace);
+        var closed = false;
+        window.Closed += (_, _) => closed = true;
+        window.Show();
+
+        window.KeyPressQwerty(PhysicalKey.W, CommandKey);
+
+        Assert.True(closed);
+    }
+
+    private static RawInputModifiers CommandKey => OperatingSystem.IsMacOS() ? RawInputModifiers.Meta : RawInputModifiers.Control;
 }

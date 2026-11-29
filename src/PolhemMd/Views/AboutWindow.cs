@@ -55,6 +55,7 @@ internal static class AboutWindow
                 },
             },
         };
+        Shortcuts.BindClose(window, escape: true);
         if (owner is not null)
         {
             window.Show(owner);
@@ -103,6 +104,7 @@ internal static class AboutWindow
                     HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled,
                 },
             };
+            Shortcuts.BindClose(window, escape: true);
             if (owner is not null)
             {
                 window.Show(owner);
