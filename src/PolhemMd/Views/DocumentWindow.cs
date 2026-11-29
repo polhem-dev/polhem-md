@@ -1,3 +1,4 @@
+using System.Globalization;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
@@ -18,8 +19,6 @@ namespace PolhemMd.Views;
 /// </summary>
 internal sealed partial class DocumentWindow : Window, IDocumentHost, IDisposable
 {
-    internal const string CjkFonts = "PingFang TC, PingFang SC, Hiragino Sans, Microsoft JhengHei UI, Microsoft YaHei UI, Yu Gothic UI, Noto Sans CJK TC, Noto Sans CJK SC";
-
     private static readonly TimeSpan s_autoSaveDelay = TimeSpan.FromSeconds(1);
 
     private static readonly FilePickerFileType s_markdownFiles = new("Markdown")
@@ -77,11 +76,12 @@ internal sealed partial class DocumentWindow : Window, IDocumentHost, IDisposabl
         // with gray; the other toolbar buttons have no fill, so neither do these.
         _editor.Resources["ButtonBackgroundDisabled"] = Brushes.Transparent;
         _editor.Resources["ButtonBorderBrushDisabled"] = Brushes.Transparent;
-        _viewer = new MarkdownViewer { CjkFontFamily = new FontFamily(CjkFonts), ZoomImages = true };
+        _viewer = new MarkdownViewer { CjkFontFamily = AppFonts.Cjk(CultureInfo.CurrentUICulture), CodeFontFamily = AppFonts.Code, ZoomImages = true };
         _viewer.LinkActivated += OnLinkActivated;
         _viewerScroll = new ScrollViewer
         {
-            Content = new Border { Padding = new Thickness(24, 16, 24, 32), Child = _viewer },
+            // The preview's text stays in a column of a comfortable reading width, centred in a wide pane.
+            Content = new Border { Padding = new Thickness(32, 20, 32, 40), MaxWidth = PreviewMaxWidth, HorizontalAlignment = HorizontalAlignment.Center, Child = _viewer },
             HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled,
         };
         _ = new SourceSync(_editor, _viewer, _viewerScroll);
@@ -189,6 +189,7 @@ internal sealed partial class DocumentWindow : Window, IDocumentHost, IDisposabl
         _showSidebar = workspace.Settings.ShowSidebar;
         _showChat = workspace.Settings.ShowChat;
         SetViewMode(workspace.Settings.ViewMode);
+        ApplyDocumentFont();
         ApplySidebar();
         ApplyChat();
         UpdateTitle();
@@ -332,8 +333,23 @@ internal sealed partial class DocumentWindow : Window, IDocumentHost, IDisposabl
     }
 
     /// <summary>Called when the settings change, from this window or another.</summary>
+    /// <summary>The widest the preview's column of text grows, its margins included.</summary>
+    private const double PreviewMaxWidth = 820;
+
+    /// <summary>Draws the document in the font and size the user chose, in the editor and the preview alike.</summary>
+    private void ApplyDocumentFont()
+    {
+        var settings = _workspace.Settings;
+        var family = AppFonts.Document(settings.EditorFont, CultureInfo.CurrentUICulture);
+        _editor.CodeFontFamily = family;
+        Avalonia.Controls.Documents.TextElement.SetFontSize(_editor, settings.EditorFontSize);
+        Avalonia.Controls.Documents.TextElement.SetFontFamily(_viewer, family);
+        Avalonia.Controls.Documents.TextElement.SetFontSize(_viewer, settings.EditorFontSize);
+    }
+
     public void OnSettingsChanged()
     {
+        ApplyDocumentFont();
         _aiText.Show();
         _ = _chatPanel.UpdateModelAsync();
         if (_workspace.Settings.AutoSave)

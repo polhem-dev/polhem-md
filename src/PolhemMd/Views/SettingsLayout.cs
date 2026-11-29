@@ -14,7 +14,7 @@ internal static class SettingsLayout
     /// <summary>Rows of a label and a control; a row with an empty label puts its control under the one above.</summary>
     public static Grid Form(params (string Label, Control Control)[] rows)
     {
-        var grid = new Grid { ColumnDefinitions = new ColumnDefinitions("100,*"), RowSpacing = 8 };
+        var grid = new Grid { ColumnDefinitions = new ColumnDefinitions("120,*"), RowSpacing = 8 };
         for (var i = 0; i < rows.Length; i++)
         {
             grid.RowDefinitions.Add(new RowDefinition(GridLength.Auto));

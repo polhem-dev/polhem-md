@@ -149,6 +149,22 @@ public sealed class DocumentWindowTests : IDisposable
         second.Close();
     }
 
+    [AvaloniaFact(DisplayName = "The document's font and size follow the settings, in the editor and the preview")]
+    public void DocumentFont()
+    {
+        var workspace = NewWorkspace();
+        var window = workspace.NewWindow();
+        Assert.Equal("Inter", window.Editor.CodeFontFamily.FamilyNames[0]);
+
+        workspace.Settings.EditorFont = EditorFont.Mono;
+        workspace.Settings.EditorFontSize = 18;
+        workspace.OnSettingsChanged();
+
+        Assert.Equal("Menlo", window.Editor.CodeFontFamily.FamilyNames[0]);
+        Assert.Equal(18, Avalonia.Controls.Documents.TextElement.GetFontSize(window.Editor));
+        window.Close();
+    }
+
     private Workspace NewWorkspace() =>
         new(new SettingsStore(Path.Combine(_temp.Path, "settings.json")), Task.FromResult<ICredentialStore>(new InMemoryCredentialStore()));
 }

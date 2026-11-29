@@ -17,6 +17,12 @@ internal sealed class AppSettings
 
     public bool ShowSidebar { get; set; } = true;
 
+    /// <summary>The kind of font the document is drawn in, in the editor and the preview.</summary>
+    public EditorFont EditorFont { get; set; } = EditorFont.Sans;
+
+    /// <summary>The size of the document's text, in points.</summary>
+    public double EditorFontSize { get; set; } = 15;
+
     /// <summary>Whether a new window shows the AI chat; off by default, so the first window has room for the document.</summary>
     public bool ShowChat { get; set; }
 
