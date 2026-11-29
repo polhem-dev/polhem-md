@@ -4,7 +4,10 @@ using Avalonia.Controls.Templates;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Layout;
+using Avalonia.Controls.Documents;
 using Avalonia.Media;
+using Avalonia.Threading;
+using Avalonia.VisualTree;
 using PolhemMd.Documents;
 using PolhemMd.Folders;
 using PolhemMd.Theme;
@@ -15,6 +18,11 @@ namespace PolhemMd.Views;
 internal sealed class FolderSidebar : UserControl, IDisposable
 {
     private readonly TextBlock _title;
+    private readonly Control _header;
+    private readonly StackPanel _actions;
+    private readonly TextBox _newFileName;
+    private readonly TextBlock _newFileError;
+    private readonly Control _newFilePanel;
     private readonly TreeView _tree;
     private readonly Panel _empty;
     private readonly HashSet<string> _expanded = new(StringComparer.Ordinal);
@@ -27,23 +35,67 @@ internal sealed class FolderSidebar : UserControl, IDisposable
 
     public FolderSidebar()
     {
-        _title = new TextBlock
+        _title = AppTheme.Secondary(new TextBlock
         {
+            FontSize = 11,
             FontWeight = FontWeight.SemiBold,
-            Margin = new Thickness(12, 10, 12, 6),
+            VerticalAlignment = VerticalAlignment.Center,
             TextTrimming = TextTrimming.CharacterEllipsis,
+        });
+        var newFile = new IconButton(AppIcons.FilePlus, "New File");
+        newFile.Click += (_, _) => BeginNewFile();
+        var refresh = new IconButton(AppIcons.RefreshCw, "Refresh");
+        refresh.Click += (_, _) => Refresh();
+        var collapse = new IconButton(AppIcons.ChevronsDownUp, "Collapse Folders");
+        collapse.Click += (_, _) => CollapseAll();
+        // The actions show while the pointer is over the sidebar, so the header is only the folder's name otherwise.
+        _actions = new StackPanel { Orientation = Orientation.Horizontal, Opacity = 0, Children = { newFile, refresh, collapse } };
+        var header = new DockPanel { Margin = new Thickness(AppTheme.Space3, AppTheme.Space1, AppTheme.Space1, AppTheme.Space1), Height = 32 };
+        DockPanel.SetDock(_actions, Dock.Right);
+        header.Children.Add(_actions);
+        header.Children.Add(_title);
+        _header = header;
+        PropertyChanged += (_, e) =>
+        {
+            if (e.Property == IsPointerOverProperty || e.Property == IsKeyboardFocusWithinProperty)
+            {
+                _actions.Opacity = IsPointerOver || _actions.IsKeyboardFocusWithin ? 1 : 0;
+            }
+        };
+
+        _newFileName = new TextBox { PlaceholderText = "Name of the new file", FontSize = 12 };
+        _newFileName.KeyDown += OnNewFileKeyDown;
+        _newFileName.LostFocus += (_, _) => EndNewFile();
+        _newFileError = AppTheme.Bind(new TextBlock { FontSize = 11, TextWrapping = TextWrapping.Wrap, IsVisible = false }, TextBlock.ForegroundProperty, AppTheme.ErrorText);
+        _newFilePanel = new StackPanel
+        {
+            Spacing = AppTheme.Space1,
+            Margin = new Thickness(AppTheme.Space2, 0, AppTheme.Space2, AppTheme.Space2),
+            IsVisible = false,
+            Children = { _newFileName, _newFileError },
         };
 
         _tree = new TreeView
         {
             ItemTemplate = new FuncTreeDataTemplate<FolderEntry>(CreateItem, entry => entry.Children),
+            Margin = new Thickness(AppTheme.Space1, 0),
         };
+        // The chosen file gets a light accent tint, not the theme's strong accent fill.
+        foreach (var state in new[] { string.Empty, "PointerOver", "Pressed" })
+        {
+            _tree.Resources["TreeViewItemBackgroundSelected" + state] = state == "Pressed" ? AppTheme.AccentTintPressed : AppTheme.AccentTint;
+        }
+        _tree.Resources["TreeViewItemMinHeight"] = 28.0;
         _tree.SelectionChanged += OnSelectionChanged;
         // The tree selects the item a right click lands on, but that click is for the item's menu, not for opening it.
         _tree.AddHandler(PointerPressedEvent, (_, e) => _rightButtonDown = e.GetCurrentPoint(_tree).Properties.IsRightButtonPressed, RoutingStrategies.Tunnel, handledEventsToo: true);
         _tree.AddHandler(PointerReleasedEvent, (_, _) => _rightButtonDown = false, RoutingStrategies.Tunnel, handledEventsToo: true);
         _tree.ContainerPrepared += (_, e) =>
         {
+            if (e.Container is TreeViewItem row)
+            {
+                row.CornerRadius = AppTheme.SmallRadius;
+            }
             if (e.Container is TreeViewItem { DataContext: FolderEntry { IsDirectory: true } entry } item)
             {
                 item.IsExpanded = _expanded.Contains(entry.FullPath);
@@ -58,22 +110,37 @@ internal sealed class FolderSidebar : UserControl, IDisposable
             }
         };
 
+        // The empty sidebar's one action keeps its words, so it is clear what to do first.
         var openButton = new Button { Content = "Open Folder…", HorizontalAlignment = HorizontalAlignment.Center };
+        openButton.Classes.Add("accent");
         openButton.Click += (_, _) => OpenFolderRequested?.Invoke(this, EventArgs.Empty);
+        var emptyIcon = AppTheme.Bind(new IconGlyph(AppIcons.FolderOpen, 32) { HorizontalAlignment = HorizontalAlignment.Center }, TextElement.ForegroundProperty, AppTheme.SecondaryText);
         _empty = new StackPanel
         {
-            Spacing = 10,
-            Margin = new Thickness(16, 24),
+            Spacing = AppTheme.Space2,
+            Margin = new Thickness(AppTheme.Space4, 0),
+            VerticalAlignment = VerticalAlignment.Center,
             Children =
             {
-                AppTheme.Secondary(new TextBlock { Text = "No folder open", HorizontalAlignment = HorizontalAlignment.Center }),
+                emptyIcon,
+                new TextBlock { Text = "No folder open", FontWeight = FontWeight.SemiBold, HorizontalAlignment = HorizontalAlignment.Center },
+                AppTheme.Secondary(new TextBlock
+                {
+                    Text = "Open a folder to see its Markdown files here.",
+                    FontSize = 12,
+                    TextWrapping = TextWrapping.Wrap,
+                    TextAlignment = TextAlignment.Center,
+                }),
+                new Border { Height = AppTheme.Space1 },
                 openButton,
             },
         };
 
         var root = new DockPanel();
-        DockPanel.SetDock(_title, Dock.Top);
-        root.Children.Add(_title);
+        DockPanel.SetDock(_header, Dock.Top);
+        root.Children.Add(_header);
+        DockPanel.SetDock(_newFilePanel, Dock.Top);
+        root.Children.Add(_newFilePanel);
         root.Children.Add(new Panel { Children = { _tree, _empty } });
         Content = root;
         ShowEmpty();
@@ -176,44 +243,120 @@ internal sealed class FolderSidebar : UserControl, IDisposable
         _tree.ItemsSource = FolderScanner.Scan(_folder);
         _tree.IsVisible = true;
         _empty.IsVisible = false;
-        _title.IsVisible = true;
+        _header.IsVisible = true;
         Highlight(_highlighted);
     }
 
-    private Control CreateItem(FolderEntry entry, INameScope _)
+    private DockPanel CreateItem(FolderEntry entry, INameScope _)
     {
         var name = new TextBlock
         {
             Text = entry.Name,
-            FontWeight = entry.IsDirectory ? FontWeight.SemiBold : FontWeight.Normal,
             TextTrimming = TextTrimming.CharacterEllipsis,
             VerticalAlignment = VerticalAlignment.Center,
         };
-        if (entry.IsDirectory)
+        var icon = AppTheme.Bind(
+            new IconGlyph(entry.IsDirectory ? AppIcons.Folder : AppIcons.FileText, 15) { Margin = new Thickness(0, 0, 6, 0), VerticalAlignment = VerticalAlignment.Center },
+            TextElement.ForegroundProperty,
+            AppTheme.SecondaryText);
+        var item = new DockPanel { Background = Brushes.Transparent };
+        DockPanel.SetDock(icon, Dock.Left);
+        item.Children.Add(icon);
+        if (!entry.IsDirectory)
         {
-            return name;
-        }
-        var included = IsIncluded(entry.FullPath);
-        var toggle = new MenuItem { Header = included ? "Remove from AI Chat" : "Include in AI Chat" };
-        toggle.Click += (_, _) => SetIncluded(entry.FullPath, !included);
-        var item = new DockPanel { ContextMenu = new ContextMenu { Items = { toggle } }, Background = Brushes.Transparent };
-        if (included)
-        {
-            var tag = new Border
+            var included = IsIncluded(entry.FullPath);
+            var toggle = new MenuItem { Header = included ? "Remove from AI Chat" : "Include in AI Chat" };
+            toggle.Click += (_, _) => SetIncluded(entry.FullPath, !included);
+            item.ContextMenu = new ContextMenu { Items = { toggle } };
+            if (included)
             {
-                Background = ProposalStyle.TargetBackground,
-                CornerRadius = new CornerRadius(3),
-                Padding = new Thickness(4, 0),
-                Margin = new Thickness(6, 0, 0, 0),
-                VerticalAlignment = VerticalAlignment.Center,
-                Child = new TextBlock { Text = "AI", FontSize = 10, FontWeight = FontWeight.SemiBold },
-            };
-            ToolTip.SetTip(tag, "Sent with each message in the AI chat");
-            DockPanel.SetDock(tag, Dock.Right);
-            item.Children.Add(tag);
+                var tag = new IconGlyph(AppIcons.Sparkles, 12) { Margin = new Thickness(6, 0, 2, 0), VerticalAlignment = VerticalAlignment.Center };
+                TextElement.SetForeground(tag, AppTheme.AccentForeground);
+                ToolTip.SetTip(tag, "Sent with each message in the AI chat");
+                Avalonia.Automation.AutomationProperties.SetName(tag, "Included in AI Chat");
+                DockPanel.SetDock(tag, Dock.Right);
+                item.Children.Add(tag);
+            }
         }
         item.Children.Add(name);
         return item;
+    }
+
+    private void BeginNewFile()
+    {
+        if (_folder is null)
+        {
+            return;
+        }
+        _newFileName.Text = string.Empty;
+        _newFileError.IsVisible = false;
+        _newFilePanel.IsVisible = true;
+        Dispatcher.UIThread.Post(() => _newFileName.Focus(), DispatcherPriority.Loaded);
+    }
+
+    private void EndNewFile()
+    {
+        _newFilePanel.IsVisible = false;
+        _newFileError.IsVisible = false;
+    }
+
+    private void OnNewFileKeyDown(object? sender, KeyEventArgs e)
+    {
+        if (e.Key == Key.Escape)
+        {
+            EndNewFile();
+            e.Handled = true;
+        }
+        else if (e.Key == Key.Enter && _folder is not null)
+        {
+            e.Handled = true;
+            var (path, error) = NewFile.Resolve(_folder, _newFileName.Text ?? string.Empty);
+            if (path is not null)
+            {
+                try
+                {
+                    NewFile.Create(path);
+                }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+                {
+                    error = ex.Message;
+                }
+            }
+            if (error is not null)
+            {
+                _newFileError.Text = error;
+                _newFileError.IsVisible = true;
+                return;
+            }
+            EndNewFile();
+            Refresh();
+            FileActivated?.Invoke(this, path!);
+        }
+    }
+
+    /// <summary>Closes every folder in the list.</summary>
+    internal void CollapseAll()
+    {
+        _expanded.Clear();
+        foreach (var item in _tree.GetVisualDescendants().OfType<TreeViewItem>())
+        {
+            item.IsExpanded = false;
+        }
+    }
+
+    /// <summary>Starts naming a new file, as the New File button does; for tests.</summary>
+    internal void StartNewFile(string name)
+    {
+        BeginNewFile();
+        _newFileName.Text = name;
+    }
+
+    /// <summary>Creates the file named in the box, as Enter does; for tests. Returns the error shown, if any.</summary>
+    internal string? ConfirmNewFile()
+    {
+        var args = new KeyEventArgs { Key = Key.Enter, RoutedEvent = KeyDownEvent };
+        OnNewFileKeyDown(_newFileName, args);
+        return _newFileError.IsVisible ? _newFileError.Text : null;
     }
 
     private bool IsIncluded(string path) => _included.Exists(p => Workspace.PathsEqual(p, path));
@@ -231,7 +374,7 @@ internal sealed class FolderSidebar : UserControl, IDisposable
     {
         _tree.IsVisible = false;
         _empty.IsVisible = true;
-        _title.IsVisible = _folder is not null;
+        _header.IsVisible = _folder is not null;
     }
 
     private void OnSelectionChanged(object? sender, SelectionChangedEventArgs e)
