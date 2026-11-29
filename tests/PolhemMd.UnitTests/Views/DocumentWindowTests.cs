@@ -132,6 +132,23 @@ public sealed class DocumentWindowTests : IDisposable
         window.Close();
     }
 
+    [AvaloniaFact(DisplayName = "The formatting bar is hidden at first, and showing it is remembered for new windows")]
+    public void FormattingBar()
+    {
+        var workspace = NewWorkspace();
+        var window = workspace.NewWindow();
+        Assert.False(window.Editor.ShowToolbar);
+
+        window.ToggleFormattingBar();
+        Assert.True(window.Editor.ShowToolbar);
+        Assert.True(workspace.Settings.ShowFormattingBar);
+
+        var second = workspace.NewWindow();
+        Assert.True(second.Editor.ShowToolbar);
+        window.Close();
+        second.Close();
+    }
+
     private Workspace NewWorkspace() =>
         new(new SettingsStore(Path.Combine(_temp.Path, "settings.json")), Task.FromResult<ICredentialStore>(new InMemoryCredentialStore()));
 }

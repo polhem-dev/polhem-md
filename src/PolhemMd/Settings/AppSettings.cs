@@ -19,6 +19,9 @@ internal sealed class AppSettings
 
     public bool ShowChat { get; set; } = true;
 
+    /// <summary>Whether the editor shows its formatting buttons above the text; off by default, as Markdown is typed.</summary>
+    public bool ShowFormattingBar { get; set; }
+
     /// <summary>The folder last opened in the sidebar, which a new window shows again.</summary>
     public string? LastFolder { get; set; }
 

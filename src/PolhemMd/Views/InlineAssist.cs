@@ -194,7 +194,7 @@ internal sealed class InlineAssist
         var running = new CancellationTokenSource();
         _running = running;
         var stream = new SelectableTextBlock { TextWrapping = TextWrapping.Wrap, FontFamily = _editor.CodeFontFamily, Text = "…" };
-        var stop = new Button { Content = "Stop", Padding = new Thickness(10, 2) };
+        var stop = new IconButton(AppIcons.Square, "Stop");
         stop.Click += (_, _) => Close();
         _body.Content = new StackPanel
         {
@@ -259,12 +259,12 @@ internal sealed class InlineAssist
         {
             _strike = _editor.AddMark(target.Start, target.Length, MarkdownRangeMarkStyle.Strikethrough, ProposalStyle.RemovedLine, this);
         }
-        var accept = new Button { Content = "Accept", Padding = new Thickness(10, 2) };
-        accept.Classes.Add("accent");
+        var accept = EditReview.AcceptLook(new IconButton(AppIcons.Check, "Accept"));
+        ToolTip.SetShowOnDisabled(accept, true);
         accept.Click += (_, _) => Accept();
-        var retry = new Button { Content = "Try Again", Padding = new Thickness(10, 2) };
+        var retry = new IconButton(AppIcons.RotateCcw, "Try Again");
         retry.Click += (_, _) => Retry();
-        var discard = new Button { Content = "Discard", Padding = new Thickness(10, 2) };
+        var discard = new IconButton(AppIcons.X, "Discard");
         discard.Click += (_, _) => Close();
         _acceptButton = accept;
         Control text = replacement.Length == 0
@@ -287,9 +287,9 @@ internal sealed class InlineAssist
     private void ShowError(string message)
     {
         _running = null;
-        var retry = new Button { Content = "Try Again", Padding = new Thickness(10, 2) };
+        var retry = new IconButton(AppIcons.RotateCcw, "Try Again");
         retry.Click += (_, _) => Retry();
-        var close = new Button { Content = "Close", Padding = new Thickness(10, 2) };
+        var close = new IconButton(AppIcons.X, "Close");
         close.Click += (_, _) => Close();
         _body.Content = new StackPanel
         {
@@ -307,7 +307,7 @@ internal sealed class InlineAssist
     private void ShowNothingToEdit(int caret)
     {
         _noticeOffset = caret;
-        var close = new Button { Content = "Close", Padding = new Thickness(10, 2) };
+        var close = new IconButton(AppIcons.X, "Close");
         close.Click += (_, _) => Close();
         _modelLabel.Text = string.Empty;
         _body.Content = new StackPanel
@@ -326,13 +326,15 @@ internal sealed class InlineAssist
 
     private void ShowNoModel()
     {
+        // The card's one way forward keeps its words.
         var settings = new Button { Content = "Open Settings", Padding = new Thickness(10, 2) };
+        settings.Classes.Add("accent");
         settings.Click += (_, _) =>
         {
             Close();
             _workspace.ShowSettings(TopLevel.GetTopLevel(_editor) as Window, models: true);
         };
-        var close = new Button { Content = "Close", Padding = new Thickness(10, 2) };
+        var close = new IconButton(AppIcons.X, "Close");
         close.Click += (_, _) => Close();
         _body.Content = new StackPanel
         {
@@ -446,7 +448,7 @@ internal sealed class InlineAssist
         if (_acceptButton is { } accept && Result is not null)
         {
             accept.IsEnabled = IsApplicable();
-            ToolTip.SetTip(accept, accept.IsEnabled ? null : "The text was changed since the command ran.");
+            ToolTip.SetTip(accept, accept.IsEnabled ? "Accept" : "The text was changed since the command ran.");
         }
     }
 
@@ -490,7 +492,7 @@ internal sealed class InlineAssist
 
     private static StackPanel Buttons(params Control[] children)
     {
-        var panel = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6 };
+        var panel = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 2 };
         panel.Children.AddRange(children);
         return panel;
     }

@@ -1,6 +1,7 @@
 using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
 using Avalonia.Threading;
+using Avalonia.VisualTree;
 using Polhem.Markdown.Avalonia;
 using PolhemMd.AI;
 using PolhemMd.Views;
@@ -86,6 +87,39 @@ public sealed class EditReviewTests
         review.Accept(0);
 
         Assert.Equal("Intro.\n\nAlpha one.\n\nBeta two.\n\nDelta three.\n", editor.Markdown);
+    }
+
+    [AvaloniaFact(DisplayName = "Previous and next go from change to change, round at the ends")]
+    public void StepsThroughChanges()
+    {
+        var (editor, review, _) = Create();
+        review.Show(Plan(editor, ("one", "1"), ("two", "2"), ("three", "3")));
+        Assert.Equal(0, review.CurrentChange);
+
+        review.ShowChange(1);
+        Assert.Equal(1, review.CurrentChange);
+        review.ShowChange(-1);
+        review.ShowChange(-1);
+        Assert.Equal(2, review.CurrentChange);
+
+        review.Reject(2);
+        Assert.Equal(1, review.CurrentChange);
+    }
+
+    [AvaloniaFact(DisplayName = "The review's buttons are icons named for screen readers")]
+    public void ButtonsAreNamed()
+    {
+        var (editor, review, window) = Create();
+        review.Show(Plan(editor, ("one", "1")));
+        Dispatcher.UIThread.RunJobs();
+
+        var names = window.GetVisualDescendants().OfType<PolhemMd.Theme.IconButton>()
+            .Select(b => Avalonia.Automation.AutomationProperties.GetName(b)).ToList();
+        Assert.Contains("Accept All", names);
+        Assert.Contains("Reject All", names);
+        Assert.Contains("Next Change", names);
+        Assert.Contains("Accept", names);
+        Assert.Contains("Reject", names);
     }
 
     private static EditPlan Plan(MarkdownEditor editor, params (string Original, string Replacement)[] edits) =>
