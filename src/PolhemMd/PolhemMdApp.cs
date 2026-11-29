@@ -1,7 +1,8 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
-using Avalonia.Themes.Fluent;
+using Avalonia.Controls.Primitives;
+using Avalonia.Styling;
 using Polhem.Chat.Avalonia;
 using PolhemMd.Credentials;
 using PolhemMd.Settings;
@@ -17,9 +18,10 @@ public sealed class PolhemMdApp : Application
     public override void Initialize()
     {
         Name = "Polhem MD";
-        Styles.Add(new FluentTheme());
+        Styles.Add(AppTheme.CreateFluentTheme());
         Styles.Add(new ChatTheme());
         Resources.MergedDictionaries.Add(AppTheme.CreateResources());
+        Styles.Add(new Style(x => x.Is<Window>()) { Setters = { new Setter(TemplatedControl.FontSizeProperty, AppTheme.FontSize) } });
         // Only the desktop app reads the user's settings and keyring; the tests' headless app does not. macOS builds its
         // application menu while the app starts up, and a menu set later leaves Avalonia's own in place, with its
         // "About Avalonia" item.

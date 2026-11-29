@@ -78,7 +78,7 @@ internal sealed partial class DocumentWindow
         }
         // A background, so the whole bar takes the drag and not only its text.
         bar.Background = Avalonia.Media.Brushes.Transparent;
-        return Divider(new Border { Child = bar, BorderThickness = new Thickness(0, 0, 0, 1) }, Border.BorderBrushProperty);
+        return OnPanelBackground(Divider(new Border { Child = bar, BorderThickness = new Thickness(0, 0, 0, 1) }, Border.BorderBrushProperty), Border.BackgroundProperty);
     }
 
     /// <summary>The status bar: what needs attention at the left, the word and character counts at the right.</summary>
@@ -88,7 +88,7 @@ internal sealed partial class DocumentWindow
         DockPanel.SetDock(_counts, Dock.Right);
         statusBar.Children.Add(_counts);
         statusBar.Children.Add(_status);
-        return Divider(new Border { Child = statusBar, BorderThickness = new Thickness(0, 1, 0, 0) }, Border.BorderBrushProperty);
+        return OnPanelBackground(Divider(new Border { Child = statusBar, BorderThickness = new Thickness(0, 1, 0, 0) }, Border.BorderBrushProperty), Border.BackgroundProperty);
     }
 
     /// <summary>
@@ -108,5 +108,39 @@ internal sealed partial class DocumentWindow
         column.Children.Add(settings);
         column.Children.Add(sidebar);
         return column;
+    }
+
+    /// <summary>Gives a pane around the document the panel background of the theme.</summary>
+    private static T OnPanelBackground<T>(T control, AvaloniaProperty property)
+        where T : Control => AppTheme.Bind(control, property, AppTheme.PanelBackground);
+
+    /// <summary>
+    /// A splitter between panes, wide enough to grab but drawn as a one-pixel line in its middle, as VS Code draws its
+    /// sashes; the theme's splitter would paint its whole width.
+    /// </summary>
+    private static GridSplitter PaneSplitter()
+    {
+        const double width = 5;
+        var line = Avalonia.Media.Color.FromArgb(0x59, 0x80, 0x80, 0x80);
+        var clear = Avalonia.Media.Colors.Transparent;
+        var (from, to) = ((width - 1) / 2 / width, (width + 1) / 2 / width);
+        return new GridSplitter
+        {
+            ResizeDirection = GridResizeDirection.Columns,
+            Width = width,
+            MinWidth = 0,
+            Background = new Avalonia.Media.LinearGradientBrush
+            {
+                StartPoint = new RelativePoint(0, 0, RelativeUnit.Relative),
+                EndPoint = new RelativePoint(1, 0, RelativeUnit.Relative),
+                GradientStops =
+                {
+                    new Avalonia.Media.GradientStop(clear, from),
+                    new Avalonia.Media.GradientStop(line, from),
+                    new Avalonia.Media.GradientStop(line, to),
+                    new Avalonia.Media.GradientStop(clear, to),
+                },
+            },
+        };
     }
 }

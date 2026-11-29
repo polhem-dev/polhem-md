@@ -61,7 +61,7 @@ public sealed class IconButtonTests : IDisposable
     public void ColorsForEachTheme(string variant)
     {
         var theme = variant == "Light" ? ThemeVariant.Light : ThemeVariant.Dark;
-        foreach (var key in new[] { AppTheme.SecondaryText, AppTheme.Divider, AppTheme.ErrorText })
+        foreach (var key in new[] { AppTheme.PanelBackground, AppTheme.SecondaryText, AppTheme.Divider, AppTheme.ErrorText })
         {
             Assert.True(Application.Current!.TryGetResource(key, theme, out var value), key);
             Assert.NotNull(value);
