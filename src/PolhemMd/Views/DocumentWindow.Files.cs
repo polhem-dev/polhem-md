@@ -90,6 +90,7 @@ internal sealed partial class DocumentWindow
         }
         WatchFile();
         UpdateViewerBase();
+        _chatPanel.OnDocumentSaved(_document.Path!);
         return true;
     }
 
@@ -98,8 +99,8 @@ internal sealed partial class DocumentWindow
         _autoSave.Cancel();
         _review.Clear();
         _inline.Close();
-        // The conversation belongs to the document, so a document that takes the window starts a new one.
-        _chatPanel.Reset();
+        // The conversation belongs to the document, so a document that takes the window shows its own.
+        _chatPanel.ShowDocument(document.Path);
         _document = document;
         _error = null;
         _loadingText = true;
@@ -112,6 +113,7 @@ internal sealed partial class DocumentWindow
         UpdateViewerBase();
         WatchFile();
         _sidebar.Highlight(document.Path);
+        _chatPanel.ShowReferences(OtherIncludedFiles());
         UpdateTitle();
         UpdateStatus();
     }

@@ -23,6 +23,10 @@ internal sealed class Workspace(SettingsStore settingsStore, Task<ICredentialSto
 
     public IReadOnlyList<DocumentWindow> Windows => _windows;
 
+    /// <summary>The documents' conversations, kept in a folder beside the settings file.</summary>
+    public AI.ChatHistoryStore ChatHistory { get; } =
+        new(Path.Combine(Path.GetDirectoryName(settingsStore.Path) ?? ".", "Chats"));
+
     /// <summary>Makes the client for a model and its API key; tests put a scripted model here.</summary>
     internal Func<ModelSettings, string?, Microsoft.Extensions.AI.IChatClient> CreateChatClient { get; set; } = AI.ChatClientFactory.Create;
 

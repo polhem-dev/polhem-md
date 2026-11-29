@@ -101,6 +101,7 @@ internal sealed partial class DocumentWindow : Window, IDocumentHost, IDisposabl
         _editorArea = editorArea;
 
         _chatPanel = new ChatPanel(workspace, this);
+        _sidebar.IncludedChanged += (_, _) => _chatPanel.ShowReferences(OtherIncludedFiles());
 
         _panes = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto,*,Auto,360") };
         _panes.Children.Add(editorArea);
@@ -214,6 +215,8 @@ internal sealed partial class DocumentWindow : Window, IDocumentHost, IDisposabl
 
     internal InlineAssist Inline => _inline;
 
+    internal FolderSidebar Sidebar => _sidebar;
+
     internal MarkdownEditor Editor => _editor;
 
     string IDocumentHost.Text => _editor.Markdown ?? string.Empty;
@@ -221,6 +224,33 @@ internal sealed partial class DocumentWindow : Window, IDocumentHost, IDisposabl
     (int Start, int Length) IDocumentHost.Selection => (_editor.SelectionStart, _editor.SelectionLength);
 
     string IDocumentHost.DocumentName => _document.DisplayName;
+
+    IReadOnlyList<ReferenceDocument> IDocumentHost.ReferenceDocuments()
+    {
+        var documents = new List<ReferenceDocument>();
+        foreach (var path in OtherIncludedFiles())
+        {
+            // A document open in a window is sent as the user has it there, edits not yet saved included.
+            if (_workspace.FindWindow(path) is { } open)
+            {
+                documents.Add(ReferenceDocument.Create(path, open.Document.Text));
+                continue;
+            }
+            try
+            {
+                documents.Add(ReferenceDocument.Create(path, DocumentFile.Read(path).Text));
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                // A file that was moved or cannot be read is left out of the request.
+            }
+        }
+        return documents;
+    }
+
+    /// <summary>The files included in the chat from the sidebar, other than this window's document.</summary>
+    private List<string> OtherIncludedFiles() =>
+        [.. _sidebar.IncludedFiles.Where(p => _document.Path is not { } own || !Workspace.PathsEqual(p, own))];
 
     void IDocumentHost.ShowProposedEdits(EditPlan plan)
     {

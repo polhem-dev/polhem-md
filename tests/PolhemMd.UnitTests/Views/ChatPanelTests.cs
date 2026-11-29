@@ -126,6 +126,89 @@ public sealed class ChatPanelTests : IDisposable
         window.Close();
     }
 
+    [AvaloniaFact(DisplayName = "A document's conversation is kept and shown again when the document is opened again")]
+    public async Task KeepsConversation()
+    {
+        var first = _temp.File("first.md", "first");
+        var second = _temp.File("second.md", "second");
+        var workspace = NewWorkspace(model: true, client: new ScriptedChatClient(ScriptedChatClient.Text("Hello.")));
+        var window = workspace.NewWindow();
+        await window.LoadFileAsync(first);
+        await window.ChatPanel.UpdateModelAsync();
+        await window.ChatPanel.Runner!.SendAsync("Hi");
+        Dispatcher.UIThread.RunJobs();
+
+        await window.LoadFileAsync(second);
+        Assert.Empty(window.ChatPanel.Runner!.Conversation.History);
+        await window.LoadFileAsync(first);
+        var history = window.ChatPanel.Runner!.Conversation.History;
+        Assert.Equal(2, history.Count);
+        Assert.EndsWith("Hi", history[0].Text, StringComparison.Ordinal);
+        Assert.Equal("Hello.", history[1].Text);
+        window.Close();
+
+        // A new window, as after the app restarts, shows it too.
+        var again = workspace.NewWindow();
+        await again.LoadFileAsync(first);
+        await again.ChatPanel.UpdateModelAsync();
+        Assert.Equal(2, again.ChatPanel.Runner!.Conversation.History.Count);
+
+        again.ChatPanel.NewChat();
+        Assert.Empty(again.ChatPanel.Runner.Conversation.History);
+        Assert.Null(workspace.ChatHistory.Load(first));
+        again.Close();
+    }
+
+    [AvaloniaFact(DisplayName = "Files included from the sidebar go with a message for the model to read, the open document's text as it is now")]
+    public async Task ReferenceDocuments()
+    {
+        var current = _temp.File("current.md", "current text");
+        var other = _temp.File("other.md", "other text on disk");
+        var openElsewhere = _temp.File("open.md", "saved text");
+        var model = new ScriptedChatClient(ScriptedChatClient.Text("OK."));
+        var workspace = NewWorkspace(model: true, client: model);
+        var window = workspace.NewWindow();
+        await window.LoadFileAsync(current);
+        await window.ChatPanel.UpdateModelAsync();
+        var otherWindow = workspace.NewWindow();
+        await otherWindow.LoadFileAsync(openElsewhere);
+        otherWindow.Editor.Markdown = "unsaved text";
+        workspace.Settings.AutoSave = false;
+
+        window.Sidebar.SetIncluded(other, true);
+        window.Sidebar.SetIncluded(openElsewhere, true);
+        window.Sidebar.SetIncluded(current, true);
+        await window.ChatPanel.Runner!.SendAsync("Compare them");
+
+        var request = string.Join("\n", model.Requests[0].Select(m => m.Text));
+        Assert.Contains("other text on disk", request, StringComparison.Ordinal);
+        Assert.Contains("unsaved text", request, StringComparison.Ordinal);
+        Assert.Contains("Reference: other.md", request, StringComparison.Ordinal);
+        Assert.DoesNotContain("Reference: current.md", request, StringComparison.Ordinal);
+
+        window.ChatPanel.ContextChoice.SelectedIndex = 2;
+        await window.ChatPanel.Runner.SendAsync("Without context");
+        Assert.DoesNotContain(model.Requests[1][^1].Text, "other text on disk", StringComparison.Ordinal);
+        otherWindow.Close();
+        window.Close();
+    }
+
+    [AvaloniaFact(DisplayName = "A new document's conversation is kept once Save As gives it a file")]
+    public async Task KeepsAfterSaveAs()
+    {
+        var workspace = NewWorkspace(model: true, client: new ScriptedChatClient(ScriptedChatClient.Text("Hello.")));
+        var window = workspace.NewWindow();
+        await window.ChatPanel.UpdateModelAsync();
+        await window.ChatPanel.Runner!.SendAsync("Hi");
+        var path = Path.Combine(_temp.Path, "saved.md");
+
+        window.Document.SaveAs(path);
+        window.ChatPanel.OnDocumentSaved(path);
+
+        Assert.Equal(2, workspace.ChatHistory.Load(path)?.Count);
+        window.Close();
+    }
+
     private Workspace NewWorkspace(bool model, IChatClient? client)
     {
         var workspace = new Workspace(
