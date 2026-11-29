@@ -30,8 +30,8 @@ internal sealed class MarkdownDocument
     /// <summary>Whether the file was found missing the last time the disk was checked.</summary>
     public bool IsMissingOnDisk { get; private set; }
 
-    /// <summary>The file name, or "Untitled" for a document that was never saved.</summary>
-    public string DisplayName => Path is null ? "Untitled" : System.IO.Path.GetFileName(Path);
+    /// <summary>The file name, or "Untitled" in the interface language for a document that was never saved.</summary>
+    public string DisplayName => Path is null ? Localization.Loc.T(nameof(Localization.Strings.Document_Untitled)) : System.IO.Path.GetFileName(Path);
 
     public static MarkdownDocument CreateUntitled() => new(null, new DocumentText(string.Empty, false));
 

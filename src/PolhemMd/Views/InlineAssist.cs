@@ -10,6 +10,7 @@ using Avalonia.Threading;
 using Microsoft.Extensions.AI;
 using Polhem.Markdown.Avalonia;
 using PolhemMd.AI;
+using PolhemMd.Localization;
 using PolhemMd.Settings;
 using PolhemMd.Theme;
 
@@ -52,7 +53,7 @@ internal sealed class InlineAssist
         _overlay = overlay;
         _documentName = documentName;
 
-        _input = new TextBox { PlaceholderText = "Tell the AI what to do, or choose a command", MinWidth = 380 };
+        _input = Loc.Bind(new TextBox { MinWidth = 380 }, TextBox.PlaceholderTextProperty, nameof(Strings.Inline_Placeholder));
         _input.PropertyChanged += (_, e) =>
         {
             if (e.Property == TextBox.TextProperty)
@@ -69,7 +70,7 @@ internal sealed class InlineAssist
         _promptPanel = new StackPanel
         {
             Spacing = 6,
-            Children = { _input, _commandList, Hint("↩ Run   ↑↓ Choose a command   Esc Cancel") },
+            Children = { _input, _commandList, Hint(nameof(Strings.Inline_PromptHint)) },
         };
 
         _card = ProposalStyle.Card(new StackPanel { Spacing = 6, Children = { _body, _modelLabel } }, ProposalStyle.TargetBackground);
@@ -194,12 +195,12 @@ internal sealed class InlineAssist
         var running = new CancellationTokenSource();
         _running = running;
         var stream = new SelectableTextBlock { TextWrapping = TextWrapping.Wrap, FontFamily = _editor.CodeFontFamily, Text = "…" };
-        var stop = new IconButton(AppIcons.Square, "Stop");
+        var stop = new IconButton(AppIcons.Square, nameof(Strings.Action_Stop));
         stop.Click += (_, _) => Close();
         _body.Content = new StackPanel
         {
             Spacing = 6,
-            Children = { Framed(stream, ProposalStyle.AddedBackground), Buttons(stop), Hint("Esc Stop") },
+            Children = { Framed(stream, ProposalStyle.AddedBackground), Buttons(stop), Hint(nameof(Strings.Inline_StopHint)) },
         };
         FocusLater(stop);
         Place();
@@ -239,7 +240,7 @@ internal sealed class InlineAssist
         _running = null;
         if (reply.ToString().Trim().Length == 0)
         {
-            ShowError("The model returned no text.");
+            ShowError(Loc.T(nameof(Strings.Inline_NoText)));
             return;
         }
         ShowResult(InlineEdit.Replacement(_passage, reply.ToString()));
@@ -248,7 +249,7 @@ internal sealed class InlineAssist
     private void ShowPrompt()
     {
         var model = _workspace.Settings.DefaultModel;
-        _modelLabel.Text = model is null ? "No model is connected" : model.Name;
+        _modelLabel.Text = model is null ? Loc.T(nameof(Strings.Inline_NoModel)) : model.Name;
         _body.Content = _promptPanel;
     }
 
@@ -259,16 +260,16 @@ internal sealed class InlineAssist
         {
             _strike = _editor.AddMark(target.Start, target.Length, MarkdownRangeMarkStyle.Strikethrough, ProposalStyle.RemovedLine, this);
         }
-        var accept = EditReview.AcceptLook(new IconButton(AppIcons.Check, "Accept"));
+        var accept = EditReview.AcceptLook(new IconButton(AppIcons.Check, nameof(Strings.Action_Accept)));
         ToolTip.SetShowOnDisabled(accept, true);
         accept.Click += (_, _) => Accept();
-        var retry = new IconButton(AppIcons.RotateCcw, "Try Again");
+        var retry = new IconButton(AppIcons.RotateCcw, nameof(Strings.Action_TryAgain));
         retry.Click += (_, _) => Retry();
-        var discard = new IconButton(AppIcons.X, "Discard");
+        var discard = new IconButton(AppIcons.X, nameof(Strings.Action_Discard));
         discard.Click += (_, _) => Close();
         _acceptButton = accept;
         Control text = replacement.Length == 0
-            ? AppTheme.Secondary(new TextBlock { Text = "Delete the marked text", FontStyle = FontStyle.Italic })
+            ? AppTheme.Secondary(new TextBlock { Text = Loc.T(nameof(Strings.Review_DeleteMarked)), FontStyle = FontStyle.Italic })
             : new ScrollViewer
             {
                 MaxHeight = 240,
@@ -277,7 +278,7 @@ internal sealed class InlineAssist
         _body.Content = new StackPanel
         {
             Spacing = 6,
-            Children = { Framed(text, ProposalStyle.AddedBackground), Buttons(accept, retry, discard), Hint("↩ or Tab Accept   Esc Discard") },
+            Children = { Framed(text, ProposalStyle.AddedBackground), Buttons(accept, retry, discard), Hint(nameof(Strings.Inline_ResultHint)) },
         };
         UpdateAccept();
         FocusLater(accept);
@@ -287,9 +288,9 @@ internal sealed class InlineAssist
     private void ShowError(string message)
     {
         _running = null;
-        var retry = new IconButton(AppIcons.RotateCcw, "Try Again");
+        var retry = new IconButton(AppIcons.RotateCcw, nameof(Strings.Action_TryAgain));
         retry.Click += (_, _) => Retry();
-        var close = new IconButton(AppIcons.X, "Close");
+        var close = new IconButton(AppIcons.X, nameof(Strings.Action_Close));
         close.Click += (_, _) => Close();
         _body.Content = new StackPanel
         {
@@ -307,7 +308,7 @@ internal sealed class InlineAssist
     private void ShowNothingToEdit(int caret)
     {
         _noticeOffset = caret;
-        var close = new IconButton(AppIcons.X, "Close");
+        var close = new IconButton(AppIcons.X, nameof(Strings.Action_Close));
         close.Click += (_, _) => Close();
         _modelLabel.Text = string.Empty;
         _body.Content = new StackPanel
@@ -315,7 +316,7 @@ internal sealed class InlineAssist
             Spacing = 6,
             Children =
             {
-                new TextBlock { Text = "Select some text, or put the caret in a paragraph, to edit it with AI.", TextWrapping = TextWrapping.Wrap },
+                new TextBlock { Text = Loc.T(nameof(Strings.Inline_NothingToEdit)), TextWrapping = TextWrapping.Wrap },
                 Buttons(close),
             },
         };
@@ -327,21 +328,21 @@ internal sealed class InlineAssist
     private void ShowNoModel()
     {
         // The card's one way forward keeps its words.
-        var settings = new Button { Content = "Open Settings", Padding = new Thickness(10, 2) };
+        var settings = new Button { Content = Loc.T(nameof(Strings.Action_OpenSettings)), Padding = new Thickness(10, 2) };
         settings.Classes.Add("accent");
         settings.Click += (_, _) =>
         {
             Close();
             _workspace.ShowSettings(TopLevel.GetTopLevel(_editor) as Window, models: true);
         };
-        var close = new IconButton(AppIcons.X, "Close");
+        var close = new IconButton(AppIcons.X, nameof(Strings.Action_Close));
         close.Click += (_, _) => Close();
         _body.Content = new StackPanel
         {
             Spacing = 6,
             Children =
             {
-                new TextBlock { Text = "Connect a model in Settings to run AI commands.", TextWrapping = TextWrapping.Wrap },
+                new TextBlock { Text = Loc.T(nameof(Strings.Inline_ConnectModel)), TextWrapping = TextWrapping.Wrap },
                 Buttons(settings, close),
             },
         };
@@ -448,7 +449,7 @@ internal sealed class InlineAssist
         if (_acceptButton is { } accept && Result is not null)
         {
             accept.IsEnabled = IsApplicable();
-            ToolTip.SetTip(accept, accept.IsEnabled ? "Accept" : "The text was changed since the command ran.");
+            ToolTip.SetTip(accept, Loc.T(accept.IsEnabled ? nameof(Strings.Action_Accept) : nameof(Strings.Inline_TextChanged)));
         }
     }
 
@@ -497,8 +498,9 @@ internal sealed class InlineAssist
         return panel;
     }
 
-    private static TextBlock Hint(string text) =>
-        AppTheme.Secondary(new TextBlock { Text = text, FontSize = 11, TextWrapping = TextWrapping.Wrap });
+    /// <summary>A line of key hints: a key of <see cref="Strings"/>.</summary>
+    private static TextBlock Hint(string key) =>
+        Loc.Bind(AppTheme.Secondary(new TextBlock { FontSize = 11, TextWrapping = TextWrapping.Wrap }), TextBlock.TextProperty, key);
 
     /// <summary>A command in the list, with the model it runs on when that is not the default.</summary>
     private sealed record CommandItem(AssistCommand Command, string? ModelName)

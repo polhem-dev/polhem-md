@@ -10,6 +10,7 @@ using Avalonia.Threading;
 using Avalonia.VisualTree;
 using PolhemMd.Documents;
 using PolhemMd.Folders;
+using PolhemMd.Localization;
 using PolhemMd.Theme;
 
 namespace PolhemMd.Views;
@@ -42,11 +43,11 @@ internal sealed class FolderSidebar : UserControl, IDisposable
             VerticalAlignment = VerticalAlignment.Center,
             TextTrimming = TextTrimming.CharacterEllipsis,
         });
-        var newFile = new IconButton(AppIcons.FilePlus, "New File");
+        var newFile = new IconButton(AppIcons.FilePlus, nameof(Strings.Sidebar_NewFile));
         newFile.Click += (_, _) => BeginNewFile();
-        var refresh = new IconButton(AppIcons.RefreshCw, "Refresh");
+        var refresh = new IconButton(AppIcons.RefreshCw, nameof(Strings.Sidebar_Refresh));
         refresh.Click += (_, _) => Refresh();
-        var collapse = new IconButton(AppIcons.ChevronsDownUp, "Collapse Folders");
+        var collapse = new IconButton(AppIcons.ChevronsDownUp, nameof(Strings.Sidebar_Collapse));
         collapse.Click += (_, _) => CollapseAll();
         // The actions show while the pointer is over the sidebar, so the header is only the folder's name otherwise.
         _actions = new StackPanel { Orientation = Orientation.Horizontal, Opacity = 0, Children = { newFile, refresh, collapse } };
@@ -63,7 +64,7 @@ internal sealed class FolderSidebar : UserControl, IDisposable
             }
         };
 
-        _newFileName = new TextBox { PlaceholderText = "Name of the new file", FontSize = 12 };
+        _newFileName = Loc.Bind(new TextBox { FontSize = 12 }, TextBox.PlaceholderTextProperty, nameof(Strings.Sidebar_NewFilePlaceholder));
         _newFileName.KeyDown += OnNewFileKeyDown;
         _newFileName.LostFocus += (_, _) => EndNewFile();
         _newFileError = AppTheme.Bind(new TextBlock { FontSize = 11, TextWrapping = TextWrapping.Wrap, IsVisible = false }, TextBlock.ForegroundProperty, AppTheme.ErrorText);
@@ -111,7 +112,7 @@ internal sealed class FolderSidebar : UserControl, IDisposable
         };
 
         // The empty sidebar's one action keeps its words, so it is clear what to do first.
-        var openButton = new Button { Content = "Open Folder…", HorizontalAlignment = HorizontalAlignment.Center };
+        var openButton = Loc.Bind(new Button { HorizontalAlignment = HorizontalAlignment.Center }, ContentProperty, nameof(Strings.MenuItem_OpenFolder));
         openButton.Classes.Add("accent");
         openButton.Click += (_, _) => OpenFolderRequested?.Invoke(this, EventArgs.Empty);
         var emptyIcon = AppTheme.Bind(new IconGlyph(AppIcons.FolderOpen, 32) { HorizontalAlignment = HorizontalAlignment.Center }, TextElement.ForegroundProperty, AppTheme.SecondaryText);
@@ -123,14 +124,11 @@ internal sealed class FolderSidebar : UserControl, IDisposable
             Children =
             {
                 emptyIcon,
-                new TextBlock { Text = "No folder open", FontWeight = FontWeight.SemiBold, HorizontalAlignment = HorizontalAlignment.Center },
-                AppTheme.Secondary(new TextBlock
-                {
-                    Text = "Open a folder to see its Markdown files here.",
-                    FontSize = 12,
-                    TextWrapping = TextWrapping.Wrap,
-                    TextAlignment = TextAlignment.Center,
-                }),
+                Loc.Bind(new TextBlock { FontWeight = FontWeight.SemiBold, HorizontalAlignment = HorizontalAlignment.Center }, TextBlock.TextProperty, nameof(Strings.Sidebar_NoFolder)),
+                Loc.Bind(
+                    AppTheme.Secondary(new TextBlock { FontSize = 12, TextWrapping = TextWrapping.Wrap, TextAlignment = TextAlignment.Center }),
+                    TextBlock.TextProperty,
+                    nameof(Strings.Sidebar_NoFolderText)),
                 new Border { Height = AppTheme.Space1 },
                 openButton,
             },
@@ -265,15 +263,15 @@ internal sealed class FolderSidebar : UserControl, IDisposable
         if (!entry.IsDirectory)
         {
             var included = IsIncluded(entry.FullPath);
-            var toggle = new MenuItem { Header = included ? "Remove from AI Chat" : "Include in AI Chat" };
+            var toggle = Loc.Bind(new MenuItem(), Avalonia.Controls.Primitives.HeaderedSelectingItemsControl.HeaderProperty, included ? nameof(Strings.Sidebar_Exclude) : nameof(Strings.Sidebar_Include));
             toggle.Click += (_, _) => SetIncluded(entry.FullPath, !included);
             item.ContextMenu = new ContextMenu { Items = { toggle } };
             if (included)
             {
                 var tag = new IconGlyph(AppIcons.Sparkles, 12) { Margin = new Thickness(6, 0, 2, 0), VerticalAlignment = VerticalAlignment.Center };
                 TextElement.SetForeground(tag, AppTheme.AccentForeground);
-                ToolTip.SetTip(tag, "Sent with each message in the AI chat");
-                Avalonia.Automation.AutomationProperties.SetName(tag, "Included in AI Chat");
+                Loc.Bind(tag, ToolTip.TipProperty, nameof(Strings.Sidebar_IncludedTip));
+                Loc.Bind(tag, Avalonia.Automation.AutomationProperties.NameProperty, nameof(Strings.Sidebar_Included));
                 DockPanel.SetDock(tag, Dock.Right);
                 item.Children.Add(tag);
             }

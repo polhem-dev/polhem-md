@@ -43,7 +43,7 @@ internal sealed unsafe partial class LinuxSecretServiceCredentialStore : ICreden
         Marshal.WriteIntPtr(_schema, 32, _accountAttributeName);
     }
 
-    public string Description => "the system keyring (Secret Service)";
+    public string Description => Localization.Loc.T(nameof(Localization.Strings.Store_SecretService));
 
     public bool IsPersistent => true;
 

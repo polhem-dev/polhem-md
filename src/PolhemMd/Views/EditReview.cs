@@ -5,6 +5,7 @@ using Avalonia.Media;
 using Polhem.Markdown;
 using Polhem.Markdown.Avalonia;
 using PolhemMd.AI;
+using PolhemMd.Localization;
 using PolhemMd.Theme;
 
 namespace PolhemMd.Views;
@@ -34,13 +35,13 @@ internal sealed class EditReview
         _overlay = overlay;
 
         _barText = new TextBlock { VerticalAlignment = VerticalAlignment.Center, FontSize = 12 };
-        var previous = new IconButton(AppIcons.ChevronUp, "Previous Change");
+        var previous = new IconButton(AppIcons.ChevronUp, nameof(Strings.Review_Previous));
         previous.Click += (_, _) => ShowChange(-1);
-        var next = new IconButton(AppIcons.ChevronDown, "Next Change");
+        var next = new IconButton(AppIcons.ChevronDown, nameof(Strings.Review_Next));
         next.Click += (_, _) => ShowChange(1);
-        var rejectAll = new IconButton(AppIcons.X, "Reject All");
+        var rejectAll = new IconButton(AppIcons.X, nameof(Strings.Review_RejectAll));
         rejectAll.Click += (_, _) => RejectAll();
-        var acceptAll = AcceptLook(new IconButton(AppIcons.CheckCheck, "Accept All"));
+        var acceptAll = AcceptLook(new IconButton(AppIcons.CheckCheck, nameof(Strings.Review_AcceptAll)));
         acceptAll.Click += (_, _) => AcceptAll();
         var bar = new DockPanel { Margin = new Thickness(AppTheme.Space3, 0, AppTheme.Space1, 0), Height = 32 };
         var buttons = new StackPanel
@@ -61,6 +62,15 @@ internal sealed class EditReview
             BorderThickness = new Thickness(0, 0, 0, 1),
             IsVisible = false,
         };
+
+        // The count in the bar is in the interface language.
+        Loc.Follow(this, () =>
+        {
+            if (_proposals.Count > 0)
+            {
+                Refresh();
+            }
+        });
 
         // The cards follow their text when the editor scrolls, wraps its lines again, or is resized.
         editor.ViewChanged += (_, _) => Place();
@@ -222,27 +232,27 @@ internal sealed class EditReview
         foreach (var proposal in _proposals)
         {
             proposal.AcceptButton!.IsEnabled = IsApplicable(proposal);
-            ToolTip.SetTip(proposal.AcceptButton, proposal.AcceptButton.IsEnabled ? "Accept" : "The text was changed since this edit was proposed.");
+            ToolTip.SetTip(proposal.AcceptButton, Loc.T(proposal.AcceptButton.IsEnabled ? nameof(Strings.Action_Accept) : nameof(Strings.Review_TextChanged)));
         }
         var count = _proposals.Count;
         Bar.IsVisible = count > 0;
-        _barText.Text = count == 1 ? "1 change" : $"{count} changes";
+        _barText.Text = count == 1 ? Loc.T(nameof(Strings.Review_OneChange)) : Loc.F(nameof(Strings.Review_Changes), count);
         _current = Math.Min(_current, Math.Max(0, count - 1));
         Place();
     }
 
     private Border CreateCard(Proposal proposal)
     {
-        var accept = AcceptLook(new IconButton(AppIcons.Check, "Accept"));
+        var accept = AcceptLook(new IconButton(AppIcons.Check, nameof(Strings.Action_Accept)));
         ToolTip.SetShowOnDisabled(accept, true);
         accept.Click += (_, _) => Accept(proposal);
-        var reject = new IconButton(AppIcons.X, "Reject");
+        var reject = new IconButton(AppIcons.X, nameof(Strings.Action_Reject));
         reject.Click += (_, _) => Reject(proposal);
         proposal.AcceptButton = accept;
 
         var replacement = proposal.Edit.Replacement;
         Control body = replacement.Length == 0
-            ? AppTheme.Secondary(new TextBlock { Text = "Delete the marked text", FontStyle = FontStyle.Italic })
+            ? AppTheme.Secondary(new TextBlock { Text = Loc.T(nameof(Strings.Review_DeleteMarked)), FontStyle = FontStyle.Italic })
             : new ScrollViewer
             {
                 MaxHeight = 180,

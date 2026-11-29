@@ -18,7 +18,7 @@ internal sealed partial class MacKeychainCredentialStore(string service) : ICred
 
     private static readonly Lazy<Symbols> s_symbols = new(Symbols.Load);
 
-    public string Description => "the macOS Keychain";
+    public string Description => Localization.Loc.T(nameof(Localization.Strings.Store_Keychain));
 
     public bool IsPersistent => true;
 

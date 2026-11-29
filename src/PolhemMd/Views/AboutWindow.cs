@@ -4,6 +4,7 @@ using Avalonia.Controls;
 using Avalonia.Controls.Documents;
 using Avalonia.Layout;
 using Avalonia.Media;
+using PolhemMd.Localization;
 using PolhemMd.Theme;
 
 namespace PolhemMd.Views;
@@ -22,7 +23,7 @@ internal static class AboutWindow
 
         var window = new Window
         {
-            Title = "About Polhem MD",
+            Title = Loc.T(nameof(Strings.MenuItem_About)),
             Width = 380,
             SizeToContent = SizeToContent.Height,
             CanResize = false,
@@ -36,7 +37,7 @@ internal static class AboutWindow
                 {
                     new Image { Source = AppTheme.AppIcon, Width = 96, Height = 96, HorizontalAlignment = HorizontalAlignment.Center },
                     new TextBlock { Text = "Polhem MD", FontSize = 22, FontWeight = FontWeight.SemiBold, HorizontalAlignment = HorizontalAlignment.Center },
-                    AppTheme.Secondary(new TextBlock { Text = $"Version {version}", HorizontalAlignment = HorizontalAlignment.Center }),
+                    AppTheme.Secondary(new TextBlock { Text = Loc.F(nameof(Strings.About_Version), version), HorizontalAlignment = HorizontalAlignment.Center }),
                     new TextBlock
                     {
                         Margin = new Thickness(0, 8, 0, 0),
@@ -44,9 +45,9 @@ internal static class AboutWindow
                         TextWrapping = TextWrapping.Wrap,
                         Inlines =
                         [
-                            new Run("A Markdown editor built with Polhem.Markdown and Polhem.Chat."),
+                            new Run(Loc.T(nameof(Strings.About_Description))),
                             new LineBreak(),
-                            new Run("Free and open source under the MIT License."),
+                            new Run(Loc.T(nameof(Strings.About_License))),
                         ],
                     },
                     AppTheme.Secondary(new TextBlock { Text = "github.com/polhem-dev/polhem-md", HorizontalAlignment = HorizontalAlignment.Center }),
@@ -75,13 +76,13 @@ internal static class AboutWindow
 
     private static Button NoticesButton()
     {
-        var button = new Button { Content = "Third-Party Notices", HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, AppTheme.Space2, 0, 0) };
+        var button = new Button { Content = Loc.T(nameof(Strings.About_Notices)), HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, AppTheme.Space2, 0, 0) };
         button.Click += (_, _) =>
         {
             var owner = TopLevel.GetTopLevel(button) as Window;
             var window = new Window
             {
-                Title = "Third-Party Notices",
+                Title = Loc.T(nameof(Strings.About_Notices)),
                 Width = 600,
                 Height = 520,
                 WindowStartupLocation = WindowStartupLocation.CenterOwner,

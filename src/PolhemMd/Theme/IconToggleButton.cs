@@ -8,7 +8,7 @@ namespace PolhemMd.Theme;
 internal sealed class IconToggleButton : ToggleButton
 {
     /// <param name="icon">One of <see cref="AppIcons"/>.</param>
-    /// <param name="name">What the toggle shows or hides, shown in its tooltip and read out by screen readers.</param>
+    /// <param name="name">What the toggle shows or hides, as a key of <see cref="Localization.Strings"/>, shown in its tooltip and read out by screen readers; a text that is no key shows as it is.</param>
     /// <param name="shortcut">The keys that do the same, shown in the tooltip.</param>
     public IconToggleButton(Geometry icon, string name, KeyGesture? shortcut = null)
     {

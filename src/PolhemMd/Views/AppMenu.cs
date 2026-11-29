@@ -1,5 +1,6 @@
 using Avalonia.Controls;
 using Avalonia.Input;
+using PolhemMd.Localization;
 using PolhemMd.Settings;
 
 namespace PolhemMd.Views;
@@ -13,9 +14,9 @@ internal static class AppMenu
     /// <summary>The application menu that macOS shows under the app's name.</summary>
     public static NativeMenu CreateApplicationMenu(Workspace workspace) =>
     [
-        Item("About Polhem MD", () => AboutWindow.Show(null)),
+        Item(nameof(Strings.MenuItem_About), () => AboutWindow.Show(null)),
         new NativeMenuItemSeparator(),
-        Item("Settings…", () => workspace.ShowSettings(null), Shortcuts.Command(Key.OemComma)),
+        Item(nameof(Strings.MenuItem_Settings), () => workspace.ShowSettings(null), Shortcuts.Command(Key.OemComma)),
     ];
 
     /// <summary>The menu bar of a document window.</summary>
@@ -23,46 +24,46 @@ internal static class AppMenu
     {
         var file = new NativeMenu
         {
-            Item("New", () => workspace.NewWindow(), Shortcuts.Command(Key.N)),
-            Item("Open…", () => _ = window.OpenAsync(), Shortcuts.Command(Key.O)),
-            Item("Open Folder…", () => _ = window.OpenFolderAsync(), Shortcuts.Command(Key.O, shift: true)),
+            Item(nameof(Strings.MenuItem_New), () => workspace.NewWindow(), Shortcuts.Command(Key.N)),
+            Item(nameof(Strings.MenuItem_Open), () => _ = window.OpenAsync(), Shortcuts.Command(Key.O)),
+            Item(nameof(Strings.MenuItem_OpenFolder), () => _ = window.OpenFolderAsync(), Shortcuts.Command(Key.O, shift: true)),
             new NativeMenuItemSeparator(),
-            Item("Save", () => _ = window.SaveAsync(), Shortcuts.Command(Key.S)),
-            Item("Save As…", () => _ = window.SaveAsAsync(), Shortcuts.Command(Key.S, shift: true)),
+            Item(nameof(Strings.MenuItem_Save), () => _ = window.SaveAsync(), Shortcuts.Command(Key.S)),
+            Item(nameof(Strings.MenuItem_SaveAs), () => _ = window.SaveAsAsync(), Shortcuts.Command(Key.S, shift: true)),
             new NativeMenuItemSeparator(),
-            Item("Close Window", window.Close, Shortcuts.Command(Key.W)),
+            Item(nameof(Strings.MenuItem_CloseWindow), window.Close, Shortcuts.Command(Key.W)),
         };
         if (!OperatingSystem.IsMacOS())
         {
             file.Add(new NativeMenuItemSeparator());
-            file.Add(Item("Settings…", () => workspace.ShowSettings(window), Shortcuts.Command(Key.OemComma)));
+            file.Add(Item(nameof(Strings.MenuItem_Settings), () => workspace.ShowSettings(window), Shortcuts.Command(Key.OemComma)));
         }
 
         var view = new NativeMenu
         {
-            Item("Editor Only", () => window.SetViewMode(ViewMode.EditorOnly), Shortcuts.Command(Key.D1)),
-            Item("Editor and Preview", () => window.SetViewMode(ViewMode.Split), Shortcuts.Command(Key.D2)),
-            Item("Preview Only", () => window.SetViewMode(ViewMode.PreviewOnly), Shortcuts.Command(Key.D3)),
+            Item(nameof(Strings.View_EditorOnly), () => window.SetViewMode(ViewMode.EditorOnly), Shortcuts.Command(Key.D1)),
+            Item(nameof(Strings.View_Split), () => window.SetViewMode(ViewMode.Split), Shortcuts.Command(Key.D2)),
+            Item(nameof(Strings.View_PreviewOnly), () => window.SetViewMode(ViewMode.PreviewOnly), Shortcuts.Command(Key.D3)),
             new NativeMenuItemSeparator(),
-            Item("Toggle Sidebar", window.ToggleSidebar, Shortcuts.Command(Key.L, shift: true)),
-            Item("Toggle Formatting Bar", window.ToggleFormattingBar),
+            Item(nameof(Strings.Action_ToggleSidebar), window.ToggleSidebar, Shortcuts.Command(Key.L, shift: true)),
+            Item(nameof(Strings.Action_ToggleFormattingBar), window.ToggleFormattingBar),
         };
 
         var ai = new NativeMenu
         {
-            Item("Edit with AI…", window.EditWithAi, Shortcuts.Command(Key.J)),
-            Item("Toggle AI Chat", window.ToggleChat, Shortcuts.Command(Key.J, shift: true)),
+            Item(nameof(Strings.MenuItem_EditWithAi), window.EditWithAi, Shortcuts.Command(Key.J)),
+            Item(nameof(Strings.Action_ToggleChat), window.ToggleChat, Shortcuts.Command(Key.J, shift: true)),
         };
 
         var menu = new NativeMenu
         {
-            new NativeMenuItem("File") { Menu = file },
-            new NativeMenuItem("View") { Menu = view },
-            new NativeMenuItem("AI") { Menu = ai },
+            Item(nameof(Strings.Menu_File), file),
+            Item(nameof(Strings.Menu_View), view),
+            Item(nameof(Strings.Menu_Ai), ai),
         };
         if (!OperatingSystem.IsMacOS())
         {
-            menu.Add(new NativeMenuItem("Help") { Menu = [Item("About Polhem MD", () => AboutWindow.Show(window))] });
+            menu.Add(Item(nameof(Strings.Menu_Help), [Item(nameof(Strings.MenuItem_About), () => AboutWindow.Show(window))]));
         }
         return menu;
     }
@@ -87,6 +88,12 @@ internal static class AppMenu
         }
     }
 
-    private static NativeMenuItem Item(string header, Action action, KeyGesture? gesture = null) =>
-        new(header) { Gesture = gesture, Command = new RelayCommand(action) };
+    /// <summary>A menu item whose header is a key of <see cref="Strings"/>, following the interface language.</summary>
+    private static NativeMenuItem Item(string key, Action action, KeyGesture? gesture = null) =>
+        Loc.Bind(new NativeMenuItem { Gesture = gesture, Command = new RelayCommand(action) }, NativeMenuItem.HeaderProperty, key);
+
+    /// <summary>A menu of the menu bar whose title is a key of <see cref="Strings"/>.</summary>
+    /// <remarks>macOS may keep showing a menu bar title in the language the app started in; the items follow at once.</remarks>
+    private static NativeMenuItem Item(string key, NativeMenu menu) =>
+        Loc.Bind(new NativeMenuItem { Menu = menu }, NativeMenuItem.HeaderProperty, key);
 }

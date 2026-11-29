@@ -97,7 +97,7 @@ internal sealed partial class DocumentWindow
     /// </summary>
     private DockPanel WithSettingsButton(Control sidebar)
     {
-        var settings = new IconButton(AppIcons.Settings, "Settings", Shortcuts.Command(Key.OemComma))
+        var settings = new IconButton(AppIcons.Settings, nameof(Localization.Strings.Action_Settings), Shortcuts.Command(Key.OemComma))
         {
             HorizontalAlignment = HorizontalAlignment.Left,
             Margin = new Thickness(AppTheme.Space2, AppTheme.Space1),
