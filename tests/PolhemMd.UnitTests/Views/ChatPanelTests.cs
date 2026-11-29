@@ -194,6 +194,31 @@ public sealed class ChatPanelTests : IDisposable
         window.Close();
     }
 
+    [AvaloniaFact(DisplayName = "The tool that proposes edits is offered only once the model has seen the document")]
+    public async Task EditToolNeedsDocument()
+    {
+        var path = _temp.File("doc.md", "Some text.\n");
+        var model = new ScriptedChatClient(ScriptedChatClient.Text("One."), ScriptedChatClient.Text("Two."), ScriptedChatClient.Text("Three."));
+        var workspace = NewWorkspace(model: true, client: model);
+        var window = workspace.NewWindow();
+        await window.LoadFileAsync(path);
+        await window.ChatPanel.UpdateModelAsync();
+        static bool OffersEdits(ChatOptions? options) =>
+            options?.Tools?.Any(t => t.Name == AssistantInstructions.ProposeEditsToolName) == true;
+
+        window.ChatPanel.ContextChoice.SelectedIndex = 2;
+        await window.ChatPanel.Runner!.SendAsync("Hello");
+        window.ChatPanel.ContextChoice.SelectedIndex = 1;
+        await window.ChatPanel.Runner.SendAsync("Shorten it");
+        window.ChatPanel.ContextChoice.SelectedIndex = 2;
+        await window.ChatPanel.Runner.SendAsync("Once more");
+
+        Assert.False(OffersEdits(model.Options[0]));
+        Assert.True(OffersEdits(model.Options[1]));
+        Assert.True(OffersEdits(model.Options[2]));
+        window.Close();
+    }
+
     [AvaloniaFact(DisplayName = "A new document's conversation is kept once Save As gives it a file")]
     public async Task KeepsAfterSaveAs()
     {

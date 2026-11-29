@@ -118,7 +118,7 @@ internal sealed class EditReview
         Refresh();
         if (_proposals.FirstOrDefault() is { } first)
         {
-            _editor.ScrollToSourceOffset(first.Background.Start);
+            Reveal(first.Background.Start);
         }
     }
 
@@ -153,7 +153,20 @@ internal sealed class EditReview
             return;
         }
         _current = (((_current + step) % count) + count) % count;
-        _editor.ScrollToSourceOffset(_proposals[_current].Background.Start);
+        Reveal(_proposals[_current].Background.Start);
+    }
+
+    /// <summary>
+    /// Scrolls a change to the top of the editor only when its line is out of view. A change already in view stays
+    /// where it is, so the document does not jump and stay scrolled after the review is over.
+    /// </summary>
+    private void Reveal(int offset)
+    {
+        if (_editor.GetTextBounds(offset, 0) is { } line && line.Top >= 0 && line.Bottom <= _editor.Bounds.Height)
+        {
+            return;
+        }
+        _editor.ScrollToSourceOffset(offset);
     }
 
     /// <summary>Which change <see cref="ShowChange"/> went to last, counted from the first in the document.</summary>

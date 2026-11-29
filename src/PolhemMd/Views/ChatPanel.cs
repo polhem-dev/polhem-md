@@ -304,7 +304,7 @@ internal sealed class ChatPanel : UserControl
     {
         var runner = new ChatRunner(client)
         {
-            Options = new ChatOptions { Instructions = AssistantInstructions.Text, Tools = [_proposeEdits] },
+            Options = Options(offerEdits: true),
         };
         runner.Conversation.DescribeToolCall = call =>
             call.Name == AssistantInstructions.ProposeEditsToolName ? Loc.T(nameof(Strings.Chat_ProposingChanges)) : null;
@@ -345,6 +345,34 @@ internal sealed class ChatPanel : UserControl
 
     private void OnMessageSending(object? sender, MessageSendingEventArgs e)
     {
+        AddContext(e);
+        if (sender is ChatRunner runner)
+        {
+            runner.Options = Options(SeesDocument(runner, e));
+        }
+    }
+
+    /// <summary>
+    /// The request's options. The tool that proposes edits is offered only once the model has seen the document or a
+    /// selection of it, because without the text it cannot quote the originals the edits replace.
+    /// </summary>
+    private ChatOptions Options(bool offerEdits) =>
+        new() { Instructions = AssistantInstructions.Text, Tools = offerEdits ? [_proposeEdits] : [] };
+
+    /// <summary>Whether this prompt, or one before it in the conversation, carries the selection or the document.</summary>
+    private static bool SeesDocument(ChatRunner runner, MessageSendingEventArgs e) =>
+        e.Context.Any(c => IsDocumentContext(c.Label))
+        || runner.Conversation.Entries.OfType<UserPromptEntry>().Any(p => p.Context.Any(c => IsDocumentContext(c.Label)));
+
+    private static bool IsDocumentContext(string label) =>
+        label == SelectionLabel || label.StartsWith(DocumentLabelPrefix, StringComparison.Ordinal);
+
+    private const string SelectionLabel = "Selection";
+
+    private const string DocumentLabelPrefix = "Document: ";
+
+    private void AddContext(MessageSendingEventArgs e)
+    {
         // Regenerating and editing send the last prompt's context again, so it is added only to a new prompt.
         if (e.ReplacesLastPrompt)
         {
@@ -354,11 +382,11 @@ internal sealed class ChatPanel : UserControl
         switch (_context.SelectedIndex)
         {
             case 0 when selection.Length > 0:
-                e.Context.Add(new PromptContext("Selection", _host.Text.Substring(selection.Start, selection.Length)));
+                e.Context.Add(new PromptContext(SelectionLabel, _host.Text.Substring(selection.Start, selection.Length)));
                 _sentRange = selection;
                 break;
             case 0 or 1:
-                e.Context.Add(new PromptContext($"Document: {_host.DocumentName}", _host.Text));
+                e.Context.Add(new PromptContext(DocumentLabelPrefix + _host.DocumentName, _host.Text));
                 _sentRange = null;
                 break;
             default:

@@ -122,6 +122,23 @@ public sealed class EditReviewTests
         Assert.Contains("Reject", names);
     }
 
+    [AvaloniaFact(DisplayName = "A change already in view leaves the editor where it is, and one out of view is scrolled to")]
+    public void ScrollsOnlyWhenOutOfView()
+    {
+        var (editor, review, _) = Create();
+        editor.Markdown = string.Concat(Enumerable.Range(1, 200).Select(i => $"Line {i}.\n\n"));
+        Dispatcher.UIThread.RunJobs();
+
+        review.Show(Plan(editor, ("Line 2.", "Second line.")));
+        Dispatcher.UIThread.RunJobs();
+        Assert.Equal(0, editor.FirstVisibleSourceOffset);
+
+        review.RejectAll();
+        review.Show(Plan(editor, ("Line 150.", "Far line.")));
+        Dispatcher.UIThread.RunJobs();
+        Assert.Equal(editor.Markdown!.IndexOf("Line 150.", StringComparison.Ordinal), editor.FirstVisibleSourceOffset);
+    }
+
     private static EditPlan Plan(MarkdownEditor editor, params (string Original, string Replacement)[] edits) =>
         EditLocator.Locate(editor.Markdown!, [.. edits.Select(e => new ProposedEdit { Original = e.Original, Replacement = e.Replacement })]);
 

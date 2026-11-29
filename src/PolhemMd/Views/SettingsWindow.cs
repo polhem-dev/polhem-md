@@ -165,6 +165,7 @@ internal sealed class SettingsWindow : Window
         root.Children.Add(_page);
         Content = root;
         SelectPage(GeneralPage);
+        Shortcuts.BindClose(this);
 
         _ = LoadKeysAsync();
     }
