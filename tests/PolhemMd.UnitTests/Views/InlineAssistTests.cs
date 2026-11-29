@@ -94,6 +94,23 @@ public sealed class InlineAssistTests : IDisposable
         window.Close();
     }
 
+    [AvaloniaFact(DisplayName = "On a blank line the card says how to choose text, and typing closes it")]
+    public async Task NothingToEdit()
+    {
+        var model = new ScriptedChatClient(ScriptedChatClient.Text("x"));
+        var (window, _) = await OpenAsync(model);
+        window.Editor.CaretOffset = 8;
+
+        Assert.False(window.Inline.Open());
+        Assert.True(window.Inline.IsOpen);
+        Assert.Empty(window.Editor.Marks);
+
+        window.Editor.Replace(8, 0, "Hi");
+        Assert.False(window.Inline.IsOpen);
+        Assert.Empty(model.Requests);
+        window.Close();
+    }
+
     [AvaloniaFact(DisplayName = "The command list offers the built-in commands and the user's own, filtered by what is typed")]
     public async Task CommandList()
     {

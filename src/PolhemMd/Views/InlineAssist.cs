@@ -42,6 +42,7 @@ internal sealed class InlineAssist
     private (string Instruction, string? ModelId)? _lastRequest;
     private CancellationTokenSource? _running;
     private Button? _acceptButton;
+    private int? _noticeOffset;
 
     public InlineAssist(Workspace workspace, MarkdownEditor editor, Canvas overlay, Func<string> documentName)
     {
@@ -103,13 +104,17 @@ internal sealed class InlineAssist
 
     internal IReadOnlyList<AssistCommand> CommandMatches => [.. _commandList.Items.OfType<CommandItem>().Select(i => i.Command)];
 
-    /// <summary>Opens the card for the selection, or for the paragraph at the caret. Returns whether there was text to work on.</summary>
+    /// <summary>
+    /// Opens the card for the selection, or for the paragraph at the caret. Returns whether there was text to work on;
+    /// without any, the card says how to choose some.
+    /// </summary>
     public bool Open()
     {
         Close();
         var text = _editor.Markdown ?? string.Empty;
         if (InlineEdit.Target(text, _editor.SelectionStart, _editor.SelectionLength, _editor.CaretOffset) is not { } target)
         {
+            ShowNothingToEdit(Math.Clamp(_editor.CaretOffset, 0, text.Length));
             return false;
         }
         _target = _editor.AddMark(target.Start, target.Length, MarkdownRangeMarkStyle.Background, ProposalStyle.TargetBackground, this);
@@ -133,6 +138,7 @@ internal sealed class InlineAssist
         _editor.ClearMarks(this);
         _target = null;
         _strike = null;
+        _noticeOffset = null;
         if (_card.IsVisible)
         {
             _card.IsVisible = false;
@@ -297,6 +303,26 @@ internal sealed class InlineAssist
         Place();
     }
 
+    private void ShowNothingToEdit(int caret)
+    {
+        _noticeOffset = caret;
+        var close = new Button { Content = "Close", Padding = new Thickness(10, 2) };
+        close.Click += (_, _) => Close();
+        _modelLabel.Text = string.Empty;
+        _body.Content = new StackPanel
+        {
+            Spacing = 6,
+            Children =
+            {
+                new TextBlock { Text = "Select some text, or put the caret in a paragraph, to edit it with AI.", TextWrapping = TextWrapping.Wrap },
+                Buttons(close),
+            },
+        };
+        _card.IsVisible = true;
+        FocusLater(close);
+        Place();
+    }
+
     private void ShowNoModel()
     {
         var settings = new Button { Content = "Open Settings", Padding = new Thickness(10, 2) };
@@ -426,13 +452,26 @@ internal sealed class InlineAssist
     /// <summary>Puts the card under the range, keeping it inside the editor when the range is out of view.</summary>
     private void Place()
     {
-        if (!IsOpen || _target is not { IsRemoved: false } target)
+        (int Start, int Length) range;
+        if (_target is { IsRemoved: false } target)
+        {
+            range = (target.Start, target.Length);
+        }
+        else if (_noticeOffset is { } offset)
+        {
+            range = (offset, 0);
+        }
+        else
+        {
+            return;
+        }
+        if (!IsOpen)
         {
             return;
         }
         var width = _overlay.Bounds.Width;
         _card.MaxWidth = Math.Max(240, Math.Min(560, width - 16));
-        if (_editor.GetTextBounds(target.Start, Math.Max(target.Length, 1)) is { } bounds
+        if (_editor.GetTextBounds(range.Start, range.Length) is { } bounds
             && _editor.TranslatePoint(bounds.BottomLeft, _overlay) is { } point)
         {
             var top = Math.Min(point.Y + 4, Math.Max(0, _overlay.Bounds.Height - _card.Bounds.Height - 8));
