@@ -18,6 +18,8 @@ public sealed class SettingsStoreTests : IDisposable
             AutoSave = false,
             ViewMode = ViewMode.PreviewOnly,
             ShowSidebar = false,
+            EditorFont = EditorFont.Serif,
+            EditorFontSize = 18,
             LastFolder = "/notes",
             Models = [new ModelSettings { Name = "Local", BaseUrl = "http://localhost:11434/v1", ModelName = "llama3.2" }],
             Commands = [new CustomCommand { Name = "Newsletter", Prompt = "Rewrite for a newsletter." }],
@@ -32,6 +34,8 @@ public sealed class SettingsStoreTests : IDisposable
         Assert.False(loaded.AutoSave);
         Assert.Equal(ViewMode.PreviewOnly, loaded.ViewMode);
         Assert.False(loaded.ShowSidebar);
+        Assert.Equal(EditorFont.Serif, loaded.EditorFont);
+        Assert.Equal(18, loaded.EditorFontSize);
         Assert.Equal("/notes", loaded.LastFolder);
         var model = Assert.Single(loaded.Models);
         Assert.Equal(settings.Models[0].Id, model.Id);

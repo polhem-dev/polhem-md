@@ -84,7 +84,7 @@ internal sealed class ChatPanel : UserControl
         _chat = new ChatView
         {
             PromptFooterContent = footer,
-            CjkFontFamily = new FontFamily(DocumentWindow.CjkFonts),
+            CjkFontFamily = AppFonts.Cjk(System.Globalization.CultureInfo.CurrentUICulture),
             EmptyContent = EmptyState(
                 AppIcons.Sparkles,
                 "Ask about this document",

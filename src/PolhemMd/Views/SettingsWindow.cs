@@ -26,8 +26,14 @@ internal sealed class SettingsWindow : Window
 
     private static readonly string[] s_themes = ["System", "Light", "Dark"];
 
+    private static readonly string[] s_fonts = ["Sans serif", "Serif", "Monospaced"];
+
+    private static readonly double[] s_fontSizes = [12, 13, 14, 15, 16, 17, 18, 20, 22, 24];
+
     private readonly Workspace _workspace;
     private readonly ComboBox _theme;
+    private readonly ComboBox _font;
+    private readonly ComboBox _fontSize;
     private readonly CheckBox _autoSave;
     private readonly CheckBox _markAiText;
     private readonly ModelSettingsPage _models;
@@ -52,6 +58,15 @@ internal sealed class SettingsWindow : Window
 
         var settings = workspace.Settings;
         _theme = new ComboBox { ItemsSource = s_themes, SelectedIndex = (int)settings.Theme, MinWidth = 160 };
+        _font = new ComboBox { ItemsSource = s_fonts, SelectedIndex = (int)settings.EditorFont, MinWidth = 160 };
+        _fontSize = new ComboBox
+        {
+            ItemsSource = s_fontSizes.Select(s => $"{s} pt").ToList(),
+            SelectedIndex = Math.Max(0, Array.IndexOf(s_fontSizes, settings.EditorFontSize)),
+            MinWidth = 100,
+        };
+        _font.SelectionChanged += (_, _) => ApplyGeneral();
+        _fontSize.SelectionChanged += (_, _) => ApplyGeneral();
         _autoSave = new CheckBox { Content = "Save changes automatically", IsChecked = settings.AutoSave };
         _markAiText = new CheckBox { Content = "Tint text written by AI until you change it", IsChecked = settings.MarkAiText };
         _theme.SelectionChanged += (_, _) => ApplyGeneral();
@@ -66,7 +81,12 @@ internal sealed class SettingsWindow : Window
             Spacing = AppTheme.Space3,
             Children =
             {
-                SettingsLayout.Form(("Theme", _theme), (string.Empty, _autoSave), (string.Empty, _markAiText)),
+                SettingsLayout.Form(
+                    ("Theme", _theme),
+                    ("Document font", _font),
+                    ("Font size", _fontSize),
+                    (string.Empty, _autoSave),
+                    (string.Empty, _markAiText)),
                 SettingsLayout.Note("These settings apply as soon as you change them."),
             },
         };
@@ -198,6 +218,8 @@ internal sealed class SettingsWindow : Window
     {
         var settings = _workspace.Settings;
         settings.Theme = (ThemePreference)Math.Max(0, _theme.SelectedIndex);
+        settings.EditorFont = (EditorFont)Math.Max(0, _font.SelectedIndex);
+        settings.EditorFontSize = s_fontSizes[Math.Max(0, _fontSize.SelectedIndex)];
         settings.AutoSave = _autoSave.IsChecked == true;
         settings.MarkAiText = _markAiText.IsChecked == true;
         _workspace.OnSettingsChanged();
