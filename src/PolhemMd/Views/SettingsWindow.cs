@@ -36,6 +36,8 @@ internal sealed class SettingsWindow : Window
     private readonly ComboBox _font;
     private readonly ComboBox _fontSize;
     private readonly CheckBox _autoSave;
+    private bool _edited;
+    private bool _keysLoaded;
     private readonly CheckBox _markAiText;
     private readonly ModelSettingsPage _models;
     private readonly CommandSettingsPage _commands;
@@ -93,6 +95,8 @@ internal sealed class SettingsWindow : Window
         _models = new ModelSettingsPage(settings);
         _commands = new CommandSettingsPage(settings, () => _models.Models);
         _models.ModelsChanged += (_, _) => _commands.RefreshModels();
+        _models.Edited += (_, _) => MarkEdited();
+        _commands.Edited += (_, _) => MarkEdited();
 
         var general = new StackPanel
         {
@@ -227,8 +231,19 @@ internal sealed class SettingsWindow : Window
         {
             ShowError(error);
         }
-        _save.IsEnabled = true;
+        _keysLoaded = true;
+        _save.IsEnabled = _edited;
     }
+
+    /// <summary>Save turns on once a model or a command changed, and the stored keys are read.</summary>
+    private void MarkEdited()
+    {
+        _edited = true;
+        _save.IsEnabled = _keysLoaded;
+    }
+
+    /// <summary>Whether Save can be pressed; for tests.</summary>
+    internal bool CanSave => _save.IsEnabled;
 
     private void ApplyLanguage()
     {
