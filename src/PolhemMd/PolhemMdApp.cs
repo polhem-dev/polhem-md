@@ -21,7 +21,14 @@ public sealed class PolhemMdApp : Application
         Styles.Add(AppTheme.CreateFluentTheme());
         Styles.Add(new ChatTheme());
         Resources.MergedDictionaries.Add(AppTheme.CreateResources());
-        Styles.Add(new Style(x => x.Is<Window>()) { Setters = { new Setter(TemplatedControl.FontSizeProperty, AppTheme.FontSize) } });
+        Styles.Add(new Style(x => x.Is<Window>())
+        {
+            Setters =
+            {
+                new Setter(TemplatedControl.FontSizeProperty, AppTheme.FontSize),
+                new Setter(Window.IconProperty, new WindowIcon(AppTheme.AppIcon)),
+            },
+        });
         // Only the desktop app reads the user's settings and keyring; the tests' headless app does not. macOS builds its
         // application menu while the app starts up, and a menu set later leaves Avalonia's own in place, with its
         // "About Avalonia" item.

@@ -32,18 +32,34 @@ internal static class SettingsLayout
         return grid;
     }
 
-    /// <summary>A list with add and remove buttons under it, beside the form for the item chosen in it.</summary>
+    /// <summary>
+    /// A list with its add and remove buttons in a bar joined to its bottom edge, as macOS lays out such lists, beside
+    /// the form for the item chosen in it.
+    /// </summary>
     public static Grid ListAndForm(ListBox list, Button add, Button remove, Control form)
     {
-        var left = new DockPanel();
-        var buttons = new StackPanel { Orientation = Orientation.Horizontal, Spacing = AppTheme.Space1, Margin = new Thickness(0, AppTheme.Space1, 0, 0), Children = { add, remove } };
+        add.Width = add.Height = remove.Width = remove.Height = 24;
+        add.CornerRadius = remove.CornerRadius = new CornerRadius(0);
+        var buttons = AppTheme.Bind(
+            AppTheme.Bind(
+                new Border
+                {
+                    BorderThickness = new Thickness(0, 1, 0, 0),
+                    Child = new StackPanel { Orientation = Orientation.Horizontal, Children = { add, remove } },
+                },
+                Border.BorderBrushProperty,
+                AppTheme.Divider),
+            Border.BackgroundProperty,
+            AppTheme.PanelBackground);
+        var inside = new DockPanel();
         DockPanel.SetDock(buttons, Dock.Bottom);
-        left.Children.Add(buttons);
-        left.Children.Add(AppTheme.Bind(
-            new Border { BorderThickness = new Thickness(1), CornerRadius = AppTheme.SmallRadius, Child = list },
+        inside.Children.Add(buttons);
+        inside.Children.Add(list);
+        var left = AppTheme.Bind(
+            new Border { BorderThickness = new Thickness(1), CornerRadius = AppTheme.SmallRadius, ClipToBounds = true, Child = inside },
             Border.BorderBrushProperty,
-            AppTheme.Divider));
-        var grid = new Grid { ColumnDefinitions = new ColumnDefinitions($"170,{AppTheme.Space4},*") };
+            AppTheme.Divider);
+        var grid = new Grid { ColumnDefinitions = new ColumnDefinitions($"170,{AppTheme.Space4 + AppTheme.Space2},*") };
         grid.Children.Add(left);
         Grid.SetColumn(form, 2);
         grid.Children.Add(form);

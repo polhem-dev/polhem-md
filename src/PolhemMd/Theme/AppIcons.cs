@@ -56,4 +56,8 @@ internal static class AppIcons
     public static Geometry Paperclip { get; } = StreamGeometry.Parse("M16 6l-8.414 8.586a2 2 0 0 0 2.829 2.829l8.414-8.586a4 4 0 1 0-5.657-5.657l-8.379 8.551a6 6 0 1 0 8.485 8.485l8.379-8.551");
 
     public static Geometry PanelRightClose { get; } = StreamGeometry.Parse("M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2z M15 3v18 M8 9l3 3-3 3");
+
+    public static Geometry Bot { get; } = StreamGeometry.Parse("M12 8V4H8 M6 8h12a2 2 0 0 1 2 2v8a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2v-8a2 2 0 0 1 2 -2z M2 14h2 M20 14h2 M15 13v2 M9 13v2");
+
+    public static Geometry Command { get; } = StreamGeometry.Parse("M15 6v12a3 3 0 1 0 3-3H6a3 3 0 1 0 3 3V6a3 3 0 1 0-3 3h12a3 3 0 1 0-3-3");
 }

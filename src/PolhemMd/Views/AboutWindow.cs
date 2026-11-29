@@ -29,11 +29,12 @@ internal static class AboutWindow
             WindowStartupLocation = owner is null ? WindowStartupLocation.CenterScreen : WindowStartupLocation.CenterOwner,
             Content = new StackPanel
             {
-                Margin = new Thickness(24),
-                Spacing = 8,
+                Margin = new Thickness(AppTheme.Space4 + AppTheme.Space2),
+                Spacing = AppTheme.Space2,
                 HorizontalAlignment = HorizontalAlignment.Center,
                 Children =
                 {
+                    new Image { Source = AppTheme.AppIcon, Width = 96, Height = 96, HorizontalAlignment = HorizontalAlignment.Center },
                     new TextBlock { Text = "Polhem MD", FontSize = 22, FontWeight = FontWeight.SemiBold, HorizontalAlignment = HorizontalAlignment.Center },
                     AppTheme.Secondary(new TextBlock { Text = $"Version {version}", HorizontalAlignment = HorizontalAlignment.Center }),
                     new TextBlock

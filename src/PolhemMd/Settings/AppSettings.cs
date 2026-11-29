@@ -17,7 +17,8 @@ internal sealed class AppSettings
 
     public bool ShowSidebar { get; set; } = true;
 
-    public bool ShowChat { get; set; } = true;
+    /// <summary>Whether a new window shows the AI chat; off by default, so the first window has room for the document.</summary>
+    public bool ShowChat { get; set; }
 
     /// <summary>Whether the editor shows its formatting buttons above the text; off by default, as Markdown is typed.</summary>
     public bool ShowFormattingBar { get; set; }
