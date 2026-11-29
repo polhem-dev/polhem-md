@@ -90,6 +90,9 @@ internal sealed class InlineAssist
 
     public bool IsOpen => _card.IsVisible;
 
+    /// <summary>Raised after a result was accepted, with the range its text now takes in the document.</summary>
+    public event EventHandler<(int Start, int Length)>? Applied;
+
     /// <summary>The text that would replace the range, once the model has answered.</summary>
     internal string? Result { get; private set; }
 
@@ -155,6 +158,7 @@ internal sealed class InlineAssist
         var (start, length) = (_target!.Start, _target.Length);
         Close();
         _editor.Replace(start, length, replacement);
+        Applied?.Invoke(this, (start, replacement.Length));
         _editor.Select(start + replacement.Length, 0);
         _editor.Focus();
     }

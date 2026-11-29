@@ -67,6 +67,9 @@ internal sealed class EditReview
 
     public int PendingCount => _proposals.Count;
 
+    /// <summary>Raised after edits were applied, with the ranges their new text now takes in the document.</summary>
+    public event EventHandler<IReadOnlyList<(int Start, int Length)>>? Applied;
+
     /// <summary>The edits waiting for the user, in document order.</summary>
     internal IReadOnlyList<LocatedEdit> Pending => [.. _proposals.Select(p => p.Edit)];
 
@@ -106,6 +109,15 @@ internal sealed class EditReview
         if (replacements.Count > 0)
         {
             _editor.Replace(replacements);
+            // Each edit's text starts where its original did, moved by what the edits before it added or removed.
+            var applied = new List<(int Start, int Length)>();
+            var shift = 0;
+            foreach (var replacement in replacements.OrderBy(r => r.Start))
+            {
+                applied.Add((replacement.Start + shift, replacement.Text.Length));
+                shift += replacement.Text.Length - replacement.Length;
+            }
+            Applied?.Invoke(this, applied);
         }
         _editor.Focus();
     }
@@ -139,6 +151,7 @@ internal sealed class EditReview
         var (start, length) = (proposal.Background.Start, proposal.Background.Length);
         Remove(proposal);
         _editor.Replace(start, length, proposal.Edit.Replacement);
+        Applied?.Invoke(this, [(start, proposal.Edit.Replacement.Length)]);
         Refresh();
         _editor.Focus();
     }

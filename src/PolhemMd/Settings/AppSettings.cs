@@ -9,6 +9,9 @@ internal sealed class AppSettings
 
     public bool AutoSave { get; set; } = true;
 
+    /// <summary>Whether text the AI wrote is tinted until the user changes it.</summary>
+    public bool MarkAiText { get; set; } = true;
+
     /// <summary>What a new window shows.</summary>
     public ViewMode ViewMode { get; set; } = ViewMode.Split;
 

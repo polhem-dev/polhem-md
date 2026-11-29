@@ -1,5 +1,3 @@
-using System.Security.Cryptography;
-using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Microsoft.Extensions.AI;
@@ -61,15 +59,5 @@ internal sealed class ChatHistoryStore(string folder)
         }
     }
 
-    /// <summary>The file for a document. Paths that the file system treats as one share a file.</summary>
-    internal string PathFor(string documentPath)
-    {
-        var key = Path.GetFullPath(documentPath);
-        if (!OperatingSystem.IsLinux())
-        {
-            key = key.ToUpperInvariant();
-        }
-        var hash = Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(key)));
-        return Path.Combine(Folder, hash + ".json");
-    }
+    internal string PathFor(string documentPath) => Path.Combine(Folder, DocumentKey.FileName(documentPath));
 }
