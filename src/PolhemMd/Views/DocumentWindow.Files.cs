@@ -106,6 +106,7 @@ internal sealed partial class DocumentWindow
         _loadingText = true;
         _editor.Markdown = document.Text;
         _loadingText = false;
+        _aiText.Reset(document.Text, document.Path is { } path ? _workspace.AiText.Load(path, document.Text) : []);
         _viewer.Markdown = document.Text;
         _editor.CaretOffset = 0;
         _editor.ScrollToSourceOffset(0);
@@ -125,6 +126,7 @@ internal sealed partial class DocumentWindow
             return;
         }
         _document.Text = _editor.Markdown ?? string.Empty;
+        _aiText.OnTextChanged(_document.Text);
         ScheduleAutoSave();
         UpdateTitle();
         UpdateStatus();
@@ -158,6 +160,7 @@ internal sealed partial class DocumentWindow
         try
         {
             _document.Save();
+            SaveAiText();
             _error = null;
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
@@ -174,6 +177,7 @@ internal sealed partial class DocumentWindow
         try
         {
             save();
+            SaveAiText();
             _error = null;
             UpdateTitle();
             UpdateStatus();
@@ -184,6 +188,23 @@ internal sealed partial class DocumentWindow
         {
             await MessageDialog.ShowAsync(this, "Cannot Save", ex.Message, "OK");
             return false;
+        }
+    }
+
+    /// <summary>Keeps which parts of the text just saved the AI wrote.</summary>
+    private void SaveAiText()
+    {
+        if (_document.Path is not { } path)
+        {
+            return;
+        }
+        try
+        {
+            _workspace.AiText.Save(path, _document.Text, _aiText.Ranges);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            // The document itself was saved; only the tint would be missing when it is opened again.
         }
     }
 
@@ -251,6 +272,8 @@ internal sealed partial class DocumentWindow
         _loadingText = true;
         _editor.Markdown = _document.Text;
         _loadingText = false;
+        // Text another program wrote is not known to come from the AI.
+        _aiText.Reset(_document.Text, []);
         _viewer.Markdown = _document.Text;
         _editor.CaretOffset = Math.Min(caret, _document.Text.Length);
         _editor.ScrollToSourceOffset(Math.Min(top, _document.Text.Length));

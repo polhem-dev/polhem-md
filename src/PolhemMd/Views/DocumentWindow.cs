@@ -43,6 +43,7 @@ internal sealed partial class DocumentWindow : Window, IDocumentHost, IDisposabl
     private readonly Debouncer _autoSave;
     private readonly EditReview _review;
     private readonly InlineAssist _inline;
+    private readonly AiTextMarks _aiText;
     private readonly ChatPanel _chatPanel;
     private readonly ToggleButton _chatButton;
 
@@ -91,6 +92,15 @@ internal sealed partial class DocumentWindow : Window, IDocumentHost, IDisposabl
         var overlay = new Canvas();
         _review = new EditReview(_editor, overlay);
         _inline = new InlineAssist(workspace, _editor, overlay, () => _document.DisplayName);
+        _aiText = new AiTextMarks(_editor, () => _workspace.Settings.MarkAiText);
+        _review.Applied += (_, ranges) =>
+        {
+            foreach (var (start, length) in ranges)
+            {
+                _aiText.Add(start, length);
+            }
+        };
+        _inline.Applied += (_, range) => _aiText.Add(range.Start, range.Length);
         var editWithAi = new MenuItem { Header = "Edit with AI…", InputGesture = Shortcuts.Command(Avalonia.Input.Key.J) };
         editWithAi.Click += (_, _) => EditWithAi();
         _editor.ContextMenu = new ContextMenu { Items = { editWithAi } };
@@ -217,6 +227,8 @@ internal sealed partial class DocumentWindow : Window, IDocumentHost, IDisposabl
 
     internal FolderSidebar Sidebar => _sidebar;
 
+    internal AiTextMarks AiText => _aiText;
+
     internal MarkdownEditor Editor => _editor;
 
     string IDocumentHost.Text => _editor.Markdown ?? string.Empty;
@@ -324,6 +336,7 @@ internal sealed partial class DocumentWindow : Window, IDocumentHost, IDisposabl
     /// <summary>Called when the settings change, from this window or another.</summary>
     public void OnSettingsChanged()
     {
+        _aiText.Show();
         _ = _chatPanel.UpdateModelAsync();
         if (_workspace.Settings.AutoSave)
         {

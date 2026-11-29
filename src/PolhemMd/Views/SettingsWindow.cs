@@ -18,6 +18,7 @@ internal sealed class SettingsWindow : Window
     private readonly Workspace _workspace;
     private readonly ComboBox _theme;
     private readonly CheckBox _autoSave;
+    private readonly CheckBox _markAiText;
     private readonly ModelSettingsPage _models;
     private readonly CommandSettingsPage _commands;
     private readonly TabControl _tabs;
@@ -37,6 +38,7 @@ internal sealed class SettingsWindow : Window
         var settings = workspace.Settings;
         _theme = new ComboBox { ItemsSource = s_themes, SelectedIndex = (int)settings.Theme, MinWidth = 160 };
         _autoSave = new CheckBox { Content = "Save changes automatically", IsChecked = settings.AutoSave };
+        _markAiText = new CheckBox { Content = "Tint text written by AI until you change it", IsChecked = settings.MarkAiText };
         _models = new ModelSettingsPage(settings);
         _commands = new CommandSettingsPage(settings, () => _models.Models);
         _models.ModelsChanged += (_, _) => _commands.RefreshModels();
@@ -44,7 +46,7 @@ internal sealed class SettingsWindow : Window
         var general = new StackPanel
         {
             Spacing = 14,
-            Children = { SettingsLayout.Form(("Theme", _theme), (string.Empty, _autoSave)) },
+            Children = { SettingsLayout.Form(("Theme", _theme), (string.Empty, _autoSave), (string.Empty, _markAiText)) },
         };
         var models = new DockPanel();
         var modelsIntro = SettingsLayout.Note(
@@ -132,6 +134,7 @@ internal sealed class SettingsWindow : Window
         _commands.Apply(settings);
         settings.Theme = (ThemePreference)Math.Max(0, _theme.SelectedIndex);
         settings.AutoSave = _autoSave.IsChecked == true;
+        settings.MarkAiText = _markAiText.IsChecked == true;
         _workspace.OnSettingsChanged();
         Close();
     }
