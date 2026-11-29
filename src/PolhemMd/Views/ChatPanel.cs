@@ -48,22 +48,25 @@ internal sealed class ChatPanel : UserControl
             AssistantInstructions.ProposeEditsToolName,
             AssistantInstructions.ProposeEditsDescription);
 
-        _context = new ComboBox { ItemsSource = s_contextChoices, SelectedIndex = 0, FontSize = 12, MinWidth = 170 };
+        // Like a status line under the prompt: the model, then what goes with the message, as plain text at the right
+        // that opens its list when clicked.
+        _context = StatusChoice(dim: true);
+        _context.ItemsSource = s_contextChoices;
+        _context.SelectedIndex = 0;
         ToolTip.SetTip(_context, "What is sent to the model with your message");
-        _modelName = new TextBlock { FontSize = 12, Opacity = 0.6, VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis };
-        _modelChoice = new ComboBox { FontSize = 12, MaxWidth = 160, HorizontalAlignment = HorizontalAlignment.Right };
+        _modelName = new TextBlock { FontSize = 12, VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis, MaxWidth = 160, Margin = new Thickness(6, 0) };
+        _modelChoice = StatusChoice(dim: false);
+        _modelChoice.MaxWidth = 160;
         ToolTip.SetTip(_modelChoice, "The model this chat uses");
         _modelChoice.SelectionChanged += (_, _) => OnModelChosen();
-        _references = new TextBlock { FontSize = 12, Opacity = 0.7, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(8, 0, 0, 0), IsVisible = false };
-        var footer = new DockPanel { LastChildFill = true };
-        DockPanel.SetDock(_context, Dock.Left);
-        footer.Children.Add(_context);
-        DockPanel.SetDock(_references, Dock.Left);
-        footer.Children.Add(_references);
-        _modelName.Margin = new Thickness(8, 0, 0, 0);
-        _modelName.HorizontalAlignment = HorizontalAlignment.Right;
-        _modelChoice.Margin = new Thickness(8, 0, 0, 0);
-        footer.Children.Add(new Panel { Children = { _modelName, _modelChoice } });
+        _references = new TextBlock { FontSize = 12, Opacity = 0.6, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(2, 0, 4, 0), IsVisible = false };
+        var footer = new StackPanel
+        {
+            Orientation = Orientation.Horizontal,
+            HorizontalAlignment = HorizontalAlignment.Right,
+            Spacing = 2,
+            Children = { _modelName, _modelChoice, _context, _references },
+        };
 
         _chat = new ChatView
         {
@@ -278,6 +281,20 @@ internal sealed class ChatPanel : UserControl
         };
         return runner;
     }
+
+    /// <summary>A list shown as plain text, without the box a combo box usually has, for the line under the prompt.</summary>
+    private static ComboBox StatusChoice(bool dim) =>
+        new()
+        {
+            FontSize = 12,
+            MinHeight = 0,
+            MinWidth = 0,
+            Padding = new Thickness(6, 2, 2, 2),
+            Background = Brushes.Transparent,
+            BorderThickness = new Thickness(0),
+            Opacity = dim ? 0.65 : 1,
+            VerticalAlignment = VerticalAlignment.Center,
+        };
 
     private void OnMessageSending(object? sender, MessageSendingEventArgs e)
     {
