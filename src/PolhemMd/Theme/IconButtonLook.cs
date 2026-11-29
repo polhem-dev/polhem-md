@@ -22,6 +22,11 @@ internal static class IconButtonLook
         button.BorderThickness = new Thickness(0);
         // Transparent until the theme's hover and pressed states give it a background.
         button.Background = Brushes.Transparent;
+        // The theme fills a disabled button with gray; an icon button stays without a fill and only dims its icon.
+        button.Resources["ButtonBackgroundDisabled"] = Brushes.Transparent;
+        button.Resources["ButtonBorderBrushDisabled"] = Brushes.Transparent;
+        button.Resources["ToggleButtonBackgroundDisabled"] = Brushes.Transparent;
+        button.Resources["ToggleButtonBorderBrushDisabled"] = Brushes.Transparent;
         button.HorizontalContentAlignment = HorizontalAlignment.Center;
         button.VerticalContentAlignment = VerticalAlignment.Center;
         ToolTip.SetTip(button, Tooltip(name, shortcut));
