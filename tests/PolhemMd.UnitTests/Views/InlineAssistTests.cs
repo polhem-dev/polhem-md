@@ -111,6 +111,28 @@ public sealed class InlineAssistTests : IDisposable
         window.Close();
     }
 
+    [AvaloniaFact(DisplayName = "In a narrow editor the card narrows to stay inside it, so its input shows what is typed")]
+    public async Task NarrowEditor()
+    {
+        var (window, _) = await OpenAsync(new ScriptedChatClient(ScriptedChatClient.Text("x")));
+        window.Width = 560;
+        window.Editor.CaretOffset = 15;
+
+        window.Inline.Open();
+        window.Inline.Input.Text = "news";
+        Dispatcher.UIThread.RunJobs();
+        window.UpdateLayout();
+        Dispatcher.UIThread.RunJobs();
+        window.UpdateLayout();
+
+        var (card, overlay) = window.Inline.Layout;
+        Assert.True(overlay.Bounds.Width < 340, $"the editor is {overlay.Bounds.Width} wide");
+        var left = Avalonia.Controls.Canvas.GetLeft(card);
+        Assert.True(left >= 0 && left + card.Bounds.Width <= overlay.Bounds.Width, $"card {left}+{card.Bounds.Width} in {overlay.Bounds.Width}");
+        Assert.True(window.Inline.Input.Bounds.Width <= card.Bounds.Width);
+        window.Close();
+    }
+
     [AvaloniaFact(DisplayName = "The command list offers the built-in commands and the user's own, filtered by what is typed")]
     public async Task CommandList()
     {
