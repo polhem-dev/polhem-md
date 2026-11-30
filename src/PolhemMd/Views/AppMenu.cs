@@ -47,7 +47,7 @@ internal static class AppMenu
             Item(nameof(Strings.MenuItem_Redo), window.Redo, Shortcuts.Command(Key.Z, shift: true)),
             new NativeMenuItemSeparator(),
             Item(nameof(Strings.MenuItem_Cut), window.Cut, Shortcuts.Command(Key.X)),
-            Item(nameof(Strings.MenuItem_Copy), window.Copy, Shortcuts.Command(Key.C)),
+            Item(nameof(Strings.MenuItem_Copy), () => _ = window.CopyAsync(), Shortcuts.Command(Key.C)),
             Item(nameof(Strings.MenuItem_Paste), () => _ = window.PasteAsync(), Shortcuts.Command(Key.V)),
             Item(nameof(Strings.MenuItem_SelectAll), window.SelectAll, Shortcuts.Command(Key.A)),
             new NativeMenuItemSeparator(),
