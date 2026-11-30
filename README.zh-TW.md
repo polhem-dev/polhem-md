@@ -2,6 +2,12 @@
 
 [English](README.md) | **繁體中文**
 
+[![Build CI](https://github.com/polhem-dev/polhem-md/actions/workflows/build-ci.yml/badge.svg)](https://github.com/polhem-dev/polhem-md/actions/workflows/build-ci.yml)
+[![Quality Gate Status](https://sonarcloud.io/api/project_badges/measure?project=polhem-dev_polhem-md&metric=alert_status)](https://sonarcloud.io/project/overview?id=polhem-dev_polhem-md)
+[![Bugs](https://sonarcloud.io/api/project_badges/measure?project=polhem-dev_polhem-md&metric=bugs)](https://sonarcloud.io/project/overview?id=polhem-dev_polhem-md)
+[![Vulnerabilities](https://sonarcloud.io/api/project_badges/measure?project=polhem-dev_polhem-md&metric=vulnerabilities)](https://sonarcloud.io/project/overview?id=polhem-dev_polhem-md)
+[![Code Smells](https://sonarcloud.io/api/project_badges/measure?project=polhem-dev_polhem-md&metric=code_smells)](https://sonarcloud.io/project/overview?id=polhem-dev_polhem-md)
+
 免費、開源的 Markdown 閱讀器與編輯器，支援 macOS、Windows 與 Linux。打開 `.md` 檔，可以搭配目錄閱讀，
 也可以一邊編輯一邊預覽，並請你自己選的 AI 模型協助寫作：用你自己的 API key，或在你電腦上執行的本機模型。
 
