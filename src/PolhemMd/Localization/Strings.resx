@@ -208,4 +208,17 @@
   <data name="MenuItem_Paste" xml:space="preserve"><value>Paste</value></data>
   <data name="MenuItem_SelectAll" xml:space="preserve"><value>Select All</value></data>
   <data name="Md_More" xml:space="preserve"><value>More</value></data>
+  <data name="Welcome_Title" xml:space="preserve"><value>Welcome to Polhem MD</value></data>
+  <data name="Welcome_Subtitle" xml:space="preserve"><value>A Markdown reader and editor, with AI help from a model you choose.</value></data>
+  <data name="Welcome_ReadTitle" xml:space="preserve"><value>Read</value></data>
+  <data name="Welcome_ReadText" xml:space="preserve"><value>Open a Markdown file to read it with a table of contents, in a column of a comfortable width.</value></data>
+  <data name="Welcome_WriteTitle" xml:space="preserve"><value>Write</value></data>
+  <data name="Welcome_WriteText" xml:space="preserve"><value>Edit beside a live preview, with a formatting bar, find and replace.</value></data>
+  <data name="Welcome_AiTitle" xml:space="preserve"><value>Write with AI</value></data>
+  <data name="Welcome_AiText" xml:space="preserve"><value>Ask a model you choose in the chat, or rewrite a selection with {0}. You review every change before it is made.</value></data>
+  <data name="Welcome_FolderTitle" xml:space="preserve"><value>Work in a folder</value></data>
+  <data name="Welcome_FolderText" xml:space="preserve"><value>Open a folder to browse its Markdown files, and give the AI other documents to read.</value></data>
+  <data name="Welcome_OpenFile" xml:space="preserve"><value>Open File…</value></data>
+  <data name="Welcome_OpenFolder" xml:space="preserve"><value>Open Folder…</value></data>
+  <data name="Welcome_StartTyping" xml:space="preserve"><value>Or start typing in the editor to write a new document.</value></data>
 </root>

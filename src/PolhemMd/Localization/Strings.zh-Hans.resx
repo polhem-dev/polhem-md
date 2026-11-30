@@ -208,4 +208,17 @@
   <data name="MenuItem_Paste" xml:space="preserve"><value>粘贴</value></data>
   <data name="MenuItem_SelectAll" xml:space="preserve"><value>全选</value></data>
   <data name="Md_More" xml:space="preserve"><value>更多</value></data>
+  <data name="Welcome_Title" xml:space="preserve"><value>欢迎使用 Polhem MD</value></data>
+  <data name="Welcome_Subtitle" xml:space="preserve"><value>Markdown 阅读器和编辑器，可请你自己选的 AI 模型协助。</value></data>
+  <data name="Welcome_ReadTitle" xml:space="preserve"><value>阅读</value></data>
+  <data name="Welcome_ReadText" xml:space="preserve"><value>打开 Markdown 文件，配合目录阅读，文字保持舒适的栏宽。</value></data>
+  <data name="Welcome_WriteTitle" xml:space="preserve"><value>写作</value></data>
+  <data name="Welcome_WriteText" xml:space="preserve"><value>一边编辑一边预览，有格式栏，也能查找和替换。</value></data>
+  <data name="Welcome_AiTitle" xml:space="preserve"><value>与 AI 一起写</value></data>
+  <data name="Welcome_AiText" xml:space="preserve"><value>在对话中询问你选的模型，或按 {0} 改写选中的文字。每项修改都由你确认后才会应用。</value></data>
+  <data name="Welcome_FolderTitle" xml:space="preserve"><value>以文件夹工作</value></data>
+  <data name="Welcome_FolderText" xml:space="preserve"><value>打开文件夹浏览其中的 Markdown 文件，也能把其他文档交给 AI 参考。</value></data>
+  <data name="Welcome_OpenFile" xml:space="preserve"><value>打开文件…</value></data>
+  <data name="Welcome_OpenFolder" xml:space="preserve"><value>打开文件夹…</value></data>
+  <data name="Welcome_StartTyping" xml:space="preserve"><value>或直接在编辑器输入，开始写一份新文档。</value></data>
 </root>

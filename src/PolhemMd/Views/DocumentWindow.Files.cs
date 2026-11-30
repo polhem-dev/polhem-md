@@ -119,6 +119,7 @@ internal sealed partial class DocumentWindow
         _chatPanel.ShowReferences(OtherIncludedFiles());
         UpdateTitle();
         UpdateStatus();
+        UpdateWelcome();
     }
 
     private void OnTextEdited()
@@ -132,6 +133,7 @@ internal sealed partial class DocumentWindow
         ScheduleAutoSave();
         UpdateTitle();
         UpdateStatus();
+        UpdateWelcome();
     }
 
     private bool CanAutoSave => _workspace.Settings.AutoSave && _document.Path is not null && !_document.IsMissingOnDisk;
