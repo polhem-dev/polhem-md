@@ -18,11 +18,16 @@ namespace PolhemMd.Views;
 /// </summary>
 internal sealed partial class DocumentWindow
 {
+    private Border _loadingBar = null!;
+    private TextBlock _loadingBarText = null!;
     private Border _imagesBar = null!;
     private TextBlock _imagesBarText = null!;
 
     // Whether the user let this document load its images from other sites.
     private bool _imagesAllowed;
+
+    /// <summary>Whether the bar that says a web document is on its way shows; for tests.</summary>
+    internal bool ShowsLoadingBar => _loadingBar.IsVisible;
 
     /// <summary>Whether the bar about images from other sites shows; for tests.</summary>
     internal bool ShowsImagesBar => _imagesBar.IsVisible;
@@ -41,15 +46,20 @@ internal sealed partial class DocumentWindow
     public async Task LoadAddressAsync(Uri address)
     {
         string text;
+        // A download takes a moment, so the preview says what is on its way until it arrives or fails.
+        _loadingBarText.Text = Loc.F(nameof(Strings.Remote_Loading), address);
+        _loadingBar.IsVisible = true;
         try
         {
             text = await RemoteDocumentLoader.LoadAsync(_workspace.Http, address, CancellationToken.None);
         }
         catch (RemoteDocumentException ex)
         {
+            _loadingBar.IsVisible = false;
             await MessageDialog.ShowAsync(this, Loc.T(nameof(Strings.Dialog_CannotOpenTitle)), Loc.F(nameof(Strings.Remote_CannotOpen), address, ex.Message), Loc.T(nameof(Strings.Action_OK)));
             return;
         }
+        _loadingBar.IsVisible = false;
         // A document to read opens to read; the user's own view mode for new windows stays as it was. The preview moves
         // into the reader first, so the document is built where it shows.
         SetViewMode(ViewMode.PreviewOnly, remember: false);
@@ -66,6 +76,25 @@ internal sealed partial class DocumentWindow
         _imagesAllowed = true;
         _viewer.ReloadHeldBackImages();
         UpdateImagesBar();
+    }
+
+    private Border CreateLoadingBar()
+    {
+        _loadingBarText = new TextBlock { TextTrimming = TextTrimming.CharacterEllipsis, VerticalAlignment = VerticalAlignment.Center };
+        var progress = new ProgressBar { IsIndeterminate = true, Width = 80, MinWidth = 80, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, AppTheme.Space3, 0) };
+        DockPanel.SetDock(progress, Dock.Left);
+        _loadingBar = AppTheme.Bind(
+            new Border
+            {
+                IsVisible = false,
+                Padding = new Thickness(AppTheme.Space3, AppTheme.Space2),
+                BorderThickness = new Thickness(0, 0, 0, 1),
+                Child = new DockPanel { Children = { progress, _loadingBarText } },
+            },
+            Border.BackgroundProperty,
+            AppTheme.PanelBackground);
+        AppTheme.Bind(_loadingBar, Border.BorderBrushProperty, AppTheme.Divider);
+        return _loadingBar;
     }
 
     private Border CreateImagesBar()
