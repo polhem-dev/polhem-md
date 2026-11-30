@@ -12,6 +12,7 @@ using PolhemMd.Localization;
 
 namespace PolhemMd.UnitTests.Localization;
 
+[Collection(nameof(InterfaceLanguageTests))]
 public sealed partial class LocTests
 {
     public static TheoryData<string> Translations => ["zh-Hant", "zh-Hans", "ja"];

@@ -169,6 +169,51 @@ public sealed class InlineAssistTests : IDisposable
         window.Close();
     }
 
+    [AvaloniaFact(DisplayName = "When the card fits neither below nor above the text, the editor scrolls the text to its top")]
+    public async Task CardScrollsTheText()
+    {
+        var (window, _) = await OpenAsync(new ScriptedChatClient(ScriptedChatClient.Text("A shorter line."), ScriptedChatClient.Text("A shorter line.")));
+        window.Height = 200;
+        window.Editor.Markdown = string.Concat(Enumerable.Range(1, 80).Select(i => $"Line {i} of the document.\n\n"));
+        window.Editor.ScrollToSourceOffset(0);
+        Settle(window);
+        var (card, overlay) = window.Inline.Layout;
+        var text = window.Editor.Markdown!;
+
+        // The card's height with an answer in it, from a first run on the first line.
+        window.Editor.Select(0, 5);
+        window.Inline.Open();
+        await window.Inline.RunAsync("Shorten it", null);
+        Settle(window);
+        var height = card.Bounds.Height;
+        window.Inline.Close();
+        window.Editor.ScrollToSourceOffset(0);
+        Settle(window);
+
+        // A line in view with no room for the card below it, nor above it.
+        var start = Enumerable.Range(1, 80).Select(i => text.IndexOf($"Line {i} of", StringComparison.Ordinal))
+            .First(o => window.Editor.GetTextBounds(o, 5) is { } b
+                && window.Editor.TranslatePoint(b.TopLeft, overlay) is { } top
+                && window.Editor.TranslatePoint(b.BottomLeft, overlay) is { } bottom
+                && top.Y > 8 && bottom.Y + 4 + height > overlay.Bounds.Height - 8 && top.Y - height - 4 < 4);
+        window.Editor.Select(start, 5);
+        window.Inline.Open();
+        await window.Inline.RunAsync("Shorten it", null);
+        Settle(window);
+
+        Assert.Equal(start, window.Editor.FirstVisibleSourceOffset);
+        window.Close();
+    }
+
+    private static void Settle(Avalonia.Controls.Window window)
+    {
+        for (var i = 0; i < 3; i++)
+        {
+            Dispatcher.UIThread.RunJobs();
+            window.UpdateLayout();
+        }
+    }
+
     [AvaloniaFact(DisplayName = "The command list offers the built-in commands and the user's own, filtered by what is typed")]
     public async Task CommandList()
     {
