@@ -111,27 +111,35 @@ internal sealed partial class DocumentWindow
         DragDrop.SetAllowDrop(this, true);
         AddHandler(DragDrop.DragOverEvent, (_, e) =>
         {
-            e.DragEffects = DroppedAddress(e) is not null || DroppedFiles(e).Any() ? DragDropEffects.Copy : DragDropEffects.None;
+            e.DragEffects = DroppedAddress(e.DataTransfer) is not null || DroppedFiles(e.DataTransfer).Any() ? DragDropEffects.Copy : DragDropEffects.None;
         });
         AddHandler(DragDrop.DropEvent, (_, e) =>
         {
-            if (DroppedAddress(e) is { } address)
+            if (OpenDropped(e.DataTransfer) is { } opening)
             {
                 e.Handled = true;
-                _ = _workspace.OpenAddressAsync(address, this);
-                return;
-            }
-            foreach (var path in DroppedFiles(e))
-            {
-                e.Handled = true;
-                _ = _workspace.OpenFileAsync(path, this);
+                _ = opening;
             }
         });
     }
 
-    private static Uri? DroppedAddress(DragEventArgs e) =>
-        RemoteAddress.TryParse(e.DataTransfer.TryGetText(), out var address) ? address : null;
+    /// <summary>
+    /// Opens what was dropped: a web address, or else the Markdown files. Returns <see langword="null"/> when there is
+    /// neither.
+    /// </summary>
+    internal Task? OpenDropped(IDataTransfer data)
+    {
+        if (DroppedAddress(data) is { } address)
+        {
+            return _workspace.OpenAddressAsync(address, this);
+        }
+        var files = DroppedFiles(data).ToList();
+        return files.Count == 0 ? null : Task.WhenAll(files.Select(path => _workspace.OpenFileAsync(path, this)));
+    }
 
-    private static IEnumerable<string> DroppedFiles(DragEventArgs e) =>
-        (e.DataTransfer.TryGetFiles() ?? []).Select(f => f.TryGetLocalPath()).OfType<string>().Where(DocumentFile.IsMarkdownFile);
+    private static Uri? DroppedAddress(IDataTransfer data) =>
+        RemoteAddress.TryParse(data.TryGetText(), out var address) ? address : null;
+
+    private static IEnumerable<string> DroppedFiles(IDataTransfer data) =>
+        (data.TryGetFiles() ?? []).Select(f => f.TryGetLocalPath()).OfType<string>().Where(DocumentFile.IsMarkdownFile);
 }

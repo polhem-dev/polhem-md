@@ -326,17 +326,24 @@ internal sealed partial class DocumentWindow
 
     private void OnLinkActivated(object? sender, MarkdownLinkActivatedEventArgs e)
     {
-        if (e.Uri is { IsFile: true } uri && DocumentFile.IsMarkdownFile(uri.LocalPath) && File.Exists(uri.LocalPath))
+        if (e.Uri is { } uri && OpenLink(uri) is { } opening)
         {
             e.Handled = true;
-            _ = _workspace.OpenFileAsync(uri.LocalPath, null);
+            _ = opening;
         }
-        else if (e.Uri is { } web && RemoteAddress.IsMarkdown(web))
+    }
+
+    /// <summary>
+    /// Opens a link to a Markdown document in the app: a file on disk, or one on the web, read as this one is. Returns
+    /// <see langword="null"/> for any other link, which the browser opens.
+    /// </summary>
+    internal Task? OpenLink(Uri uri)
+    {
+        if (uri.IsFile && DocumentFile.IsMarkdownFile(uri.LocalPath) && File.Exists(uri.LocalPath))
         {
-            // A Markdown document on the web opens in the app, read as this one is; other links go to the browser.
-            e.Handled = true;
-            _ = _workspace.OpenAddressAsync(web, this);
+            return _workspace.OpenFileAsync(uri.LocalPath, null);
         }
+        return RemoteAddress.IsMarkdown(uri) ? _workspace.OpenAddressAsync(uri, this) : null;
     }
 
     private void UpdateViewerBase()

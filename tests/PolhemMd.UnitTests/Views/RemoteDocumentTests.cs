@@ -135,6 +135,78 @@ public sealed class RemoteDocumentTests : IDisposable
         window.Close();
     }
 
+    [AvaloniaFact(DisplayName = "A dropped address opens the document, and a drop of anything else opens nothing")]
+    public async Task Drops()
+    {
+        var (workspace, _) = NewWorkspace();
+        var window = workspace.NewWindow();
+        window.Viewer.ImageLoader = (_, _) => Task.FromResult<Stream?>(null);
+        var address = new Avalonia.Input.DataTransfer();
+        address.Add(Avalonia.Input.DataTransferItem.CreateText(Raw));
+        var words = new Avalonia.Input.DataTransfer();
+        words.Add(Avalonia.Input.DataTransferItem.CreateText("just some words"));
+
+        Assert.Null(window.OpenDropped(words));
+        await window.OpenDropped(address)!;
+
+        Assert.Equal(new Uri(Raw), window.Document.Address);
+        window.Close();
+    }
+
+    [AvaloniaFact(DisplayName = "A link to a Markdown document on the web opens in the app, in place of a web document; other links do not")]
+    public async Task Links()
+    {
+        var (workspace, handler) = NewWorkspace();
+        handler.Text("https://raw.githubusercontent.com/o/r/main/docs/guide.md", "# Guide\n");
+        var window = workspace.NewWindow();
+        window.Viewer.ImageLoader = (_, _) => Task.FromResult<Stream?>(null);
+        await window.LoadAddressAsync(new Uri(Raw));
+
+        Assert.Null(window.OpenLink(new Uri("https://example.com/page.html")));
+        await window.OpenLink(new Uri("https://raw.githubusercontent.com/o/r/main/docs/guide.md"))!;
+
+        Assert.Equal("guide.md", window.Document.DisplayName);
+        Assert.Single(workspace.Windows);
+
+        var local = _temp.File("local.md", "# Local\n");
+        await window.OpenLink(new Uri(local))!;
+        Assert.Contains(workspace.Windows, w => w.DocumentPath == Path.GetFullPath(local));
+        foreach (var open in workspace.Windows.ToList())
+        {
+            open.Close();
+        }
+    }
+
+    [AvaloniaFact(DisplayName = "The address dialog takes a suggested address, refuses text that is not one, and returns the address typed")]
+    public async Task Dialog()
+    {
+        var owner = new Avalonia.Controls.Window();
+        owner.Show();
+
+        var showing = UrlDialog.ShowAsync(owner, Raw);
+        Dispatcher.UIThread.RunJobs();
+        var dialog = Assert.Single(owner.OwnedWindows);
+        var input = Avalonia.VisualTree.VisualExtensions.GetVisualDescendants(dialog).OfType<Avalonia.Controls.TextBox>().Single();
+        var open = Avalonia.VisualTree.VisualExtensions.GetVisualDescendants(dialog).OfType<Avalonia.Controls.Button>().Single(b => b.IsDefault);
+        Assert.Equal(Raw, input.Text);
+
+        input.Text = "not an address";
+        open.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Avalonia.Controls.Button.ClickEvent));
+        Assert.True(dialog.IsVisible);
+
+        input.Text = "https://example.com/notes.md";
+        open.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Avalonia.Controls.Button.ClickEvent));
+        Assert.Equal(new Uri("https://example.com/notes.md"), await showing);
+
+        var cancelled = UrlDialog.ShowAsync(owner, "words");
+        Dispatcher.UIThread.RunJobs();
+        var second = Assert.Single(owner.OwnedWindows);
+        Assert.Equal(string.Empty, Avalonia.VisualTree.VisualExtensions.GetVisualDescendants(second).OfType<Avalonia.Controls.TextBox>().Single().Text);
+        second.Close();
+        Assert.Null(await cancelled);
+        owner.Close();
+    }
+
     [Fact(DisplayName = "Saved as a file, a web document becomes the user's own to change")]
     public void SaveAsFile()
     {
