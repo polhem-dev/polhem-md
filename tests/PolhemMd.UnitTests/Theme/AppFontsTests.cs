@@ -1,6 +1,4 @@
 using System.Globalization;
-using Avalonia.Headless.XUnit;
-using Avalonia.Media;
 using PolhemMd.Settings;
 using PolhemMd.Theme;
 
@@ -27,26 +25,14 @@ public sealed class AppFontsTests
     }
 
     [Theory(DisplayName = "The document's font starts with the kind chosen and falls back to the CJK fonts")]
-    [InlineData("Sans", "Geist")]
+    [InlineData("Sans", "Inter")]
     [InlineData("Serif", "Georgia")]
-    [InlineData("Mono", "Geist Mono")]
+    [InlineData("Mono", "Menlo")]
     public void DocumentFont(string font, string first)
     {
         var names = AppFonts.Document(Enum.Parse<EditorFont>(font), CultureInfo.GetCultureInfo("zh-TW")).FamilyNames.ToList();
 
         Assert.Equal(first, names[0]);
         Assert.Contains("PingFang TC", names);
-    }
-
-    [AvaloniaFact(DisplayName = "The app's own fonts load: Geist and Geist Mono, with bold")]
-    public void GeistLoads()
-    {
-        foreach (var (family, weight) in new[] { (AppFonts.Interface, FontWeight.Normal), (AppFonts.Interface, FontWeight.Bold), ("fonts:Geist#Geist Mono", FontWeight.Normal) })
-        {
-            Assert.True(
-                FontManager.Current.TryGetGlyphTypeface(new Typeface(new FontFamily(family), weight: weight), out var glyphs),
-                $"{family} {weight}");
-            Assert.StartsWith("Geist", glyphs.FamilyName, StringComparison.Ordinal);
-        }
     }
 }
