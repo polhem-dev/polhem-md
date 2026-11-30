@@ -233,7 +233,7 @@ internal sealed class FolderSidebar : UserControl, IDisposable
         _watcher = null;
     }
 
-    private void Refresh()
+    internal void Refresh()
     {
         if (_folder is null)
         {

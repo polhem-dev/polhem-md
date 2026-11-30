@@ -86,6 +86,13 @@ internal sealed partial class DocumentWindow
         }, DispatcherPriority.Loaded);
     }
 
+    /// <summary>Scrolls the preview beside the editor to a source offset; for tests.</summary>
+    internal void ScrollPreviewTo(int sourceOffset)
+    {
+        UpdateLayout();
+        SourceSync.ScrollTo(_viewer, _viewerScroll, sourceOffset);
+    }
+
     /// <summary>Scrolls the preview, wherever it is, back to the top, as when another document takes the window.</summary>
     private void ScrollPreviewToTop()
     {

@@ -63,6 +63,35 @@ public sealed class DocumentWindowTests : IDisposable
         second.Close();
     }
 
+    [AvaloniaFact(DisplayName = "Moving the preview into the reader and back keeps the place being read")]
+    public async Task PreviewKeepsPlace()
+    {
+        var path = _temp.File("long.md", string.Concat(Enumerable.Range(1, 120).Select(i => $"## Heading {i}\n\nParagraph {i}.\n\n")));
+        var workspace = NewWorkspace();
+        var window = workspace.NewWindow();
+        window.Show();
+        await window.LoadFileAsync(path);
+        window.SetViewMode(ViewMode.Split);
+        Dispatcher.UIThread.RunJobs();
+        window.UpdateLayout();
+        var middle = window.Editor.Markdown!.IndexOf("## Heading 60", StringComparison.Ordinal);
+        window.ScrollPreviewTo(middle);
+        Dispatcher.UIThread.RunJobs();
+
+        window.SetViewMode(ViewMode.PreviewOnly);
+        Dispatcher.UIThread.RunJobs();
+        window.UpdateLayout();
+        Dispatcher.UIThread.RunJobs();
+        Assert.True(window.Reader.ScrollViewer!.Offset.Y > 0, "the reader starts at the top");
+
+        window.SetViewMode(ViewMode.Split);
+        Dispatcher.UIThread.RunJobs();
+        window.UpdateLayout();
+        Dispatcher.UIThread.RunJobs();
+        Assert.True(window.Editor.FirstVisibleSourceOffset > 0, "the editor went back to the top");
+        window.Close();
+    }
+
     [AvaloniaFact(DisplayName = "The view mode switches between the editor, both, and the preview, and is remembered")]
     public void SwitchesViewMode()
     {

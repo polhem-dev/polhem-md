@@ -28,6 +28,34 @@ public sealed class FolderSidebarTests : IDisposable
         sidebar.Dispose();
     }
 
+    [AvaloniaFact(DisplayName = "A folder's row in the list opens as it was left, and its files show when it is open")]
+    public void FolderRows()
+    {
+        _temp.File(Path.Combine("notes", "inner.md"), "x");
+        _temp.File("top.md", "y");
+        var sidebar = new FolderSidebar();
+        var window = new Avalonia.Controls.Window { Content = sidebar, Width = 300, Height = 400 };
+        window.Show();
+        sidebar.ShowFolder(_temp.Path);
+        sidebar.Highlight(Path.Combine(Path.GetFullPath(_temp.Path), "notes", "inner.md"));
+        Dispatcher.UIThread.RunJobs();
+        window.UpdateLayout();
+
+        var rows = Avalonia.VisualTree.VisualExtensions.GetVisualDescendants(sidebar).OfType<Avalonia.Controls.TreeViewItem>().ToList();
+        var folder = rows.Single(r => r.DataContext is PolhemMd.Folders.FolderEntry { IsDirectory: true });
+        Assert.True(folder.IsExpanded);
+        Assert.Contains(rows, r => r.DataContext is PolhemMd.Folders.FolderEntry { Name: "inner.md" });
+
+        sidebar.Refresh();
+        Dispatcher.UIThread.RunJobs();
+        window.UpdateLayout();
+        folder = Avalonia.VisualTree.VisualExtensions.GetVisualDescendants(sidebar).OfType<Avalonia.Controls.TreeViewItem>()
+            .Single(r => r.DataContext is PolhemMd.Folders.FolderEntry { IsDirectory: true });
+        Assert.True(folder.IsExpanded);
+        window.Close();
+        sidebar.Dispose();
+    }
+
     [AvaloniaFact(DisplayName = "New File says why a name cannot be used, and creates nothing")]
     public void RefusesName()
     {
