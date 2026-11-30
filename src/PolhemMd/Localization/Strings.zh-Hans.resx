@@ -221,4 +221,5 @@
   <data name="Welcome_OpenFile" xml:space="preserve"><value>打开文件…</value></data>
   <data name="Welcome_OpenFolder" xml:space="preserve"><value>打开文件夹…</value></data>
   <data name="Welcome_StartTyping" xml:space="preserve"><value>或直接在编辑器输入，开始写一份新文档。</value></data>
+  <data name="Welcome_Star" xml:space="preserve"><value>Polhem MD 免费且开源。觉得好用的话，欢迎到 GitHub 点个星标，让更多人发现它。</value></data>
 </root>

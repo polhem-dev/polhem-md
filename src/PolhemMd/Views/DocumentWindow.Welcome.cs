@@ -5,6 +5,7 @@ using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Media;
 using PolhemMd.Localization;
+using PolhemMd.Settings;
 using PolhemMd.Theme;
 
 namespace PolhemMd.Views;
@@ -15,18 +16,25 @@ namespace PolhemMd.Views;
 /// </summary>
 internal sealed partial class DocumentWindow
 {
+    private TextBlock _welcomeTypingHint = null!;
+
     /// <summary>Whether the preview shows the welcome rather than the document.</summary>
     internal bool ShowsWelcome => _welcome.IsVisible;
 
     private ScrollViewer CreateWelcome()
     {
+        // The hint to start typing only makes sense while the editor shows.
+        _welcomeTypingHint = Loc.Bind(
+            AppTheme.Secondary(new TextBlock { FontSize = 12, HorizontalAlignment = HorizontalAlignment.Center, TextAlignment = TextAlignment.Center, TextWrapping = TextWrapping.Wrap }),
+            TextBlock.TextProperty,
+            nameof(Strings.Welcome_StartTyping));
         var openFile = Loc.Bind(new Button(), ContentProperty, nameof(Strings.Welcome_OpenFile));
         openFile.Classes.Add("accent");
         openFile.Click += (_, _) => _ = OpenAsync();
         var openFolder = Loc.Bind(new Button(), ContentProperty, nameof(Strings.Welcome_OpenFolder));
         openFolder.Click += (_, _) => _ = OpenFolderAsync();
 
-        var editWithAi = Shortcuts.Command(Key.J).ToString("p", null);
+        var editWithAi = Shortcuts.Display(Shortcuts.Command(Key.J));
         var features = new StackPanel
         {
             Spacing = AppTheme.Space4,
@@ -66,10 +74,13 @@ internal sealed partial class DocumentWindow
                     HorizontalAlignment = HorizontalAlignment.Center,
                     Children = { openFile, openFolder },
                 },
+                _welcomeTypingHint,
+                new Border { Height = AppTheme.Space4 },
                 Loc.Bind(
                     AppTheme.Secondary(new TextBlock { FontSize = 12, HorizontalAlignment = HorizontalAlignment.Center, TextAlignment = TextAlignment.Center, TextWrapping = TextWrapping.Wrap }),
                     TextBlock.TextProperty,
-                    nameof(Strings.Welcome_StartTyping)),
+                    nameof(Strings.Welcome_Star)),
+                ProjectLinks.RepositoryButton(),
             },
         };
         return new ScrollViewer { Content = content, HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled };
@@ -101,5 +112,9 @@ internal sealed partial class DocumentWindow
     {
         _welcome.IsVisible = IsBlank;
         _previewContent.IsVisible = !IsBlank;
+        _welcomeTypingHint.IsVisible = _viewMode != ViewMode.PreviewOnly;
     }
+
+    /// <summary>Whether the welcome asks to start typing; for tests.</summary>
+    internal bool WelcomeAsksToType => _welcomeTypingHint.IsVisible;
 }

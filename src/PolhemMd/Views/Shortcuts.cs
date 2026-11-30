@@ -28,6 +28,40 @@ internal static class Shortcuts
         }
     }
 
+    /// <summary>
+    /// A shortcut as the platform writes it in text: the modifier symbols run together before the key on macOS
+    /// (Cmd+Shift+J as ⇧⌘J), and the modifier names joined with + elsewhere (Ctrl+Shift+J).
+    /// </summary>
+    public static string Display(KeyGesture gesture, bool isMacOS)
+    {
+        var key = gesture.Key.ToString();
+        var modifiers = gesture.KeyModifiers;
+        if (isMacOS)
+        {
+            var symbols = (modifiers.HasFlag(KeyModifiers.Control) ? "⌃" : "") + (modifiers.HasFlag(KeyModifiers.Alt) ? "⌥" : "")
+                + (modifiers.HasFlag(KeyModifiers.Shift) ? "⇧" : "") + (modifiers.HasFlag(KeyModifiers.Meta) ? "⌘" : "");
+            return symbols + key;
+        }
+        var names = new List<string>();
+        if (modifiers.HasFlag(KeyModifiers.Control))
+        {
+            names.Add("Ctrl");
+        }
+        if (modifiers.HasFlag(KeyModifiers.Alt))
+        {
+            names.Add("Alt");
+        }
+        if (modifiers.HasFlag(KeyModifiers.Shift))
+        {
+            names.Add("Shift");
+        }
+        names.Add(key);
+        return string.Join("+", names);
+    }
+
+    /// <inheritdoc cref="Display(KeyGesture, bool)"/>
+    public static string Display(KeyGesture gesture) => Display(gesture, OperatingSystem.IsMacOS());
+
     /// <summary>Replace, as the editor itself takes it: Option+Cmd+F on macOS, Ctrl+H on Windows and Linux.</summary>
     public static KeyGesture Replace =>
         OperatingSystem.IsMacOS() ? new(Key.F, KeyModifiers.Meta | KeyModifiers.Alt) : new(Key.H, KeyModifiers.Control);

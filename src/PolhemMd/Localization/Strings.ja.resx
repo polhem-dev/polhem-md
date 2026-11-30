@@ -221,4 +221,5 @@
   <data name="Welcome_OpenFile" xml:space="preserve"><value>ファイルを開く…</value></data>
   <data name="Welcome_OpenFolder" xml:space="preserve"><value>フォルダーを開く…</value></data>
   <data name="Welcome_StartTyping" xml:space="preserve"><value>またはエディタに入力して、新しい文書を書き始めます。</value></data>
+  <data name="Welcome_Star" xml:space="preserve"><value>Polhem MD は無料のオープンソースです。気に入ったら GitHub でスターを付けて、ほかの人にも届くよう応援してください。</value></data>
 </root>
