@@ -42,6 +42,7 @@ internal sealed class ChatPanel : UserControl
     private readonly AIFunction _proposeEdits;
     private readonly WebPageTool _webPages;
     private ChatRunner? _runner;
+    private int _connection;
     private (int Start, int Length)? _sentRange;
     private string? _modelId;
     private string? _chosenModelId;
@@ -209,7 +210,16 @@ internal sealed class ChatPanel : UserControl
     /// Connects the model chosen for this chat, or the default one, keeping the conversation; or shows how to connect
     /// one. The commands are read again too.
     /// </summary>
-    public async Task UpdateModelAsync()
+    public Task UpdateModelAsync()
+    {
+        Connecting = ConnectModelAsync(++_connection);
+        return Connecting;
+    }
+
+    /// <summary>The latest connection of a model, which a test awaits before it changes how clients are made.</summary>
+    internal Task Connecting { get; private set; } = Task.CompletedTask;
+
+    private async Task ConnectModelAsync(int connection)
     {
         var settings = _workspace.Settings;
         // A chat follows the default model until the user chooses one for it.
@@ -219,6 +229,12 @@ internal sealed class ChatPanel : UserControl
         _chat.Commands = ChatCommands(settings);
 
         var client = model is null ? null : await _workspace.ConnectAsync(model);
+        // The key is read off the UI thread, so an earlier connection can finish after a later one; only the latest counts.
+        if (connection != _connection)
+        {
+            (client as IDisposable)?.Dispose();
+            return;
+        }
         if (model is not null)
         {
             _modelName.Text = model.Name;
