@@ -99,8 +99,8 @@ internal sealed partial class DocumentWindow : Window, IDocumentHost, IDisposabl
         };
 
         _sidebar = new FolderSidebar();
-        _sidebar.FileActivated += (_, path) => _ = OpenFromSidebarAsync(path);
-        _sidebar.FileCreated += (_, path) => _ = OpenNewFileAsync(path);
+        _sidebar.FileActivated += (sender, path) => _ = OpenFromSidebarAsync(path);
+        _sidebar.FileCreated += (sender, path) => _ = OpenNewFileAsync(path);
         _sidebar.OpenFolderRequested += (_, _) => _ = OpenFolderAsync();
 
         var overlay = new Canvas();

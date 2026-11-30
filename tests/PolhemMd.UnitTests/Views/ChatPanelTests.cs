@@ -189,7 +189,7 @@ public sealed class ChatPanelTests : IDisposable
 
         window.ChatPanel.ContextChoice.SelectedIndex = 2;
         await window.ChatPanel.Runner.SendAsync("Without context");
-        Assert.DoesNotContain(model.Requests[1][^1].Text, "other text on disk", StringComparison.Ordinal);
+        Assert.DoesNotContain("other text on disk", model.Requests[1][^1].Text, StringComparison.Ordinal);
         otherWindow.Close();
         window.Close();
     }

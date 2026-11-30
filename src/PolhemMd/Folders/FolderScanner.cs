@@ -64,20 +64,26 @@ internal static class FolderScanner
             }
         }
 
+        AddFiles(entries, files, ref budget);
+        return entries;
+    }
+
+    /// <summary>Adds the Markdown files that are not hidden, while the budget lasts.</summary>
+    private static void AddFiles(List<FolderEntry> entries, string[] files, ref int budget)
+    {
         foreach (var file in files)
         {
-            var name = Path.GetFileName(file);
             if (budget <= 0)
             {
-                break;
+                return;
             }
+            var name = Path.GetFileName(file);
             if (!IsHidden(name) && DocumentFile.IsMarkdownFile(file))
             {
                 entries.Add(new FolderEntry(name, file, false, []));
                 budget--;
             }
         }
-        return entries;
     }
 
     private static bool IsHidden(string name) => name.StartsWith('.');

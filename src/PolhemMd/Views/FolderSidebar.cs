@@ -91,18 +91,7 @@ internal sealed class FolderSidebar : UserControl, IDisposable
         // The tree selects the item a right click lands on, but that click is for the item's menu, not for opening it.
         _tree.AddHandler(PointerPressedEvent, (_, e) => _rightButtonDown = e.GetCurrentPoint(_tree).Properties.IsRightButtonPressed, RoutingStrategies.Tunnel, handledEventsToo: true);
         _tree.AddHandler(PointerReleasedEvent, (_, _) => _rightButtonDown = false, RoutingStrategies.Tunnel, handledEventsToo: true);
-        _tree.ContainerPrepared += (_, e) =>
-        {
-            if (e.Container is TreeViewItem row)
-            {
-                row.CornerRadius = AppTheme.SmallRadius;
-            }
-            if (e.Container is TreeViewItem { DataContext: FolderEntry { IsDirectory: true } entry } item)
-            {
-                item.IsExpanded = _expanded.Contains(entry.FullPath);
-                item.PropertyChanged += OnItemPropertyChanged;
-            }
-        };
+        _tree.ContainerPrepared += OnContainerPrepared;
         _tree.ContainerClearing += (_, e) =>
         {
             if (e.Container is TreeViewItem item)
@@ -146,6 +135,21 @@ internal sealed class FolderSidebar : UserControl, IDisposable
 
     /// <summary>A Markdown file in the list was picked.</summary>
     public event EventHandler<string>? FileActivated;
+
+    /// <summary>Rounds a row of the list, and opens a folder's row as it was left.</summary>
+    private void OnContainerPrepared(object? sender, ContainerPreparedEventArgs e)
+    {
+        if (e.Container is not TreeViewItem item)
+        {
+            return;
+        }
+        item.CornerRadius = AppTheme.SmallRadius;
+        if (item.DataContext is FolderEntry { IsDirectory: true } entry)
+        {
+            item.IsExpanded = _expanded.Contains(entry.FullPath);
+            item.PropertyChanged += OnItemPropertyChanged;
+        }
+    }
 
     public event EventHandler? OpenFolderRequested;
 
@@ -229,7 +233,7 @@ internal sealed class FolderSidebar : UserControl, IDisposable
         _watcher = null;
     }
 
-    private void Refresh()
+    internal void Refresh()
     {
         if (_folder is null)
         {

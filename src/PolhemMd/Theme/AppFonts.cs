@@ -30,10 +30,17 @@ internal static class AppFonts
         string[] simplified = ["PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC"];
         string[] japanese = ["Hiragino Sans", "Yu Gothic UI", "Yu Gothic", "Noto Sans CJK JP"];
         var name = culture.Name;
-        var first = name.StartsWith("ja", StringComparison.OrdinalIgnoreCase) ? japanese
-            : name.StartsWith("zh-Hans", StringComparison.OrdinalIgnoreCase) || name.Equals("zh-CN", StringComparison.OrdinalIgnoreCase)
-                || name.Equals("zh-SG", StringComparison.OrdinalIgnoreCase) ? simplified
-            : traditional;
+        var isSimplified = name.StartsWith("zh-Hans", StringComparison.OrdinalIgnoreCase)
+            || name.Equals("zh-CN", StringComparison.OrdinalIgnoreCase) || name.Equals("zh-SG", StringComparison.OrdinalIgnoreCase);
+        var first = traditional;
+        if (name.StartsWith("ja", StringComparison.OrdinalIgnoreCase))
+        {
+            first = japanese;
+        }
+        else if (isSimplified)
+        {
+            first = simplified;
+        }
         return [.. first, .. new[] { traditional, simplified, japanese }.Where(f => f != first).SelectMany(f => f)];
     }
 

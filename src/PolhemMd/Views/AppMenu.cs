@@ -129,14 +129,14 @@ internal static class AppMenu
     private static NativeMenuItem Item(string key, Action action, KeyGesture? gesture = null) =>
         Loc.Bind(new NativeMenuItem { Gesture = gesture, Command = new RelayCommand(action) }, NativeMenuItem.HeaderProperty, key);
 
+    /// <summary>A menu of the menu bar whose title is a key of <see cref="Strings"/>.</summary>
+    /// <remarks>macOS may keep showing a menu bar title in the language the app started in; the items follow at once.</remarks>
+    private static NativeMenuItem Item(string key, NativeMenu menu) =>
+        Loc.Bind(new NativeMenuItem { Menu = menu }, NativeMenuItem.HeaderProperty, key);
+
     private static NativeMenuItem Toggle(NativeMenuItem item, MenuItemToggleType type)
     {
         item.ToggleType = type;
         return item;
     }
-
-    /// <summary>A menu of the menu bar whose title is a key of <see cref="Strings"/>.</summary>
-    /// <remarks>macOS may keep showing a menu bar title in the language the app started in; the items follow at once.</remarks>
-    private static NativeMenuItem Item(string key, NativeMenu menu) =>
-        Loc.Bind(new NativeMenuItem { Menu = menu }, NativeMenuItem.HeaderProperty, key);
 }

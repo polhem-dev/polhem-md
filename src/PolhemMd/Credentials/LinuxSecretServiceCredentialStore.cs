@@ -11,7 +11,7 @@ namespace PolhemMd.Credentials;
 /// reliably from .NET on every architecture. The schema structure is laid out by hand for the same reason.
 /// </remarks>
 [SupportedOSPlatform("linux")]
-internal sealed unsafe partial class LinuxSecretServiceCredentialStore : ICredentialStore, IDisposable
+internal sealed partial class LinuxSecretServiceCredentialStore : ICredentialStore, IDisposable
 {
     private const string SecretLibrary = "libsecret-1.so.0";
     private const string GLibLibrary = "libglib-2.0.so.0";
@@ -36,7 +36,7 @@ internal sealed unsafe partial class LinuxSecretServiceCredentialStore : ICreden
         _serviceAttributeName = Marshal.StringToCoTaskMemUTF8(ServiceAttribute);
         _accountAttributeName = Marshal.StringToCoTaskMemUTF8(AccountAttribute);
         _schema = Marshal.AllocCoTaskMem(SchemaSize);
-        new Span<byte>((void*)_schema, SchemaSize).Clear();
+        Marshal.Copy(new byte[SchemaSize], 0, _schema, SchemaSize);
         Marshal.WriteIntPtr(_schema, 0, _schemaName);
         // Attributes start after the name and the flags (0, SECRET_SCHEMA_NONE); type 0 is SECRET_SCHEMA_ATTRIBUTE_STRING.
         Marshal.WriteIntPtr(_schema, 16, _serviceAttributeName);
