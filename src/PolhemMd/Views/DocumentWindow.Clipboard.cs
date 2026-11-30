@@ -1,7 +1,4 @@
-using Avalonia;
 using Avalonia.Controls;
-using Avalonia.Input;
-using Avalonia.Input.Platform;
 using Avalonia.VisualTree;
 using Polhem.Markdown.Avalonia;
 
@@ -10,7 +7,7 @@ namespace PolhemMd.Views;
 /// <summary>
 /// The Edit menu's clipboard commands. On macOS the menu takes their keys before any control sees them, so each one
 /// goes to the control that has the focus: a text box, the editor, or a preview or chat reply whose text can be
-/// selected. Without such a control they do nothing.
+/// selected, through its own commands. Without such a control they do nothing.
 /// </summary>
 internal sealed partial class DocumentWindow
 {
@@ -27,7 +24,7 @@ internal sealed partial class DocumentWindow
         }
     }
 
-    public void Copy()
+    public async Task CopyAsync()
     {
         switch (FocusTarget())
         {
@@ -37,8 +34,8 @@ internal sealed partial class DocumentWindow
             case MarkdownEditor editor:
                 editor.Copy();
                 break;
-            case MarkdownViewer:
-                SendKeyToFocus(keys => keys.Copy);
+            case MarkdownViewer viewer:
+                await viewer.CopyAsync();
                 break;
             case SelectableTextBlock block:
                 block.Copy();
@@ -69,8 +66,8 @@ internal sealed partial class DocumentWindow
             case MarkdownEditor editor:
                 editor.SelectAll();
                 break;
-            case MarkdownViewer:
-                SendKeyToFocus(keys => keys.SelectAll);
+            case MarkdownViewer viewer:
+                viewer.SelectAll();
                 break;
             case SelectableTextBlock block:
                 block.SelectAll();
@@ -80,8 +77,8 @@ internal sealed partial class DocumentWindow
 
     /// <summary>
     /// The control the clipboard commands go to: the focused text box, or else the editor or viewer that holds the
-    /// focus, or else a selectable text that has it. The editor's own text area is a text box of AvaloniaEdit's, not Avalonia's, so it is found
-    /// through its ancestors.
+    /// focus, or else a selectable text that has it. The editor's own text area is a text box of AvaloniaEdit's, not
+    /// Avalonia's, so it is found through its ancestors.
     /// </summary>
     internal Control? FocusTarget()
     {
@@ -98,20 +95,5 @@ internal sealed partial class DocumentWindow
         var ancestors = focused.GetSelfAndVisualAncestors().OfType<Control>().ToList();
         return ancestors.FirstOrDefault(c => c is MarkdownEditor or MarkdownViewer)
             ?? ancestors.OfType<SelectableTextBlock>().FirstOrDefault();
-    }
-
-    /// <summary>
-    /// Gives the focused control the platform's key for a command, as if the menu had not taken it.
-    /// HACK: The viewer selects and copies only through its own keys; it has no public method for either. Remove this
-    /// once it has them (https://github.com/polhem-dev/polhem-markdown/issues/133).
-    /// </summary>
-    private void SendKeyToFocus(Func<PlatformHotkeyConfiguration, List<KeyGesture>> command)
-    {
-        if (FocusManager?.GetFocusedElement() is Control focused
-            && Application.Current?.PlatformSettings?.HotkeyConfiguration is { } keys
-            && command(keys).FirstOrDefault() is { } gesture)
-        {
-            focused.RaiseEvent(new KeyEventArgs { RoutedEvent = KeyDownEvent, Key = gesture.Key, KeyModifiers = gesture.KeyModifiers, Source = focused });
-        }
     }
 }

@@ -313,7 +313,7 @@ public sealed class DocumentWindowTests : IDisposable
         window.Close();
     }
 
-    [AvaloniaFact(DisplayName = "Select All and Copy from the Edit menu work in the preview, through its own keys")]
+    [AvaloniaFact(DisplayName = "Select All and Copy from the Edit menu work in the preview, through its own commands")]
     public async Task EditMenuCopiesPreview()
     {
         var path = _temp.File("a.md", "Hello preview\n");
@@ -330,7 +330,7 @@ public sealed class DocumentWindowTests : IDisposable
         Assert.IsType<Polhem.Markdown.Avalonia.MarkdownViewer>(window.FocusTarget());
 
         window.SelectAll();
-        window.Copy();
+        await window.CopyAsync();
         Dispatcher.UIThread.RunJobs();
 
         var copied = await Avalonia.Input.Platform.ClipboardExtensions.TryGetTextAsync(window.Clipboard!);
