@@ -52,6 +52,9 @@ a model running on your computer.
 - **AI chat** beside the document (Cmd+Shift+J). It sends the selection or the whole document with your question, or
   nothing, as you choose under the prompt. Files you include from the sidebar (right-click, Include in AI Chat) go with
   it for the model to read.
+- Write a web address in the chat and ask about it: the model reads that page, and the chat shows which address it
+  read. Only addresses you write are read, never ones a page mentions, and a site that refuses programs or needs a
+  sign-in is reported as such.
 - When you ask for a change, the model proposes edits that show in the editor, struck through with the new text below.
   Accept or reject each one, or all of them; nothing changes until you do, and one undo takes an accepted edit back.
 - **Edit with AI** (Cmd+J) rewrites the selection, or the paragraph at the caret, in place: type an instruction or pick
@@ -64,7 +67,8 @@ a model running on your computer.
 
 Polhem MD has no server of its own: requests go from your computer straight to the model you set up. In Settings, under
 Models, add any service with an OpenAI-compatible Chat Completions API. There are templates for OpenAI, OpenRouter,
-Ollama and LM Studio; a model running on your computer needs no key.
+Ollama and LM Studio; a model running on your computer needs no key. A model that takes no tools still chats; it only
+cannot propose edits or read web pages.
 
 API keys are kept in the system's credential store (the macOS Keychain, the Windows Credential Manager, or the Secret
 Service on Linux), not in the settings file. On Linux without a keyring service, a key lasts for the session only.

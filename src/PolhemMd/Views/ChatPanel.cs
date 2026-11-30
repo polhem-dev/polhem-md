@@ -19,8 +19,8 @@ using PolhemMd.Theme;
 namespace PolhemMd.Views;
 
 /// <summary>
-/// The AI chat beside a document: the user's model, the context sent with each request, and the tool through which the
-/// model proposes edits. Without a model it shows how to connect one, and the rest of the window works as before.
+/// The AI chat beside a document: the user's model, the context sent with each request, and the tools through which the
+/// model proposes edits and reads the web pages the user gives it. Without a model it shows how to connect one, and the rest of the window works as before.
 /// </summary>
 internal sealed class ChatPanel : UserControl
 {
@@ -40,6 +40,7 @@ internal sealed class ChatPanel : UserControl
     private readonly TextBlock _modelName;
     private readonly StatusPicker _modelChoice;
     private readonly AIFunction _proposeEdits;
+    private readonly WebPageTool _webPages;
     private ChatRunner? _runner;
     private (int Start, int Length)? _sentRange;
     private string? _modelId;
@@ -60,6 +61,7 @@ internal sealed class ChatPanel : UserControl
                 await Dispatcher.UIThread.InvokeAsync(() => ProposeEdits(edits)),
             AssistantInstructions.ProposeEditsToolName,
             AssistantInstructions.ProposeEditsDescription);
+        _webPages = new WebPageTool(() => _workspace.Http);
 
         // Like a status line under the prompt: the model, then what goes with the message, as plain text at the right
         // that opens its list when clicked.
@@ -307,8 +309,7 @@ internal sealed class ChatPanel : UserControl
         {
             Options = Options(offerEdits: true),
         };
-        runner.Conversation.DescribeToolCall = call =>
-            call.Name == AssistantInstructions.ProposeEditsToolName ? Loc.T(nameof(Strings.Chat_ProposingChanges)) : null;
+        runner.Conversation.DescribeToolCall = DescribeToolCall;
         runner.MessageSending += OnMessageSending;
         if (_documentPath is { } path && _workspace.ChatHistory.Load(path) is { } history)
         {
@@ -323,6 +324,15 @@ internal sealed class ChatPanel : UserControl
         };
         return runner;
     }
+
+    /// <summary>The title a tool call is shown by: what it does, and for a web page its address, so the user sees what was read.</summary>
+    internal static string? DescribeToolCall(FunctionCallContent call) => call.Name switch
+    {
+        AssistantInstructions.ProposeEditsToolName => Loc.T(nameof(Strings.Chat_ProposingChanges)),
+        AssistantInstructions.ReadWebPageToolName when call.Arguments?.TryGetValue("url", out var url) == true && url is not null =>
+            Loc.F(nameof(Strings.Chat_ReadingPage), url.ToString() ?? string.Empty),
+        _ => null,
+    };
 
     /// <summary>An empty panel's look: an icon, a title and a line of text, centered.</summary>
     /// <param name="icon">One of <see cref="AppIcons"/>.</param>
@@ -349,6 +359,8 @@ internal sealed class ChatPanel : UserControl
         AddContext(e);
         if (sender is ChatRunner runner)
         {
+            // Only what the user typed counts, not the documents sent with it, so a page cannot lead to another.
+            _webPages.Allow(runner.Conversation.Entries.OfType<UserPromptEntry>().Select(p => p.Text).Append(e.Text));
             // A document shown to read only takes no edits, so the model is not offered the tool that proposes them.
             runner.Options = Options(SeesDocument(runner, e) && !_host.IsReadOnly);
         }
@@ -356,10 +368,22 @@ internal sealed class ChatPanel : UserControl
 
     /// <summary>
     /// The request's options. The tool that proposes edits is offered only once the model has seen the document or a
-    /// selection of it, because without the text it cannot quote the originals the edits replace.
+    /// selection of it, because without the text it cannot quote the originals the edits replace; the one that reads web
+    /// pages only once the user wrote an address.
     /// </summary>
-    private ChatOptions Options(bool offerEdits) =>
-        new() { Instructions = AssistantInstructions.Text, Tools = offerEdits ? [_proposeEdits] : [] };
+    private ChatOptions Options(bool offerEdits)
+    {
+        List<AITool> tools = [];
+        if (offerEdits)
+        {
+            tools.Add(_proposeEdits);
+        }
+        if (_webPages.HasAddresses)
+        {
+            tools.Add(_webPages.Function);
+        }
+        return new() { Instructions = AssistantInstructions.Text, Tools = tools };
+    }
 
     /// <summary>Whether this prompt, or one before it in the conversation, carries the selection or the document.</summary>
     private static bool SeesDocument(ChatRunner runner, MessageSendingEventArgs e) =>

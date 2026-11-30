@@ -138,6 +138,7 @@
   <data name="Chat_ContextReference" xml:space="preserve"><value>参考：{0}</value></data>
   <data name="Chat_ModelAt" xml:space="preserve"><value>{0}，位于 {1}</value></data>
   <data name="Chat_ProposingChanges" xml:space="preserve"><value>正在提出修改</value></data>
+  <data name="Chat_ReadingPage" xml:space="preserve"><value>正在读取 {0}</value></data>
   <data name="Inline_Placeholder" xml:space="preserve"><value>告诉 AI 要做什么，或选择一个指令</value></data>
   <data name="Inline_PromptHint" xml:space="preserve"><value>↩ 运行　↑↓ 选择指令　Esc 取消</value></data>
   <data name="Inline_StopHint" xml:space="preserve"><value>Esc 停止</value></data>
@@ -235,6 +236,7 @@
   <data name="Remote_ServerError" xml:space="preserve"><value>服务器返回错误 {0}。</value></data>
   <data name="Remote_NotMarkdown" xml:space="preserve"><value>这是网页，不是 Markdown 文件，请打开文件本身的网址。</value></data>
   <data name="Remote_TooLarge" xml:space="preserve"><value>文档超过 5 MB。</value></data>
+  <data name="Remote_NotText" xml:space="preserve"><value>这个网址的内容是 {0}，不是文字。</value></data>
   <data name="Remote_TimedOut" xml:space="preserve"><value>服务器响应超时。</value></data>
   <data name="Remote_NoConnection" xml:space="preserve"><value>无法连接服务器，请检查网址和网络连接。</value></data>
   <data name="Images_HeldBack" xml:space="preserve"><value>尚未加载其他网站的图片：{0}</value></data>
