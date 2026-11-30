@@ -1,3 +1,4 @@
+using Avalonia;
 using Avalonia.Headless.XUnit;
 using Avalonia.Threading;
 using Microsoft.Extensions.AI;
@@ -130,6 +131,41 @@ public sealed class InlineAssistTests : IDisposable
         var left = Avalonia.Controls.Canvas.GetLeft(card);
         Assert.True(left >= 0 && left + card.Bounds.Width <= overlay.Bounds.Width, $"card {left}+{card.Bounds.Width} in {overlay.Bounds.Width}");
         Assert.True(window.Inline.Input.Bounds.Width <= card.Bounds.Width);
+        window.Close();
+    }
+
+    [AvaloniaFact(DisplayName = "On text at the bottom of the editor the card goes above it, so it never covers the text it works on")]
+    public async Task CardKeepsOffTheText()
+    {
+        var (window, _) = await OpenAsync(new ScriptedChatClient(ScriptedChatClient.Text("A shorter line.")));
+        window.Height = 420;
+        window.Editor.Markdown = string.Concat(Enumerable.Range(1, 80).Select(i => $"Line {i} of the document.\n\n"));
+        window.Editor.ScrollToSourceOffset(0);
+        Dispatcher.UIThread.RunJobs();
+        window.UpdateLayout();
+        var (card, overlay) = window.Inline.Layout;
+
+        // The last line that shows whole, at the bottom of the editor.
+        var text = window.Editor.Markdown!;
+        var start = Enumerable.Range(1, 80).Select(i => text.IndexOf($"Line {i} of", StringComparison.Ordinal))
+            .Where(o => window.Editor.GetTextBounds(o, 5) is { } b && window.Editor.TranslatePoint(b.BottomLeft, overlay) is { } p && p.Y <= overlay.Bounds.Height)
+            .Last();
+        window.Editor.Select(start, "Line 10 of the document.".Length);
+        window.Inline.Open();
+        await window.Inline.RunAsync("Shorten it", null);
+        for (var i = 0; i < 3; i++)
+        {
+            Dispatcher.UIThread.RunJobs();
+            window.UpdateLayout();
+        }
+
+        var bounds = window.Editor.GetTextBounds(start, 5)!.Value;
+        var top = window.Editor.TranslatePoint(bounds.TopLeft, overlay)!.Value.Y;
+        var bottom = window.Editor.TranslatePoint(bounds.BottomLeft, overlay)!.Value.Y;
+        var cardTop = Avalonia.Controls.Canvas.GetTop(card);
+        var cardBottom = cardTop + card.Bounds.Height;
+        Assert.True(cardBottom <= top || cardTop >= bottom, $"card {cardTop}..{cardBottom} over the text {top}..{bottom}");
+        Assert.True(cardBottom <= overlay.Bounds.Height, $"card ends at {cardBottom} in {overlay.Bounds.Height}");
         window.Close();
     }
 

@@ -72,7 +72,7 @@
   <data name="Settings_DocumentFont" xml:space="preserve"><value>Document font</value></data>
   <data name="Settings_FontSize" xml:space="preserve"><value>Font size</value></data>
   <data name="Settings_AutoSave" xml:space="preserve"><value>Save changes automatically</value></data>
-  <data name="Settings_MarkAiText" xml:space="preserve"><value>Tint text written by AI until you change it</value></data>
+  <data name="Settings_MarkAiText" xml:space="preserve"><value>Show text written by AI in violet until you change it</value></data>
   <data name="Settings_AppliesAtOnce" xml:space="preserve"><value>These settings apply as soon as you change them.</value></data>
   <data name="Settings_ModelsIntro" xml:space="preserve"><value>Optional. Connect any service with an OpenAI-compatible Chat Completions API, such as OpenAI, OpenRouter, or a local Ollama or LM Studio server. Requests go straight from this computer to the address you enter; Polhem MD has no server of its own and collects nothing.</value></data>
   <data name="Label_Template" xml:space="preserve"><value>Template</value></data>

@@ -83,6 +83,8 @@ internal sealed class InlineAssist
 
         editor.ViewChanged += (_, _) => Place();
         overlay.SizeChanged += (_, _) => Place();
+        // The card's height decides whether it fits below the text, and is known only once it is laid out.
+        _card.SizeChanged += (_, _) => Place();
         editor.PropertyChanged += (_, e) =>
         {
             if (e.Property == MarkdownEditor.MarkdownProperty && IsOpen)
@@ -490,9 +492,32 @@ internal sealed class InlineAssist
         _card.MinWidth = Math.Min(CardWidth, room);
         _card.MaxWidth = Math.Max(_card.MinWidth, Math.Min(560, room));
         if (_editor.GetTextBounds(range.Start, range.Length) is { } bounds
-            && _editor.TranslatePoint(bounds.BottomLeft, _overlay) is { } point)
+            && _editor.TranslatePoint(bounds.BottomLeft, _overlay) is { } point
+            && _editor.TranslatePoint(bounds.TopLeft, _overlay) is { } rangeTop)
         {
-            var top = Math.Min(point.Y + 4, Math.Max(0, _overlay.Bounds.Height - _card.Bounds.Height - 8));
+            // The card goes below the text it works on, or above it when there is no room below, so it never covers
+            // that text. With no room on either side the editor scrolls the text to its top, which makes room below.
+            var height = _card.Bounds.Height;
+            var below = point.Y + 4;
+            var above = rangeTop.Y - height - 4;
+            double top;
+            if (below + height <= _overlay.Bounds.Height - 8 || height <= 0)
+            {
+                top = below;
+            }
+            else if (above >= 4)
+            {
+                top = above;
+            }
+            else
+            {
+                if (rangeTop.Y > 8)
+                {
+                    _editor.ScrollToSourceOffset(range.Start);
+                    return;
+                }
+                top = Math.Max(0, _overlay.Bounds.Height - height - 8);
+            }
             var cardWidth = Math.Min(_card.MaxWidth, Math.Max(_card.MinWidth, _card.Bounds.Width));
             Canvas.SetLeft(_card, Math.Max(CardMargin, Math.Min(point.X, width - cardWidth - CardMargin)));
             Canvas.SetTop(_card, Math.Max(4, top));

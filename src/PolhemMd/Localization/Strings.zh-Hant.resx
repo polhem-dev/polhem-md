@@ -72,7 +72,7 @@
   <data name="Settings_DocumentFont" xml:space="preserve"><value>文件字型</value></data>
   <data name="Settings_FontSize" xml:space="preserve"><value>字級</value></data>
   <data name="Settings_AutoSave" xml:space="preserve"><value>自動儲存變更</value></data>
-  <data name="Settings_MarkAiText" xml:space="preserve"><value>為 AI 寫的文字加上底色，直到你修改為止</value></data>
+  <data name="Settings_MarkAiText" xml:space="preserve"><value>以紫色顯示 AI 寫的文字，直到你修改為止</value></data>
   <data name="Settings_AppliesAtOnce" xml:space="preserve"><value>這些設定一改就會生效。</value></data>
   <data name="Settings_ModelsIntro" xml:space="preserve"><value>選用。可連接任何提供 OpenAI 相容 Chat Completions API 的服務，例如 OpenAI、OpenRouter，或本機的 Ollama、LM Studio 伺服器。請求會從這台電腦直接送到你輸入的網址；Polhem MD 沒有自己的伺服器，也不蒐集任何資料。</value></data>
   <data name="Label_Template" xml:space="preserve"><value>範本</value></data>
