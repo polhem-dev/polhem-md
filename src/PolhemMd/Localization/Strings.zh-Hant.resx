@@ -203,4 +203,9 @@
   <data name="Reader_Outline" xml:space="preserve"><value>目錄</value></data>
   <data name="Reader_PinOutline" xml:space="preserve"><value>把目錄固定在內文旁</value></data>
   <data name="Reader_UnpinOutline" xml:space="preserve"><value>取消固定目錄</value></data>
+  <data name="MenuItem_Cut" xml:space="preserve"><value>剪下</value></data>
+  <data name="MenuItem_Copy" xml:space="preserve"><value>拷貝</value></data>
+  <data name="MenuItem_Paste" xml:space="preserve"><value>貼上</value></data>
+  <data name="MenuItem_SelectAll" xml:space="preserve"><value>全選</value></data>
+  <data name="Md_More" xml:space="preserve"><value>更多</value></data>
 </root>

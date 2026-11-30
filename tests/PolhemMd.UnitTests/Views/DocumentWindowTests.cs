@@ -1,3 +1,4 @@
+using Avalonia.VisualTree;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Media.Imaging;
@@ -260,6 +261,63 @@ public sealed class DocumentWindowTests : IDisposable
         Assert.Equal("one", window.Editor.Markdown);
         window.Redo();
         Assert.Equal("one two", window.Editor.Markdown);
+        window.Close();
+    }
+
+    [AvaloniaFact(DisplayName = "The Edit menu's clipboard commands go to the editor when it has the focus")]
+    public async Task EditMenuClipboard()
+    {
+        var path = _temp.File("a.md", "one two");
+        var workspace = NewWorkspace();
+        var window = workspace.NewWindow();
+        await window.LoadFileAsync(path);
+        window.Editor.Focus();
+        Dispatcher.UIThread.RunJobs();
+        Assert.IsType<Polhem.Markdown.Avalonia.MarkdownEditor>(window.FocusTarget());
+
+        window.SelectAll();
+        Assert.Equal("one two", window.Editor.SelectedText);
+        window.Cut();
+        Assert.Equal(string.Empty, window.Editor.Markdown);
+        window.Undo();
+        Assert.Equal("one two", window.Editor.Markdown);
+        window.Close();
+    }
+
+    [AvaloniaFact(DisplayName = "Select All and Copy from the Edit menu work in the preview, through its own keys")]
+    public async Task EditMenuCopiesPreview()
+    {
+        var path = _temp.File("a.md", "Hello preview\n");
+        var workspace = NewWorkspace();
+        var window = workspace.NewWindow();
+        window.Show();
+        await window.LoadFileAsync(path);
+        window.SetViewMode(ViewMode.PreviewOnly);
+        Dispatcher.UIThread.RunJobs();
+        var text = window.Reader.Viewer!.GetVisualDescendants().OfType<Avalonia.Controls.SelectableTextBlock>().First();
+        text.Focusable = true;
+        text.Focus();
+        Dispatcher.UIThread.RunJobs();
+        Assert.IsType<Polhem.Markdown.Avalonia.MarkdownViewer>(window.FocusTarget());
+
+        window.SelectAll();
+        window.Copy();
+        Dispatcher.UIThread.RunJobs();
+
+        var copied = await Avalonia.Input.Platform.ClipboardExtensions.TryGetTextAsync(window.Clipboard!);
+        Assert.Contains("Hello preview", copied, StringComparison.Ordinal);
+        window.Close();
+    }
+
+    [AvaloniaFact(DisplayName = "The editor writes prose with line spacing in a reading column, and code in a monospaced font")]
+    public void EditorProseLayout()
+    {
+        var workspace = NewWorkspace();
+        var window = workspace.NewWindow();
+
+        Assert.True(window.Editor.LineSpacing > 1);
+        Assert.True(double.IsFinite(window.Editor.TextMaxWidth));
+        Assert.Equal(PolhemMd.Theme.AppFonts.Code, window.Editor.MonospaceFontFamily);
         window.Close();
     }
 

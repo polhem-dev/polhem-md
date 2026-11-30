@@ -39,12 +39,17 @@ internal static class AppMenu
             file.Add(Item(nameof(Strings.MenuItem_Settings), () => workspace.ShowSettings(window), Shortcuts.Command(Key.OemComma)));
         }
 
-        // Undo and Redo go to the editor, or to the text box that has the caret; Find and Replace to the editor, or Find
-        // to the preview while it has the focus.
+        // Undo and Redo go to the editor, or to the text box that has the caret; the clipboard commands to the control
+        // that has the focus; Find and Replace to the editor, or Find to the preview while it has the focus.
         var edit = new NativeMenu
         {
             Item(nameof(Strings.MenuItem_Undo), window.Undo, Shortcuts.Command(Key.Z)),
             Item(nameof(Strings.MenuItem_Redo), window.Redo, Shortcuts.Command(Key.Z, shift: true)),
+            new NativeMenuItemSeparator(),
+            Item(nameof(Strings.MenuItem_Cut), window.Cut, Shortcuts.Command(Key.X)),
+            Item(nameof(Strings.MenuItem_Copy), window.Copy, Shortcuts.Command(Key.C)),
+            Item(nameof(Strings.MenuItem_Paste), () => _ = window.PasteAsync(), Shortcuts.Command(Key.V)),
+            Item(nameof(Strings.MenuItem_SelectAll), window.SelectAll, Shortcuts.Command(Key.A)),
             new NativeMenuItemSeparator(),
             Item(nameof(Strings.MenuItem_Find), window.Find, Shortcuts.Command(Key.F)),
             Item(nameof(Strings.MenuItem_Replace), window.Replace, Shortcuts.Replace),
