@@ -35,6 +35,33 @@ public sealed class DocumentWindowTests : IDisposable
         window.Close();
     }
 
+    [AvaloniaFact(DisplayName = "Only the preview shows in a reader with a table of contents, whose pin is remembered, and beside the editor it does not")]
+    public void PreviewOutline()
+    {
+        var workspace = NewWorkspace();
+        var window = workspace.NewWindow();
+        window.Editor.Markdown = "# One\n\ntext\n\n## Two\n\nmore\n";
+        window.SetViewMode(ViewMode.Split);
+        Assert.False(window.PreviewHasOutline);
+
+        window.SetViewMode(ViewMode.PreviewOnly);
+        Assert.True(window.PreviewHasOutline);
+        Assert.True(window.Reader.IsVisible);
+        Assert.Equal("Contents", window.Reader.OutlineLabel);
+        window.Reader.OutlinePinned = true;
+        Assert.True(workspace.Settings.PinOutline);
+
+        window.SetViewMode(ViewMode.Split);
+        Assert.False(window.PreviewHasOutline);
+        Assert.False(window.Reader.IsVisible);
+        window.Close();
+
+        var second = workspace.NewWindow();
+        second.SetViewMode(ViewMode.PreviewOnly);
+        Assert.True(second.Reader.OutlinePinned);
+        second.Close();
+    }
+
     [AvaloniaFact(DisplayName = "The view mode switches between the editor, both, and the preview, and is remembered")]
     public void SwitchesViewMode()
     {

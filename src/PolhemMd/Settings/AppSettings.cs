@@ -32,6 +32,9 @@ internal sealed class AppSettings
     /// <summary>Whether the editor shows its formatting buttons above the text; off by default, as Markdown is typed.</summary>
     public bool ShowFormattingBar { get; set; }
 
+    /// <summary>Whether the preview's table of contents is pinned beside the text, while only the preview shows.</summary>
+    public bool PinOutline { get; set; }
+
     /// <summary>The folder last opened in the sidebar, which a new window shows again.</summary>
     public string? LastFolder { get; set; }
 
