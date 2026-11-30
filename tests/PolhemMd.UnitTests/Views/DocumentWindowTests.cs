@@ -92,6 +92,23 @@ public sealed class DocumentWindowTests : IDisposable
         window.Close();
     }
 
+    [AvaloniaFact(DisplayName = "A new, empty document shows the welcome in the preview, until there is text or a file")]
+    public async Task Welcome()
+    {
+        var workspace = NewWorkspace();
+        var window = workspace.NewWindow();
+        Assert.True(window.ShowsWelcome);
+
+        window.Editor.Markdown = "# Notes";
+        Assert.False(window.ShowsWelcome);
+        window.Editor.Markdown = string.Empty;
+        Assert.True(window.ShowsWelcome);
+
+        await window.LoadFileAsync(_temp.File("empty.md", string.Empty));
+        Assert.False(window.ShowsWelcome);
+        window.Close();
+    }
+
     [AvaloniaFact(DisplayName = "The view mode switches between the editor, both, and the preview, and is remembered")]
     public void SwitchesViewMode()
     {

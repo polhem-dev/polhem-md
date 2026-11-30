@@ -37,6 +37,8 @@ internal sealed partial class DocumentWindow : Window, IDocumentHost, IDisposabl
     private readonly Border _viewerColumn;
     private readonly MarkdownReader _reader;
     private readonly Panel _preview;
+    private readonly Panel _previewContent;
+    private readonly Control _welcome;
     private readonly FolderSidebar _sidebar;
     private readonly Grid _body;
     private readonly Grid _panes;
@@ -88,7 +90,9 @@ internal sealed partial class DocumentWindow : Window, IDocumentHost, IDisposabl
         _viewerColumn = new Border { Padding = new Thickness(32, 20, 32, 40), MaxWidth = PreviewMaxWidth, HorizontalAlignment = HorizontalAlignment.Center, Child = _viewer };
         _viewerScroll = new ScrollViewer { Content = _viewerColumn, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled };
         _reader = CreateReader();
-        _preview = new Panel { Children = { _viewerScroll, _reader } };
+        _previewContent = new Panel { Children = { _viewerScroll, _reader } };
+        _welcome = CreateWelcome();
+        _preview = new Panel { Children = { _previewContent, _welcome } };
         _ = new SourceSync(_editor, _viewer, _viewerScroll);
         _editor.PropertyChanged += (_, e) =>
         {
@@ -198,6 +202,7 @@ internal sealed partial class DocumentWindow : Window, IDocumentHost, IDisposabl
         ApplyDocumentFont();
         ApplySidebar();
         ApplyChat();
+        UpdateWelcome();
         // The texts set in code, rather than bound, are set again in the new language.
         Loc.Follow(this, () =>
         {

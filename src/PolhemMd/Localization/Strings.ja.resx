@@ -208,4 +208,17 @@
   <data name="MenuItem_Paste" xml:space="preserve"><value>ペースト</value></data>
   <data name="MenuItem_SelectAll" xml:space="preserve"><value>すべてを選択</value></data>
   <data name="Md_More" xml:space="preserve"><value>その他</value></data>
+  <data name="Welcome_Title" xml:space="preserve"><value>Polhem MD へようこそ</value></data>
+  <data name="Welcome_Subtitle" xml:space="preserve"><value>Markdown のビューアー兼エディタ。選んだ AI モデルが手伝います。</value></data>
+  <data name="Welcome_ReadTitle" xml:space="preserve"><value>読む</value></data>
+  <data name="Welcome_ReadText" xml:space="preserve"><value>Markdown ファイルを開くと、目次付きで読みやすい幅に整えて表示します。</value></data>
+  <data name="Welcome_WriteTitle" xml:space="preserve"><value>書く</value></data>
+  <data name="Welcome_WriteText" xml:space="preserve"><value>プレビューを見ながら編集できます。書式バーと検索・置換も使えます。</value></data>
+  <data name="Welcome_AiTitle" xml:space="preserve"><value>AI と書く</value></data>
+  <data name="Welcome_AiText" xml:space="preserve"><value>チャットで選んだモデルに相談するか、{0} で選択した文章を書き換えます。変更はすべて確認してから反映されます。</value></data>
+  <data name="Welcome_FolderTitle" xml:space="preserve"><value>フォルダーで作業</value></data>
+  <data name="Welcome_FolderText" xml:space="preserve"><value>フォルダーを開いて Markdown ファイルを一覧し、ほかの文書を AI に参照させることもできます。</value></data>
+  <data name="Welcome_OpenFile" xml:space="preserve"><value>ファイルを開く…</value></data>
+  <data name="Welcome_OpenFolder" xml:space="preserve"><value>フォルダーを開く…</value></data>
+  <data name="Welcome_StartTyping" xml:space="preserve"><value>またはエディタに入力して、新しい文書を書き始めます。</value></data>
 </root>
