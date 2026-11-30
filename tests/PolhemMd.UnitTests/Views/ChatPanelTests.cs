@@ -7,6 +7,7 @@ using Polhem.Chat;
 using PolhemMd.AI;
 using PolhemMd.Credentials;
 using PolhemMd.Settings;
+using PolhemMd.Views;
 
 namespace PolhemMd.UnitTests.Views;
 
@@ -217,6 +218,41 @@ public sealed class ChatPanelTests : IDisposable
         Assert.True(OffersEdits(model.Options[1]));
         Assert.True(OffersEdits(model.Options[2]));
         window.Close();
+    }
+
+    [AvaloniaFact(DisplayName = "The model reads a web page whose address the user wrote, and the call shows the address")]
+    public async Task ReadsWebPage()
+    {
+        var model = new ScriptedChatClient(
+            ScriptedChatClient.Text("Hello."),
+            ScriptedChatClient.Call(AssistantInstructions.ReadWebPageToolName, new Dictionary<string, object?> { ["url"] = "https://example.com/post" }),
+            ScriptedChatClient.Text("It is about birds."));
+        var workspace = NewWorkspace(model: true, client: model);
+        workspace.Http = new FakeHttpHandler().Text("https://example.com/post", "<p>Birds fly south.</p>", "text/html").Client();
+        var window = workspace.NewWindow();
+        await window.ChatPanel.UpdateModelAsync();
+        static bool OffersWeb(ChatOptions? options) =>
+            options?.Tools?.Any(t => t.Name == AssistantInstructions.ReadWebPageToolName) == true;
+        window.ChatPanel.ContextChoice.SelectedIndex = 2;
+
+        await window.ChatPanel.Runner!.SendAsync("Hi");
+        await window.ChatPanel.Runner.SendAsync("Summarize https://example.com/post");
+
+        Assert.False(OffersWeb(model.Options[0]));
+        Assert.True(OffersWeb(model.Options[1]));
+        var toolResult = model.Requests[2].SelectMany(m => m.Contents).OfType<FunctionResultContent>().Single();
+        Assert.Contains("Birds fly south.", toolResult.Result?.ToString(), StringComparison.Ordinal);
+        var call = window.ChatPanel.Runner.Conversation.Entries.OfType<ToolCallEntry>().Single();
+        Assert.Equal("Reading https://example.com/post", call.Title);
+        window.Close();
+    }
+
+    [Fact(DisplayName = "A tool call is shown by what it does, and an unknown tool by its name")]
+    public void ToolCallTitles()
+    {
+        Assert.Equal("Proposing changes", ChatPanel.DescribeToolCall(new FunctionCallContent("1", AssistantInstructions.ProposeEditsToolName)));
+        Assert.Null(ChatPanel.DescribeToolCall(new FunctionCallContent("2", AssistantInstructions.ReadWebPageToolName)));
+        Assert.Null(ChatPanel.DescribeToolCall(new FunctionCallContent("3", "other")));
     }
 
     [AvaloniaFact(DisplayName = "A new document's conversation is kept once Save As gives it a file")]

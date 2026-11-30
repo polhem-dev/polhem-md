@@ -16,13 +16,16 @@ internal static class ChatClientFactory
 
     /// <summary>
     /// A client for the model's OpenAI-compatible Chat Completions endpoint, wrapped so the model can call the tools
-    /// given in the chat options.
+    /// given in the chat options. A model that refuses tools is sent its requests again without them.
     /// </summary>
     public static IChatClient Create(ModelSettings model, string? apiKey)
     {
         var openAi = new OpenAIClient(
             new ApiKeyCredential(string.IsNullOrWhiteSpace(apiKey) ? PlaceholderKey : apiKey),
             new OpenAIClientOptions { Endpoint = new Uri(model.BaseUrl) });
-        return openAi.GetChatClient(model.ModelName).AsIChatClient().AsBuilder().UseFunctionInvocation().Build();
+        return openAi.GetChatClient(model.ModelName).AsIChatClient().AsBuilder()
+            .UseFunctionInvocation()
+            .Use(inner => new ToolFallbackChatClient(inner))
+            .Build();
     }
 }

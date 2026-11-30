@@ -138,6 +138,7 @@
   <data name="Chat_ContextReference" xml:space="preserve"><value>Reference: {0}</value></data>
   <data name="Chat_ModelAt" xml:space="preserve"><value>{0} at {1}</value></data>
   <data name="Chat_ProposingChanges" xml:space="preserve"><value>Proposing changes</value></data>
+  <data name="Chat_ReadingPage" xml:space="preserve"><value>Reading {0}</value></data>
   <data name="Inline_Placeholder" xml:space="preserve"><value>Tell the AI what to do, or choose a command</value></data>
   <data name="Inline_PromptHint" xml:space="preserve"><value>↩ Run   ↑↓ Choose a command   Esc Cancel</value></data>
   <data name="Inline_StopHint" xml:space="preserve"><value>Esc Stop</value></data>
@@ -235,6 +236,7 @@
   <data name="Remote_ServerError" xml:space="preserve"><value>the server answered with error {0}.</value></data>
   <data name="Remote_NotMarkdown" xml:space="preserve"><value>it is a web page, not a Markdown file. Open the address of the file itself.</value></data>
   <data name="Remote_TooLarge" xml:space="preserve"><value>the document is larger than 5 MB.</value></data>
+  <data name="Remote_NotText" xml:space="preserve"><value>it holds {0}, which is not text.</value></data>
   <data name="Remote_TimedOut" xml:space="preserve"><value>the server took too long to answer.</value></data>
   <data name="Remote_NoConnection" xml:space="preserve"><value>the server could not be reached. Check the address and the connection.</value></data>
   <data name="Images_HeldBack" xml:space="preserve"><value>Images from other sites are not loaded yet: {0}</value></data>
