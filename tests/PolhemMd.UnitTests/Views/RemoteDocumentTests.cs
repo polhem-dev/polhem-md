@@ -196,6 +196,38 @@ public sealed class RemoteDocumentTests : IDisposable
         }
     }
 
+    [AvaloniaFact(DisplayName = "A file's links to the files beside it are links that open Markdown in the app, and other local files are not run")]
+    public async Task LocalLinks()
+    {
+        var (workspace, _) = NewWorkspace();
+        var path = _temp.File("notes.md", "[Guide](guide.md)\n");
+        var guide = _temp.File("guide.md", "# Guide\n");
+        var script = _temp.File("run.command", "echo hi\n");
+        var window = workspace.NewWindow();
+        await window.LoadFileAsync(path);
+
+        Assert.Contains("file", window.Viewer.Options!.AllowedLinkSchemes);
+
+        var run = new Polhem.Markdown.Avalonia.MarkdownLinkActivatedEventArgs(new Uri(script));
+        window.Viewer.RaiseEvent(run);
+        Assert.True(run.Handled);
+        Assert.Single(workspace.Windows);
+
+        var follow = new Polhem.Markdown.Avalonia.MarkdownLinkActivatedEventArgs(new Uri(guide));
+        window.Viewer.RaiseEvent(follow);
+        Assert.True(follow.Handled);
+        for (var i = 0; i < 20 && workspace.Windows.All(w => w.DocumentPath != Path.GetFullPath(guide)); i++)
+        {
+            await Task.Delay(20);
+            Avalonia.Threading.Dispatcher.UIThread.RunJobs();
+        }
+        Assert.Contains(workspace.Windows, w => w.DocumentPath == Path.GetFullPath(guide));
+        foreach (var open in workspace.Windows.ToList())
+        {
+            open.Close();
+        }
+    }
+
     [AvaloniaFact(DisplayName = "The address dialog takes a suggested address, refuses text that is not one, and returns the address typed")]
     public async Task Dialog()
     {

@@ -332,10 +332,20 @@ internal sealed partial class DocumentWindow
 
     private void OnLinkActivated(object? sender, MarkdownLinkActivatedEventArgs e)
     {
-        if (e.Uri is { } uri && OpenLink(uri) is { } opening)
+        if (e.Uri is not { } uri)
+        {
+            return;
+        }
+        if (OpenLink(uri) is { } opening)
         {
             e.Handled = true;
             _ = opening;
+        }
+        else if (uri.IsFile)
+        {
+            // WARNING: a local file other than a Markdown document is not handed to the system, which would run a
+            // script or an app the link names in a document from someone else.
+            e.Handled = true;
         }
     }
 
@@ -359,6 +369,9 @@ internal sealed partial class DocumentWindow
         {
             options.BaseUri = new Uri(Path.EndsInDirectorySeparator(directory) ? directory : directory + Path.DirectorySeparatorChar);
             options.AllowedImageSchemes.Add("file");
+            // Links to the files beside the document resolve to file addresses, which the viewer shows as links only
+            // when the scheme is allowed.
+            options.AllowedLinkSchemes.Add("file");
         }
         else if (_document.Address is { } address)
         {
