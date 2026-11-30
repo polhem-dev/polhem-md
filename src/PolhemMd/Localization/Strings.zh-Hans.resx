@@ -200,4 +200,7 @@
   <data name="MenuItem_Redo" xml:space="preserve"><value>重做</value></data>
   <data name="MenuItem_Find" xml:space="preserve"><value>查找…</value></data>
   <data name="MenuItem_Replace" xml:space="preserve"><value>替换…</value></data>
+  <data name="Reader_Outline" xml:space="preserve"><value>目录</value></data>
+  <data name="Reader_PinOutline" xml:space="preserve"><value>把目录固定在正文旁</value></data>
+  <data name="Reader_UnpinOutline" xml:space="preserve"><value>取消固定目录</value></data>
 </root>

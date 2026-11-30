@@ -70,17 +70,23 @@ internal sealed class SourceSync
         _viewer.Markdown = _editor.Markdown;
     }
 
-    private void ScrollViewerTo(int sourceOffset)
+    private void ScrollViewerTo(int sourceOffset) => ScrollTo(_viewer, _viewerScroll, sourceOffset);
+
+    private int? ViewerSourceAtTop() => SourceAtTop(_viewer, _viewerScroll);
+
+    /// <summary>Scrolls a scroll viewer that holds the viewer so the source at the offset is at its top.</summary>
+    public static void ScrollTo(MarkdownViewer viewer, ScrollViewer scroll, int sourceOffset)
     {
-        if (_viewer.GetVerticalOffset(sourceOffset) is { } y && _viewerScroll.Content is Visual content
-            && _viewer.TranslatePoint(new Point(0, y), content) is { } point)
+        if (viewer.GetVerticalOffset(sourceOffset) is { } y && scroll.Content is Visual content
+            && viewer.TranslatePoint(new Point(0, y), content) is { } point)
         {
-            _viewerScroll.Offset = new Vector(_viewerScroll.Offset.X, point.Y);
+            scroll.Offset = new Vector(scroll.Offset.X, point.Y);
         }
     }
 
-    private int? ViewerSourceAtTop() =>
-        _viewerScroll.Content is Visual content && content.TranslatePoint(new Point(0, _viewerScroll.Offset.Y), _viewer) is { } point
-            ? _viewer.GetSourceOffset(point.Y)
+    /// <summary>The source offset of what is at the top of a scroll viewer that holds the viewer.</summary>
+    public static int? SourceAtTop(MarkdownViewer viewer, ScrollViewer scroll) =>
+        scroll.Content is Visual content && content.TranslatePoint(new Point(0, scroll.Offset.Y), viewer) is { } point
+            ? viewer.GetSourceOffset(point.Y)
             : null;
 }

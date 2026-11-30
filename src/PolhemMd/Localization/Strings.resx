@@ -200,4 +200,7 @@
   <data name="MenuItem_Redo" xml:space="preserve"><value>Redo</value></data>
   <data name="MenuItem_Find" xml:space="preserve"><value>Find…</value></data>
   <data name="MenuItem_Replace" xml:space="preserve"><value>Replace…</value></data>
+  <data name="Reader_Outline" xml:space="preserve"><value>Contents</value></data>
+  <data name="Reader_PinOutline" xml:space="preserve"><value>Pin the contents beside the text</value></data>
+  <data name="Reader_UnpinOutline" xml:space="preserve"><value>Unpin the contents</value></data>
 </root>

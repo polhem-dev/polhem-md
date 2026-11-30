@@ -34,6 +34,9 @@ internal sealed partial class DocumentWindow : Window, IDocumentHost, IDisposabl
     private readonly MarkdownEditor _editor;
     private readonly MarkdownViewer _viewer;
     private readonly ScrollViewer _viewerScroll;
+    private readonly Border _viewerColumn;
+    private readonly MarkdownReader _reader;
+    private readonly Panel _preview;
     private readonly FolderSidebar _sidebar;
     private readonly Grid _body;
     private readonly Grid _panes;
@@ -81,12 +84,11 @@ internal sealed partial class DocumentWindow : Window, IDocumentHost, IDisposabl
         _editor.Resources["ButtonBorderBrushDisabled"] = Brushes.Transparent;
         _viewer = new MarkdownViewer { CjkFontFamily = AppFonts.Cjk(CultureInfo.CurrentUICulture), CodeFontFamily = AppFonts.Code, ZoomImages = true };
         _viewer.LinkActivated += OnLinkActivated;
-        _viewerScroll = new ScrollViewer
-        {
-            // The preview's text stays in a column of a comfortable reading width, centred in a wide pane.
-            Content = new Border { Padding = new Thickness(32, 20, 32, 40), MaxWidth = PreviewMaxWidth, HorizontalAlignment = HorizontalAlignment.Center, Child = _viewer },
-            HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled,
-        };
+        // The preview's text stays in a column of a comfortable reading width, centred in a wide pane.
+        _viewerColumn = new Border { Padding = new Thickness(32, 20, 32, 40), MaxWidth = PreviewMaxWidth, HorizontalAlignment = HorizontalAlignment.Center, Child = _viewer };
+        _viewerScroll = new ScrollViewer { Content = _viewerColumn, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled };
+        _reader = CreateReader();
+        _preview = new Panel { Children = { _viewerScroll, _reader } };
         _ = new SourceSync(_editor, _viewer, _viewerScroll);
         _editor.PropertyChanged += (_, e) =>
         {
@@ -131,8 +133,8 @@ internal sealed partial class DocumentWindow : Window, IDocumentHost, IDisposabl
         var paneSplitter = PaneSplitter();
         Grid.SetColumn(paneSplitter, 1);
         _panes.Children.Add(paneSplitter);
-        Grid.SetColumn(_viewerScroll, 2);
-        _panes.Children.Add(_viewerScroll);
+        Grid.SetColumn(_preview, 2);
+        _panes.Children.Add(_preview);
         var chatSplitter = PaneSplitter();
         Grid.SetColumn(chatSplitter, 3);
         _panes.Children.Add(chatSplitter);
@@ -387,7 +389,8 @@ internal sealed partial class DocumentWindow : Window, IDocumentHost, IDisposabl
         columns[0].Width = mode == ViewMode.PreviewOnly ? new GridLength(0) : GridLength.Star;
         columns[2].Width = mode == ViewMode.EditorOnly ? new GridLength(0) : GridLength.Star;
         _editorArea.IsVisible = mode != ViewMode.PreviewOnly;
-        _viewerScroll.IsVisible = mode != ViewMode.EditorOnly;
+        _preview.IsVisible = mode != ViewMode.EditorOnly;
+        ShowPreviewIn(mode == ViewMode.PreviewOnly ? _reader : _viewerScroll);
         _panes.Children[1].IsVisible = mode == ViewMode.Split;
         foreach (var (buttonMode, button) in _viewButtons)
         {

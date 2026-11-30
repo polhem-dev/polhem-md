@@ -112,7 +112,7 @@ internal sealed partial class DocumentWindow
         _viewer.Markdown = document.Text;
         _editor.CaretOffset = 0;
         _editor.ScrollToSourceOffset(0);
-        _viewerScroll.Offset = default;
+        ScrollPreviewToTop();
         UpdateViewerBase();
         WatchFile();
         _sidebar.Highlight(document.Path);
