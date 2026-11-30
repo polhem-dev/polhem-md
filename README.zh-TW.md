@@ -14,7 +14,7 @@
 
 > **狀態：開發中。** 目前還沒有任何發行版。每個版本的下載檔會列在[下載頁](https://polhem-dev.github.io/polhem-md/)。
 
-![以「只看預覽」閱讀文章，目錄固定在內文旁](docs/images/reading.png)
+![以「只看預覽」閱讀文章，目錄固定在內文旁](docs/images/reading.zh-TW.png)
 
 ## 閱讀
 
@@ -27,7 +27,7 @@
 
 ## 寫作
 
-![一邊編輯一邊預覽，搭配資料夾側欄與格式列](docs/images/editing.png)
+![一邊編輯一邊預覽，搭配資料夾側欄與格式列](docs/images/editing.zh-TW.png)
 
 - **編輯與預覽並排**時，預覽會隨輸入與捲動和編輯器同步。用 Cmd+1、Cmd+2、Cmd+3（Windows 與 Linux 為 Ctrl）
   切換只看編輯器、並排、只看預覽。
@@ -38,7 +38,7 @@
 
 ## 與 AI 一起寫
 
-![AI 對話提出修改，顯示在編輯器裡等你接受或拒絕](docs/images/ai-edits.png)
+![AI 對話提出修改，顯示在編輯器裡等你接受或拒絕](docs/images/ai-edits.zh-TW.png)
 
 - **AI 對話**在文件旁（Cmd+Shift+J）。提問時會附上選取的文字或整份文件，或什麼都不附，在輸入框下方選擇。
   從側欄加入的檔案（按右鍵，選「加入 AI 對話」）也會一起送出，供模型參考。
