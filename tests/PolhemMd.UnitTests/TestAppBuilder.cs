@@ -14,7 +14,6 @@ public static class TestAppBuilder
 {
     public static AppBuilder BuildAvaloniaApp() =>
         AppBuilder.Configure<PolhemMdApp>()
-            .ConfigureFonts(fonts => fonts.AddFontCollection(PolhemMd.Theme.AppFonts.Collection()))
             .UseSkia()
             .UseHeadless(new AvaloniaHeadlessPlatformOptions { UseHeadlessDrawing = false });
 }
