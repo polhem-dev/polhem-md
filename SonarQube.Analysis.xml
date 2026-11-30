@@ -11,6 +11,6 @@
   <!-- The Visual Studio XML reports that "dotnet test -collect "Code Coverage;Format=xml"" writes. -->
   <Property Name="sonar.cs.vscoveragexml.reportsPaths">TestResults/sonar/**/*.xml</Property>
 
-  <!-- Tests and tools are analyzed but not measured for coverage. -->
-  <Property Name="sonar.coverage.exclusions">tests/**,tools/**</Property>
+  <!-- Tests, tools and the download site are analyzed but not measured for coverage. -->
+  <Property Name="sonar.coverage.exclusions">tests/**,tools/**,site/**</Property>
 </SonarQubeAnalysisProperties>
