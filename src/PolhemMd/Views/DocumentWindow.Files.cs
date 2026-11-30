@@ -5,6 +5,7 @@ using Polhem.Markdown;
 using Polhem.Markdown.Avalonia;
 using PolhemMd.Documents;
 using PolhemMd.Localization;
+using PolhemMd.Settings;
 
 namespace PolhemMd.Views;
 
@@ -296,6 +297,11 @@ internal sealed partial class DocumentWindow
         await OpenFromSidebarAsync(path);
         if (_document.Path is { } current && Workspace.PathsEqual(current, path))
         {
+            // A new file is made to write in, so the editor shows beside the preview when only the preview did.
+            if (_viewMode == ViewMode.PreviewOnly)
+            {
+                SetViewMode(ViewMode.Split);
+            }
             Dispatcher.UIThread.Post(() => _editor.Focus(), DispatcherPriority.Loaded);
         }
     }
