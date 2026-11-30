@@ -29,11 +29,10 @@ is a single program with everything it needs, .NET included; there is nothing el
 | Windows | `win-x64.zip` (`win-arm64.zip` on Arm) |
 | Linux | `linux-x64.tar.gz` (`linux-arm64.tar.gz` on Arm) |
 
-The downloads are not signed yet, so the system asks once before opening the app:
-
-- **macOS:** unzip it and move Polhem MD to Applications. When macOS says it cannot check the app, open System
-  Settings > Privacy & Security and choose Open Anyway.
-- **Windows:** unzip it and run Polhem MD.exe. If Windows says it protected your PC, choose More info > Run anyway.
+- **macOS:** unzip it and move Polhem MD to Applications. The app is signed and notarized by Apple, so it opens like
+  any other.
+- **Windows:** unzip it and run Polhem MD.exe. It is not signed yet, so if Windows says it protected your PC, choose
+  More info > Run anyway.
 - **Linux:** extract it and run `./polhem-md`.
 
 What changed in each version is in the [changelog](CHANGELOG.md).
