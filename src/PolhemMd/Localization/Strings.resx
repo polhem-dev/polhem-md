@@ -133,6 +133,9 @@
   <data name="Chat_NewChat" xml:space="preserve"><value>New Chat</value></data>
   <data name="Chat_Hide" xml:space="preserve"><value>Hide AI Chat</value></data>
   <data name="Chat_ReferencesTip" xml:space="preserve"><value>Also sent for the model to read:</value></data>
+  <data name="Chat_ContextSelection" xml:space="preserve"><value>Selection</value></data>
+  <data name="Chat_ContextDocument" xml:space="preserve"><value>Document: {0}</value></data>
+  <data name="Chat_ContextReference" xml:space="preserve"><value>Reference: {0}</value></data>
   <data name="Chat_ModelAt" xml:space="preserve"><value>{0} at {1}</value></data>
   <data name="Chat_ProposingChanges" xml:space="preserve"><value>Proposing changes</value></data>
   <data name="Inline_Placeholder" xml:space="preserve"><value>Tell the AI what to do, or choose a command</value></data>

@@ -133,6 +133,9 @@
   <data name="Chat_NewChat" xml:space="preserve"><value>新しいチャット</value></data>
   <data name="Chat_Hide" xml:space="preserve"><value>AI チャットを隠す</value></data>
   <data name="Chat_ReferencesTip" xml:space="preserve"><value>モデルが読むために一緒に送るファイル：</value></data>
+  <data name="Chat_ContextSelection" xml:space="preserve"><value>選択範囲</value></data>
+  <data name="Chat_ContextDocument" xml:space="preserve"><value>ドキュメント: {0}</value></data>
+  <data name="Chat_ContextReference" xml:space="preserve"><value>参照: {0}</value></data>
   <data name="Chat_ModelAt" xml:space="preserve"><value>{1} の {0}</value></data>
   <data name="Chat_ProposingChanges" xml:space="preserve"><value>変更を提案しています</value></data>
   <data name="Inline_Placeholder" xml:space="preserve"><value>AI にしてほしいことを入力するか、コマンドを選択</value></data>

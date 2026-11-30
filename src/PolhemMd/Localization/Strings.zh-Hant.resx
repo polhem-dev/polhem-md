@@ -133,6 +133,9 @@
   <data name="Chat_NewChat" xml:space="preserve"><value>新對話</value></data>
   <data name="Chat_Hide" xml:space="preserve"><value>隱藏 AI 對話</value></data>
   <data name="Chat_ReferencesTip" xml:space="preserve"><value>也會送給模型閱讀：</value></data>
+  <data name="Chat_ContextSelection" xml:space="preserve"><value>選取範圍</value></data>
+  <data name="Chat_ContextDocument" xml:space="preserve"><value>文件：{0}</value></data>
+  <data name="Chat_ContextReference" xml:space="preserve"><value>參考：{0}</value></data>
   <data name="Chat_ModelAt" xml:space="preserve"><value>{0}，位於 {1}</value></data>
   <data name="Chat_ProposingChanges" xml:space="preserve"><value>正在提出修改</value></data>
   <data name="Inline_Placeholder" xml:space="preserve"><value>告訴 AI 要做什麼，或選擇一個指令</value></data>
