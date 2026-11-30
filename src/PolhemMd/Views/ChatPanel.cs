@@ -1,4 +1,5 @@
 using System.ComponentModel;
+using System.Globalization;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
@@ -365,12 +366,19 @@ internal sealed class ChatPanel : UserControl
         e.Context.Any(c => IsDocumentContext(c.Label))
         || runner.Conversation.Entries.OfType<UserPromptEntry>().Any(p => p.Context.Any(c => IsDocumentContext(c.Label)));
 
-    private static bool IsDocumentContext(string label) =>
-        label == SelectionLabel || label.StartsWith(DocumentLabelPrefix, StringComparison.Ordinal);
+    /// <summary>
+    /// Whether a context's label is that of the selection or the document. Labels are written in the interface language,
+    /// and a kept conversation can come back after the language changed, so a label in any of the app's languages counts.
+    /// </summary>
+    internal static bool IsDocumentContext(string label) =>
+        Loc.Languages.Select(l => CultureInfo.GetCultureInfo(l.Culture)).Any(culture =>
+            label == Text(nameof(Strings.Chat_ContextSelection), culture)
+            || label.StartsWith(Prefix(Text(nameof(Strings.Chat_ContextDocument), culture)), StringComparison.Ordinal));
 
-    private const string SelectionLabel = "Selection";
+    private static string Text(string key, CultureInfo culture) => Strings.ResourceManager.GetString(key, culture) ?? key;
 
-    private const string DocumentLabelPrefix = "Document: ";
+    /// <summary>The part of a label's text before the value put in it.</summary>
+    private static string Prefix(string format) => format[..format.IndexOf("{0}", StringComparison.Ordinal)];
 
     private void AddContext(MessageSendingEventArgs e)
     {
@@ -383,11 +391,11 @@ internal sealed class ChatPanel : UserControl
         switch (_context.SelectedIndex)
         {
             case 0 when selection.Length > 0:
-                e.Context.Add(new PromptContext(SelectionLabel, _host.Text.Substring(selection.Start, selection.Length)));
+                e.Context.Add(new PromptContext(Loc.T(nameof(Strings.Chat_ContextSelection)), _host.Text.Substring(selection.Start, selection.Length)));
                 _sentRange = selection;
                 break;
             case 0 or 1:
-                e.Context.Add(new PromptContext(DocumentLabelPrefix + _host.DocumentName, _host.Text));
+                e.Context.Add(new PromptContext(Loc.F(nameof(Strings.Chat_ContextDocument), _host.DocumentName), _host.Text));
                 _sentRange = null;
                 break;
             default:
@@ -396,7 +404,7 @@ internal sealed class ChatPanel : UserControl
         }
         foreach (var reference in _host.ReferenceDocuments())
         {
-            e.Context.Add(new PromptContext($"Reference: {reference.Name}", reference.ContextText));
+            e.Context.Add(new PromptContext(Loc.F(nameof(Strings.Chat_ContextReference), reference.Name), reference.ContextText));
         }
     }
 
