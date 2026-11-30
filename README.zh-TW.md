@@ -14,6 +14,73 @@
 
 > **狀態：開發中。** 目前還沒有任何發行版。每個版本的下載檔會列在[下載頁](https://polhem-dev.github.io/polhem-md/)。
 
+![以「只看預覽」閱讀文章，目錄固定在內文旁](docs/images/reading.png)
+
+## 閱讀
+
+- **只看預覽**時只顯示文件，文字維持舒適的閱讀欄寬。
+- 邊緣的目錄軌為每個標題畫一條短線，並標出正在閱讀的段落。指向它就會展開目錄，也可以把目錄固定在內文旁，App 會記住。
+- 用 Cmd+F（Ctrl+F）在預覽中**搜尋**，可區分大小寫、全字相符與規則運算式。
+- 連到其他 Markdown 檔的連結會在 App 裡開啟；圖片、有語法上色的程式碼區塊、表格、工作清單、註腳、數學式與圖表，
+  都照 GitHub 的方式呈現。
+- 可以跨段落選取文字並拷貝，也能從「編輯」選單全選。
+
+## 寫作
+
+![一邊編輯一邊預覽，搭配資料夾側欄與格式列](docs/images/editing.png)
+
+- **編輯與預覽並排**時，預覽會隨輸入與捲動和編輯器同步。用 Cmd+1、Cmd+2、Cmd+3（Windows 與 Linux 為 Ctrl）
+  切換只看編輯器、並排、只看預覽。
+- 編輯器會邊寫邊為 Markdown 上色，文字維持在置中的欄內、行距寬鬆；內文用比例字型時，程式碼仍用等寬字型。
+- 從「檢視」選單打開**格式列**，可以加粗體、標題、清單、連結、表格等。
+- 編輯器裡的**尋找與取代**，可區分大小寫、全字相符與規則運算式。
+- **資料夾側欄**列出資料夾裡的 Markdown 檔，「新增檔案」可直接在其中建立。變更會自動儲存；關閉自動儲存時用 Cmd+S。
+
+## 與 AI 一起寫
+
+![AI 對話提出修改，顯示在編輯器裡等你接受或拒絕](docs/images/ai-edits.png)
+
+- **AI 對話**在文件旁（Cmd+Shift+J）。提問時會附上選取的文字或整份文件，或什麼都不附，在輸入框下方選擇。
+  從側欄加入的檔案（按右鍵，選「加入 AI 對話」）也會一起送出，供模型參考。
+- 請它修改時，模型會提出修改，直接顯示在編輯器裡：原文劃上刪除線，下方是新的文字。可以逐一或一次全部接受、拒絕；
+  在你決定之前文件不會變動，接受後按一次復原就能還原。
+- **用 AI 編輯**（Cmd+J）直接改寫選取的文字，或游標所在的段落：輸入指示，或選潤飾、縮短、擴寫、翻譯、
+  修正文法、轉成表格等指令，再選擇接受、重試或捨棄。
+- 常用的指示可以在設定裡存成自己的指令，並指定要用的模型；用 Cmd+J 或在對話中輸入 `/` 就能使用。
+- AI 寫的文字會以紫色顯示，直到你修改為止，方便分辨。
+
+### 連接模型
+
+Polhem MD 沒有自己的伺服器：請求從你的電腦直接送到你設定的模型。在設定的「模型」頁，可以加入任何提供
+OpenAI 相容 Chat Completions API 的服務，並有 OpenAI、OpenRouter、Ollama、LM Studio 的範本；在你電腦上執行的
+本機模型不需要 key。
+
+API key 存在系統的憑證庫（macOS Keychain、Windows 認證管理員、Linux 的 Secret Service），不會寫進設定檔。
+Linux 沒有密鑰環服務時，key 只在本次執行期間有效。
+
+## 其他
+
+- 介面有英文、繁體中文、簡體中文與日文，切換後立即生效。
+- 淺色與深色主題，或跟隨系統。
+- 可選文件字型（無襯線、襯線或等寬）與字級。
+
+![新視窗在打開文件前顯示的歡迎畫面](docs/images/welcome.png)
+
+## 快速鍵
+
+| 動作 | macOS | Windows 與 Linux |
+|------|-------|------------------|
+| 新視窗 | Cmd+N | Ctrl+N |
+| 開啟檔案／資料夾 | Cmd+O / Cmd+Shift+O | Ctrl+O / Ctrl+Shift+O |
+| 儲存／另存新檔 | Cmd+S / Cmd+Shift+S | Ctrl+S / Ctrl+Shift+S |
+| 只看編輯器／並排／只看預覽 | Cmd+1 / Cmd+2 / Cmd+3 | Ctrl+1 / Ctrl+2 / Ctrl+3 |
+| 顯示或隱藏側欄 | Cmd+Shift+L | Ctrl+Shift+L |
+| 尋找／取代 | Cmd+F / Option+Cmd+F | Ctrl+F / Ctrl+H |
+| 復原／重做 | Cmd+Z / Cmd+Shift+Z | Ctrl+Z / Ctrl+Y |
+| 用 AI 編輯 | Cmd+J | Ctrl+J |
+| 顯示或隱藏 AI 對話 | Cmd+Shift+J | Ctrl+Shift+J |
+| 設定 | Cmd+, | Ctrl+, |
+
 ## 以 Polhem 打造
 
 Polhem MD 以 polhem-dev 的套件打造，免費分享：
@@ -30,9 +97,6 @@ Polhem MD 以 polhem-dev 的套件打造，免費分享：
 dotnet run --project src/PolhemMd
 dotnet test PolhemMd.slnx
 ```
-
-API key 存在系統的憑證庫（macOS Keychain、Windows 認證管理員、Linux 的 Secret Service），不會寫進設定檔。
-Linux 沒有密鑰環服務時，key 只在本次執行期間有效。
 
 ## 授權
 

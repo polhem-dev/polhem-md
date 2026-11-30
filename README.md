@@ -16,6 +16,78 @@ a model running on your computer.
 > **Status: in development.** There is no release yet. Downloads for every version will be listed on the
 > [download page](https://polhem-dev.github.io/polhem-md/).
 
+![Reading an article in Preview Only, with its table of contents pinned beside the text](docs/images/reading.png)
+
+## Read
+
+- **Preview Only** shows the document alone, in a column of a comfortable reading width.
+- A rail along the edge marks each heading and the section being read. Point at it to open the table of contents, or pin
+  the table beside the text; the app remembers the pin.
+- **Find** in the preview with Cmd+F (Ctrl+F), with match case, whole word and regular expressions.
+- Links to other Markdown files open them in the app; images, code blocks with syntax colors, tables, task lists,
+  footnotes, math and diagrams are drawn as on GitHub.
+- Select text across paragraphs and copy it, or select all of it from the Edit menu.
+
+## Write
+
+![Editing beside the live preview, with the folder sidebar and the formatting bar](docs/images/editing.png)
+
+- **Editor and Preview** keeps the preview in step with the editor as you type and scroll. Cmd+1, Cmd+2 and Cmd+3
+  (Ctrl on Windows and Linux) switch between the editor, both, and the preview.
+- The editor colors Markdown as you write, keeps the text in a centred column with room between the lines, and draws
+  code in a monospaced font even when the text is in a proportional one.
+- A **formatting bar** for bold, headings, lists, links, tables and more, from the View menu.
+- **Find and replace** in the editor, with match case, whole word and regular expressions.
+- The **folder sidebar** lists a folder's Markdown files; New File creates one there. Changes save on their own, or with
+  Cmd+S when auto save is off.
+
+## Write with AI
+
+![The AI chat proposing an edit, shown in the editor to accept or reject](docs/images/ai-edits.png)
+
+- **AI chat** beside the document (Cmd+Shift+J). It sends the selection or the whole document with your question, or
+  nothing, as you choose under the prompt. Files you include from the sidebar (right-click, Include in AI Chat) go with
+  it for the model to read.
+- When you ask for a change, the model proposes edits that show in the editor, struck through with the new text below.
+  Accept or reject each one, or all of them; nothing changes until you do, and one undo takes an accepted edit back.
+- **Edit with AI** (Cmd+J) rewrites the selection, or the paragraph at the caret, in place: type an instruction or pick
+  a command such as Polish, Shorten, Expand, Translate, Fix Grammar or Make a Table, then accept, retry or discard.
+- Save instructions you use often as your own commands in Settings, each with the model it runs on, and use them with
+  Cmd+J or by typing `/` in the chat.
+- Text the AI wrote is shown in violet until you change it, so you can tell it apart.
+
+### Connect a model
+
+Polhem MD has no server of its own: requests go from your computer straight to the model you set up. In Settings, under
+Models, add any service with an OpenAI-compatible Chat Completions API. There are templates for OpenAI, OpenRouter,
+Ollama and LM Studio; a model running on your computer needs no key.
+
+API keys are kept in the system's credential store (the macOS Keychain, the Windows Credential Manager, or the Secret
+Service on Linux), not in the settings file. On Linux without a keyring service, a key lasts for the session only.
+
+## More
+
+- The interface is in English, Traditional Chinese, Simplified Chinese and Japanese, and switches at once.
+- Light and dark themes, or the system's.
+- A choice of document font (sans-serif, serif or monospaced) and size.
+
+![The welcome a new window shows before a document is opened](docs/images/welcome.png)
+
+## Keyboard shortcuts
+
+| Action | macOS | Windows and Linux |
+|--------|-------|-------------------|
+| New window | Cmd+N | Ctrl+N |
+| Open a file / a folder | Cmd+O / Cmd+Shift+O | Ctrl+O / Ctrl+Shift+O |
+| Save / Save As | Cmd+S / Cmd+Shift+S | Ctrl+S / Ctrl+Shift+S |
+| Editor only / both / preview only | Cmd+1 / Cmd+2 / Cmd+3 | Ctrl+1 / Ctrl+2 / Ctrl+3 |
+| Show or hide the sidebar | Cmd+Shift+L | Ctrl+Shift+L |
+| Find / Replace | Cmd+F / Option+Cmd+F | Ctrl+F / Ctrl+H |
+| Undo / Redo | Cmd+Z / Cmd+Shift+Z | Ctrl+Z / Ctrl+Y |
+| Edit with AI | Cmd+J | Ctrl+J |
+| Show or hide the AI chat | Cmd+Shift+J | Ctrl+Shift+J |
+| Settings | Cmd+, | Ctrl+, |
+
 ## Built with Polhem
 
 Polhem MD is built with the polhem-dev packages and shared for free:
@@ -32,10 +104,6 @@ With the [.NET 10 SDK](https://dotnet.microsoft.com/download):
 dotnet run --project src/PolhemMd
 dotnet test PolhemMd.slnx
 ```
-
-API keys are kept in the system's credential store (the macOS Keychain, the Windows Credential Manager, or the
-Secret Service on Linux), never in the settings file. On Linux without a keyring service, a key lasts for the session
-only.
 
 ## License
 
