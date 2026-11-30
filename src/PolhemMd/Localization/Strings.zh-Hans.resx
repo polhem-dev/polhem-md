@@ -237,4 +237,5 @@
   <data name="Images_HeldBack" xml:space="preserve"><value>尚未加载其他网站的图片：{0}</value></data>
   <data name="Images_Load" xml:space="preserve"><value>加载图片</value></data>
   <data name="Settings_LoadRemoteImages" xml:space="preserve"><value>网络文档中其他网站的图片直接加载，不先询问</value></data>
+  <data name="Remote_Loading" xml:space="preserve"><value>正在打开 {0}…</value></data>
 </root>

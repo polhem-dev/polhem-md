@@ -43,6 +43,25 @@ public sealed class RemoteDocumentTests : IDisposable
         window.Close();
     }
 
+    [AvaloniaFact(DisplayName = "While a web document downloads the preview says so, and the bar goes when it arrives")]
+    public async Task LoadingBar()
+    {
+        var (workspace, handler) = NewWorkspace();
+        var arrive = new TaskCompletionSource();
+        handler.Gate = arrive.Task;
+        var window = workspace.NewWindow();
+        window.Viewer.ImageLoader = (_, _) => Task.FromResult<Stream?>(null);
+
+        var opening = window.LoadAddressAsync(new Uri(Raw));
+        Assert.True(window.ShowsLoadingBar);
+
+        arrive.SetResult();
+        await opening;
+        Assert.False(window.ShowsLoadingBar);
+        Assert.Equal(new Uri(Raw), window.Document.Address);
+        window.Close();
+    }
+
     [AvaloniaFact(DisplayName = "Images from other sites wait for the bar's button, and those of the document's own site load at once")]
     public async Task HoldsBackOtherSites()
     {

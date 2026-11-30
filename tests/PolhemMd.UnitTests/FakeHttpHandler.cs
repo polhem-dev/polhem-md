@@ -10,6 +10,9 @@ internal sealed class FakeHttpHandler : HttpMessageHandler
 
     public List<Uri> Requests { get; } = [];
 
+    /// <summary>When set, every answer waits for it, as a slow server would.</summary>
+    public Task? Gate { get; set; }
+
     public FakeHttpHandler Text(string address, string text, string mediaType = "text/plain", string? charSet = "utf-8")
     {
         _answers[address] = () =>
@@ -29,11 +32,15 @@ internal sealed class FakeHttpHandler : HttpMessageHandler
 
     public HttpClient Client() => new(this);
 
-    protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+    protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
     {
         Requests.Add(request.RequestUri!);
-        return Task.FromResult(_answers.TryGetValue(request.RequestUri!.ToString(), out var answer)
+        if (Gate is { } gate)
+        {
+            await gate;
+        }
+        return _answers.TryGetValue(request.RequestUri!.ToString(), out var answer)
             ? answer()
-            : new HttpResponseMessage(HttpStatusCode.NotFound));
+            : new HttpResponseMessage(HttpStatusCode.NotFound);
     }
 }
