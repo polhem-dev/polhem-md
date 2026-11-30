@@ -228,6 +228,49 @@ public sealed class RemoteDocumentTests : IDisposable
         }
     }
 
+    [AvaloniaFact(DisplayName = "A link to a part of a file beside the document, or to a file whose name has a space, opens that file")]
+    public async Task LocalLinkForms()
+    {
+        var (workspace, _) = NewWorkspace();
+        var path = _temp.File("notes.md", "notes\n");
+        var guide = _temp.File("My Guide.md", "# Guide\n");
+        var window = workspace.NewWindow();
+        await window.LoadFileAsync(path);
+        var folder = DocumentWindow.FolderAddress(Path.GetDirectoryName(Path.GetFullPath(path))!);
+        Assert.Equal(folder, window.Viewer.Options!.BaseUri);
+
+        foreach (var link in new[] { "My%20Guide.md#part", "./My%20Guide.md" })
+        {
+            var target = new Uri(folder, link);
+            Assert.Equal(Path.GetFullPath(guide), target.LocalPath);
+            var opening = window.OpenLink(target);
+            Assert.NotNull(opening);
+            await opening;
+        }
+        Assert.Contains(workspace.Windows, w => w.DocumentPath == Path.GetFullPath(guide));
+        foreach (var open in workspace.Windows.ToList())
+        {
+            open.Close();
+        }
+    }
+
+    [AvaloniaFact(DisplayName = "A file link to another computer is never looked at or opened")]
+    public async Task ShareLinks()
+    {
+        var (workspace, _) = NewWorkspace();
+        var path = _temp.File("notes.md", "notes\n");
+        var window = workspace.NewWindow();
+        await window.LoadFileAsync(path);
+
+        var share = new Uri("file://evil.example/share/x.md");
+        Assert.Null(window.OpenLink(share));
+        var click = new Polhem.Markdown.Avalonia.MarkdownLinkActivatedEventArgs(share);
+        window.Viewer.RaiseEvent(click);
+        Assert.True(click.Handled);
+        Assert.Single(workspace.Windows);
+        window.Close();
+    }
+
     [AvaloniaFact(DisplayName = "The address dialog takes a suggested address, refuses text that is not one, and returns the address typed")]
     public async Task Dialog()
     {

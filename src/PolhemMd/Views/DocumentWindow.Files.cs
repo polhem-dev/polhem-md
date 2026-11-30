@@ -355,11 +355,33 @@ internal sealed partial class DocumentWindow
     /// </summary>
     internal Task? OpenLink(Uri uri)
     {
-        if (uri.IsFile && DocumentFile.IsMarkdownFile(uri.LocalPath) && File.Exists(uri.LocalPath))
+        if (uri.IsFile)
         {
-            return _workspace.OpenFileAsync(uri.LocalPath, null);
+            // WARNING: a file address with a host names a share on another computer. Checking it would connect there
+            // and, on Windows, hand it the user's credentials, so it is never looked at.
+            if (uri.IsUnc || uri.Host.Length > 0)
+            {
+                return null;
+            }
+            return DocumentFile.IsMarkdownFile(uri.LocalPath) && File.Exists(uri.LocalPath)
+                ? _workspace.OpenFileAsync(uri.LocalPath, null)
+                : null;
         }
         return RemoteAddress.IsMarkdown(uri) ? _workspace.OpenAddressAsync(uri, this) : null;
+    }
+
+    /// <summary>
+    /// The <c>file</c> address of a folder, written out with its path escaped, so that a relative link resolves as a
+    /// browser resolves it: <c>guide.md#part</c> names guide.md, and <c>My%20Guide.md</c> names My Guide.md.
+    /// </summary>
+    internal static Uri FolderAddress(string directory)
+    {
+        var path = Path.GetFullPath(directory).Replace(Path.DirectorySeparatorChar, '/');
+        if (!path.EndsWith('/'))
+        {
+            path += "/";
+        }
+        return new UriBuilder { Scheme = Uri.UriSchemeFile, Host = string.Empty, Path = path }.Uri;
     }
 
     private void UpdateViewerBase()
@@ -367,7 +389,7 @@ internal sealed partial class DocumentWindow
         var options = new MarkdownOptions();
         if (_document.Path is { } path && Path.GetDirectoryName(path) is { } directory)
         {
-            options.BaseUri = new Uri(Path.EndsInDirectorySeparator(directory) ? directory : directory + Path.DirectorySeparatorChar);
+            options.BaseUri = FolderAddress(directory);
             options.AllowedImageSchemes.Add("file");
             // Links to the files beside the document resolve to file addresses, which the viewer shows as links only
             // when the scheme is allowed.
