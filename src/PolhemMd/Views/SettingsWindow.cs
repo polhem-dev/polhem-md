@@ -232,7 +232,7 @@ internal sealed class SettingsWindow : Window
     private async Task LoadKeysAsync()
     {
         _credentials = await _workspace.CredentialStore;
-        if (_models.LoadKeys(_credentials) is { } error)
+        if (await _models.LoadKeysAsync(_credentials) is { } error)
         {
             ShowError(error);
         }

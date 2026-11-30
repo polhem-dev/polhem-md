@@ -51,7 +51,10 @@ internal sealed class Workspace(SettingsStore settingsStore, Task<ICredentialSto
         string? key = null;
         try
         {
-            key = (await CredentialStore).Get(model.CredentialAccount);
+            var store = await CredentialStore;
+            // WARNING: reading the macOS Keychain can wait for the user to allow it in a system dialog, so it is never
+            // done on the UI thread, which would hold back every window until the dialog is answered.
+            key = await Task.Run(() => store.Get(model.CredentialAccount));
         }
         catch (CredentialStoreException)
         {
@@ -77,11 +80,22 @@ internal sealed class Workspace(SettingsStore settingsStore, Task<ICredentialSto
     public DocumentWindow NewWindow()
     {
         var window = new DocumentWindow(this);
-        if (Settings.LastFolder is { } folder && Directory.Exists(folder))
-        {
-            window.ShowFolder(folder);
-        }
         Track(window);
+        if (Settings.LastFolder is { } folder)
+        {
+            // NOTE: macOS asks the user before a newly installed or updated app reads a protected folder such as the
+            // Desktop, and the read waits for the answer. The folder is shown once the window is up, so the window
+            // does not wait behind the question.
+            Dispatcher.UIThread.Post(
+                () =>
+                {
+                    if (window.Sidebar.Folder is null && Directory.Exists(folder))
+                    {
+                        window.ShowFolder(folder);
+                    }
+                },
+                DispatcherPriority.ApplicationIdle);
+        }
         return window;
     }
 
