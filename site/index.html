@@ -148,15 +148,31 @@
     <section id="download">
       <div class="wrap">
         <h2>Download</h2>
-        <p class="section-lead">For macOS, Windows and Linux. Each download is a single program with .NET included, so
-          there is nothing else to install.</p>
-        <p><a class="button primary" href="https://github.com/polhem-dev/polhem-md/releases/latest">Get the latest release</a></p>
-        <div class="status">
-          <p><strong>The Mac app is signed and notarized by Apple</strong>, so it opens like any other.</p>
-          <p>The Windows download is not signed yet: if Windows says it protected your PC, choose More info &gt; Run
-            anyway. The <a href="https://github.com/polhem-dev/polhem-md#download">README</a> lists which file to get for
-            your computer.</p>
+        <p class="section-lead">Version <span data-version>of the latest release</span>, for macOS, Windows and Linux. Each
+          download is a single program with .NET included, so there is nothing else to install.</p>
+        <div class="grid downloads">
+          <div class="card download" data-os="mac">
+            <h3>macOS</h3>
+            <a class="button primary" data-asset="osx-arm64" href="https://github.com/polhem-dev/polhem-md/releases/latest">Apple silicon</a>
+            <a class="button" data-asset="osx-x64" href="https://github.com/polhem-dev/polhem-md/releases/latest">Intel</a>
+            <p>macOS 13 or later. Signed and notarized by Apple: unzip it, move Polhem MD to Applications and open it.</p>
+          </div>
+          <div class="card download" data-os="windows">
+            <h3>Windows</h3>
+            <a class="button primary" data-asset="win-x64" href="https://github.com/polhem-dev/polhem-md/releases/latest">x64</a>
+            <a class="button" data-asset="win-arm64" href="https://github.com/polhem-dev/polhem-md/releases/latest">Arm</a>
+            <p>Unzip it and run Polhem MD.exe. It is not signed yet: if Windows says it protected your PC, choose More info
+              &gt; Run anyway.</p>
+          </div>
+          <div class="card download" data-os="linux">
+            <h3>Linux</h3>
+            <a class="button primary" data-asset="linux-x64" href="https://github.com/polhem-dev/polhem-md/releases/latest">x64</a>
+            <a class="button" data-asset="linux-arm64" href="https://github.com/polhem-dev/polhem-md/releases/latest">Arm</a>
+            <p>Extract it and run <code>./polhem-md</code>.</p>
+          </div>
         </div>
+        <p class="more-link">What changed in each version is on <a href="https://github.com/polhem-dev/polhem-md/releases">GitHub
+          Releases</a>.</p>
       </div>
     </section>
 
@@ -183,5 +199,14 @@
         <a href="zh-TW/" hreflang="zh-Hant-TW" lang="zh-Hant-TW">繁體中文</a></p>
     </div>
   </footer>
+  <script>
+    // Points out the downloads for the visitor's system. The page works the same without it.
+    (function () {
+      var p = (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || '';
+      var os = /mac/i.test(p) ? 'mac' : /win/i.test(p) ? 'windows' : /linux/i.test(p) ? 'linux' : null;
+      var card = os && document.querySelector('.download[data-os="' + os + '"]');
+      if (card) { card.classList.add('yours'); }
+    })();
+  </script>
 </body>
 </html>

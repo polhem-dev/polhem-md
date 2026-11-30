@@ -141,12 +141,29 @@
     <section id="download">
       <div class="wrap">
         <h2>下載</h2>
-        <p class="section-lead">支援 macOS、Windows 與 Linux。每個下載檔都是已包含 .NET 的單一程式，不需要另外安裝任何東西。</p>
-        <p><a class="button primary" href="https://github.com/polhem-dev/polhem-md/releases/latest">下載最新版</a></p>
-        <div class="status">
-          <p><strong>Mac 版已經過 Apple 簽章與公證</strong>，可以直接打開。</p>
-          <p>Windows 版目前還沒有簽章：Windows 說已保護你的電腦時，選「其他資訊 &gt; 仍要執行」。要下載哪個檔案，請看 <a href="https://github.com/polhem-dev/polhem-md/blob/main/README.zh-TW.md#下載">README</a>。</p>
+        <p class="section-lead"><span data-version>最新</span> 版，支援 macOS、Windows 與 Linux。每個下載檔都是已包含 .NET 的單一程式，
+          不需要另外安裝任何東西。</p>
+        <div class="grid downloads">
+          <div class="card download" data-os="mac">
+            <h3>macOS</h3>
+            <a class="button primary" data-asset="osx-arm64" href="https://github.com/polhem-dev/polhem-md/releases/latest">Apple 晶片</a>
+            <a class="button" data-asset="osx-x64" href="https://github.com/polhem-dev/polhem-md/releases/latest">Intel</a>
+            <p>macOS 13 以上。已經過 Apple 簽章與公證：解壓縮後把 Polhem MD 移到「應用程式」，就能直接打開。</p>
+          </div>
+          <div class="card download" data-os="windows">
+            <h3>Windows</h3>
+            <a class="button primary" data-asset="win-x64" href="https://github.com/polhem-dev/polhem-md/releases/latest">x64</a>
+            <a class="button" data-asset="win-arm64" href="https://github.com/polhem-dev/polhem-md/releases/latest">Arm</a>
+            <p>解壓縮後執行 Polhem MD.exe。目前還沒有簽章：Windows 說已保護你的電腦時，選「其他資訊 &gt; 仍要執行」。</p>
+          </div>
+          <div class="card download" data-os="linux">
+            <h3>Linux</h3>
+            <a class="button primary" data-asset="linux-x64" href="https://github.com/polhem-dev/polhem-md/releases/latest">x64</a>
+            <a class="button" data-asset="linux-arm64" href="https://github.com/polhem-dev/polhem-md/releases/latest">Arm</a>
+            <p>解壓縮後執行 <code>./polhem-md</code>。</p>
+          </div>
         </div>
+        <p class="more-link">每一版的變更請看 <a href="https://github.com/polhem-dev/polhem-md/releases">GitHub Releases</a>。</p>
       </div>
     </section>
 
@@ -172,5 +189,14 @@
         <a href="../" hreflang="en" lang="en">English</a></p>
     </div>
   </footer>
+  <script>
+    // Points out the downloads for the visitor's system. The page works the same without it.
+    (function () {
+      var p = (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || '';
+      var os = /mac/i.test(p) ? 'mac' : /win/i.test(p) ? 'windows' : /linux/i.test(p) ? 'linux' : null;
+      var card = os && document.querySelector('.download[data-os="' + os + '"]');
+      if (card) { card.classList.add('yours'); }
+    })();
+  </script>
 </body>
 </html>
