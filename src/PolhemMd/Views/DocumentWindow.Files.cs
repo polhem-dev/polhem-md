@@ -332,24 +332,66 @@ internal sealed partial class DocumentWindow
 
     private void OnLinkActivated(object? sender, MarkdownLinkActivatedEventArgs e)
     {
-        if (e.Uri is { } uri && OpenLink(uri) is { } opening)
+        if (e.Uri is not { } uri)
+        {
+            return;
+        }
+        if (TryOpenLink(uri, out var opening))
         {
             e.Handled = true;
             _ = opening;
         }
+        else if (uri.IsFile)
+        {
+            // WARNING: a local file other than a Markdown document is not handed to the system, which would run a
+            // script or an app the link names in a document from someone else.
+            e.Handled = true;
+        }
     }
 
     /// <summary>
-    /// Opens a link to a Markdown document in the app: a file on disk, or one on the web, read as this one is. Returns
-    /// <see langword="null"/> for any other link, which the browser opens.
+    /// Opens a link to a Markdown document in the app: a file on this computer, or one on the web, read as this one is.
+    /// Returns <see langword="false"/> for any other link, which the browser opens.
     /// </summary>
-    internal Task? OpenLink(Uri uri)
+    /// <param name="uri">The link.</param>
+    /// <param name="opening">The opening of the document, when the link is to one.</param>
+    internal bool TryOpenLink(Uri uri, out Task opening)
     {
-        if (uri.IsFile && DocumentFile.IsMarkdownFile(uri.LocalPath) && File.Exists(uri.LocalPath))
+        if (uri.IsFile)
         {
-            return _workspace.OpenFileAsync(uri.LocalPath, null);
+            if (LocalFile.TryGetPath(uri, out var path) && DocumentFile.IsMarkdownFile(path) && File.Exists(path))
+            {
+                opening = _workspace.OpenFileAsync(path, null);
+                return true;
+            }
         }
-        return RemoteAddress.IsMarkdown(uri) ? _workspace.OpenAddressAsync(uri, this) : null;
+        else if (RemoteAddress.IsMarkdown(uri))
+        {
+            opening = _workspace.OpenAddressAsync(uri, this);
+            return true;
+        }
+        opening = Task.CompletedTask;
+        return false;
+    }
+
+    /// <summary>
+    /// The <c>file</c> address of a folder, written out with its path escaped, so that a relative link resolves as a
+    /// browser resolves it: <c>guide.md#part</c> names guide.md, and <c>My%20Guide.md</c> names My Guide.md.
+    /// </summary>
+    internal static Uri FolderAddress(string directory)
+    {
+        // A percent sign and, outside Windows, a backslash are characters of a folder's name, not an escape or a separator.
+        var path = Path.GetFullPath(directory).Replace("%", "%25", StringComparison.Ordinal);
+        if (!OperatingSystem.IsWindows())
+        {
+            path = path.Replace("\\", "%5C", StringComparison.Ordinal);
+        }
+        path = path.Replace(Path.DirectorySeparatorChar, '/');
+        if (!path.EndsWith('/'))
+        {
+            path += "/";
+        }
+        return new UriBuilder { Scheme = Uri.UriSchemeFile, Host = string.Empty, Path = path }.Uri;
     }
 
     private void UpdateViewerBase()
@@ -357,8 +399,11 @@ internal sealed partial class DocumentWindow
         var options = new MarkdownOptions();
         if (_document.Path is { } path && Path.GetDirectoryName(path) is { } directory)
         {
-            options.BaseUri = new Uri(Path.EndsInDirectorySeparator(directory) ? directory : directory + Path.DirectorySeparatorChar);
+            options.BaseUri = FolderAddress(directory);
             options.AllowedImageSchemes.Add("file");
+            // Links to the files beside the document resolve to file addresses, which the viewer shows as links only
+            // when the scheme is allowed.
+            options.AllowedLinkSchemes.Add("file");
         }
         else if (_document.Address is { } address)
         {
@@ -366,7 +411,10 @@ internal sealed partial class DocumentWindow
             // A document served over http has its own images over http too.
             options.AllowedImageSchemes.Add(address.Scheme);
         }
-        _viewer.ImageRequestFilter = _document.Address is { } source ? image => AllowsImage(image, source) : null;
+        _viewer.ImageRequestFilter = _document.Address is { } source
+            ? image => AllowsImage(image, source)
+            // A local image is read only from this computer, never from a share another computer offers.
+            : image => !image.IsFile || LocalFile.TryGetPath(image, out _);
         _viewer.Options = options;
     }
 
