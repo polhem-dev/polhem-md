@@ -13,10 +13,30 @@ A free, open-source Markdown reader and editor for macOS, Windows and Linux. Ope
 contents, or edit it beside a live preview, and ask an AI model you choose to help with the writing: your own API key, or
 a model running on your computer.
 
-> **Status: in development.** There is no release yet. Downloads for every version will be listed on the
-> [download page](https://polhem-dev.github.io/polhem-md/).
+**[Download](#download)** the latest release for macOS, Windows or Linux.
 
 ![Reading an article in Preview Only, with its table of contents pinned beside the text](docs/images/reading.png)
+
+## Download
+
+Get the file for your computer from the [latest release](https://github.com/polhem-dev/polhem-md/releases/latest). Each
+is a single program with everything it needs, .NET included; there is nothing else to install.
+
+| Computer | File name ends in |
+|----------|-------------------|
+| Mac with Apple silicon | `osx-arm64.zip` |
+| Mac with an Intel processor | `osx-x64.zip` |
+| Windows | `win-x64.zip` (`win-arm64.zip` on Arm) |
+| Linux | `linux-x64.tar.gz` (`linux-arm64.tar.gz` on Arm) |
+
+The downloads are not signed yet, so the system asks once before opening the app:
+
+- **macOS:** unzip it and move Polhem MD to Applications. When macOS says it cannot check the app, open System
+  Settings > Privacy & Security and choose Open Anyway.
+- **Windows:** unzip it and run Polhem MD.exe. If Windows says it protected your PC, choose More info > Run anyway.
+- **Linux:** extract it and run `./polhem-md`.
+
+What changed in each version is in the [changelog](CHANGELOG.md).
 
 ## Read
 
