@@ -92,7 +92,7 @@ Service on Linux), not in the settings file. On Linux without a keyring service,
 | Editor only / both / preview only | Cmd+1 / Cmd+2 / Cmd+3 | Ctrl+1 / Ctrl+2 / Ctrl+3 |
 | Show or hide the sidebar | Cmd+Shift+L | Ctrl+Shift+L |
 | Find / Replace | Cmd+F / Option+Cmd+F | Ctrl+F / Ctrl+H |
-| Undo / Redo | Cmd+Z / Cmd+Shift+Z | Ctrl+Z / Ctrl+Y |
+| Undo / Redo | Cmd+Z / Cmd+Shift+Z | Ctrl+Z / Ctrl+Shift+Z |
 | Edit with AI | Cmd+J | Ctrl+J |
 | Show or hide the AI chat | Cmd+Shift+J | Ctrl+Shift+J |
 | Settings | Cmd+, | Ctrl+, |
@@ -113,6 +113,11 @@ With the [.NET 10 SDK](https://dotnet.microsoft.com/download):
 dotnet run --project src/PolhemMd
 dotnet test PolhemMd.slnx
 ```
+
+## Feedback
+
+Found a bug, or have an idea? [Open an issue](https://github.com/polhem-dev/polhem-md/issues) on GitHub, or choose
+Help > Report an Issue in the app.
 
 ## License
 

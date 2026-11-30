@@ -14,11 +14,11 @@
 
 > **狀態：開發中。** 目前還沒有任何發行版。每個版本的下載檔會列在[下載頁](https://polhem-dev.github.io/polhem-md/)。
 
-![以「只看預覽」閱讀文章，目錄固定在內文旁](docs/images/reading.zh-TW.png)
+![以「只顯示預覽」閱讀文章，目錄固定在內文旁](docs/images/reading.zh-TW.png)
 
 ## 閱讀
 
-- **只看預覽**時只顯示文件，文字維持舒適的閱讀欄寬。
+- **只顯示預覽**時只顯示文件，文字維持舒適的閱讀欄寬。
 - 邊緣的目錄軌為每個標題畫一條短線，並標出正在閱讀的段落。指向它就會展開目錄，也可以把目錄固定在內文旁，App 會記住。
 - 用 Cmd+F（Ctrl+F）在預覽中**搜尋**，可區分大小寫、全字相符與規則運算式。
 - 連到其他 Markdown 檔的連結會在 App 裡開啟；圖片、有語法上色的程式碼區塊、表格、工作清單、註腳、數學式與圖表，
@@ -32,8 +32,8 @@
 
 ![一邊編輯一邊預覽，搭配資料夾側欄與格式列](docs/images/editing.zh-TW.png)
 
-- **編輯與預覽並排**時，預覽會隨輸入與捲動和編輯器同步。用 Cmd+1、Cmd+2、Cmd+3（Windows 與 Linux 為 Ctrl）
-  切換只看編輯器、並排、只看預覽。
+- **編輯器與預覽**並排時，預覽會隨輸入與捲動和編輯器同步。用 Cmd+1、Cmd+2、Cmd+3（Windows 與 Linux 為 Ctrl）
+  切換「只顯示編輯器」、「編輯器與預覽」、「只顯示預覽」。
 - 編輯器會邊寫邊為 Markdown 上色，文字維持在置中的欄內、行距寬鬆；內文用比例字型時，程式碼仍用等寬字型。
 - 從「檢視」選單打開**格式列**，可以加粗體、標題、清單、連結、表格等。
 - 編輯器裡的**尋找與取代**，可區分大小寫、全字相符與規則運算式。
@@ -69,7 +69,7 @@ Linux 沒有密鑰環服務時，key 只在本次執行期間有效。
 - 淺色與深色主題，或跟隨系統。
 - 可選文件字型（無襯線、襯線或等寬）與字級。
 
-![新視窗在打開文件前顯示的歡迎畫面](docs/images/welcome.png)
+![新視窗在打開文件前顯示的歡迎畫面](docs/images/welcome.zh-TW.png)
 
 ## 快速鍵
 
@@ -79,10 +79,10 @@ Linux 沒有密鑰環服務時，key 只在本次執行期間有效。
 | 開啟檔案／資料夾 | Cmd+O / Cmd+Shift+O | Ctrl+O / Ctrl+Shift+O |
 | 開啟網址 | Cmd+Shift+U | Ctrl+Shift+U |
 | 儲存／另存新檔 | Cmd+S / Cmd+Shift+S | Ctrl+S / Ctrl+Shift+S |
-| 只看編輯器／並排／只看預覽 | Cmd+1 / Cmd+2 / Cmd+3 | Ctrl+1 / Ctrl+2 / Ctrl+3 |
+| 只顯示編輯器／編輯器與預覽／只顯示預覽 | Cmd+1 / Cmd+2 / Cmd+3 | Ctrl+1 / Ctrl+2 / Ctrl+3 |
 | 顯示或隱藏側欄 | Cmd+Shift+L | Ctrl+Shift+L |
 | 尋找／取代 | Cmd+F / Option+Cmd+F | Ctrl+F / Ctrl+H |
-| 復原／重做 | Cmd+Z / Cmd+Shift+Z | Ctrl+Z / Ctrl+Y |
+| 復原／重做 | Cmd+Z / Cmd+Shift+Z | Ctrl+Z / Ctrl+Shift+Z |
 | 用 AI 編輯 | Cmd+J | Ctrl+J |
 | 顯示或隱藏 AI 對話 | Cmd+Shift+J | Ctrl+Shift+J |
 | 設定 | Cmd+, | Ctrl+, |
@@ -103,6 +103,10 @@ Polhem MD 以 polhem-dev 的套件打造，免費分享：
 dotnet run --project src/PolhemMd
 dotnet test PolhemMd.slnx
 ```
+
+## 意見回饋
+
+發現 bug 或有建議？歡迎到 GitHub [開 issue](https://github.com/polhem-dev/polhem-md/issues)，或在 App 裡選「說明 > 回報問題」。
 
 ## 授權
 
