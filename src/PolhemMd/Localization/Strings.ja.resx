@@ -203,4 +203,9 @@
   <data name="Reader_Outline" xml:space="preserve"><value>目次</value></data>
   <data name="Reader_PinOutline" xml:space="preserve"><value>目次を本文の横に固定</value></data>
   <data name="Reader_UnpinOutline" xml:space="preserve"><value>目次の固定を解除</value></data>
+  <data name="MenuItem_Cut" xml:space="preserve"><value>カット</value></data>
+  <data name="MenuItem_Copy" xml:space="preserve"><value>コピー</value></data>
+  <data name="MenuItem_Paste" xml:space="preserve"><value>ペースト</value></data>
+  <data name="MenuItem_SelectAll" xml:space="preserve"><value>すべてを選択</value></data>
+  <data name="Md_More" xml:space="preserve"><value>その他</value></data>
 </root>

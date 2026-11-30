@@ -77,7 +77,7 @@ internal sealed partial class DocumentWindow : Window, IDocumentHost, IDisposabl
         _autoSave = new Debouncer(s_autoSaveDelay, () => Workspace.Post(AutoSaveNow));
 
         // The Edit menu's Find and Replace take the find keys, so the editor leaves them to it.
-        _editor = new MarkdownEditor { WordWrap = true, ShowToolbar = workspace.Settings.ShowFormattingBar, HandleFindShortcuts = false };
+        _editor = new MarkdownEditor { WordWrap = true, ShowToolbar = workspace.Settings.ShowFormattingBar, HandleFindShortcuts = false, LineSpacing = ProseLineSpacing, TextMaxWidth = PreviewMaxWidth - 64 };
         // The toolbar's undo and redo are disabled until there is a step to take, and the theme fills a disabled button
         // with gray; the other toolbar buttons have no fill, so neither do these.
         _editor.Resources["ButtonBackgroundDisabled"] = Brushes.Transparent;
@@ -203,6 +203,7 @@ internal sealed partial class DocumentWindow : Window, IDocumentHost, IDisposabl
         {
             ApplyDocumentFont();
             _editor.ToolbarLabels = PackageTexts.ToolbarLabels();
+            _editor.ToolbarMoreLabel = Loc.T(nameof(Strings.Md_More));
             _editor.FindBarLabels = PackageTexts.FindBarLabels();
             _viewer.FindBarLabels = PackageTexts.FindBarLabels();
             UpdateTitle();
@@ -425,6 +426,9 @@ internal sealed partial class DocumentWindow : Window, IDocumentHost, IDisposabl
     /// <summary>The widest the preview's column of text grows, its margins included.</summary>
     private const double PreviewMaxWidth = 820;
 
+    /// <summary>The editor's line height, as a multiple of the font's: the package's suggestion for prose.</summary>
+    private const double ProseLineSpacing = 1.25;
+
     /// <summary>Draws the document in the font and size the user chose, in the editor and the preview alike.</summary>
     private void ApplyDocumentFont()
     {
@@ -432,6 +436,8 @@ internal sealed partial class DocumentWindow : Window, IDocumentHost, IDisposabl
         var family = AppFonts.Document(settings.EditorFont, Loc.Culture);
         _viewer.CjkFontFamily = AppFonts.Cjk(Loc.Culture);
         _editor.CodeFontFamily = family;
+        // Code keeps a monospaced font when the prose is in a proportional one.
+        _editor.MonospaceFontFamily = AppFonts.Code;
         Avalonia.Controls.Documents.TextElement.SetFontSize(_editor, settings.EditorFontSize);
         Avalonia.Controls.Documents.TextElement.SetFontFamily(_viewer, family);
         Avalonia.Controls.Documents.TextElement.SetFontSize(_viewer, settings.EditorFontSize);

@@ -203,4 +203,9 @@
   <data name="Reader_Outline" xml:space="preserve"><value>Contents</value></data>
   <data name="Reader_PinOutline" xml:space="preserve"><value>Pin the contents beside the text</value></data>
   <data name="Reader_UnpinOutline" xml:space="preserve"><value>Unpin the contents</value></data>
+  <data name="MenuItem_Cut" xml:space="preserve"><value>Cut</value></data>
+  <data name="MenuItem_Copy" xml:space="preserve"><value>Copy</value></data>
+  <data name="MenuItem_Paste" xml:space="preserve"><value>Paste</value></data>
+  <data name="MenuItem_SelectAll" xml:space="preserve"><value>Select All</value></data>
+  <data name="Md_More" xml:space="preserve"><value>More</value></data>
 </root>
