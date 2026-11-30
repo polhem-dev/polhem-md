@@ -206,7 +206,7 @@ internal sealed partial class DocumentWindow
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            // The document itself was saved; only the tint would be missing when it is opened again.
+            // The document itself was saved; only the AI text's color would be missing when it is opened again.
         }
     }
 

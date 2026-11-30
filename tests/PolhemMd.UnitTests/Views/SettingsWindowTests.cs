@@ -24,7 +24,7 @@ public sealed class SettingsWindowTests : IDisposable
         window.Show();
         Dispatcher.UIThread.RunJobs();
 
-        var markAiText = window.GetVisualDescendants().OfType<CheckBox>().Single(c => (c.Content as string)?.StartsWith("Tint", StringComparison.Ordinal) == true);
+        var markAiText = window.GetVisualDescendants().OfType<CheckBox>().Single(c => (c.Content as string)?.StartsWith("Show text written by AI", StringComparison.Ordinal) == true);
         markAiText.IsChecked = false;
 
         Assert.False(workspace.Settings.MarkAiText);
