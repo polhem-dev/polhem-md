@@ -189,14 +189,6 @@
         <a href="../" hreflang="en" lang="en">English</a></p>
     </div>
   </footer>
-  <script>
-    // Points out the downloads for the visitor's system. The page works the same without it.
-    (function () {
-      var p = (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || '';
-      var os = /mac/i.test(p) ? 'mac' : /win/i.test(p) ? 'windows' : /linux/i.test(p) ? 'linux' : null;
-      var card = os && document.querySelector('.download[data-os="' + os + '"]');
-      if (card) { card.classList.add('yours'); }
-    })();
-  </script>
+  <script src="../download.js" defer></script>
 </body>
 </html>
