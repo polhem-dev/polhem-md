@@ -422,9 +422,10 @@ internal sealed class ChatPanel : UserControl
         var plan = EditLocator.Locate(_host.Text, edits, _sentRange);
         _host.ShowProposedEdits(plan);
         var shown = plan.Edits.Count;
+        var noun = shown == 1 ? "edit" : "edits";
         var result = shown == 0
             ? "No edit was shown to the user."
-            : $"Showed {shown} edit{(shown == 1 ? "" : "s")} in the editor; the user will accept or reject each. Do not repeat them in the reply.";
+            : $"Showed {shown} {noun} in the editor; the user will accept or reject each. Do not repeat them in the reply.";
         if (plan.Problems.Count > 0)
         {
             result += " These edits could not be placed: " + string.Join(" ", plan.Problems)

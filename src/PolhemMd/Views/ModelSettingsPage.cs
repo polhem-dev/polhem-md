@@ -117,9 +117,15 @@ internal sealed class ModelSettingsPage : UserControl
     {
         foreach (var draft in _drafts.Where(d => !d.IsBlank))
         {
-            var error = !Uri.TryCreate(draft.BaseUrl.Trim(), UriKind.Absolute, out var uri) || !ModelSettings.IsHttp(uri)
-                ? Loc.T(nameof(Strings.Model_BaseUrlError))
-                : draft.ModelName.Trim().Length == 0 ? Loc.T(nameof(Strings.Model_NameError)) : null;
+            string? error = null;
+            if (!Uri.TryCreate(draft.BaseUrl.Trim(), UriKind.Absolute, out var uri) || !ModelSettings.IsHttp(uri))
+            {
+                error = Loc.T(nameof(Strings.Model_BaseUrlError));
+            }
+            else if (draft.ModelName.Trim().Length == 0)
+            {
+                error = Loc.T(nameof(Strings.Model_NameError));
+            }
             if (error is not null)
             {
                 _list.SelectedIndex = _drafts.IndexOf(draft);
@@ -172,9 +178,14 @@ internal sealed class ModelSettingsPage : UserControl
     /// <summary>Says where the keys are kept, once the store is known, and what the key box is for.</summary>
     private void ShowKeyState()
     {
-        _keyNote.Text = _store is null ? string.Empty
-            : _store.IsPersistent ? Loc.F(nameof(Strings.Model_KeyKept), _store.Description)
-            : Loc.T(nameof(Strings.Model_KeyInMemory));
+        if (_store is null)
+        {
+            _keyNote.Text = string.Empty;
+        }
+        else
+        {
+            _keyNote.Text = _store.IsPersistent ? Loc.F(nameof(Strings.Model_KeyKept), _store.Description) : Loc.T(nameof(Strings.Model_KeyInMemory));
+        }
         _apiKey.PlaceholderText = Loc.T(_store is null ? nameof(Strings.Model_Loading) : nameof(Strings.Model_KeyNotNeeded));
     }
 
@@ -306,8 +317,17 @@ internal sealed class ModelSettingsPage : UserControl
 
         public string? StoredKey { get; set; }
 
-        public string DisplayName =>
-            Name.Trim().Length > 0 ? Name.Trim() : ModelName.Trim().Length > 0 ? ModelName.Trim() : Loc.T(nameof(Strings.Model_New));
+        public string DisplayName
+        {
+            get
+            {
+                if (Name.Trim().Length > 0)
+                {
+                    return Name.Trim();
+                }
+                return ModelName.Trim().Length > 0 ? ModelName.Trim() : Loc.T(nameof(Strings.Model_New));
+            }
+        }
 
         public bool IsBlank =>
             Name.Trim().Length == 0 && BaseUrl.Trim().Length == 0 && ModelName.Trim().Length == 0 && Key.Trim().Length == 0;

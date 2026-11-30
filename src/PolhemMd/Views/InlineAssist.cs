@@ -180,7 +180,10 @@ internal sealed class InlineAssist
 
     private async Task RunCoreAsync(string instruction, string? modelId)
     {
-        _running?.Cancel();
+        if (_running is not null)
+        {
+            await _running.CancelAsync();
+        }
         if (_target is null || _target.IsRemoved)
         {
             Close();

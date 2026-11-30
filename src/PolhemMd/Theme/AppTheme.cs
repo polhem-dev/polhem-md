@@ -121,6 +121,7 @@ internal static class AppTheme
     /// <summary>The app's icon, as the windows and About show it.</summary>
     public static Avalonia.Media.Imaging.Bitmap AppIcon => s_appIcon.Value;
 
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Minor Code Smell", "S1075:URIs should not be hardcoded", Justification = "An avares URI names a resource built into this assembly, not a location that varies.")]
     private static readonly Lazy<Avalonia.Media.Imaging.Bitmap> s_appIcon =
         new(() => new Avalonia.Media.Imaging.Bitmap(Avalonia.Platform.AssetLoader.Open(new Uri("avares://PolhemMd/Assets/AppIcon.png"))));
 

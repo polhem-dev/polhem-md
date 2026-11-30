@@ -22,56 +22,74 @@ internal static class EditLocator
 
         foreach (var edit in edits)
         {
-            var original = edit.Original ?? string.Empty;
-            var replacement = edit.Replacement ?? string.Empty;
-            if (original.Length == 0)
+            var (placed, problem) = LocateOne(text, edit, preferred, located);
+            if (problem is not null)
             {
-                problems.Add("An edit had no original text. Quote the passage to change, including the text around an insertion.");
-                continue;
+                problems.Add(problem);
             }
-            if (string.Equals(original, replacement, StringComparison.Ordinal))
+            else if (placed is not null)
             {
-                continue;
+                located.Add(placed);
             }
-
-            var matches = FindAll(text, original);
-            if (matches.Count == 0 && NormalizeLineEndings(original) is var normalized && normalized != original)
-            {
-                original = normalized;
-                replacement = NormalizeLineEndings(replacement);
-                matches = FindAll(text, original);
-            }
-
-            if (matches.Count == 0)
-            {
-                problems.Add($"\"{Quote(original)}\" was not found in the document. Copy the original text exactly.");
-                continue;
-            }
-            if (matches.Count > 1 && preferred is { } range)
-            {
-                var inside = matches.Where(m => m >= range.Start && m + original.Length <= range.Start + range.Length).ToList();
-                if (inside.Count == 1)
-                {
-                    matches = inside;
-                }
-            }
-            if (matches.Count > 1)
-            {
-                problems.Add($"\"{Quote(original)}\" appears {matches.Count} times. Include more of the surrounding text so it appears once.");
-                continue;
-            }
-
-            var start = matches[0];
-            if (located.Any(e => start < e.Start + e.Length && e.Start < start + original.Length))
-            {
-                problems.Add($"\"{Quote(original)}\" overlaps another edit. Combine overlapping changes into one edit.");
-                continue;
-            }
-            located.Add(new LocatedEdit(start, original.Length, original, replacement));
         }
 
         located.Sort((a, b) => a.Start.CompareTo(b.Start));
         return new EditPlan(located, problems);
+    }
+
+    /// <summary>
+    /// Places one edit in the text, beside the ones placed already. Returns the edit placed, nothing for an edit that
+    /// changes nothing, or what is wrong with it.
+    /// </summary>
+    private static (LocatedEdit? Edit, string? Problem) LocateOne(
+        string text, ProposedEdit edit, (int Start, int Length)? preferred, List<LocatedEdit> located)
+    {
+        var original = edit.Original ?? string.Empty;
+        var replacement = edit.Replacement ?? string.Empty;
+        if (original.Length == 0)
+        {
+            return (null, "An edit had no original text. Quote the passage to change, including the text around an insertion.");
+        }
+        if (string.Equals(original, replacement, StringComparison.Ordinal))
+        {
+            return (null, null);
+        }
+
+        var matches = FindAll(text, original);
+        if (matches.Count == 0 && NormalizeLineEndings(original) is var normalized && normalized != original)
+        {
+            original = normalized;
+            replacement = NormalizeLineEndings(replacement);
+            matches = FindAll(text, original);
+        }
+
+        if (matches.Count == 0)
+        {
+            return (null, $"\"{Quote(original)}\" was not found in the document. Copy the original text exactly.");
+        }
+        matches = Narrow(matches, original.Length, preferred);
+        if (matches.Count > 1)
+        {
+            return (null, $"\"{Quote(original)}\" appears {matches.Count} times. Include more of the surrounding text so it appears once.");
+        }
+
+        var start = matches[0];
+        if (located.Exists(e => start < e.Start + e.Length && e.Start < start + original.Length))
+        {
+            return (null, $"\"{Quote(original)}\" overlaps another edit. Combine overlapping changes into one edit.");
+        }
+        return (new LocatedEdit(start, original.Length, original, replacement), null);
+    }
+
+    /// <summary>Of several matches, keeps the one inside the preferred range when only one is.</summary>
+    private static List<int> Narrow(List<int> matches, int length, (int Start, int Length)? preferred)
+    {
+        if (matches.Count <= 1 || preferred is not { } range)
+        {
+            return matches;
+        }
+        var inside = matches.Where(m => m >= range.Start && m + length <= range.Start + range.Length).ToList();
+        return inside.Count == 1 ? inside : matches;
     }
 
     private static List<int> FindAll(string text, string value)

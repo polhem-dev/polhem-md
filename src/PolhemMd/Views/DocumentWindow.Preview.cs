@@ -66,18 +66,24 @@ internal sealed partial class DocumentWindow
         _viewerScroll.IsVisible = !toReader;
         if (offset is { } source)
         {
-            if (!toReader)
-            {
-                _editor.ScrollToSourceOffset(source);
-            }
-            Dispatcher.UIThread.Post(() =>
-            {
-                if ((toReader ? _reader.ScrollViewer : _viewerScroll) is { } scroll)
-                {
-                    SourceSync.ScrollTo(_viewer, scroll, source);
-                }
-            }, DispatcherPriority.Loaded);
+            KeepPlace(toReader, source);
         }
+    }
+
+    /// <summary>Scrolls the preview in its new home, and the editor when it shows again, to the source offset.</summary>
+    private void KeepPlace(bool inReader, int source)
+    {
+        if (!inReader)
+        {
+            _editor.ScrollToSourceOffset(source);
+        }
+        Dispatcher.UIThread.Post(() =>
+        {
+            if ((inReader ? _reader.ScrollViewer : _viewerScroll) is { } scroll)
+            {
+                SourceSync.ScrollTo(_viewer, scroll, source);
+            }
+        }, DispatcherPriority.Loaded);
     }
 
     /// <summary>Scrolls the preview, wherever it is, back to the top, as when another document takes the window.</summary>

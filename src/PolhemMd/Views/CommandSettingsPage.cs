@@ -92,9 +92,15 @@ internal sealed class CommandSettingsPage : UserControl
     {
         foreach (var draft in _drafts.Where(d => !IsBlank(d)))
         {
-            var error = draft.Name.Trim().Length == 0 ? Loc.T(nameof(Strings.Command_NameError))
-                : draft.Prompt.Trim().Length == 0 ? Loc.F(nameof(Strings.Command_PromptError), draft.Name.Trim())
-                : null;
+            string? error = null;
+            if (draft.Name.Trim().Length == 0)
+            {
+                error = Loc.T(nameof(Strings.Command_NameError));
+            }
+            else if (draft.Prompt.Trim().Length == 0)
+            {
+                error = Loc.F(nameof(Strings.Command_PromptError), draft.Name.Trim());
+            }
             if (error is not null)
             {
                 _list.SelectedIndex = _drafts.IndexOf(draft);

@@ -126,7 +126,7 @@ internal sealed partial class MacKeychainCredentialStore(string service) : ICred
             var coreFoundation = NativeLibrary.Load(CoreFoundationLibrary);
 
             // Each constant is a global variable holding a CFTypeRef, so the export is read for the value it points to.
-            IntPtr Constant(IntPtr library, string name) => Marshal.ReadIntPtr(NativeLibrary.GetExport(library, name));
+            static IntPtr Constant(IntPtr library, string name) => Marshal.ReadIntPtr(NativeLibrary.GetExport(library, name));
 
             return new Symbols
             {
@@ -187,10 +187,10 @@ internal sealed partial class MacKeychainCredentialStore(string service) : ICred
     }
 
     [LibraryImport(CoreFoundationLibrary)]
-    private static partial IntPtr CFStringCreateWithCString(IntPtr allocator, byte[] cString, uint encoding);
+    private static partial IntPtr CFStringCreateWithCString(IntPtr allocator, [In] byte[] cString, uint encoding);
 
     [LibraryImport(CoreFoundationLibrary)]
-    private static partial IntPtr CFDataCreate(IntPtr allocator, byte[] bytes, nint length);
+    private static partial IntPtr CFDataCreate(IntPtr allocator, [In] byte[] bytes, nint length);
 
     [LibraryImport(CoreFoundationLibrary)]
     private static partial nint CFDataGetLength(IntPtr data);
@@ -200,7 +200,7 @@ internal sealed partial class MacKeychainCredentialStore(string service) : ICred
 
     [LibraryImport(CoreFoundationLibrary)]
     private static partial IntPtr CFDictionaryCreate(
-        IntPtr allocator, IntPtr[] keys, IntPtr[] values, nint count, IntPtr keyCallBacks, IntPtr valueCallBacks);
+        IntPtr allocator, [In] IntPtr[] keys, [In] IntPtr[] values, nint count, IntPtr keyCallBacks, IntPtr valueCallBacks);
 
     [LibraryImport(CoreFoundationLibrary)]
     private static partial void CFRelease(IntPtr cf);

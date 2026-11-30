@@ -102,7 +102,7 @@ internal static class Loc
         }
     }
 
-    private static readonly ConditionalWeakTable<object, List<Subscription>> s_owners = new();
+    private static readonly ConditionalWeakTable<object, List<Subscription>> s_owners = [];
 
     /// <summary>The language of the interface: en, zh-Hant, zh-Hans or ja.</summary>
     public static string Language => LanguageOf(s_culture) ?? "en";

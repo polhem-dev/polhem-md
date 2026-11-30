@@ -7,8 +7,9 @@ internal sealed class RelayCommand(Action execute) : ICommand
 {
     public event EventHandler? CanExecuteChanged
     {
-        add { }
-        remove { }
+        // The command can always run, so there is never a change to report.
+        add { /* Nothing to subscribe to. */ }
+        remove { /* Nothing to unsubscribe from. */ }
     }
 
     public bool CanExecute(object? parameter) => true;
