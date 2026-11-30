@@ -181,19 +181,106 @@ public sealed class RemoteDocumentTests : IDisposable
         window.Viewer.ImageLoader = (_, _) => Task.FromResult<Stream?>(null);
         await window.LoadAddressAsync(new Uri(Raw));
 
-        Assert.Null(window.OpenLink(new Uri("https://example.com/page.html")));
-        await window.OpenLink(new Uri("https://raw.githubusercontent.com/o/r/main/docs/guide.md"))!;
+        Assert.False(window.TryOpenLink(new Uri("https://example.com/page.html"), out _));
+        Assert.True(window.TryOpenLink(new Uri("https://raw.githubusercontent.com/o/r/main/docs/guide.md"), out var web));
+        await web;
 
         Assert.Equal("guide.md", window.Document.DisplayName);
         Assert.Single(workspace.Windows);
 
         var local = _temp.File("local.md", "# Local\n");
-        await window.OpenLink(new Uri(local))!;
+        Assert.True(window.TryOpenLink(new Uri(local), out var file));
+        await file;
         Assert.Contains(workspace.Windows, w => w.DocumentPath == Path.GetFullPath(local));
         foreach (var open in workspace.Windows.ToList())
         {
             open.Close();
         }
+    }
+
+    [AvaloniaFact(DisplayName = "A file's links to the files beside it are links that open Markdown in the app, and other local files are not run")]
+    public async Task LocalLinks()
+    {
+        var (workspace, _) = NewWorkspace();
+        var path = _temp.File("notes.md", "[Guide](guide.md)\n");
+        var guide = _temp.File("guide.md", "# Guide\n");
+        var script = _temp.File("run.command", "echo hi\n");
+        var window = workspace.NewWindow();
+        await window.LoadFileAsync(path);
+
+        Assert.Contains("file", window.Viewer.Options!.AllowedLinkSchemes);
+
+        var run = new Polhem.Markdown.Avalonia.MarkdownLinkActivatedEventArgs(new Uri(script));
+        window.Viewer.RaiseEvent(run);
+        Assert.True(run.Handled);
+        Assert.Single(workspace.Windows);
+
+        var follow = new Polhem.Markdown.Avalonia.MarkdownLinkActivatedEventArgs(new Uri(guide));
+        window.Viewer.RaiseEvent(follow);
+        Assert.True(follow.Handled);
+        for (var i = 0; i < 20 && workspace.Windows.All(w => w.DocumentPath != Path.GetFullPath(guide)); i++)
+        {
+            await Task.Delay(20);
+            Avalonia.Threading.Dispatcher.UIThread.RunJobs();
+        }
+        Assert.Contains(workspace.Windows, w => w.DocumentPath == Path.GetFullPath(guide));
+        foreach (var open in workspace.Windows.ToList())
+        {
+            open.Close();
+        }
+    }
+
+    [AvaloniaFact(DisplayName = "A link to a part of a file beside the document, or to a file whose name has a space, opens that file")]
+    public async Task LocalLinkForms()
+    {
+        var (workspace, _) = NewWorkspace();
+        var path = _temp.File(Path.Combine("50%25 #1", "notes.md"), "notes\n");
+        var guide = _temp.File(Path.Combine("50%25 #1", "My Guide.md"), "# Guide\n");
+        var window = workspace.NewWindow();
+        await window.LoadFileAsync(path);
+        var folder = DocumentWindow.FolderAddress(Path.GetDirectoryName(Path.GetFullPath(path))!);
+        Assert.Equal(folder, window.Viewer.Options!.BaseUri);
+
+        foreach (var link in new[] { "My%20Guide.md#part", "./My%20Guide.md" })
+        {
+            var target = new Uri(folder, link);
+            Assert.Equal(Path.GetFullPath(guide), target.LocalPath);
+            Assert.True(window.TryOpenLink(target, out var opening));
+            await opening;
+        }
+        Assert.Contains(workspace.Windows, w => w.DocumentPath == Path.GetFullPath(guide));
+        foreach (var open in workspace.Windows.ToList())
+        {
+            open.Close();
+        }
+    }
+
+    [AvaloniaFact(DisplayName = "A file link or image on another computer is never looked at or opened")]
+    public async Task ShareLinks()
+    {
+        var (workspace, _) = NewWorkspace();
+        var path = _temp.File("notes.md", "notes\n");
+        var window = workspace.NewWindow();
+        await window.LoadFileAsync(path);
+
+        var share = new Uri("file://evil.example/share/x.md");
+        Assert.False(window.TryOpenLink(share, out _));
+        var folder = DocumentWindow.FolderAddress(Path.GetDirectoryName(Path.GetFullPath(path))!);
+        var escaped = new Uri(folder, "/%2Fevil.example/share/x.md");
+        Documents.LocalFileTests.AssertNeverShare(escaped);
+        Assert.False(window.TryOpenLink(escaped, out _));
+        var filter = window.Viewer.ImageRequestFilter!;
+        // The filter lets an image through exactly when it is on this computer.
+        var image = new Uri(folder, "/%5Cevil.example/share/a.png");
+        Assert.Equal(PolhemMd.Documents.LocalFile.TryGetPath(image, out _), filter(image));
+        Assert.False(filter(new Uri("file://evil.example/share/a.png")));
+        Assert.True(filter(new Uri(folder, "a.png")));
+        Assert.True(filter(new Uri("https://example.com/a.png")));
+        var click = new Polhem.Markdown.Avalonia.MarkdownLinkActivatedEventArgs(share);
+        window.Viewer.RaiseEvent(click);
+        Assert.True(click.Handled);
+        Assert.Single(workspace.Windows);
+        window.Close();
     }
 
     [AvaloniaFact(DisplayName = "The address dialog takes a suggested address, refuses text that is not one, and returns the address typed")]
