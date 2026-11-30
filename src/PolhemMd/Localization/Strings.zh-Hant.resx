@@ -9,6 +9,7 @@
   <data name="Menu_Ai" xml:space="preserve"><value>AI</value></data>
   <data name="Menu_Help" xml:space="preserve"><value>說明</value></data>
   <data name="MenuItem_About" xml:space="preserve"><value>關於 Polhem MD</value></data>
+  <data name="MenuItem_ReportIssue" xml:space="preserve"><value>回報問題</value></data>
   <data name="MenuItem_Settings" xml:space="preserve"><value>設定…</value></data>
   <data name="MenuItem_New" xml:space="preserve"><value>新增</value></data>
   <data name="MenuItem_Open" xml:space="preserve"><value>開啟…</value></data>

@@ -253,6 +253,19 @@ public sealed class DocumentWindowTests : IDisposable
             menu.Items.OfType<Avalonia.Controls.NativeMenuItem>().SelectMany(i => i.Menu is { } sub ? Items(sub).Prepend(i) : [i]);
     }
 
+    [AvaloniaFact(DisplayName = "The Help menu offers to report an issue, at the project's issues on GitHub")]
+    public void ReportIssue()
+    {
+        var workspace = NewWorkspace();
+        var window = workspace.NewWindow();
+        var menu = Avalonia.Controls.NativeMenu.GetMenu(window)!;
+        var help = menu.Items.OfType<Avalonia.Controls.NativeMenuItem>().Single(i => (i.Header as string) == "Help");
+
+        Assert.Contains(help.Menu!.Items.OfType<Avalonia.Controls.NativeMenuItem>(), i => (i.Header as string) == "Report an Issue");
+        Assert.Equal("https://github.com/polhem-dev/polhem-md/issues", ProjectLinks.Issues.AbsoluteUri);
+        window.Close();
+    }
+
     [AvaloniaFact(DisplayName = "The formatting bar is hidden at first, and showing it is remembered for new windows")]
     public void FormattingBar()
     {
