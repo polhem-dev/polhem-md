@@ -181,14 +181,16 @@ public sealed class RemoteDocumentTests : IDisposable
         window.Viewer.ImageLoader = (_, _) => Task.FromResult<Stream?>(null);
         await window.LoadAddressAsync(new Uri(Raw));
 
-        Assert.Null(window.OpenLink(new Uri("https://example.com/page.html")));
-        await window.OpenLink(new Uri("https://raw.githubusercontent.com/o/r/main/docs/guide.md"))!;
+        Assert.False(window.TryOpenLink(new Uri("https://example.com/page.html"), out _));
+        Assert.True(window.TryOpenLink(new Uri("https://raw.githubusercontent.com/o/r/main/docs/guide.md"), out var web));
+        await web;
 
         Assert.Equal("guide.md", window.Document.DisplayName);
         Assert.Single(workspace.Windows);
 
         var local = _temp.File("local.md", "# Local\n");
-        await window.OpenLink(new Uri(local))!;
+        Assert.True(window.TryOpenLink(new Uri(local), out var file));
+        await file;
         Assert.Contains(workspace.Windows, w => w.DocumentPath == Path.GetFullPath(local));
         foreach (var open in workspace.Windows.ToList())
         {
@@ -243,8 +245,7 @@ public sealed class RemoteDocumentTests : IDisposable
         {
             var target = new Uri(folder, link);
             Assert.Equal(Path.GetFullPath(guide), target.LocalPath);
-            var opening = window.OpenLink(target);
-            Assert.NotNull(opening);
+            Assert.True(window.TryOpenLink(target, out var opening));
             await opening;
         }
         Assert.Contains(workspace.Windows, w => w.DocumentPath == Path.GetFullPath(guide));
@@ -263,9 +264,9 @@ public sealed class RemoteDocumentTests : IDisposable
         await window.LoadFileAsync(path);
 
         var share = new Uri("file://evil.example/share/x.md");
-        Assert.Null(window.OpenLink(share));
+        Assert.False(window.TryOpenLink(share, out _));
         var folder = DocumentWindow.FolderAddress(Path.GetDirectoryName(Path.GetFullPath(path))!);
-        Assert.Null(window.OpenLink(new Uri(folder, "/%2Fevil.example/share/x.md")));
+        Assert.False(window.TryOpenLink(new Uri(folder, "/%2Fevil.example/share/x.md"), out _));
         var filter = window.Viewer.ImageRequestFilter!;
         Assert.False(filter(new Uri(folder, "/%5Cevil.example/share/a.png")));
         Assert.True(filter(new Uri(folder, "a.png")));

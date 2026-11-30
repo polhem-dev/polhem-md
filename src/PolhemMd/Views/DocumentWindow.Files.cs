@@ -336,7 +336,7 @@ internal sealed partial class DocumentWindow
         {
             return;
         }
-        if (OpenLink(uri) is { } opening)
+        if (TryOpenLink(uri, out var opening))
         {
             e.Handled = true;
             _ = opening;
@@ -350,18 +350,28 @@ internal sealed partial class DocumentWindow
     }
 
     /// <summary>
-    /// Opens a link to a Markdown document in the app: a file on disk, or one on the web, read as this one is. Returns
-    /// <see langword="null"/> for any other link, which the browser opens.
+    /// Opens a link to a Markdown document in the app: a file on this computer, or one on the web, read as this one is.
+    /// Returns <see langword="false"/> for any other link, which the browser opens.
     /// </summary>
-    internal Task? OpenLink(Uri uri)
+    /// <param name="uri">The link.</param>
+    /// <param name="opening">The opening of the document, when the link is to one.</param>
+    internal bool TryOpenLink(Uri uri, out Task opening)
     {
         if (uri.IsFile)
         {
-            return LocalFile.TryGetPath(uri, out var path) && DocumentFile.IsMarkdownFile(path) && File.Exists(path)
-                ? _workspace.OpenFileAsync(path, null)
-                : null;
+            if (LocalFile.TryGetPath(uri, out var path) && DocumentFile.IsMarkdownFile(path) && File.Exists(path))
+            {
+                opening = _workspace.OpenFileAsync(path, null);
+                return true;
+            }
         }
-        return RemoteAddress.IsMarkdown(uri) ? _workspace.OpenAddressAsync(uri, this) : null;
+        else if (RemoteAddress.IsMarkdown(uri))
+        {
+            opening = _workspace.OpenAddressAsync(uri, this);
+            return true;
+        }
+        opening = Task.CompletedTask;
+        return false;
     }
 
     /// <summary>
