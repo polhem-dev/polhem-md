@@ -120,6 +120,11 @@ internal sealed class InlineAssist
     public bool Open()
     {
         Close();
+        // A document shown to read only cannot take a rewrite.
+        if (_editor.IsReadOnly)
+        {
+            return false;
+        }
         var text = _editor.Markdown ?? string.Empty;
         if (InlineEdit.Target(text, _editor.SelectionStart, _editor.SelectionLength, _editor.CaretOffset) is not { } target)
         {

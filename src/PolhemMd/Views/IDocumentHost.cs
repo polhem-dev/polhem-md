@@ -16,6 +16,9 @@ internal interface IDocumentHost
     /// <summary>The document's file, or <see langword="null"/> while it has never been saved.</summary>
     string? DocumentPath { get; }
 
+    /// <summary>Whether the document is shown to read only, as one from the web is, so no edit can be proposed for it.</summary>
+    bool IsReadOnly { get; }
+
     /// <summary>The other documents the user included in the chat, with their text as it is now.</summary>
     IReadOnlyList<ReferenceDocument> ReferenceDocuments();
 

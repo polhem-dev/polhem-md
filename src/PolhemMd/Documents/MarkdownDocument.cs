@@ -18,6 +18,12 @@ internal sealed class MarkdownDocument
     /// <summary>The full path of the file, or <see langword="null"/> for a document that was never saved.</summary>
     public string? Path { get; private set; }
 
+    /// <summary>The web address the document was read from, until it is saved as a file; <see langword="null"/> otherwise.</summary>
+    public Uri? Address { get; private set; }
+
+    /// <summary>Whether the document is one read from the web, which is shown to read and not to change until saved.</summary>
+    public bool IsReadOnly => Address is not null;
+
     /// <summary>The text as the user has it now.</summary>
     public string Text { get; set; }
 
@@ -31,9 +37,14 @@ internal sealed class MarkdownDocument
     public bool IsMissingOnDisk { get; private set; }
 
     /// <summary>The file name, or "Untitled" in the interface language for a document that was never saved.</summary>
-    public string DisplayName => Path is null ? Localization.Loc.T(nameof(Localization.Strings.Document_Untitled)) : System.IO.Path.GetFileName(Path);
+    public string DisplayName => Path is not null ? System.IO.Path.GetFileName(Path)
+        : Address is not null ? RemoteAddress.DisplayName(Address)
+        : Localization.Loc.T(nameof(Localization.Strings.Document_Untitled));
 
     public static MarkdownDocument CreateUntitled() => new(null, new DocumentText(string.Empty, false));
+
+    /// <summary>A document read from the web at <paramref name="address"/>, read-only until it is saved as a file.</summary>
+    public static MarkdownDocument FromAddress(Uri address, string text) => new(null, new DocumentText(text, false)) { Address = address };
 
     public static MarkdownDocument Load(string path)
     {
@@ -58,6 +69,8 @@ internal sealed class MarkdownDocument
         var fullPath = System.IO.Path.GetFullPath(path);
         Write(fullPath);
         Path = fullPath;
+        // Saved as a file, the document is the user's own to change; links and images now resolve beside the file.
+        Address = null;
     }
 
     /// <summary>

@@ -27,6 +27,10 @@ a model running on your computer.
 - Links to other Markdown files open them in the app; images, code blocks with syntax colors, tables, task lists,
   footnotes, math and diagrams are drawn as on GitHub.
 - Select text across paragraphs and copy it, or select all of it from the Edit menu.
+- **Open a document from the web** with File > Open URL…, or by dropping its address on the window. A GitHub or GitLab
+  file page, or a gist, opens its file. It is shown to read; Save As keeps a copy to edit. Images from the document's
+  own site load at once; those from other sites wait until you choose to load them, so they cannot tell other sites
+  that you read it.
 
 ## Write
 
@@ -79,6 +83,7 @@ Service on Linux), not in the settings file. On Linux without a keyring service,
 |--------|-------|-------------------|
 | New window | Cmd+N | Ctrl+N |
 | Open a file / a folder | Cmd+O / Cmd+Shift+O | Ctrl+O / Ctrl+Shift+O |
+| Open a URL | Cmd+Shift+U | Ctrl+Shift+U |
 | Save / Save As | Cmd+S / Cmd+Shift+S | Ctrl+S / Ctrl+Shift+S |
 | Editor only / both / preview only | Cmd+1 / Cmd+2 / Cmd+3 | Ctrl+1 / Ctrl+2 / Ctrl+3 |
 | Show or hide the sidebar | Cmd+Shift+L | Ctrl+Shift+L |
