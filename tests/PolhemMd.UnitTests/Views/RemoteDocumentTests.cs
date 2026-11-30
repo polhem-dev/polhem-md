@@ -232,8 +232,8 @@ public sealed class RemoteDocumentTests : IDisposable
     public async Task LocalLinkForms()
     {
         var (workspace, _) = NewWorkspace();
-        var path = _temp.File("notes.md", "notes\n");
-        var guide = _temp.File("My Guide.md", "# Guide\n");
+        var path = _temp.File(Path.Combine("50%25 #1", "notes.md"), "notes\n");
+        var guide = _temp.File(Path.Combine("50%25 #1", "My Guide.md"), "# Guide\n");
         var window = workspace.NewWindow();
         await window.LoadFileAsync(path);
         var folder = DocumentWindow.FolderAddress(Path.GetDirectoryName(Path.GetFullPath(path))!);
@@ -254,7 +254,7 @@ public sealed class RemoteDocumentTests : IDisposable
         }
     }
 
-    [AvaloniaFact(DisplayName = "A file link to another computer is never looked at or opened")]
+    [AvaloniaFact(DisplayName = "A file link or image on another computer is never looked at or opened")]
     public async Task ShareLinks()
     {
         var (workspace, _) = NewWorkspace();
@@ -264,6 +264,12 @@ public sealed class RemoteDocumentTests : IDisposable
 
         var share = new Uri("file://evil.example/share/x.md");
         Assert.Null(window.OpenLink(share));
+        var folder = DocumentWindow.FolderAddress(Path.GetDirectoryName(Path.GetFullPath(path))!);
+        Assert.Null(window.OpenLink(new Uri(folder, "/%2Fevil.example/share/x.md")));
+        var filter = window.Viewer.ImageRequestFilter!;
+        Assert.False(filter(new Uri(folder, "/%5Cevil.example/share/a.png")));
+        Assert.True(filter(new Uri(folder, "a.png")));
+        Assert.True(filter(new Uri("https://example.com/a.png")));
         var click = new Polhem.Markdown.Avalonia.MarkdownLinkActivatedEventArgs(share);
         window.Viewer.RaiseEvent(click);
         Assert.True(click.Handled);

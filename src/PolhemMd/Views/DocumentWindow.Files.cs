@@ -357,14 +357,8 @@ internal sealed partial class DocumentWindow
     {
         if (uri.IsFile)
         {
-            // WARNING: a file address with a host names a share on another computer. Checking it would connect there
-            // and, on Windows, hand it the user's credentials, so it is never looked at.
-            if (uri.IsUnc || uri.Host.Length > 0)
-            {
-                return null;
-            }
-            return DocumentFile.IsMarkdownFile(uri.LocalPath) && File.Exists(uri.LocalPath)
-                ? _workspace.OpenFileAsync(uri.LocalPath, null)
+            return LocalFile.TryGetPath(uri, out var path) && DocumentFile.IsMarkdownFile(path) && File.Exists(path)
+                ? _workspace.OpenFileAsync(path, null)
                 : null;
         }
         return RemoteAddress.IsMarkdown(uri) ? _workspace.OpenAddressAsync(uri, this) : null;
@@ -376,7 +370,13 @@ internal sealed partial class DocumentWindow
     /// </summary>
     internal static Uri FolderAddress(string directory)
     {
-        var path = Path.GetFullPath(directory).Replace(Path.DirectorySeparatorChar, '/');
+        // A percent sign and, outside Windows, a backslash are characters of a folder's name, not an escape or a separator.
+        var path = Path.GetFullPath(directory).Replace("%", "%25", StringComparison.Ordinal);
+        if (!OperatingSystem.IsWindows())
+        {
+            path = path.Replace("\\", "%5C", StringComparison.Ordinal);
+        }
+        path = path.Replace(Path.DirectorySeparatorChar, '/');
         if (!path.EndsWith('/'))
         {
             path += "/";
@@ -401,7 +401,10 @@ internal sealed partial class DocumentWindow
             // A document served over http has its own images over http too.
             options.AllowedImageSchemes.Add(address.Scheme);
         }
-        _viewer.ImageRequestFilter = _document.Address is { } source ? image => AllowsImage(image, source) : null;
+        _viewer.ImageRequestFilter = _document.Address is { } source
+            ? image => AllowsImage(image, source)
+            // A local image is read only from this computer, never from a share another computer offers.
+            : image => !image.IsFile || LocalFile.TryGetPath(image, out _);
         _viewer.Options = options;
     }
 
