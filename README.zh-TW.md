@@ -28,11 +28,8 @@
 | Windows | `win-x64.zip`（Arm 用 `win-arm64.zip`） |
 | Linux | `linux-x64.tar.gz`（Arm 用 `linux-arm64.tar.gz`） |
 
-下載檔目前還沒有簽章，第一次開啟時系統會先詢問：
-
-- **macOS**：解壓縮後把 Polhem MD 移到「應用程式」。macOS 說無法檢查這個 App 時，打開「系統設定 > 隱私權與安全性」，
-  選「強制打開」。
-- **Windows**：解壓縮後執行 Polhem MD.exe。Windows 說已保護你的電腦時，選「其他資訊 > 仍要執行」。
+- **macOS**：解壓縮後把 Polhem MD 移到「應用程式」。App 已經過 Apple 簽章與公證，可以直接打開。
+- **Windows**：解壓縮後執行 Polhem MD.exe。目前還沒有簽章，Windows 說已保護你的電腦時，選「其他資訊 > 仍要執行」。
 - **Linux**：解壓縮後執行 `./polhem-md`。
 
 每一版的變更請看[變更紀錄](CHANGELOG.zh-TW.md)。

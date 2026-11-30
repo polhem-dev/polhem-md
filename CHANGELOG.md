@@ -2,6 +2,16 @@
 
 **English** | [繁體中文](CHANGELOG.zh-TW.md)
 
+## [0.1.1] - 2026-12-01
+
+- **The Mac app is signed and notarized by Apple**, so it opens without a warning, and macOS no longer asks again
+  after each update for the API keys in the Keychain or for the folders it shows.
+- The window opens at once even while macOS asks for access to the Keychain or to a folder.
+- Links to other Markdown files beside a document open them, as do links to a part of a file or to a name with spaces.
+  A link or image can never reach a share on another computer, and a link to another kind of file is not run.
+- Block formulas follow a change of theme, and unchecked task boxes show clearly in the dark theme.
+- Help > Report an Issue opens the project's issues on GitHub.
+
 ## [0.1.0] - 2026-11-30
 
 The first release of Polhem MD, a Markdown reader and editor for macOS, Windows and Linux.
