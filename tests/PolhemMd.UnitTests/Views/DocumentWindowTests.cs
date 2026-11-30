@@ -286,11 +286,11 @@ public sealed class DocumentWindowTests : IDisposable
         window.Close();
     }
 
-    [AvaloniaFact(DisplayName = "A file made with New File opens with the caret in the editor, ready to write")]
+    [AvaloniaFact(DisplayName = "A file made with New File opens with the caret in the editor, shown beside the preview even when only the preview was")]
     public async Task NewFileFocusesEditor()
     {
         _temp.File("a.md", "a");
-        var workspace = NewWorkspace();
+        var workspace = NewWorkspace(firstRun: true);
         var window = workspace.NewWindow();
         window.Show();
         window.ShowFolder(_temp.Path);
@@ -305,6 +305,7 @@ public sealed class DocumentWindowTests : IDisposable
         Dispatcher.UIThread.RunJobs();
 
         Assert.EndsWith("ideas.md", window.DocumentPath, StringComparison.Ordinal);
+        Assert.Equal(ViewMode.Split, window.ViewMode);
         Assert.True(window.Editor.IsKeyboardFocusWithin);
         window.Close();
     }
@@ -382,6 +383,29 @@ public sealed class DocumentWindowTests : IDisposable
         window.Close();
     }
 
-    private Workspace NewWorkspace() =>
-        new(new SettingsStore(Path.Combine(_temp.Path, "settings.json")), Task.FromResult<ICredentialStore>(new InMemoryCredentialStore()));
+    [AvaloniaFact(DisplayName = "A first run shows only the preview, with the welcome, and no empty editor beside it")]
+    public void FirstRun()
+    {
+        var workspace = NewWorkspace(firstRun: true);
+        var window = workspace.NewWindow();
+
+        Assert.Equal(ViewMode.PreviewOnly, window.ViewMode);
+        Assert.True(window.ShowsWelcome);
+        Assert.False(window.WelcomeAsksToType);
+        window.Close();
+    }
+
+    /// <summary>
+    /// A workspace whose windows show the editor beside the preview, as the tests of the editor need; or, with
+    /// <paramref name="firstRun"/>, one with the settings of a first run.
+    /// </summary>
+    private Workspace NewWorkspace(bool firstRun = false)
+    {
+        var workspace = new Workspace(new SettingsStore(Path.Combine(_temp.Path, "settings.json")), Task.FromResult<ICredentialStore>(new InMemoryCredentialStore()));
+        if (!firstRun)
+        {
+            workspace.Settings.ViewMode = ViewMode.Split;
+        }
+        return workspace;
+    }
 }

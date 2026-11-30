@@ -258,6 +258,8 @@ public sealed class InlineAssistTests : IDisposable
             Task.FromResult<ICredentialStore>(new InMemoryCredentialStore()));
         workspace.Settings.Models = [new ModelSettings { Name = "Test", BaseUrl = "http://localhost:1/v1", ModelName = "test" }];
         workspace.CreateChatClient = (_, _) => client;
+        // The editor shows beside the preview, as it must for a rewrite.
+        workspace.Settings.ViewMode = ViewMode.Split;
         var window = workspace.NewWindow();
         await window.LoadFileAsync(_temp.File("doc.md", Text));
         return (window, workspace);

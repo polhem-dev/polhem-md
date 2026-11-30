@@ -13,7 +13,7 @@ internal sealed class AppSettings
     public bool MarkAiText { get; set; } = true;
 
     /// <summary>What a new window shows.</summary>
-    public ViewMode ViewMode { get; set; } = ViewMode.Split;
+    public ViewMode ViewMode { get; set; } = ViewMode.PreviewOnly;
 
     public bool ShowSidebar { get; set; } = true;
 
