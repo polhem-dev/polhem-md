@@ -90,26 +90,40 @@ internal sealed class ModelSettingsPage : UserControl
         [.. _drafts.Where(d => !d.IsBlank).Select(d => (d.Id, d.DisplayName))];
 
     /// <summary>Reads the stored API keys. Returns a message when the store could not read one.</summary>
-    public string? LoadKeys(ICredentialStore store)
+    public async Task<string?> LoadKeysAsync(ICredentialStore store)
     {
-        string? error = null;
-        foreach (var draft in _drafts)
+        var drafts = _drafts.ToList();
+        var accounts = drafts.Select(d => new ModelSettings { Id = d.Id }.CredentialAccount).ToList();
+        // The keychain can wait for the user to allow it in a system dialog, so the keys are read off the UI thread.
+        var (keys, error) = await Task.Run(() => ReadKeys(store, accounts));
+        for (var i = 0; i < drafts.Count; i++)
         {
-            try
-            {
-                draft.StoredKey = store.Get(new ModelSettings { Id = draft.Id }.CredentialAccount);
-                draft.Key = draft.StoredKey ?? string.Empty;
-            }
-            catch (CredentialStoreException ex)
-            {
-                error = ex.Message;
-            }
+            drafts[i].StoredKey = keys[i];
+            drafts[i].Key = keys[i] ?? string.Empty;
         }
         _store = store;
         ShowKeyState();
         _apiKey.IsEnabled = true;
         ShowSelected();
         return error;
+    }
+
+    private static (string?[] Keys, string? Error) ReadKeys(ICredentialStore store, List<string> accounts)
+    {
+        var keys = new string?[accounts.Count];
+        string? error = null;
+        for (var i = 0; i < accounts.Count; i++)
+        {
+            try
+            {
+                keys[i] = store.Get(accounts[i]);
+            }
+            catch (CredentialStoreException ex)
+            {
+                error = ex.Message;
+            }
+        }
+        return (keys, error);
     }
 
     /// <summary>Returns what is wrong with a model, choosing it, or <see langword="null"/> when every model can be saved.</summary>

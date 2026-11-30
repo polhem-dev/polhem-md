@@ -262,6 +262,8 @@ public sealed class InlineAssistTests : IDisposable
         workspace.Settings.ViewMode = ViewMode.Split;
         var window = workspace.NewWindow();
         await window.LoadFileAsync(_temp.File("doc.md", Text));
+        // The chat panel connects its model as the window opens; that finishes before a test replaces the client.
+        await window.ChatPanel.Connecting;
         return (window, workspace);
     }
 }
