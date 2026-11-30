@@ -109,6 +109,21 @@ public sealed class DocumentWindowTests : IDisposable
         window.Close();
     }
 
+    [AvaloniaFact(DisplayName = "The welcome asks to start typing only while the editor shows")]
+    public void WelcomeTypingHint()
+    {
+        var workspace = NewWorkspace();
+        var window = workspace.NewWindow();
+
+        window.SetViewMode(ViewMode.Split);
+        Assert.True(window.WelcomeAsksToType);
+        window.SetViewMode(ViewMode.PreviewOnly);
+        Assert.False(window.WelcomeAsksToType);
+        window.SetViewMode(ViewMode.EditorOnly);
+        Assert.True(window.WelcomeAsksToType);
+        window.Close();
+    }
+
     [AvaloniaFact(DisplayName = "The view mode switches between the editor, both, and the preview, and is remembered")]
     public void SwitchesViewMode()
     {

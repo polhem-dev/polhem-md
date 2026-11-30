@@ -397,6 +397,7 @@ internal sealed partial class DocumentWindow : Window, IDocumentHost, IDisposabl
         _editorArea.IsVisible = mode != ViewMode.PreviewOnly;
         _preview.IsVisible = mode != ViewMode.EditorOnly;
         ShowPreviewIn(mode == ViewMode.PreviewOnly ? _reader : _viewerScroll);
+        UpdateWelcome();
         _panes.Children[1].IsVisible = mode == ViewMode.Split;
         foreach (var (buttonMode, button) in _viewButtons)
         {

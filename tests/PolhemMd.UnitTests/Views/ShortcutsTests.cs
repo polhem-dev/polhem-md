@@ -63,4 +63,16 @@ public sealed class ShortcutsTests
     }
 
     private static RawInputModifiers CommandKey => OperatingSystem.IsMacOS() ? RawInputModifiers.Meta : RawInputModifiers.Control;
+
+    [Theory(DisplayName = "A shortcut is written as the platform writes it: symbols on macOS, names joined with + elsewhere")]
+    [InlineData(true, KeyModifiers.Meta, "⌘J")]
+    [InlineData(true, KeyModifiers.Meta | KeyModifiers.Shift, "⇧⌘J")]
+    [InlineData(true, KeyModifiers.Control | KeyModifiers.Alt, "⌃⌥J")]
+    [InlineData(false, KeyModifiers.Control, "Ctrl+J")]
+    [InlineData(false, KeyModifiers.Control | KeyModifiers.Shift, "Ctrl+Shift+J")]
+    [InlineData(false, KeyModifiers.Alt, "Alt+J")]
+    public void Display(bool isMacOS, KeyModifiers modifiers, string expected)
+    {
+        Assert.Equal(expected, Shortcuts.Display(new KeyGesture(Key.J, modifiers), isMacOS));
+    }
 }

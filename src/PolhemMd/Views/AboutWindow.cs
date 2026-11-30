@@ -50,7 +50,7 @@ internal static class AboutWindow
                             new Run(Loc.T(nameof(Strings.About_License))),
                         ],
                     },
-                    AppTheme.Secondary(new TextBlock { Text = "github.com/polhem-dev/polhem-md", HorizontalAlignment = HorizontalAlignment.Center }),
+                    ProjectLinks.RepositoryButton(),
                     NoticesButton(),
                 },
             },
