@@ -114,6 +114,11 @@ dotnet run --project src/PolhemMd
 dotnet test PolhemMd.slnx
 ```
 
+## Feedback
+
+Found a bug, or have an idea? [Open an issue](https://github.com/polhem-dev/polhem-md/issues) on GitHub, or choose
+Help > Report an Issue in the app.
+
 ## License
 
 [MIT](LICENSE)

@@ -104,6 +104,10 @@ dotnet run --project src/PolhemMd
 dotnet test PolhemMd.slnx
 ```
 
+## 意見回饋
+
+發現 bug 或有建議？歡迎到 GitHub [開 issue](https://github.com/polhem-dev/polhem-md/issues)，或在 App 裡選「說明 > 回報問題」。
+
 ## 授權
 
 [MIT](LICENSE)

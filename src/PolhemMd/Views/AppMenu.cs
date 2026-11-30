@@ -99,10 +99,12 @@ internal static class AppMenu
             Item(nameof(Strings.Menu_View), view),
             Item(nameof(Strings.Menu_Ai), ai),
         };
-        if (!OperatingSystem.IsMacOS())
-        {
-            menu.Add(Item(nameof(Strings.Menu_Help), [Item(nameof(Strings.MenuItem_About), () => AboutWindow.Show(window))]));
-        }
+        var report = Item(nameof(Strings.MenuItem_ReportIssue), () => _ = window.Launcher.LaunchUriAsync(ProjectLinks.Issues));
+        // On macOS, About is in the application menu.
+        NativeMenu help = OperatingSystem.IsMacOS()
+            ? [report]
+            : [Item(nameof(Strings.MenuItem_About), () => AboutWindow.Show(window)), new NativeMenuItemSeparator(), report];
+        menu.Add(Item(nameof(Strings.Menu_Help), help));
         return menu;
     }
 
