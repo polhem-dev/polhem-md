@@ -24,13 +24,33 @@ public sealed class LocalFileTests
         Assert.Empty(path);
     }
 
-    [Fact(DisplayName = "A link that hides a share's slashes, resolved against a folder, is not a local file")]
-    public void EscapedSlashes()
+    [Theory(DisplayName = "A link that hides a share's slashes, resolved against a folder, never gives a path on another computer")]
+    [InlineData("/%2Fevil.example/share/x.md")]
+    [InlineData("/%5Cevil.example/share/x.md")]
+    [InlineData("//evil.example/share/x.md")]
+    public void EscapedSlashes(string link)
     {
         var folder = PolhemMd.Views.DocumentWindow.FolderAddress(Path.GetTempPath());
 
-        Assert.False(LocalFile.TryGetPath(new Uri(folder, "/%2Fevil.example/share/x.md"), out _));
-        Assert.False(LocalFile.TryGetPath(new Uri(folder, "/%5Cevil.example/share/x.md"), out _));
+        AssertNeverShare(new Uri(folder, link));
+    }
+
+    /// <summary>
+    /// Asserts that an address is refused, or gives a path on this computer. On Windows a link from the root resolves
+    /// against the document's drive, so <c>/%5Chost/share</c> names a folder on that drive, not a share.
+    /// </summary>
+    internal static void AssertNeverShare(Uri address)
+    {
+        if (!LocalFile.TryGetPath(address, out var path))
+        {
+            return;
+        }
+        Assert.False(path.StartsWith(@"\\", StringComparison.Ordinal), path);
+        Assert.False(path.StartsWith("//", StringComparison.Ordinal), path);
+        if (OperatingSystem.IsWindows())
+        {
+            Assert.Matches(@"^[A-Za-z]:\\", Path.GetPathRoot(path));
+        }
     }
 
     [Fact(DisplayName = "An address that is not a file is not a local file")]

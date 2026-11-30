@@ -266,9 +266,14 @@ public sealed class RemoteDocumentTests : IDisposable
         var share = new Uri("file://evil.example/share/x.md");
         Assert.False(window.TryOpenLink(share, out _));
         var folder = DocumentWindow.FolderAddress(Path.GetDirectoryName(Path.GetFullPath(path))!);
-        Assert.False(window.TryOpenLink(new Uri(folder, "/%2Fevil.example/share/x.md"), out _));
+        var escaped = new Uri(folder, "/%2Fevil.example/share/x.md");
+        Documents.LocalFileTests.AssertNeverShare(escaped);
+        Assert.False(window.TryOpenLink(escaped, out _));
         var filter = window.Viewer.ImageRequestFilter!;
-        Assert.False(filter(new Uri(folder, "/%5Cevil.example/share/a.png")));
+        // The filter lets an image through exactly when it is on this computer.
+        var image = new Uri(folder, "/%5Cevil.example/share/a.png");
+        Assert.Equal(PolhemMd.Documents.LocalFile.TryGetPath(image, out _), filter(image));
+        Assert.False(filter(new Uri("file://evil.example/share/a.png")));
         Assert.True(filter(new Uri(folder, "a.png")));
         Assert.True(filter(new Uri("https://example.com/a.png")));
         var click = new Polhem.Markdown.Avalonia.MarkdownLinkActivatedEventArgs(share);
