@@ -166,7 +166,7 @@
   <data name="NewFile_Invalid" xml:space="preserve"><value>ファイル名に / や \ などの特殊文字は使えません。</value></data>
   <data name="NewFile_Exists" xml:space="preserve"><value>{0} はすでに存在します。</value></data>
   <data name="About_Version" xml:space="preserve"><value>バージョン {0}</value></data>
-  <data name="About_Description" xml:space="preserve"><value>Polhem.Markdown と Polhem.Chat で作られた Markdown エディタ。</value></data>
+  <data name="About_Description" xml:space="preserve"><value>Polhem.Markdown と Polhem.Chat で作られた Markdown ビューアー兼エディタ。</value></data>
   <data name="About_License" xml:space="preserve"><value>MIT ライセンスの無料オープンソースです。</value></data>
   <data name="About_Notices" xml:space="preserve"><value>サードパーティの表示</value></data>
   <data name="Md_Bold" xml:space="preserve"><value>太字</value></data>

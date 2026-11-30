@@ -2,8 +2,9 @@
 
 **English** | [繁體中文](README.zh-TW.md)
 
-A free, open-source Markdown editor for macOS, Windows and Linux. Open a `.md` file, edit it beside a live preview, and
-ask an AI model you choose to help with the writing: your own API key, or a model running on your computer.
+A free, open-source Markdown reader and editor for macOS, Windows and Linux. Open a `.md` file to read it with a table of
+contents, or edit it beside a live preview, and ask an AI model you choose to help with the writing: your own API key, or
+a model running on your computer.
 
 > **Status: in development.** There is no release yet. Downloads for every version will be listed on the
 > [download page](https://polhem-dev.github.io/polhem-md/).

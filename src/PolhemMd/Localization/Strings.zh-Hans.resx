@@ -166,7 +166,7 @@
   <data name="NewFile_Invalid" xml:space="preserve"><value>文件名称不能包含 / 或 \ 等特殊字符。</value></data>
   <data name="NewFile_Exists" xml:space="preserve"><value>{0} 已经存在。</value></data>
   <data name="About_Version" xml:space="preserve"><value>版本 {0}</value></data>
-  <data name="About_Description" xml:space="preserve"><value>基于 Polhem.Markdown 和 Polhem.Chat 构建的 Markdown 编辑器。</value></data>
+  <data name="About_Description" xml:space="preserve"><value>基于 Polhem.Markdown 和 Polhem.Chat 构建的 Markdown 阅读器和编辑器。</value></data>
   <data name="About_License" xml:space="preserve"><value>以 MIT 许可证免费开源。</value></data>
   <data name="About_Notices" xml:space="preserve"><value>第三方声明</value></data>
   <data name="Md_Bold" xml:space="preserve"><value>粗体</value></data>

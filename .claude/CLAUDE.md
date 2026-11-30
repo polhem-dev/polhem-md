@@ -10,7 +10,7 @@
 
 ## Project overview
 
-A desktop Markdown editor for macOS, Windows and Linux, built with the polhem-dev packages and shared for free:
+A desktop Markdown reader and editor for macOS, Windows and Linux, built with the polhem-dev packages and shared for free:
 
 - Avalonia, with `MarkdownEditor` and `MarkdownViewer` from Polhem.Markdown (`polhem-dev/polhem-markdown`) and
   `ChatView` from Polhem.Chat (`polhem-dev/polhem-chat`).
