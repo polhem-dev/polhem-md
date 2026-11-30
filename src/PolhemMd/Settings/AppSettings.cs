@@ -35,6 +35,9 @@ internal sealed class AppSettings
     /// <summary>Whether the preview's table of contents is pinned beside the text, while only the preview shows.</summary>
     public bool PinOutline { get; set; }
 
+    /// <summary>Whether a document from the web loads its images from other sites at once, without asking first.</summary>
+    public bool LoadRemoteImages { get; set; }
+
     /// <summary>The folder last opened in the sidebar, which a new window shows again.</summary>
     public string? LastFolder { get; set; }
 

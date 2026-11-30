@@ -92,6 +92,9 @@ internal sealed partial class DocumentWindow
         }
         WatchFile();
         UpdateViewerBase();
+        // A web document saved as a file is the user's own to change from now on.
+        _editor.IsReadOnly = false;
+        UpdateTitle();
         _chatPanel.OnDocumentSaved(_document.Path!);
         return true;
     }
@@ -105,15 +108,18 @@ internal sealed partial class DocumentWindow
         _chatPanel.ShowDocument(document.Path);
         _document = document;
         _error = null;
+        _imagesAllowed = false;
+        _editor.IsReadOnly = document.IsReadOnly;
         _loadingText = true;
         _editor.Markdown = document.Text;
         _loadingText = false;
         _aiText.Reset(document.Text, document.Path is { } path ? _workspace.AiText.Load(path, document.Text) : []);
+        // The viewer's options and image filter are set before its text, so the text's images are asked for under them.
+        UpdateViewerBase();
         _viewer.Markdown = document.Text;
         _editor.CaretOffset = 0;
         _editor.ScrollToSourceOffset(0);
         ScrollPreviewToTop();
-        UpdateViewerBase();
         WatchFile();
         _sidebar.Highlight(document.Path);
         _chatPanel.ShowReferences(OtherIncludedFiles());
@@ -320,11 +326,24 @@ internal sealed partial class DocumentWindow
 
     private void OnLinkActivated(object? sender, MarkdownLinkActivatedEventArgs e)
     {
-        if (e.Uri is { IsFile: true } uri && DocumentFile.IsMarkdownFile(uri.LocalPath) && File.Exists(uri.LocalPath))
+        if (e.Uri is { } uri && OpenLink(uri) is { } opening)
         {
             e.Handled = true;
-            _ = _workspace.OpenFileAsync(uri.LocalPath, null);
+            _ = opening;
         }
+    }
+
+    /// <summary>
+    /// Opens a link to a Markdown document in the app: a file on disk, or one on the web, read as this one is. Returns
+    /// <see langword="null"/> for any other link, which the browser opens.
+    /// </summary>
+    internal Task? OpenLink(Uri uri)
+    {
+        if (uri.IsFile && DocumentFile.IsMarkdownFile(uri.LocalPath) && File.Exists(uri.LocalPath))
+        {
+            return _workspace.OpenFileAsync(uri.LocalPath, null);
+        }
+        return RemoteAddress.IsMarkdown(uri) ? _workspace.OpenAddressAsync(uri, this) : null;
     }
 
     private void UpdateViewerBase()
@@ -335,6 +354,13 @@ internal sealed partial class DocumentWindow
             options.BaseUri = new Uri(Path.EndsInDirectorySeparator(directory) ? directory : directory + Path.DirectorySeparatorChar);
             options.AllowedImageSchemes.Add("file");
         }
+        else if (_document.Address is { } address)
+        {
+            options.BaseUri = address;
+            // A document served over http has its own images over http too.
+            options.AllowedImageSchemes.Add(address.Scheme);
+        }
+        _viewer.ImageRequestFilter = _document.Address is { } source ? image => AllowsImage(image, source) : null;
         _viewer.Options = options;
     }
 

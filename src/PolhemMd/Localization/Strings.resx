@@ -222,4 +222,19 @@
   <data name="Welcome_OpenFolder" xml:space="preserve"><value>Open Folder…</value></data>
   <data name="Welcome_StartTyping" xml:space="preserve"><value>Or start typing in the editor to write a new document.</value></data>
   <data name="Welcome_Star" xml:space="preserve"><value>Polhem MD is free and open source. If you find it useful, a star on GitHub helps others find it.</value></data>
+  <data name="MenuItem_OpenUrl" xml:space="preserve"><value>Open URL…</value></data>
+  <data name="Url_Title" xml:space="preserve"><value>Open a Markdown Document from the Web</value></data>
+  <data name="Url_Hint" xml:space="preserve"><value>Enter the address of a Markdown file. A GitHub or GitLab file page, or a gist, opens its file.</value></data>
+  <data name="Url_Open" xml:space="preserve"><value>Open</value></data>
+  <data name="Url_Invalid" xml:space="preserve"><value>Enter an address that starts with https:// or http://.</value></data>
+  <data name="Remote_CannotOpen" xml:space="preserve"><value>{0} could not be read: {1}</value></data>
+  <data name="Remote_NotFound" xml:space="preserve"><value>nothing was found at this address.</value></data>
+  <data name="Remote_ServerError" xml:space="preserve"><value>the server answered with error {0}.</value></data>
+  <data name="Remote_NotMarkdown" xml:space="preserve"><value>it is a web page, not a Markdown file. Open the address of the file itself.</value></data>
+  <data name="Remote_TooLarge" xml:space="preserve"><value>the document is larger than 5 MB.</value></data>
+  <data name="Remote_TimedOut" xml:space="preserve"><value>the server took too long to answer.</value></data>
+  <data name="Remote_NoConnection" xml:space="preserve"><value>the server could not be reached. Check the address and the connection.</value></data>
+  <data name="Images_HeldBack" xml:space="preserve"><value>Images from other sites are not loaded yet: {0}</value></data>
+  <data name="Images_Load" xml:space="preserve"><value>Load Images</value></data>
+  <data name="Settings_LoadRemoteImages" xml:space="preserve"><value>Load images from other sites in documents from the web without asking</value></data>
 </root>

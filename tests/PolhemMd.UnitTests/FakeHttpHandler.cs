@@ -1,0 +1,39 @@
+using System.Net;
+using System.Text;
+
+namespace PolhemMd.UnitTests;
+
+/// <summary>Answers web requests from a table of addresses, for tests that read documents from the web.</summary>
+internal sealed class FakeHttpHandler : HttpMessageHandler
+{
+    private readonly Dictionary<string, Func<HttpResponseMessage>> _answers = new(StringComparer.Ordinal);
+
+    public List<Uri> Requests { get; } = [];
+
+    public FakeHttpHandler Text(string address, string text, string mediaType = "text/plain", string? charSet = "utf-8")
+    {
+        _answers[address] = () =>
+        {
+            var content = new ByteArrayContent(Encoding.UTF8.GetBytes(text));
+            content.Headers.ContentType = new System.Net.Http.Headers.MediaTypeHeaderValue(mediaType) { CharSet = charSet };
+            return new HttpResponseMessage(HttpStatusCode.OK) { Content = content };
+        };
+        return this;
+    }
+
+    public FakeHttpHandler Answer(string address, Func<HttpResponseMessage> answer)
+    {
+        _answers[address] = answer;
+        return this;
+    }
+
+    public HttpClient Client() => new(this);
+
+    protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+    {
+        Requests.Add(request.RequestUri!);
+        return Task.FromResult(_answers.TryGetValue(request.RequestUri!.ToString(), out var answer)
+            ? answer()
+            : new HttpResponseMessage(HttpStatusCode.NotFound));
+    }
+}

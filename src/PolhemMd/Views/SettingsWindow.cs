@@ -39,6 +39,7 @@ internal sealed class SettingsWindow : Window
     private bool _edited;
     private bool _keysLoaded;
     private readonly CheckBox _markAiText;
+    private readonly CheckBox _loadRemoteImages;
     private readonly ModelSettingsPage _models;
     private readonly CommandSettingsPage _commands;
     private readonly Control[] _pages;
@@ -89,6 +90,8 @@ internal sealed class SettingsWindow : Window
         _fontSize.SelectionChanged += (_, _) => ApplyGeneral();
         _autoSave = Loc.Bind(new CheckBox { IsChecked = settings.AutoSave }, ContentProperty, nameof(Strings.Settings_AutoSave));
         _markAiText = Loc.Bind(new CheckBox { IsChecked = settings.MarkAiText }, ContentProperty, nameof(Strings.Settings_MarkAiText));
+        _loadRemoteImages = Loc.Bind(new CheckBox { IsChecked = settings.LoadRemoteImages }, ContentProperty, nameof(Strings.Settings_LoadRemoteImages));
+        _loadRemoteImages.IsCheckedChanged += (_, _) => ApplyGeneral();
         _theme.SelectionChanged += (_, _) => ApplyGeneral();
         _autoSave.IsCheckedChanged += (_, _) => ApplyGeneral();
         _markAiText.IsCheckedChanged += (_, _) => ApplyGeneral();
@@ -109,7 +112,8 @@ internal sealed class SettingsWindow : Window
                     (nameof(Strings.Settings_DocumentFont), _font),
                     (nameof(Strings.Settings_FontSize), _fontSize),
                     (string.Empty, _autoSave),
-                    (string.Empty, _markAiText)),
+                    (string.Empty, _markAiText),
+                    (string.Empty, _loadRemoteImages)),
                 SettingsLayout.Note(nameof(Strings.Settings_AppliesAtOnce)),
             },
         };
@@ -270,6 +274,7 @@ internal sealed class SettingsWindow : Window
         settings.EditorFontSize = s_fontSizes[Math.Max(0, _fontSize.SelectedIndex)];
         settings.AutoSave = _autoSave.IsChecked == true;
         settings.MarkAiText = _markAiText.IsChecked == true;
+        settings.LoadRemoteImages = _loadRemoteImages.IsChecked == true;
         _workspace.OnSettingsChanged();
     }
 

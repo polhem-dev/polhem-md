@@ -92,7 +92,9 @@ internal sealed partial class DocumentWindow : Window, IDocumentHost, IDisposabl
         _reader = CreateReader();
         _previewContent = new Panel { Children = { _viewerScroll, _reader } };
         _welcome = CreateWelcome();
-        _preview = new Panel { Children = { _previewContent, _welcome } };
+        var imagesBar = CreateImagesBar();
+        DockPanel.SetDock(imagesBar, Dock.Top);
+        _preview = new DockPanel { Children = { imagesBar, new Panel { Children = { _previewContent, _welcome } } } };
         _ = new SourceSync(_editor, _viewer, _viewerScroll);
         _editor.PropertyChanged += (_, e) =>
         {
@@ -216,6 +218,7 @@ internal sealed partial class DocumentWindow : Window, IDocumentHost, IDisposabl
         });
 
         Deactivated += (_, _) => FlushAutoSave();
+        AcceptDrops();
         Closing += OnClosing;
         Closed += (_, _) => Dispose();
     }
@@ -224,7 +227,7 @@ internal sealed partial class DocumentWindow : Window, IDocumentHost, IDisposabl
     public string? DocumentPath => _document.Path;
 
     /// <summary>Whether the window holds only a new document that nothing was typed into, so a file can take its place.</summary>
-    public bool IsBlank => _document.Path is null && _document.Text.Length == 0;
+    public bool IsBlank => _document.Path is null && _document.Address is null && _document.Text.Length == 0;
 
     internal MarkdownDocument Document => _document;
 
@@ -254,11 +257,15 @@ internal sealed partial class DocumentWindow : Window, IDocumentHost, IDisposabl
 
     internal MarkdownEditor Editor => _editor;
 
+    internal MarkdownViewer Viewer => _viewer;
+
     string IDocumentHost.Text => _editor.Markdown ?? string.Empty;
 
     (int Start, int Length) IDocumentHost.Selection => (_editor.SelectionStart, _editor.SelectionLength);
 
     string IDocumentHost.DocumentName => _document.DisplayName;
+
+    bool IDocumentHost.IsReadOnly => _document.IsReadOnly;
 
     IReadOnlyList<ReferenceDocument> IDocumentHost.ReferenceDocuments()
     {
@@ -388,7 +395,10 @@ internal sealed partial class DocumentWindow : Window, IDocumentHost, IDisposabl
 
     public void ShowFolder(string folder) => _sidebar.ShowFolder(folder);
 
-    public void SetViewMode(ViewMode mode)
+    public void SetViewMode(ViewMode mode) => SetViewMode(mode, remember: true);
+
+    /// <summary>Shows the view mode, and keeps it for new windows only when <paramref name="remember"/> is set.</summary>
+    private void SetViewMode(ViewMode mode, bool remember)
     {
         _viewMode = mode;
         var columns = _panes.ColumnDefinitions;
@@ -404,7 +414,7 @@ internal sealed partial class DocumentWindow : Window, IDocumentHost, IDisposabl
             button.IsChecked = buttonMode == mode;
         }
         ViewChanged?.Invoke(this, EventArgs.Empty);
-        if (_workspace.Settings.ViewMode != mode)
+        if (remember && _workspace.Settings.ViewMode != mode)
         {
             _workspace.Settings.ViewMode = mode;
             _workspace.SaveSettings();
@@ -483,7 +493,7 @@ internal sealed partial class DocumentWindow : Window, IDocumentHost, IDisposabl
         var title = edited ? Loc.F(nameof(Strings.Document_EditedTitle), name) : name;
         Title = OperatingSystem.IsMacOS() ? title : $"{title} - Polhem MD";
         _titleText.Text = name;
-        ToolTip.SetTip(_titleText, _document.Path);
+        ToolTip.SetTip(_titleText, _document.Path ?? _document.Address?.ToString());
         _editedDot.IsVisible = edited;
     }
 

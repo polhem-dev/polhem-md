@@ -348,7 +348,8 @@ internal sealed class ChatPanel : UserControl
         AddContext(e);
         if (sender is ChatRunner runner)
         {
-            runner.Options = Options(SeesDocument(runner, e));
+            // A document shown to read only takes no edits, so the model is not offered the tool that proposes them.
+            runner.Options = Options(SeesDocument(runner, e) && !_host.IsReadOnly);
         }
     }
 

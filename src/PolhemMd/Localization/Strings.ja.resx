@@ -222,4 +222,19 @@
   <data name="Welcome_OpenFolder" xml:space="preserve"><value>フォルダーを開く…</value></data>
   <data name="Welcome_StartTyping" xml:space="preserve"><value>またはエディタに入力して、新しい文書を書き始めます。</value></data>
   <data name="Welcome_Star" xml:space="preserve"><value>Polhem MD は無料のオープンソースです。気に入ったら GitHub でスターを付けて、ほかの人にも届くよう応援してください。</value></data>
+  <data name="MenuItem_OpenUrl" xml:space="preserve"><value>URL を開く…</value></data>
+  <data name="Url_Title" xml:space="preserve"><value>Web から Markdown 文書を開く</value></data>
+  <data name="Url_Hint" xml:space="preserve"><value>Markdown ファイルのアドレスを入力します。GitHub や GitLab のファイルページ、gist なら、そのファイルを開きます。</value></data>
+  <data name="Url_Open" xml:space="preserve"><value>開く</value></data>
+  <data name="Url_Invalid" xml:space="preserve"><value>https:// または http:// で始まるアドレスを入力してください。</value></data>
+  <data name="Remote_CannotOpen" xml:space="preserve"><value>{0} を読み込めませんでした：{1}</value></data>
+  <data name="Remote_NotFound" xml:space="preserve"><value>このアドレスには何もありません。</value></data>
+  <data name="Remote_ServerError" xml:space="preserve"><value>サーバーがエラー {0} を返しました。</value></data>
+  <data name="Remote_NotMarkdown" xml:space="preserve"><value>Web ページで、Markdown ファイルではありません。ファイル自体のアドレスを開いてください。</value></data>
+  <data name="Remote_TooLarge" xml:space="preserve"><value>文書が 5 MB を超えています。</value></data>
+  <data name="Remote_TimedOut" xml:space="preserve"><value>サーバーの応答がタイムアウトしました。</value></data>
+  <data name="Remote_NoConnection" xml:space="preserve"><value>サーバーに接続できません。アドレスと接続を確認してください。</value></data>
+  <data name="Images_HeldBack" xml:space="preserve"><value>ほかのサイトの画像はまだ読み込んでいません：{0}</value></data>
+  <data name="Images_Load" xml:space="preserve"><value>画像を読み込む</value></data>
+  <data name="Settings_LoadRemoteImages" xml:space="preserve"><value>Web 上の文書で、ほかのサイトの画像を確認せずに読み込む</value></data>
 </root>

@@ -34,6 +34,15 @@ internal sealed class Workspace(SettingsStore settingsStore, Task<ICredentialSto
     /// <summary>Makes the client for a model and its API key; tests put a scripted model here.</summary>
     internal Func<ModelSettings, string?, Microsoft.Extensions.AI.IChatClient> CreateChatClient { get; set; } = AI.ChatClientFactory.Create;
 
+    private HttpClient? _http;
+
+    /// <summary>The client that reads documents from the web, made when first needed; tests put a fake one here.</summary>
+    internal HttpClient Http
+    {
+        get => _http ??= Documents.RemoteDocumentLoader.CreateClient();
+        set => _http = value;
+    }
+
     public void SaveSettings() => settingsStore.Save(Settings);
 
     /// <summary>Connects a model with its API key from the credential store.</summary>
@@ -90,6 +99,23 @@ internal sealed class Workspace(SettingsStore settingsStore, Task<ICredentialSto
         }
         var target = current is { IsBlank: true } ? current : NewWindow();
         await target.LoadFileAsync(fullPath);
+    }
+
+    /// <summary>
+    /// Brings forward the window that shows the web document, or opens it in <paramref name="current"/> when that window
+    /// holds an empty document or another web document, which a new one may take the place of as in a browser, or else
+    /// in a new window.
+    /// </summary>
+    public async Task OpenAddressAsync(Uri address, DocumentWindow? current)
+    {
+        var file = Documents.RemoteAddress.ToFile(address);
+        if (_windows.FirstOrDefault(w => w.Document.Address == file) is { } open)
+        {
+            open.Activate();
+            return;
+        }
+        var target = current is { IsBlank: true } or { Document.IsReadOnly: true } ? current : NewWindow();
+        await target.LoadAddressAsync(file);
     }
 
     public DocumentWindow? FindWindow(string fullPath) =>

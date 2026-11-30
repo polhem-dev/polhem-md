@@ -222,4 +222,19 @@
   <data name="Welcome_OpenFolder" xml:space="preserve"><value>開啟資料夾…</value></data>
   <data name="Welcome_StartTyping" xml:space="preserve"><value>或直接在編輯器輸入，開始寫一份新文件。</value></data>
   <data name="Welcome_Star" xml:space="preserve"><value>Polhem MD 免費且開源。覺得好用的話，歡迎到 GitHub 按個星星，讓更多人發現它。</value></data>
+  <data name="MenuItem_OpenUrl" xml:space="preserve"><value>開啟網址…</value></data>
+  <data name="Url_Title" xml:space="preserve"><value>從網路開啟 Markdown 文件</value></data>
+  <data name="Url_Hint" xml:space="preserve"><value>輸入 Markdown 檔的網址。GitHub、GitLab 的檔案頁面或 gist 也可以，會開啟其中的檔案。</value></data>
+  <data name="Url_Open" xml:space="preserve"><value>開啟</value></data>
+  <data name="Url_Invalid" xml:space="preserve"><value>請輸入以 https:// 或 http:// 開頭的網址。</value></data>
+  <data name="Remote_CannotOpen" xml:space="preserve"><value>無法讀取 {0}：{1}</value></data>
+  <data name="Remote_NotFound" xml:space="preserve"><value>這個網址沒有內容。</value></data>
+  <data name="Remote_ServerError" xml:space="preserve"><value>伺服器回應錯誤 {0}。</value></data>
+  <data name="Remote_NotMarkdown" xml:space="preserve"><value>這是網頁，不是 Markdown 檔，請開啟檔案本身的網址。</value></data>
+  <data name="Remote_TooLarge" xml:space="preserve"><value>文件超過 5 MB。</value></data>
+  <data name="Remote_TimedOut" xml:space="preserve"><value>伺服器回應逾時。</value></data>
+  <data name="Remote_NoConnection" xml:space="preserve"><value>無法連到伺服器，請確認網址與網路連線。</value></data>
+  <data name="Images_HeldBack" xml:space="preserve"><value>尚未載入其他網站的圖片：{0}</value></data>
+  <data name="Images_Load" xml:space="preserve"><value>載入圖片</value></data>
+  <data name="Settings_LoadRemoteImages" xml:space="preserve"><value>網路文件中其他網站的圖片直接載入，不先詢問</value></data>
 </root>
