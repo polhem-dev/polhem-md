@@ -11,6 +11,8 @@ internal static class LocalFile
     /// <remarks>
     /// WARNING: on Windows, looking at a file on another computer connects to it and hands it the user's credentials, so
     /// this check comes before any use of the path, even <see cref="File.Exists(string)"/>.
+    /// NOTE: the check reads the path only, so a symbolic link on the way that points to a share is followed. Windows
+    /// creates such links only for an administrator or in developer mode, and Git and zip archives do not by default.
     /// </remarks>
     public static bool TryGetPath(Uri address, out string path)
     {
