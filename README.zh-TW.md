@@ -12,9 +12,30 @@
 免費、開源的 Markdown 閱讀器與編輯器，支援 macOS、Windows 與 Linux。打開 `.md` 檔，可以搭配目錄閱讀，
 也可以一邊編輯一邊預覽，並請你自己選的 AI 模型協助寫作：用你自己的 API key，或在你電腦上執行的本機模型。
 
-> **狀態：開發中。** 目前還沒有任何發行版。每個版本的下載檔會列在[下載頁](https://polhem-dev.github.io/polhem-md/)。
+**[下載](#下載)** macOS、Windows 或 Linux 的最新版。
 
 ![以「只顯示預覽」閱讀文章，目錄固定在內文旁](docs/images/reading.zh-TW.png)
+
+## 下載
+
+從[最新版](https://github.com/polhem-dev/polhem-md/releases/latest)下載符合你電腦的檔案。每個檔案都是單一程式，
+已經包含 .NET 在內，不需要另外安裝任何東西。
+
+| 電腦 | 檔名結尾 |
+|------|----------|
+| Apple 晶片的 Mac | `osx-arm64.zip` |
+| Intel 處理器的 Mac | `osx-x64.zip` |
+| Windows | `win-x64.zip`（Arm 用 `win-arm64.zip`） |
+| Linux | `linux-x64.tar.gz`（Arm 用 `linux-arm64.tar.gz`） |
+
+下載檔目前還沒有簽章，第一次開啟時系統會先詢問：
+
+- **macOS**：解壓縮後把 Polhem MD 移到「應用程式」。macOS 說無法檢查這個 App 時，打開「系統設定 > 隱私權與安全性」，
+  選「強制打開」。
+- **Windows**：解壓縮後執行 Polhem MD.exe。Windows 說已保護你的電腦時，選「其他資訊 > 仍要執行」。
+- **Linux**：解壓縮後執行 `./polhem-md`。
+
+每一版的變更請看[變更紀錄](CHANGELOG.zh-TW.md)。
 
 ## 閱讀
 
