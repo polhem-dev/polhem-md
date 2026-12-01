@@ -125,7 +125,8 @@ internal sealed partial class DocumentWindow
     /// <summary>Shows the bar while images from other sites are held back, naming the sites they would come from.</summary>
     private void UpdateImagesBar()
     {
-        var held = _viewer.HeldBackImages;
+        // Local images held back wait for their folder, which the access bar asks for.
+        var held = _viewer.HeldBackImages.Where(u => !u.IsFile).ToList();
         _imagesBar.IsVisible = held.Count > 0;
         if (held.Count > 0)
         {

@@ -244,4 +244,7 @@
   <data name="Images_Load" xml:space="preserve"><value>載入圖片</value></data>
   <data name="Settings_LoadRemoteImages" xml:space="preserve"><value>網路文件中其他網站的圖片直接載入，不先詢問</value></data>
   <data name="Remote_Loading" xml:space="preserve"><value>正在開啟 {0}…</value></data>
+  <data name="Access_Needed" xml:space="preserve"><value>這份文件旁的圖片與連結的檔案在「{0}」資料夾，允許存取後才能顯示。</value></data>
+  <data name="Access_Allow" xml:space="preserve"><value>允許存取…</value></data>
+  <data name="Picker_AllowFolder" xml:space="preserve"><value>允許 Polhem MD 讀取「{0}」裡的檔案</value></data>
 </root>

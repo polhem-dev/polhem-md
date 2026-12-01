@@ -99,7 +99,9 @@ internal sealed partial class DocumentWindow : Window, IDocumentHost, IDisposabl
         DockPanel.SetDock(loadingBar, Dock.Top);
         var imagesBar = CreateImagesBar();
         DockPanel.SetDock(imagesBar, Dock.Top);
-        _preview = new DockPanel { Children = { loadingBar, imagesBar, new Panel { Children = { _previewContent, _welcome } } } };
+        var accessBar = CreateAccessBar();
+        DockPanel.SetDock(accessBar, Dock.Top);
+        _preview = new DockPanel { Children = { loadingBar, imagesBar, accessBar, new Panel { Children = { _previewContent, _welcome } } } };
         _ = new SourceSync(_editor, _viewer, _viewerScroll);
         _editor.PropertyChanged += (_, e) =>
         {
