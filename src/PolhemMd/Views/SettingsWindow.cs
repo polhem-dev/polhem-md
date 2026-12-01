@@ -38,6 +38,7 @@ internal sealed class SettingsWindow : Window
     private readonly CheckBox _autoSave;
     private bool _edited;
     private bool _keysLoaded;
+    private readonly Task _keysLoading;
     private readonly CheckBox _markAiText;
     private readonly CheckBox _loadRemoteImages;
     private readonly ModelSettingsPage _models;
@@ -171,7 +172,7 @@ internal sealed class SettingsWindow : Window
         SelectPage(GeneralPage);
         Shortcuts.BindClose(this);
 
-        _ = LoadKeysAsync();
+        _keysLoading = LoadKeysAsync();
     }
 
     /// <summary>The page shown: 0 for General, 1 for Models, 2 for Commands.</summary>
@@ -246,6 +247,9 @@ internal sealed class SettingsWindow : Window
         _edited = true;
         _save.IsEnabled = _keysLoaded;
     }
+
+    /// <summary>Completes once the stored keys are read, which happens off the UI thread; for tests.</summary>
+    internal Task KeysLoaded => _keysLoading;
 
     /// <summary>Whether Save can be pressed; for tests.</summary>
     internal bool CanSave => _save.IsEnabled;
