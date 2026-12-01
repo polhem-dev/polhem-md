@@ -2,6 +2,19 @@
 
 **English** | [繁體中文](CHANGELOG.zh-TW.md)
 
+## [0.1.2] - 2026-12-02
+
+- **The AI chat sends the document once per request.** Each prompt still attaches the document or selection, but
+  earlier prompts' copies now go to the model by their labels alone, so a local model's context window lasts many more
+  turns and a hosted model is not billed for the same text again.
+- While the sidebar is not pinned, pointing at its toolbar toggle or the window's left edge shows it floating over the
+  document. The toggle and Cmd+Shift+L (Ctrl+Shift+L) pin it, and the menu item is now View > Pin Sidebar.
+- File > Open URL… is now Cmd+L (Ctrl+L) on every platform; on Linux the old shortcut was taken by the input method.
+- Escape closes Settings on every page.
+- On macOS, the folder shown in the sidebar is found again in a new window after it was moved or renamed.
+- The editor keeps its place when the preview takes new text.
+- The download site has a button for each system and processor, and pages in Simplified Chinese and Japanese.
+
 ## [0.1.1] - 2026-12-01
 
 - **The Mac app is signed and notarized by Apple**, so it opens without a warning, and macOS no longer asks again
