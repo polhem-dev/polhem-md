@@ -16,7 +16,7 @@ public sealed class SourceSyncTests
         var editor = new MarkdownEditor { Markdown = Text };
         var viewer = new MarkdownViewer { Markdown = "# Notes\n\nShort.\n" };
         var scroll = new ScrollViewer { Content = viewer };
-        var grid = new Grid { ColumnDefinitions = new ColumnDefinitions("*,*") };
+        var grid = new Grid { ColumnDefinitions = { new ColumnDefinition(), new ColumnDefinition() } };
         Grid.SetColumn(scroll, 1);
         grid.Children.Add(editor);
         grid.Children.Add(scroll);
