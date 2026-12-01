@@ -92,6 +92,33 @@ public sealed class WorkspaceFolderTests : IDisposable
         window.Close();
     }
 
+    [AvaloniaFact(DisplayName = "A folder opened in this run is the one a new window shows")]
+    public void RememberedFolderShown()
+    {
+        _temp.File(Path.Combine("notes", "a.md"), "a");
+        var workspace = NewWorkspace();
+        workspace.RememberFolder(Path.Combine(_temp.Path, "notes"));
+
+        var window = workspace.NewWindow();
+        Dispatcher.UIThread.RunJobs();
+
+        Assert.Equal(Path.GetFullPath(Path.Combine(_temp.Path, "notes")), window.Sidebar.Folder);
+        window.Close();
+    }
+
+    [AvaloniaFact(DisplayName = "A last folder that is gone is not shown")]
+    public void MissingFolderNotShown()
+    {
+        var workspace = NewWorkspace();
+        workspace.Settings.LastFolder = Path.Combine(_temp.Path, "gone");
+
+        var window = workspace.NewWindow();
+        Dispatcher.UIThread.RunJobs();
+
+        Assert.Null(window.Sidebar.Folder);
+        window.Close();
+    }
+
     private Workspace NewWorkspace() =>
         new(new SettingsStore(Path.Combine(_temp.Path, "settings.json")), Task.FromResult<ICredentialStore>(new InMemoryCredentialStore()));
 }

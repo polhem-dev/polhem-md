@@ -22,6 +22,20 @@ public sealed class FolderBookmarksTests : IDisposable
         Assert.True(File.Exists(Path.Combine(folder, "a.md")));
     }
 
+    [Fact(DisplayName = "A bookmark found a second time gives the same folder")]
+    public void ResolvedTwice()
+    {
+        Assert.SkipUnless(OperatingSystem.IsMacOS(), "Only macOS has bookmarks.");
+        _temp.File(Path.Combine("notes", "a.md"), "a");
+        var bookmark = FolderBookmarks.Create(Path.Combine(_temp.Path, "notes"))!;
+
+        var first = FolderBookmarks.Resolve(bookmark, out _);
+        var second = FolderBookmarks.Resolve(bookmark, out _);
+
+        Assert.NotNull(first);
+        Assert.Equal(first, second);
+    }
+
     [Fact(DisplayName = "Other systems make no bookmark")]
     public void NoneElsewhere()
     {
@@ -33,6 +47,7 @@ public sealed class FolderBookmarksTests : IDisposable
     [Theory(DisplayName = "Text that is not a bookmark finds no folder")]
     [InlineData("not a bookmark")]
     [InlineData("AAAA")]
+    [InlineData("%%%%")]
     public void NotABookmark(string bookmark)
     {
         Assert.Null(FolderBookmarks.Resolve(bookmark, out var isStale));

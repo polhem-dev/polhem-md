@@ -44,8 +44,11 @@ jobs:
   #
   # It replaces SonarCloud's Automatic Analysis, which reports no coverage; that must be turned off in the SonarCloud
   # project, or this analysis is refused.
+  #
+  # It runs on macOS because the app's macOS interop, such as the folder bookmarks, runs its tests only there, and
+  # coverage counts only the code the tests run.
   sonarcloud:
-    runs-on: ubuntu-latest
+    runs-on: macos-latest
     timeout-minutes: 30
 
     steps:
