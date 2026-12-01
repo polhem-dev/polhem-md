@@ -249,6 +249,68 @@ public sealed class DocumentWindowTests : IDisposable
         window.Close();
     }
 
+    [AvaloniaFact(DisplayName = "A floating sidebar hides a moment after the pointer moves away, or on Escape")]
+    public async Task FloatingSidebarHides()
+    {
+        var workspace = NewWorkspace();
+        var window = workspace.NewWindow();
+        window.Show();
+        if (window.ShowsSidebar)
+        {
+            window.ToggleSidebar();
+        }
+        Dispatcher.UIThread.RunJobs();
+
+        window.MouseMove(new Avalonia.Point(2, 300));
+        window.MouseMove(new Avalonia.Point(40, 300));
+        Dispatcher.UIThread.RunJobs();
+        Assert.True(window.SidebarFloats);
+
+        window.MouseMove(new Avalonia.Point(900, 400));
+        for (var i = 0; i < 100 && window.SidebarFloats; i++)
+        {
+            await Task.Delay(20);
+            Dispatcher.UIThread.RunJobs();
+        }
+        Assert.False(window.SidebarFloats);
+
+        window.MouseMove(new Avalonia.Point(2, 300));
+        Dispatcher.UIThread.RunJobs();
+        Assert.True(window.SidebarFloats);
+        window.MouseMove(new Avalonia.Point(40, 300));
+        window.KeyPressQwerty(Avalonia.Input.PhysicalKey.Escape, Avalonia.Input.RawInputModifiers.None);
+        Dispatcher.UIThread.RunJobs();
+        Assert.False(window.SidebarFloats);
+        window.Close();
+    }
+
+    [AvaloniaFact(DisplayName = "Pointing at the sidebar toggle floats an unpinned sidebar, but not right after the toggle unpinned it")]
+    public void SidebarToggleHover()
+    {
+        var workspace = NewWorkspace();
+        var window = workspace.NewWindow();
+        if (!window.ShowsSidebar)
+        {
+            window.ToggleSidebar();
+        }
+        Dispatcher.UIThread.RunJobs();
+        var toggle = window.ToolbarToggles.Single(t => Avalonia.Automation.AutomationProperties.GetName(t) == "Pin Sidebar");
+        var onToggle = Avalonia.VisualExtensions.TranslatePoint(toggle, new Avalonia.Point(toggle.Bounds.Width / 2, toggle.Bounds.Height / 2), window)!.Value;
+
+        window.MouseMove(onToggle);
+        Dispatcher.UIThread.RunJobs();
+        window.ToggleSidebar();
+        Dispatcher.UIThread.RunJobs();
+        Assert.False(window.ShowsSidebar);
+        Assert.False(window.SidebarFloats);
+
+        window.MouseMove(new Avalonia.Point(900, 400));
+        window.MouseMove(onToggle);
+        Dispatcher.UIThread.RunJobs();
+        Assert.True(window.SidebarFloats);
+        window.Close();
+    }
+
     [AvaloniaFact(DisplayName = "The View and AI menus check the view mode, and whether the sidebar is pinned and the formatting bar and the chat are shown")]
     public void MenuChecks()
     {
