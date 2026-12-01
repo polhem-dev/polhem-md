@@ -19,7 +19,7 @@ internal static partial class FolderBookmarks
 
     // NOTE: the resolved addresses are kept, and their access never stopped, while the app runs. The sidebar reads and
     // watches the folder for as long as a window shows it, and a sandbox lets it only while the access lasts.
-    private static readonly Dictionary<string, IntPtr> s_accessed = new(StringComparer.Ordinal);
+    private static readonly Dictionary<string, IntPtr> s_accessed = [];
     private static readonly Lock s_lock = new();
 
     /// <summary>Makes a bookmark of the folder, or returns <see langword="null"/> where the system cannot.</summary>
