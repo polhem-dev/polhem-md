@@ -212,7 +212,7 @@ public sealed class ChatPanelTests : IDisposable
         var request = string.Join("\n", model.Requests[1].Select(m => m.Text));
         Assert.DoesNotContain("first draft", request, StringComparison.Ordinal);
         Assert.Contains("second draft", request, StringComparison.Ordinal);
-        Assert.Contains(EarlierContextChatClient.Omitted, request, StringComparison.Ordinal);
+        Assert.Contains("Document: doc.md", model.Requests[1][0].Text, StringComparison.Ordinal);
         window.Close();
     }
 
