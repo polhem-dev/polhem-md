@@ -38,6 +38,11 @@ body {
   -webkit-text-size-adjust: 100%;
 }
 
+/* Han characters are drawn differently in each locale, so each page asks for its own region's fonts first. */
+:lang(zh-Hans) { font-family: system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif; }
+
+:lang(ja) { font-family: system-ui, -apple-system, "Segoe UI", "Hiragino Sans", "Yu Gothic UI", "Meiryo", "Noto Sans JP", sans-serif; }
+
 a { color: var(--accent); }
 
 img { max-width: 100%; height: auto; display: block; }
@@ -80,7 +85,43 @@ img { max-width: 100%; height: auto; display: block; }
 
 .site-header nav a:hover { color: var(--fg); }
 
-.lang { border: 1px solid var(--border); border-radius: 6px; padding: 2px 8px; }
+/* Language menu: a disclosure, so it works without script. */
+.lang { position: relative; font-size: 0.95rem; }
+
+.lang summary {
+  list-style: none;
+  cursor: pointer;
+  color: var(--muted);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 2px 8px;
+}
+
+.lang summary::-webkit-details-marker { display: none; }
+
+.lang summary::after { content: " ▾"; font-size: 0.8em; }
+
+.lang summary:hover, .lang[open] summary { color: var(--fg); }
+
+.lang ul {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 6px);
+  margin: 0;
+  padding: 6px 0;
+  list-style: none;
+  min-width: 140px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  box-shadow: var(--shadow);
+}
+
+.site-header .lang ul a { display: block; padding: 6px 14px; color: var(--fg); }
+
+.site-header .lang ul a:hover { background: var(--bg-alt); }
+
+.site-header .lang ul a[aria-current="page"] { color: var(--accent); font-weight: 600; }
 
 /* Hero */
 .hero { text-align: center; padding-top: 64px; padding-bottom: 32px; }
@@ -197,7 +238,7 @@ footer p { margin: 0 0 6px; }
 
 @media (max-width: 760px) {
   .hero { padding-top: 40px; }
-  .site-header nav a:not(.lang) { display: none; }
+  .site-header nav > a { display: none; }
   .feature, .feature.reverse { grid-template-columns: 1fr; gap: 24px; }
   .feature.reverse .text { order: 0; }
   section { padding: 40px 0; }
