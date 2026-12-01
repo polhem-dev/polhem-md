@@ -324,6 +324,8 @@ internal sealed class ChatPanel : UserControl
         var runner = new ChatRunner(client)
         {
             Options = Options(offerEdits: true),
+            // Each prompt attaches the document again, so earlier copies go by their labels alone.
+            SupersedesEarlierContext = c => IsDocumentContext(c.Label),
         };
         runner.Conversation.DescribeToolCall = DescribeToolCall;
         runner.MessageSending += OnMessageSending;
@@ -401,7 +403,11 @@ internal sealed class ChatPanel : UserControl
         return new() { Instructions = AssistantInstructions.Text, Tools = tools };
     }
 
-    /// <summary>Whether this prompt, or one before it in the conversation, carries the selection or the document.</summary>
+    /// <summary>
+    /// Whether this prompt, or one before it in the conversation, carries the selection or the document. The latest
+    /// prompt that carries it is sent with it in full (see <see cref="ChatRunner.SupersedesEarlierContext"/>), so the model has the
+    /// text whenever this is true.
+    /// </summary>
     private static bool SeesDocument(ChatRunner runner, MessageSendingEventArgs e) =>
         e.Context.Any(c => IsDocumentContext(c.Label))
         || runner.Conversation.Entries.OfType<UserPromptEntry>().Any(p => p.Context.Any(c => IsDocumentContext(c.Label)));
