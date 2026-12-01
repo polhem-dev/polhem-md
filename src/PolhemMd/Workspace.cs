@@ -45,6 +45,11 @@ internal sealed class Workspace(SettingsStore settingsStore, Task<ICredentialSto
 
     public void SaveSettings() => settingsStore.Save(Settings);
 
+    private Folders.FolderAccess? _folderAccess;
+
+    /// <summary>Which folders beside the opened files the app may read, which matters in the App Sandbox.</summary>
+    public Folders.FolderAccess FolderAccess => _folderAccess ??= new(Settings, SaveSettings);
+
     /// <summary>Connects a model with its API key from the credential store.</summary>
     public async Task<Microsoft.Extensions.AI.IChatClient> ConnectAsync(ModelSettings model)
     {

@@ -244,4 +244,7 @@
   <data name="Images_Load" xml:space="preserve"><value>Load Images</value></data>
   <data name="Settings_LoadRemoteImages" xml:space="preserve"><value>Load images from other sites in documents from the web without asking</value></data>
   <data name="Remote_Loading" xml:space="preserve"><value>Opening {0}…</value></data>
+  <data name="Access_Needed" xml:space="preserve"><value>Images and linked files beside this document are in “{0}”. Allow the folder to show them.</value></data>
+  <data name="Access_Allow" xml:space="preserve"><value>Allow Access…</value></data>
+  <data name="Picker_AllowFolder" xml:space="preserve"><value>Allow Polhem MD to read the files in “{0}”</value></data>
 </root>

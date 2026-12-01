@@ -359,10 +359,18 @@ internal sealed partial class DocumentWindow
     {
         if (uri.IsFile)
         {
-            if (LocalFile.TryGetPath(uri, out var path) && DocumentFile.IsMarkdownFile(path) && File.Exists(path))
+            if (LocalFile.TryGetPath(uri, out var path) && DocumentFile.IsMarkdownFile(path))
             {
-                opening = _workspace.OpenFileAsync(path, null);
-                return true;
+                if (!CanReadBeside(path))
+                {
+                    opening = OpenOnceAllowedAsync(path, Path.GetDirectoryName(path)!);
+                    return true;
+                }
+                if (File.Exists(path))
+                {
+                    opening = _workspace.OpenFileAsync(path, null);
+                    return true;
+                }
             }
         }
         else if (RemoteAddress.IsMarkdown(uri))
@@ -413,8 +421,9 @@ internal sealed partial class DocumentWindow
         }
         _viewer.ImageRequestFilter = _document.Address is { } source
             ? image => AllowsImage(image, source)
-            // A local image is read only from this computer, never from a share another computer offers.
-            : image => !image.IsFile || LocalFile.TryGetPath(image, out _);
+            // A local image is read only from this computer, never from a share another computer offers, and only once its
+            // folder may be read, which in the App Sandbox waits until the user allows it.
+            : image => !image.IsFile || (LocalFile.TryGetPath(image, out var path) && CanReadBeside(path));
         _viewer.Options = options;
     }
 
