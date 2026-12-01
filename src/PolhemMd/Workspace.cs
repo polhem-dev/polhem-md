@@ -81,15 +81,15 @@ internal sealed class Workspace(SettingsStore settingsStore, Task<ICredentialSto
     {
         var window = new DocumentWindow(this);
         Track(window);
-        if (Settings.LastFolder is { } folder)
+        if (Settings.LastFolder is not null)
         {
             // NOTE: macOS asks the user before a newly installed or updated app reads a protected folder such as the
-            // Desktop, and the read waits for the answer. The folder is shown once the window is up, so the window
-            // does not wait behind the question.
+            // Desktop, and the read waits for the answer. The folder is found and shown once the window is up, so the
+            // window does not wait behind the question.
             Dispatcher.UIThread.Post(
                 () =>
                 {
-                    if (window.Sidebar.Folder is null && Directory.Exists(folder))
+                    if (window.Sidebar.Folder is null && FindLastFolder() is { } folder && Directory.Exists(folder))
                     {
                         window.ShowFolder(folder);
                     }
@@ -97,6 +97,52 @@ internal sealed class Workspace(SettingsStore settingsStore, Task<ICredentialSto
                 DispatcherPriority.ApplicationIdle);
         }
         return window;
+    }
+
+    private bool _lastFolderFound;
+
+    /// <summary>Keeps the folder opened in the sidebar, with its bookmark, for a new window to show again.</summary>
+    public void RememberFolder(string folder)
+    {
+        Settings.LastFolder = folder;
+        Settings.LastFolderBookmark = Folders.FolderBookmarks.Create(folder);
+        _lastFolderFound = true;
+    }
+
+    /// <summary>
+    /// The last folder, found through its bookmark once a run, where the folder is now. A folder kept before bookmarks
+    /// were, or whose bookmark no longer finds it, is looked for at its path and given a new bookmark.
+    /// </summary>
+    private string? FindLastFolder()
+    {
+        if (_lastFolderFound)
+        {
+            return Settings.LastFolder;
+        }
+        _lastFolderFound = true;
+        var bookmark = Settings.LastFolderBookmark;
+        var folder = Settings.LastFolder;
+        var needsBookmark = true;
+        if (bookmark is not null && Folders.FolderBookmarks.Resolve(bookmark, out var isStale) is { } found)
+        {
+            folder = found;
+            needsBookmark = isStale;
+        }
+        if (folder is null || !Directory.Exists(folder))
+        {
+            return folder;
+        }
+        if (needsBookmark)
+        {
+            bookmark = Folders.FolderBookmarks.Create(folder) ?? bookmark;
+        }
+        if (folder != Settings.LastFolder || bookmark != Settings.LastFolderBookmark)
+        {
+            Settings.LastFolder = folder;
+            Settings.LastFolderBookmark = bookmark;
+            SaveSettings();
+        }
+        return folder;
     }
 
     /// <summary>

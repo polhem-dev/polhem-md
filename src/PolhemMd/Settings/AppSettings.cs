@@ -41,6 +41,12 @@ internal sealed class AppSettings
     /// <summary>The folder last opened in the sidebar, which a new window shows again.</summary>
     public string? LastFolder { get; set; }
 
+    /// <summary>
+    /// The bookmark of <see cref="LastFolder"/> on macOS, which finds it after it is moved or renamed, and lets a sandboxed
+    /// app read it again.
+    /// </summary>
+    public string? LastFolderBookmark { get; set; }
+
     /// <summary>The connected models, in the order the settings list them.</summary>
     public List<ModelSettings> Models { get; set; } = [];
 

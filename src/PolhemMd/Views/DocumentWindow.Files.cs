@@ -52,7 +52,7 @@ internal sealed partial class DocumentWindow
             _sidebar.ShowFolder(path);
             _showSidebar = true;
             ApplySidebar();
-            _workspace.Settings.LastFolder = path;
+            _workspace.RememberFolder(path);
             _workspace.Settings.ShowSidebar = true;
             _workspace.SaveSettings();
         }
