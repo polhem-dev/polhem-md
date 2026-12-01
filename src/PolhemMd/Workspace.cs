@@ -190,7 +190,4 @@ internal sealed class Workspace(SettingsStore settingsStore, Task<ICredentialSto
     /// <summary>Compares paths as the file system does: case-insensitively on Windows and macOS.</summary>
     public static bool PathsEqual(string a, string b) =>
         string.Equals(a, b, OperatingSystem.IsLinux() ? StringComparison.Ordinal : StringComparison.OrdinalIgnoreCase);
-
-    /// <summary>Runs an action on the UI thread, from the timer threads the watchers report on.</summary>
-    public static void Post(Action action) => Dispatcher.UIThread.Post(action);
 }

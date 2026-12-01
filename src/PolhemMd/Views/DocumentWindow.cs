@@ -76,7 +76,10 @@ internal sealed partial class DocumentWindow : Window, IDocumentHost, IDisposabl
         MinHeight = 320;
         WindowStartupLocation = WindowStartupLocation.CenterScreen;
 
-        _autoSave = new Debouncer(s_autoSaveDelay, () => Workspace.Post(AutoSaveNow));
+        // NOTE: the debouncer and the file watchers report on timer threads, so they post to the dispatcher this window
+        // was made on. Looking up `Dispatcher.UIThread` there instead would, while no UI thread is set, as between two
+        // headless tests, make the timer thread the UI thread.
+        _autoSave = new Debouncer(s_autoSaveDelay, () => Dispatcher.Post(AutoSaveNow));
 
         // The Edit menu's Find and Replace take the find keys, so the editor leaves them to it.
         _editor = new MarkdownEditor { WordWrap = true, ShowToolbar = workspace.Settings.ShowFormattingBar, HandleFindShortcuts = false, LineSpacing = ProseLineSpacing, TextMaxWidth = PreviewMaxWidth - 64 };

@@ -198,7 +198,7 @@ internal sealed class FolderSidebar : UserControl, IDisposable
         _title.Text = Path.GetFileName(Path.TrimEndingDirectorySeparator(_folder));
         ToolTip.SetTip(_title, _folder);
         Refresh();
-        _watcher = FileChangeWatcher.ForFolder(_folder, () => Workspace.Post(Refresh));
+        _watcher = FileChangeWatcher.ForFolder(_folder, () => Dispatcher.Post(Refresh));
     }
 
     /// <summary>Selects the file in the list, when it is there, without opening it again.</summary>
@@ -386,7 +386,7 @@ internal sealed class FolderSidebar : UserControl, IDisposable
     {
         if (_rightButtonDown && !_selectingFromCode)
         {
-            Workspace.Post(RestoreSelection);
+            Dispatcher.Post(RestoreSelection);
             return;
         }
         if (!_selectingFromCode && _tree.SelectedItem is FolderEntry { IsDirectory: false } entry)

@@ -225,7 +225,7 @@ internal sealed partial class DocumentWindow
         _fileWatcher = null;
         if (_document.Path is { } path && Directory.Exists(Path.GetDirectoryName(path)))
         {
-            _fileWatcher = FileChangeWatcher.ForFile(path, () => Workspace.Post(() => _ = OnFileChangedOnDiskAsync()));
+            _fileWatcher = FileChangeWatcher.ForFile(path, () => Dispatcher.Post(() => _ = OnFileChangedOnDiskAsync()));
         }
     }
 
