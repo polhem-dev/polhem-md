@@ -47,7 +47,6 @@ internal sealed partial class DocumentWindow : Window, IDocumentHost, IDisposabl
     private readonly TextBlock _counts;
     private readonly TextBlock _titleText;
     private readonly Control _editedDot;
-    private readonly Control _sidebarColumn;
     private readonly IconToggleButton _sidebarButton;
     private readonly Dictionary<ViewMode, IconToggleButton> _viewButtons = [];
     private readonly Debouncer _autoSave;
@@ -155,9 +154,9 @@ internal sealed partial class DocumentWindow : Window, IDocumentHost, IDisposabl
         _panes.Children.Add(_chatPanel);
 
         OnPanelBackground(_sidebar, Avalonia.Controls.Primitives.TemplatedControl.BackgroundProperty);
-        _sidebarColumn = OperatingSystem.IsMacOS() ? _sidebar : OnPanelBackground(WithSettingsButton(_sidebar), Avalonia.Controls.Panel.BackgroundProperty);
+        Control sidebarColumn = OperatingSystem.IsMacOS() ? _sidebar : OnPanelBackground(WithSettingsButton(_sidebar), Avalonia.Controls.Panel.BackgroundProperty);
         _body = new Grid { ColumnDefinitions = new ColumnDefinitions("240,Auto,*") };
-        _body.Children.Add(_sidebarColumn);
+        _body.Children.Add(_sidebarHost);
         var sidebarSplitter = PaneSplitter();
         Grid.SetColumn(sidebarSplitter, 1);
         _body.Children.Add(sidebarSplitter);
@@ -166,6 +165,7 @@ internal sealed partial class DocumentWindow : Window, IDocumentHost, IDisposabl
 
         _sidebarButton = new IconToggleButton(AppIcons.PanelLeft, nameof(Strings.Action_ToggleSidebar), Shortcuts.Command(Avalonia.Input.Key.L, shift: true));
         _sidebarButton.Click += (_, _) => ToggleSidebar();
+        SetUpSidebar(sidebarColumn);
         foreach (var (mode, name, icon, key) in new[]
         {
             (ViewMode.EditorOnly, nameof(Strings.View_EditorOnly), AppIcons.PencilLine, Avalonia.Input.Key.D1),
@@ -240,7 +240,7 @@ internal sealed partial class DocumentWindow : Window, IDocumentHost, IDisposabl
 
     internal ViewMode ViewMode => _viewMode;
 
-    /// <summary>Whether the folder sidebar is shown.</summary>
+    /// <summary>Whether the folder sidebar is pinned beside the document.</summary>
     internal bool ShowsSidebar => _showSidebar;
 
     /// <summary>Whether the AI chat is shown.</summary>
@@ -437,14 +437,6 @@ internal sealed partial class DocumentWindow : Window, IDocumentHost, IDisposabl
         ViewChanged?.Invoke(this, EventArgs.Empty);
     }
 
-    public void ToggleSidebar()
-    {
-        _showSidebar = !_showSidebar;
-        ApplySidebar();
-        _workspace.Settings.ShowSidebar = _showSidebar;
-        _workspace.SaveSettings();
-    }
-
     /// <summary>Called when the settings change, from this window or another.</summary>
     /// <summary>The widest the preview's column of text grows, its margins included.</summary>
     private const double PreviewMaxWidth = 820;
@@ -481,15 +473,6 @@ internal sealed partial class DocumentWindow : Window, IDocumentHost, IDisposabl
         }
         UpdateTitle();
         UpdateStatus();
-    }
-
-    private void ApplySidebar()
-    {
-        _body.ColumnDefinitions[0].Width = _showSidebar ? new GridLength(Math.Max(_sidebarColumn.Bounds.Width, 240)) : new GridLength(0);
-        _sidebarColumn.IsVisible = _showSidebar;
-        _body.Children[1].IsVisible = _showSidebar;
-        _sidebarButton.IsChecked = _showSidebar;
-        ViewChanged?.Invoke(this, EventArgs.Empty);
     }
 
     private void UpdateTitle()

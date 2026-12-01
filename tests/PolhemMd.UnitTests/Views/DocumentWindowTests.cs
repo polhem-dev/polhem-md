@@ -221,7 +221,35 @@ public sealed class DocumentWindowTests : IDisposable
         window.Close();
     }
 
-    [AvaloniaFact(DisplayName = "The View and AI menus check the view mode, and whether the sidebar, the formatting bar and the chat are shown")]
+    [AvaloniaFact(DisplayName = "An unpinned sidebar floats over the document while the pointer is at the window's left edge, and the toggle pins it")]
+    public void FloatingSidebar()
+    {
+        var workspace = NewWorkspace();
+        var window = workspace.NewWindow();
+        if (window.ShowsSidebar)
+        {
+            window.ToggleSidebar();
+        }
+        Dispatcher.UIThread.RunJobs();
+        Assert.False(window.SidebarFloats);
+
+        window.MouseMove(new Avalonia.Point(2, 300));
+        Dispatcher.UIThread.RunJobs();
+        Assert.True(window.SidebarFloats);
+        Assert.False(window.ShowsSidebar);
+
+        window.ToggleSidebar();
+        Assert.True(window.ShowsSidebar);
+        Assert.False(window.SidebarFloats);
+        Assert.True(workspace.Settings.ShowSidebar);
+
+        window.ToggleSidebar();
+        Assert.False(window.ShowsSidebar);
+        Assert.False(window.SidebarFloats);
+        window.Close();
+    }
+
+    [AvaloniaFact(DisplayName = "The View and AI menus check the view mode, and whether the sidebar is pinned and the formatting bar and the chat are shown")]
     public void MenuChecks()
     {
         var workspace = NewWorkspace();
@@ -232,8 +260,8 @@ public sealed class DocumentWindowTests : IDisposable
         Assert.Equal(Avalonia.Controls.MenuItemToggleType.Radio, Find("Editor Only").ToggleType);
         Assert.True(Find("Editor and Preview").IsChecked);
         Assert.False(Find("Preview Only").IsChecked);
-        Assert.Equal(Avalonia.Controls.MenuItemToggleType.CheckBox, Find("Show or Hide Sidebar").ToggleType);
-        Assert.Equal(window.ShowsSidebar, Find("Show or Hide Sidebar").IsChecked);
+        Assert.Equal(Avalonia.Controls.MenuItemToggleType.CheckBox, Find("Pin Sidebar").ToggleType);
+        Assert.Equal(window.ShowsSidebar, Find("Pin Sidebar").IsChecked);
         Assert.False(Find("Show or Hide Formatting Bar").IsChecked);
         Assert.False(Find("Show or Hide AI Chat").IsChecked);
 
@@ -244,7 +272,7 @@ public sealed class DocumentWindowTests : IDisposable
 
         Assert.False(Find("Editor and Preview").IsChecked);
         Assert.True(Find("Preview Only").IsChecked);
-        Assert.Equal(window.ShowsSidebar, Find("Show or Hide Sidebar").IsChecked);
+        Assert.Equal(window.ShowsSidebar, Find("Pin Sidebar").IsChecked);
         Assert.True(Find("Show or Hide Formatting Bar").IsChecked);
         Assert.True(Find("Show or Hide AI Chat").IsChecked);
         window.Close();
