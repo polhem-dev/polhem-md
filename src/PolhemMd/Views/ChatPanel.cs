@@ -166,7 +166,7 @@ internal sealed class ChatPanel : UserControl
         _documentPath = path;
         if (_runner is { } previous)
         {
-            _runner = NewRunner(previous.Client);
+            _runner = NewRunner(EarlierContextChatClient.Unwrap(previous.Client));
             _chat.Runner = _runner;
         }
         _newChat.IsEnabled = _runner is not null;
@@ -256,7 +256,7 @@ internal sealed class ChatPanel : UserControl
         else
         {
             // The runner reads the client when a turn starts, so a turn in progress finishes on the previous one.
-            _runner.Client = client;
+            _runner.Client = SendingThrough(client, _runner);
         }
         _chat.IsVisible = _runner is not null;
         _placeholder.IsVisible = _runner is null;
@@ -325,6 +325,7 @@ internal sealed class ChatPanel : UserControl
         {
             Options = Options(offerEdits: true),
         };
+        runner.Client = SendingThrough(client, runner);
         runner.Conversation.DescribeToolCall = DescribeToolCall;
         runner.MessageSending += OnMessageSending;
         if (_documentPath is { } path && _workspace.ChatHistory.Load(path) is { } history)
@@ -340,6 +341,10 @@ internal sealed class ChatPanel : UserControl
         };
         return runner;
     }
+
+    /// <summary>The runner's client: the model's, sending earlier prompts' context by its label alone.</summary>
+    private static EarlierContextChatClient SendingThrough(IChatClient client, ChatRunner runner) =>
+        new(client, runner.Conversation, IsDocumentContext);
 
     /// <summary>The title a tool call is shown by: what it does, and for a web page its address, so the user sees what was read.</summary>
     internal static string? DescribeToolCall(FunctionCallContent call) => call.Name switch
@@ -401,7 +406,11 @@ internal sealed class ChatPanel : UserControl
         return new() { Instructions = AssistantInstructions.Text, Tools = tools };
     }
 
-    /// <summary>Whether this prompt, or one before it in the conversation, carries the selection or the document.</summary>
+    /// <summary>
+    /// Whether this prompt, or one before it in the conversation, carries the selection or the document. The latest
+    /// prompt that carries it is sent with it in full (see <see cref="EarlierContextChatClient"/>), so the model has the
+    /// text whenever this is true.
+    /// </summary>
     private static bool SeesDocument(ChatRunner runner, MessageSendingEventArgs e) =>
         e.Context.Any(c => IsDocumentContext(c.Label))
         || runner.Conversation.Entries.OfType<UserPromptEntry>().Any(p => p.Context.Any(c => IsDocumentContext(c.Label)));

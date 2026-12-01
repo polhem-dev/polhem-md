@@ -1,5 +1,6 @@
 using Avalonia.Headless.XUnit;
 using Avalonia.Threading;
+using PolhemMd.AI;
 using PolhemMd.Credentials;
 using PolhemMd.Settings;
 
@@ -61,7 +62,7 @@ public sealed class WorkspaceCredentialTests : IDisposable
         await slow;
 
         Assert.Equal(second.Id, window.ChatPanel.ModelId);
-        Assert.Same(secondClient, window.ChatPanel.Runner!.Client);
+        Assert.Same(secondClient, EarlierContextChatClient.Unwrap(window.ChatPanel.Runner!.Client));
         window.Close();
     }
 

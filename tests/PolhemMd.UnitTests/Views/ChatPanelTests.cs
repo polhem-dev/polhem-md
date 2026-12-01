@@ -195,6 +195,27 @@ public sealed class ChatPanelTests : IDisposable
         window.Close();
     }
 
+    [AvaloniaFact(DisplayName = "A follow-up prompt sends the document's current text once, not the copy an earlier prompt carried")]
+    public async Task DocumentSentOnce()
+    {
+        var path = _temp.File("doc.md", "first draft\n");
+        var model = new ScriptedChatClient(ScriptedChatClient.Text("OK."));
+        var workspace = NewWorkspace(model: true, client: model);
+        var window = workspace.NewWindow();
+        await window.LoadFileAsync(path);
+        await window.ChatPanel.UpdateModelAsync();
+
+        await window.ChatPanel.Runner!.SendAsync("Review it");
+        window.Editor.Markdown = "second draft\n";
+        await window.ChatPanel.Runner.SendAsync("And now?");
+
+        var request = string.Join("\n", model.Requests[1].Select(m => m.Text));
+        Assert.DoesNotContain("first draft", request, StringComparison.Ordinal);
+        Assert.Contains("second draft", request, StringComparison.Ordinal);
+        Assert.Contains(EarlierContextChatClient.Omitted, request, StringComparison.Ordinal);
+        window.Close();
+    }
+
     [AvaloniaFact(DisplayName = "The tool that proposes edits is offered only once the model has seen the document")]
     public async Task EditToolNeedsDocument()
     {
