@@ -12,6 +12,7 @@ on:
       - 'src/PolhemMd/Assets/AppIcon.png'
       - 'tools/site/**'
       - '.github/workflows/pages.yml'
+  # A release published by hand raises this. release.yml's own release does not, so that workflow starts this one.
   release:
     types: [published, edited, deleted]
   workflow_dispatch:
