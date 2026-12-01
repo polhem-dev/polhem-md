@@ -78,9 +78,16 @@ public sealed class RemoteDocumentTests : IDisposable
             }
             return Task.FromResult<Stream?>(null);
         };
+        var logo = new Uri("https://raw.githubusercontent.com/o/r/main/images/logo.png");
         await window.LoadAddressAsync(new Uri(Raw));
         Dispatcher.UIThread.RunJobs();
         window.UpdateLayout();
+        // The viewer calls its ImageLoader on a background thread, so the request may not have been made yet.
+        for (var i = 0; i < 250 && !Asked(logo); i++)
+        {
+            await Task.Delay(20);
+            Dispatcher.UIThread.RunJobs();
+        }
         Dispatcher.UIThread.RunJobs();
 
         Assert.NotNull(window.Viewer.ImageRequestFilter);
@@ -88,7 +95,7 @@ public sealed class RemoteDocumentTests : IDisposable
         Assert.True(window.ShowsImagesBar);
         lock (asked)
         {
-            Assert.Contains(new Uri("https://raw.githubusercontent.com/o/r/main/images/logo.png"), asked);
+            Assert.Contains(logo, asked);
             Assert.DoesNotContain(new Uri("https://tracker.test/pixel.gif"), asked);
         }
 
@@ -97,6 +104,14 @@ public sealed class RemoteDocumentTests : IDisposable
         Assert.Empty(window.Viewer.HeldBackImages);
         Assert.False(window.ShowsImagesBar);
         window.Close();
+
+        bool Asked(Uri uri)
+        {
+            lock (asked)
+            {
+                return asked.Contains(uri);
+            }
+        }
     }
 
     [AvaloniaFact(DisplayName = "With the setting on, images from other sites load without the bar")]
