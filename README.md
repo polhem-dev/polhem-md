@@ -106,7 +106,7 @@ Service on Linux), not in the settings file. On Linux without a keyring service,
 |--------|-------|-------------------|
 | New window | Cmd+N | Ctrl+N |
 | Open a file / a folder | Cmd+O / Cmd+Shift+O | Ctrl+O / Ctrl+Shift+O |
-| Open a URL | Cmd+Shift+U | Ctrl+Shift+U |
+| Open a URL | Cmd+L | Ctrl+L |
 | Save / Save As | Cmd+S / Cmd+Shift+S | Ctrl+S / Ctrl+Shift+S |
 | Editor only / both / preview only | Cmd+1 / Cmd+2 / Cmd+3 | Ctrl+1 / Ctrl+2 / Ctrl+3 |
 | Show or hide the sidebar | Cmd+Shift+L | Ctrl+Shift+L |

@@ -313,6 +313,30 @@ public sealed class RemoteDocumentTests : IDisposable
         owner.Close();
     }
 
+    [AvaloniaFact(DisplayName = "Open URL in the File menu takes the command key and L, which input methods leave alone, and asks for an address")]
+    public async Task MenuOpensDialog()
+    {
+        var (workspace, _) = NewWorkspace();
+        var window = workspace.NewWindow();
+        window.Show();
+        var items = Flatten(Avalonia.Controls.NativeMenu.GetMenu(window)!).ToList();
+        var openUrl = Assert.Single(items, i => i.Gesture == Shortcuts.Command(Avalonia.Input.Key.L));
+        Assert.DoesNotContain(items, i => i.Gesture?.Key == Avalonia.Input.Key.U);
+
+        openUrl.Command!.Execute(null);
+        Dispatcher.UIThread.RunJobs();
+        var dialog = Assert.Single(window.OwnedWindows);
+        dialog.Close();
+        Dispatcher.UIThread.RunJobs();
+        await Task.Yield();
+
+        Assert.Single(workspace.Windows);
+        window.Close();
+    }
+
+    private static IEnumerable<Avalonia.Controls.NativeMenuItem> Flatten(Avalonia.Controls.NativeMenu menu) =>
+        menu.Items.OfType<Avalonia.Controls.NativeMenuItem>().SelectMany(i => i.Menu is { } sub ? Flatten(sub) : [i]);
+
     [Fact(DisplayName = "Saved as a file, a web document becomes the user's own to change")]
     public void SaveAsFile()
     {
