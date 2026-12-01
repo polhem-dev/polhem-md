@@ -150,7 +150,7 @@ internal sealed class SettingsWindow : Window
         _save = Loc.Bind(new Button { MinWidth = 84, IsDefault = true, HorizontalContentAlignment = HorizontalAlignment.Center, IsEnabled = false }, ContentProperty, nameof(Strings.Action_Save));
         _save.Classes.Add("accent");
         _save.Click += (_, _) => Save();
-        var cancel = Loc.Bind(new Button { MinWidth = 84, IsCancel = true, HorizontalContentAlignment = HorizontalAlignment.Center }, ContentProperty, nameof(Strings.Action_Cancel));
+        var cancel = Loc.Bind(new Button { MinWidth = 84, HorizontalContentAlignment = HorizontalAlignment.Center }, ContentProperty, nameof(Strings.Action_Cancel));
         cancel.Click += (_, _) => Close();
         _footer = new StackPanel
         {
@@ -170,7 +170,9 @@ internal sealed class SettingsWindow : Window
         root.Children.Add(_page);
         Content = root;
         SelectPage(GeneralPage);
-        Shortcuts.BindClose(this);
+        // Escape closes the window on every page, as Cancel does where the footer shows, so the button is not marked
+        // IsCancel as well.
+        Shortcuts.BindClose(this, escape: true);
 
         _keysLoading = LoadKeysAsync();
     }

@@ -95,7 +95,7 @@ Linux 沒有密鑰環服務時，key 只在本次執行期間有效。
 |------|-------|------------------|
 | 新視窗 | Cmd+N | Ctrl+N |
 | 開啟檔案／資料夾 | Cmd+O / Cmd+Shift+O | Ctrl+O / Ctrl+Shift+O |
-| 開啟網址 | Cmd+Shift+U | Ctrl+Shift+U |
+| 開啟網址 | Cmd+L | Ctrl+L |
 | 儲存／另存新檔 | Cmd+S / Cmd+Shift+S | Ctrl+S / Ctrl+Shift+S |
 | 只顯示編輯器／編輯器與預覽／只顯示預覽 | Cmd+1 / Cmd+2 / Cmd+3 | Ctrl+1 / Ctrl+2 / Ctrl+3 |
 | 顯示或隱藏側欄 | Cmd+Shift+L | Ctrl+Shift+L |

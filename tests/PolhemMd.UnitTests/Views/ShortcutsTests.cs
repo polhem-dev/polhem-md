@@ -62,6 +62,25 @@ public sealed class ShortcutsTests
         Assert.True(closed);
     }
 
+    [AvaloniaTheory(DisplayName = "The settings window closes with Escape on every page")]
+    [InlineData(0)]
+    [InlineData(1)]
+    [InlineData(2)]
+    public void SettingsClosesWithEscape(int page)
+    {
+        using var temp = new TempDirectory();
+        var workspace = new Workspace(new SettingsStore(Path.Combine(temp.Path, "settings.json")), Task.FromResult<ICredentialStore>(new InMemoryCredentialStore()));
+        var window = new SettingsWindow(workspace);
+        var closed = 0;
+        window.Closed += (_, _) => closed++;
+        window.Show();
+        window.SelectPage(page);
+
+        window.KeyPressQwerty(PhysicalKey.Escape, RawInputModifiers.None);
+
+        Assert.Equal(1, closed);
+    }
+
     private static RawInputModifiers CommandKey => OperatingSystem.IsMacOS() ? RawInputModifiers.Meta : RawInputModifiers.Control;
 
     [Theory(DisplayName = "A shortcut is written as the platform writes it: symbols on macOS, names joined with + elsewhere")]
