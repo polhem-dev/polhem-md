@@ -21,7 +21,7 @@
   <data name="View_EditorOnly" xml:space="preserve"><value>只顯示編輯器</value></data>
   <data name="View_Split" xml:space="preserve"><value>編輯器與預覽</value></data>
   <data name="View_PreviewOnly" xml:space="preserve"><value>只顯示預覽</value></data>
-  <data name="Action_ToggleSidebar" xml:space="preserve"><value>顯示或隱藏側欄</value></data>
+  <data name="Action_ToggleSidebar" xml:space="preserve"><value>釘選側欄</value></data>
   <data name="Action_ToggleFormattingBar" xml:space="preserve"><value>顯示或隱藏格式列</value></data>
   <data name="Action_ToggleChat" xml:space="preserve"><value>顯示或隱藏 AI 對話</value></data>
   <data name="Action_Settings" xml:space="preserve"><value>設定</value></data>
