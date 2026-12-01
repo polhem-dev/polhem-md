@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Polhem MD — Markdown 阅读器与编辑器</title>
+  <meta name="description" content="免费、开源的 Markdown 阅读器与编辑器，支持 macOS、Windows 与 Linux，并可请你自己选择的 AI 模型协助写作。">
+  <meta name="color-scheme" content="light dark">
+  <link rel="icon" type="image/png" href="../icon.png">
+  <link rel="alternate" hreflang="en" href="https://polhem-dev.github.io/polhem-md/">
+  <link rel="alternate" hreflang="zh-Hant-TW" href="https://polhem-dev.github.io/polhem-md/zh-TW/">
+  <link rel="alternate" hreflang="zh-Hans" href="https://polhem-dev.github.io/polhem-md/zh-CN/">
+  <link rel="alternate" hreflang="ja" href="https://polhem-dev.github.io/polhem-md/ja/">
+  <link rel="alternate" hreflang="x-default" href="https://polhem-dev.github.io/polhem-md/">
+  <meta property="og:title" content="Polhem MD">
+  <meta property="og:description" content="免费、开源的 Markdown 阅读器与编辑器，支持 macOS、Windows 与 Linux，并可请你自己选择的 AI 模型协助写作。">
+  <meta property="og:image" content="https://polhem-dev.github.io/polhem-md/images/reading.png">
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="./"><img src="../icon.png" alt="">Polhem MD</a>
+      <nav>
+        <a href="#read">阅读</a>
+        <a href="#write">写作</a>
+        <a href="#ai">AI</a>
+        <a href="#download">下载</a>
+        <a href="https://github.com/polhem-dev/polhem-md">GitHub</a>
+        <details class="lang">
+          <summary>简体中文</summary>
+          <ul>
+            <li><a href="../" hreflang="en" lang="en">English</a></li>
+            <li><a href="../zh-TW/" hreflang="zh-Hant-TW" lang="zh-Hant-TW">繁體中文</a></li>
+            <li><a href="./" hreflang="zh-Hans" lang="zh-Hans" aria-current="page">简体中文</a></li>
+            <li><a href="../ja/" hreflang="ja" lang="ja">日本語</a></li>
+          </ul>
+        </details>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="hero wrap">
+      <img class="icon" src="../icon.png" alt="">
+      <h1>阅读与撰写 Markdown，<br>AI 由你来选</h1>
+      <p class="lead">Polhem MD 是免费、开源的 Markdown 阅读器与编辑器，支持 macOS、Windows 与 Linux。
+        打开 <code>.md</code> 文件，可以搭配目录阅读，也可以一边编辑一边预览，并请你自己选择的 AI 模型协助写作。</p>
+      <div class="actions">
+        <a class="button primary" href="#download">下载</a>
+        <a class="button" href="https://github.com/polhem-dev/polhem-md">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 .25a.75.75 0 0 1 .673.418l1.882 3.815 4.21.612a.75.75 0 0 1 .416 1.279l-3.046 2.97.719 4.192a.75.75 0 0 1-1.088.791L8 12.347l-3.766 1.98a.75.75 0 0 1-1.088-.79l.72-4.194L.818 6.374a.75.75 0 0 1 .416-1.28l4.21-.611L7.327.668A.75.75 0 0 1 8 .25Z"/></svg>
+          在 GitHub 上点星
+        </a>
+      </div>
+      <p class="platforms">macOS · Windows · Linux · MIT 许可</p>
+      <img class="shot" src="../images/reading.png" width="1200" height="800"
+           alt="以“仅预览”阅读文章，目录固定在正文旁">
+    </div>
+
+    <section id="read">
+      <div class="wrap">
+        <h2>阅读</h2>
+        <p class="section-lead">“仅预览”时只显示文档，文字保持舒适的阅读栏宽。</p>
+        <div class="grid">
+          <div class="card">
+            <h3>目录</h3>
+            <p>边缘的目录轨标出每个标题与正在阅读的段落。指向它就会展开目录，也可以把目录固定在正文旁。</p>
+          </div>
+          <div class="card">
+            <h3>与 GitHub 一致的呈现</h3>
+            <p>图片、带语法高亮的代码、表格、任务列表、脚注、数学公式与图表。</p>
+          </div>
+          <div class="card">
+            <h3>查找与链接</h3>
+            <p>在预览中用正则表达式查找；指向其他 Markdown 文件的链接会在应用内打开。</p>
+          </div>
+          <div class="card">
+            <h3>网络上的文档</h3>
+            <p>用网址打开文档，也能打开 GitHub 文件页面或 gist。其他网站的图片要等你选择加载才会显示。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="write" class="alt">
+      <div class="wrap feature reverse">
+        <div class="text">
+          <h2>写作</h2>
+          <p class="section-lead">编辑器与预览会随输入与滚动保持同步。</p>
+          <ul>
+            <li>一个按键就能在“仅编辑器”、编辑器与预览并排、“仅预览”之间切换。</li>
+            <li>边写边为 Markdown 着色，文字保持在居中的栏内，行距宽松。</li>
+            <li>格式栏、查找与替换，以及列出文件夹中 Markdown 文件的文件夹侧栏。</li>
+            <li>更改可以自动保存，也可以由你自己保存。</li>
+          </ul>
+        </div>
+        <img class="shot" src="../images/editing.png" width="1200" height="800" loading="lazy"
+             alt="一边编辑一边预览，搭配文件夹侧栏与格式栏">
+      </div>
+    </section>
+
+    <section id="ai">
+      <div class="wrap feature">
+        <div class="text">
+          <h2>与 AI 一起写</h2>
+          <p class="section-lead">由你选择的模型协助：用你自己的 API key，或在你电脑上运行的本地模型。
+            中间没有 Polhem MD 的服务器。</p>
+          <ul>
+            <li>文档旁的 <strong>AI 对话</strong>，提问时附上选中的文字、整篇文档或什么都不附，由你决定。</li>
+            <li>在对话中写出网址，模型就会读取那个网页；只会读取你写出的网址。</li>
+            <li>模型提出的修改直接显示在编辑器里：原文加上删除线，下方是新的文字。在你接受之前文档不会改变。</li>
+            <li><strong>用 AI 编辑</strong>直接改写选中的文字：润色、缩短、扩写、翻译，或你自己保存的指令。</li>
+            <li>AI 写的文字会以<span class="violet">紫色</span>显示，直到你修改为止。</li>
+            <li>支持任何兼容 OpenAI 的服务，并提供 OpenAI、OpenRouter、Ollama、LM Studio 的模板。</li>
+          </ul>
+        </div>
+        <img class="shot" src="../images/ai-edits.png" width="1200" height="800" loading="lazy"
+             alt="AI 对话提出修改，显示在编辑器里等你接受或拒绝">
+      </div>
+    </section>
+
+    <section id="more" class="alt">
+      <div class="wrap">
+        <h2>更多</h2>
+        <p class="section-lead">在你的桌面上用起来就像原生应用。</p>
+        <div class="grid">
+          <div class="card">
+            <h3>四种语言</h3>
+            <p>英文、繁体中文、简体中文与日文，切换后立即生效。</p>
+          </div>
+          <div class="card">
+            <h3>浅色与深色</h3>
+            <p>自选外观，或跟随系统。</p>
+          </div>
+          <div class="card">
+            <h3>自选字体</h3>
+            <p>无衬线、衬线或等宽字体，字号随你调整。</p>
+          </div>
+          <div class="card">
+            <h3>密钥安全保存</h3>
+            <p>API key 保存在系统的凭据存储中，不会写进设置文件。</p>
+          </div>
+        </div>
+        <img class="shot more-shot" src="../images/welcome.png" width="1200" height="800" loading="lazy"
+             alt="新窗口在打开文档前显示的欢迎画面">
+        <p class="more-link">完整功能与快捷键请见
+          <a href="https://github.com/polhem-dev/polhem-md#readme">README</a>（英文）。</p>
+      </div>
+    </section>
+
+    <section id="download">
+      <div class="wrap">
+        <h2>下载</h2>
+        <p class="section-lead"><span data-version>最新</span> 版，支持 macOS、Windows 与 Linux。每个下载文件都是已包含 .NET 的单一程序，
+          无需另外安装任何东西。</p>
+        <div class="grid downloads">
+          <div class="card download" data-os="mac">
+            <h3>macOS</h3>
+            <a class="button primary" data-asset="osx-arm64" href="https://github.com/polhem-dev/polhem-md/releases/latest">Apple 芯片</a>
+            <a class="button" data-asset="osx-x64" href="https://github.com/polhem-dev/polhem-md/releases/latest">Intel</a>
+            <p>macOS 13 或更高版本。已经过 Apple 签名与公证：解压后把 Polhem MD 移到“应用程序”，即可直接打开。</p>
+          </div>
+          <div class="card download" data-os="windows">
+            <h3>Windows</h3>
+            <a class="button primary" data-asset="win-x64" href="https://github.com/polhem-dev/polhem-md/releases/latest">x64</a>
+            <a class="button" data-asset="win-arm64" href="https://github.com/polhem-dev/polhem-md/releases/latest">Arm</a>
+            <p>解压后运行 Polhem MD.exe。目前尚未签名：如果 Windows 提示已保护你的电脑，请选择“更多信息 &gt; 仍要运行”。</p>
+          </div>
+          <div class="card download" data-os="linux">
+            <h3>Linux</h3>
+            <a class="button primary" data-asset="linux-x64" href="https://github.com/polhem-dev/polhem-md/releases/latest">x64</a>
+            <a class="button" data-asset="linux-arm64" href="https://github.com/polhem-dev/polhem-md/releases/latest">Arm</a>
+            <p>解压后运行 <code>./polhem-md</code>。</p>
+          </div>
+        </div>
+        <p class="more-link">每个版本的更改请看 <a href="https://github.com/polhem-dev/polhem-md/releases">GitHub Releases</a>。</p>
+      </div>
+    </section>
+
+    <section class="alt">
+      <div class="wrap star">
+        <h2>免费且开源</h2>
+        <p>Polhem MD 免费且开源。觉得好用的话，欢迎在 GitHub 上点个星，让更多人发现它。</p>
+        <p>发现 bug 或有建议？欢迎<a href="https://github.com/polhem-dev/polhem-md/issues">提交 issue</a>，或在应用中选择“帮助 &gt; 报告问题”。</p>
+        <a class="button primary" href="https://github.com/polhem-dev/polhem-md">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 .25a.75.75 0 0 1 .673.418l1.882 3.815 4.21.612a.75.75 0 0 1 .416 1.279l-3.046 2.97.719 4.192a.75.75 0 0 1-1.088.791L8 12.347l-3.766 1.98a.75.75 0 0 1-1.088-.79l.72-4.194L.818 6.374a.75.75 0 0 1 .416-1.28l4.21-.611L7.327.668A.75.75 0 0 1 8 .25Z"/></svg>
+          在 GitHub 上为 Polhem MD 点星
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <p>以 <a href="https://github.com/polhem-dev/polhem-markdown">Polhem.Markdown</a> 与
+        <a href="https://github.com/polhem-dev/polhem-chat">Polhem.Chat</a> 构建。
+        <a href="https://github.com/polhem-dev/polhem-md/blob/main/LICENSE">MIT 许可</a>。</p>
+      <p><a href="https://github.com/polhem-dev/polhem-md">github.com/polhem-dev/polhem-md</a> ·
+        <a href="../" hreflang="en" lang="en">English</a> ·
+        <a href="../zh-TW/" hreflang="zh-Hant-TW" lang="zh-Hant-TW">繁體中文</a> ·
+        <a href="../ja/" hreflang="ja" lang="ja">日本語</a></p>
+    </div>
+  </footer>
+  <script src="../download.js" defer></script>
+</body>
+</html>
