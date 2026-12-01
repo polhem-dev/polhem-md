@@ -53,7 +53,7 @@ public sealed class SettingsWindowTests : IDisposable
     }
 
     [AvaloniaFact(DisplayName = "Save turns on only once a model or a command was changed")]
-    public void SaveAfterEdit()
+    public async Task SaveAfterEdit()
     {
         var workspace = new Workspace(
             new SettingsStore(Path.Combine(_temp.Path, "settings.json")),
@@ -62,6 +62,8 @@ public sealed class SettingsWindowTests : IDisposable
         workspace.Settings.Commands.Add(new CustomCommand { Name = "Polish", Prompt = "Polish it." });
         var window = new SettingsWindow(workspace);
         window.Show();
+        // Save also waits for the stored keys, which are read on the thread pool.
+        await window.KeysLoaded;
         Dispatcher.UIThread.RunJobs();
         Assert.False(window.CanSave);
         window.SelectPage(2);

@@ -42,8 +42,15 @@ internal sealed class SourceSync
                 ScrollViewerTo(editor.FirstVisibleSourceOffset);
             }
         };
-        viewerScroll.ScrollChanged += (_, _) =>
+        viewerScroll.ScrollChanged += (_, e) =>
         {
+            // NOTE: when the preview takes new text, or the viewer is resized, the offset that comes with the change is
+            // where the earlier layout left it, not a place the user scrolled to, and it may stand for other text now.
+            // Only a scroll of the same content leads the editor.
+            if (e.ExtentDelta.Y != 0 || e.ViewportDelta.Y != 0)
+            {
+                return;
+            }
             if (!EditorLeads && ViewerSourceAtTop() is { } offset)
             {
                 editor.ScrollToSourceOffset(offset);
