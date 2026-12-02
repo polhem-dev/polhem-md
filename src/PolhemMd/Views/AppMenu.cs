@@ -27,7 +27,7 @@ internal static class AppMenu
             Item(nameof(Strings.MenuItem_New), () => workspace.NewWindow(), Shortcuts.Command(Key.N)),
             Item(nameof(Strings.MenuItem_Open), () => _ = window.OpenAsync(), Shortcuts.Command(Key.O)),
             Item(nameof(Strings.MenuItem_OpenFolder), () => _ = window.OpenFolderAsync(), Shortcuts.Command(Key.O, shift: true)),
-            Item(nameof(Strings.MenuItem_OpenGitHubRepository), () => _ = window.OpenGitHubRepositoryAsync()),
+            Item(nameof(Strings.MenuItem_OpenGitHubRepository), window.OpenGitHubRepository),
             Item(nameof(Strings.MenuItem_OpenUrl), () => _ = window.OpenAddressAsync(), Shortcuts.Command(Key.L)),
             new NativeMenuItemSeparator(),
             Item(nameof(Strings.MenuItem_Save), () => _ = window.SaveAsync(), Shortcuts.Command(Key.S)),

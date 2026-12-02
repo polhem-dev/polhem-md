@@ -255,8 +255,6 @@
   <data name="GitHub_Checking" xml:space="preserve"><value>変更を GitHub に送る方法を確認しています…</value></data>
   <data name="GitHub_Submitting" xml:space="preserve"><value>{0} に送信しています…</value></data>
   <data name="GitHub_SignIn" xml:space="preserve"><value>GitHub にサインイン…</value></data>
-  <data name="GitHub_SignInTitle" xml:space="preserve"><value>GitHub にサインイン</value></data>
-  <data name="GitHub_SignInHint" xml:space="preserve"><value>このコードを GitHub で入力すると、許可したリポジトリの Markdown ファイルを Polhem MD が読み書きできるようになります。Polhem MD がパスワードを見ることはありません。</value></data>
   <data name="GitHub_SignInOpen" xml:space="preserve"><value>コードをコピーして GitHub を開く</value></data>
   <data name="GitHub_SignInWaiting" xml:space="preserve"><value>GitHub でコードが入力されるのを待っています…</value></data>
   <data name="GitHub_SignInFailed" xml:space="preserve"><value>サインインできませんでした: {0}</value></data>
@@ -300,10 +298,13 @@
   <data name="Sidebar_Truncated" xml:space="preserve"><value>リポジトリが大きすぎて GitHub がすべてを一覧できないため、一部のファイルだけを表示しています。</value></data>
   <data name="GitHub_Listing" xml:space="preserve"><value>{0} のファイルを一覧しています…</value></data>
   <data name="GitHub_ListFailed" xml:space="preserve"><value>リポジトリを開けません</value></data>
-  <data name="GitHub_RepositoryTitle" xml:space="preserve"><value>GitHub リポジトリを開く</value></data>
   <data name="GitHub_RepositoryHint" xml:space="preserve"><value>Polhem MD をインストールしたリポジトリです。ほかのリポジトリを開くには、そこに Polhem MD をインストールしてから一覧を更新してください。</value></data>
-  <data name="GitHub_RepositoryOpen" xml:space="preserve"><value>開く</value></data>
   <data name="GitHub_RepositoryInstall" xml:space="preserve"><value>ほかのリポジトリにインストール…</value></data>
   <data name="GitHub_RepositoryLoading" xml:space="preserve"><value>リポジトリを読み込んでいます…</value></data>
   <data name="GitHub_RepositoryNone" xml:space="preserve"><value>Polhem MD はまだどのリポジトリにもインストールされていません。Markdown ファイルを編集したいリポジトリにインストールしてから、一覧を更新してください。</value></data>
+  <data name="Activity_Files" xml:space="preserve"><value>このコンピュータのファイル</value></data>
+  <data name="Activity_GitHub" xml:space="preserve"><value>GitHub</value></data>
+  <data name="GitHub_PanelHint" xml:space="preserve"><value>GitHub にサインインすると、Polhem MD をインストールしたリポジトリを開いて Markdown ファイルを編集できます。Polhem MD がパスワードを見ることはありません。</value></data>
+  <data name="GitHub_AllRepositories" xml:space="preserve"><value>すべてのリポジトリ</value></data>
+  <data name="GitHub_SignOut" xml:space="preserve"><value>サインアウト</value></data>
 </root>

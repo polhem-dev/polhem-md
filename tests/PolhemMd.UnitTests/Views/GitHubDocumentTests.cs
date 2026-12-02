@@ -48,8 +48,8 @@ public sealed class GitHubDocumentTests : IDisposable
 
         await window.ListRepositoryAsync(new GitHubRepository("o", "r", null), null);
 
-        Assert.Equal(s_repository, window.Sidebar.Repository);
-        Assert.Equal("main", window.Sidebar.Branch);
+        Assert.Equal(s_repository, window.GitHubPanel.Tree.Repository);
+        Assert.Equal("main", window.GitHubPanel.Tree.Branch);
         Assert.Null(window.Sidebar.Folder);
         Assert.True(window.ShowsSidebar);
         window.Close();
@@ -215,11 +215,11 @@ public sealed class GitHubDocumentTests : IDisposable
         await Dialogs.ClickAsync(window, dialog, Loc.T(nameof(Strings.Action_Cancel)));
         await listing;
 
-        Assert.Null(window.Sidebar.Repository);
+        Assert.Null(window.GitHubPanel.Tree.Repository);
         window.Close();
     }
 
-    [AvaloniaFact(DisplayName = "Open GitHub Repository in the File menu lists the installed repositories and opens the one picked in the sidebar")]
+    [AvaloniaFact(DisplayName = "Open GitHub Repository in the File menu shows the GitHub panel, where a repository picked opens in the sidebar")]
     public async Task MenuOpensRepository()
     {
         using var github = Repository()
@@ -230,17 +230,35 @@ public sealed class GitHubDocumentTests : IDisposable
         window.Show();
 
         Item(window, nameof(Strings.MenuItem_OpenGitHubRepository)).Command!.Execute(null);
-        var dialog = await Dialogs.NextAsync(window);
-        await Task.Delay(20, TestContext.Current.CancellationToken);
-        Avalonia.Threading.Dispatcher.UIThread.RunJobs();
-        await Dialogs.ClickAsync(window, dialog, Loc.T(nameof(Strings.GitHub_RepositoryOpen)));
-        for (var i = 0; i < 100 && window.Sidebar.Repository is null; i++)
-        {
-            Avalonia.Threading.Dispatcher.UIThread.RunJobs();
-            await Task.Delay(5, TestContext.Current.CancellationToken);
-        }
+        Assert.Equal(DocumentWindow.PanelGitHub, window.Panel);
+        Assert.Equal(DocumentWindow.PanelGitHub, window.ActivityBar.Marked);
+        await UntilAsync(() => window.GitHubPanel.Repositories.Any());
+        window.GitHubPanel.Pick(0);
+        await UntilAsync(() => window.GitHubPanel.ShowsTree);
 
-        Assert.Equal("o/r", window.Sidebar.Repository?.FullName);
+        Assert.Equal("o/r", window.GitHubPanel.Tree.Repository?.FullName);
+        window.Close();
+    }
+
+    [AvaloniaFact(DisplayName = "The activity bar switches the sidebar between its panels, and picking the panel shown hides the sidebar")]
+    public void ActivityBar()
+    {
+        var workspace = NewWorkspace(new FakeHttpHandler().Client());
+        var window = workspace.NewWindow();
+        window.Show();
+
+        window.ActivityBar.Pick(DocumentWindow.PanelGitHub);
+        Assert.True(window.ShowsSidebar);
+        Assert.Equal(DocumentWindow.PanelGitHub, window.Panel);
+        Assert.Equal(DocumentWindow.PanelGitHub, window.ActivityBar.Marked);
+
+        window.ActivityBar.Pick(DocumentWindow.PanelFiles);
+        Assert.True(window.ShowsSidebar);
+        Assert.Equal(DocumentWindow.PanelFiles, window.ActivityBar.Marked);
+
+        window.ActivityBar.Pick(DocumentWindow.PanelFiles);
+        Assert.False(window.ShowsSidebar);
+        Assert.Null(window.ActivityBar.Marked);
         window.Close();
     }
 
@@ -315,6 +333,16 @@ public sealed class GitHubDocumentTests : IDisposable
         await window.ListRepositoryAsync(s_repository, null);
         await window.OpenFromRepositoryAsync("README.md");
         return (workspace, window);
+    }
+
+    private static async Task UntilAsync(Func<bool> condition)
+    {
+        for (var i = 0; i < 400 && !condition(); i++)
+        {
+            Avalonia.Threading.Dispatcher.UIThread.RunJobs();
+            await Task.Delay(5);
+        }
+        Assert.True(condition());
     }
 
     private static Avalonia.Controls.NativeMenuItem Item(DocumentWindow window, string key) =>

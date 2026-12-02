@@ -18,6 +18,12 @@ internal sealed partial class DocumentWindow
 {
     private const double SidebarDefaultWidth = 240;
 
+    /// <summary>The key of the panel of the files on this computer.</summary>
+    internal const string PanelFiles = "files";
+
+    /// <summary>The key of the GitHub panel.</summary>
+    internal const string PanelGitHub = "github";
+
     /// <summary>The narrowest a pinned sidebar is remembered at, so a floating one is never too narrow to read.</summary>
     private const double SidebarMinWidth = 160;
 
@@ -35,9 +41,52 @@ internal sealed partial class DocumentWindow
     private DispatcherTimer? _floatingClose;
     private double _sidebarWidth = SidebarDefaultWidth;
     private bool _sidebarFloating;
+    private string _panel = PanelFiles;
 
     /// <summary>Set when the toggle unpins the sidebar, so it does not float again under the pointer until the pointer leaves the toggle.</summary>
     private bool _holdFloating;
+
+    /// <summary>The key of the panel the sidebar shows.</summary>
+    internal string Panel => _panel;
+
+    /// <summary>The GitHub panel; for tests.</summary>
+    internal GitHubPanel GitHubPanel => _gitHubPanel;
+
+    /// <summary>The activity bar; for tests.</summary>
+    internal ActivityBar ActivityBar => _activityBar;
+
+    /// <summary>
+    /// Shows the panel an activity bar icon was picked for, or hides the sidebar when that panel is the one pinned, as
+    /// VS Code does.
+    /// </summary>
+    private void PickPanel(string key)
+    {
+        if (key == _panel && _showSidebar)
+        {
+            ToggleSidebar();
+            return;
+        }
+        ShowPanel(key);
+    }
+
+    /// <summary>Shows a panel in the sidebar, pinning the sidebar when it was hidden.</summary>
+    internal void ShowPanel(string key)
+    {
+        _panel = key;
+        _panelHost.Content = key == PanelGitHub ? _gitHubPanel : _sidebar;
+        if (key == PanelGitHub)
+        {
+            _ = _gitHubPanel.ActivateAsync();
+        }
+        if (_showSidebar)
+        {
+            ApplySidebar();
+        }
+        else
+        {
+            ToggleSidebar();
+        }
+    }
 
     /// <summary>Whether the sidebar is floating over the document, shown while not pinned.</summary>
     internal bool SidebarFloats => _sidebarFloating;
@@ -101,6 +150,7 @@ internal sealed partial class DocumentWindow
         _body.Children[1].IsVisible = pinned;
         _sidebarEdge.IsVisible = !shown;
         _sidebarButton.IsChecked = pinned;
+        _activityBar.Mark(shown ? _panel : null);
         ViewChanged?.Invoke(this, EventArgs.Empty);
     }
 

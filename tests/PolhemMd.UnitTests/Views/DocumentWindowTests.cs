@@ -233,7 +233,7 @@ public sealed class DocumentWindowTests : IDisposable
         Dispatcher.UIThread.RunJobs();
         Assert.False(window.SidebarFloats);
 
-        window.MouseMove(new Avalonia.Point(2, 300));
+        window.MouseMove(new Avalonia.Point(ActivityBar.BarWidth + 2, 300));
         Dispatcher.UIThread.RunJobs();
         Assert.True(window.SidebarFloats);
         Assert.False(window.ShowsSidebar);
@@ -261,8 +261,8 @@ public sealed class DocumentWindowTests : IDisposable
         }
         Dispatcher.UIThread.RunJobs();
 
-        window.MouseMove(new Avalonia.Point(2, 300));
-        window.MouseMove(new Avalonia.Point(40, 300));
+        window.MouseMove(new Avalonia.Point(ActivityBar.BarWidth + 2, 300));
+        window.MouseMove(new Avalonia.Point(ActivityBar.BarWidth + 40, 300));
         Dispatcher.UIThread.RunJobs();
         Assert.True(window.SidebarFloats);
 
@@ -274,10 +274,10 @@ public sealed class DocumentWindowTests : IDisposable
         }
         Assert.False(window.SidebarFloats);
 
-        window.MouseMove(new Avalonia.Point(2, 300));
+        window.MouseMove(new Avalonia.Point(ActivityBar.BarWidth + 2, 300));
         Dispatcher.UIThread.RunJobs();
         Assert.True(window.SidebarFloats);
-        window.MouseMove(new Avalonia.Point(40, 300));
+        window.MouseMove(new Avalonia.Point(ActivityBar.BarWidth + 40, 300));
         window.KeyPressQwerty(Avalonia.Input.PhysicalKey.Escape, Avalonia.Input.RawInputModifiers.None);
         Dispatcher.UIThread.RunJobs();
         Assert.False(window.SidebarFloats);

@@ -255,8 +255,6 @@
   <data name="GitHub_Checking" xml:space="preserve"><value>Checking how the change can reach GitHub…</value></data>
   <data name="GitHub_Submitting" xml:space="preserve"><value>Submitting to {0}…</value></data>
   <data name="GitHub_SignIn" xml:space="preserve"><value>Sign In to GitHub…</value></data>
-  <data name="GitHub_SignInTitle" xml:space="preserve"><value>Sign In to GitHub</value></data>
-  <data name="GitHub_SignInHint" xml:space="preserve"><value>Enter this code on GitHub to let Polhem MD read and change the Markdown files of the repositories you allow. Polhem MD never sees your password.</value></data>
   <data name="GitHub_SignInOpen" xml:space="preserve"><value>Copy Code and Open GitHub</value></data>
   <data name="GitHub_SignInWaiting" xml:space="preserve"><value>Waiting for you to enter the code on GitHub…</value></data>
   <data name="GitHub_SignInFailed" xml:space="preserve"><value>Could not sign in: {0}</value></data>
@@ -300,10 +298,13 @@
   <data name="Sidebar_Truncated" xml:space="preserve"><value>The repository is too large for GitHub to list in full, so only some of its files are shown.</value></data>
   <data name="GitHub_Listing" xml:space="preserve"><value>Listing the files of {0}…</value></data>
   <data name="GitHub_ListFailed" xml:space="preserve"><value>Cannot Open the Repository</value></data>
-  <data name="GitHub_RepositoryTitle" xml:space="preserve"><value>Open GitHub Repository</value></data>
   <data name="GitHub_RepositoryHint" xml:space="preserve"><value>These are the repositories you installed Polhem MD on. To open another, install Polhem MD on it, then refresh the list.</value></data>
-  <data name="GitHub_RepositoryOpen" xml:space="preserve"><value>Open</value></data>
   <data name="GitHub_RepositoryInstall" xml:space="preserve"><value>Install on Other Repositories…</value></data>
   <data name="GitHub_RepositoryLoading" xml:space="preserve"><value>Loading the repositories…</value></data>
   <data name="GitHub_RepositoryNone" xml:space="preserve"><value>Polhem MD is not installed on any repository yet. Install it on the repositories whose Markdown files you want to edit, then refresh the list.</value></data>
+  <data name="Activity_Files" xml:space="preserve"><value>Files on This Computer</value></data>
+  <data name="Activity_GitHub" xml:space="preserve"><value>GitHub</value></data>
+  <data name="GitHub_PanelHint" xml:space="preserve"><value>Sign in to GitHub to open the repositories you installed Polhem MD on, and edit their Markdown files. Polhem MD never sees your password.</value></data>
+  <data name="GitHub_AllRepositories" xml:space="preserve"><value>All Repositories</value></data>
+  <data name="GitHub_SignOut" xml:space="preserve"><value>Sign Out</value></data>
 </root>

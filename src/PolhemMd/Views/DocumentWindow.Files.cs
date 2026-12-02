@@ -50,10 +50,8 @@ internal sealed partial class DocumentWindow
         if (folders is [var folder, ..] && folder.TryGetLocalPath() is { } path)
         {
             _sidebar.ShowFolder(path);
-            _showSidebar = true;
-            ApplySidebar();
+            ShowPanel(PanelFiles);
             _workspace.RememberFolder(path);
-            _workspace.Settings.ShowSidebar = true;
             _workspace.SaveSettings();
         }
     }
@@ -133,7 +131,7 @@ internal sealed partial class DocumentWindow
         _editor.ScrollToSourceOffset(0);
         ScrollPreviewToTop();
         WatchFile();
-        _sidebar.Highlight(SidebarPath(document));
+        HighlightInSidebar(document);
         _chatPanel.ShowReferences(OtherIncludedFiles());
         UpdateTitle();
         UpdateStatus();
@@ -210,7 +208,7 @@ internal sealed partial class DocumentWindow
             _error = null;
             UpdateTitle();
             UpdateStatus();
-            _sidebar.Highlight(SidebarPath(_document));
+            HighlightInSidebar(_document);
             return true;
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)

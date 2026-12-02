@@ -206,7 +206,7 @@ internal sealed partial class DocumentWindow
         DeleteGitHubDraft(original.File);
         _document.TakeGitHub(submitted);
         UpdateViewerBase();
-        _sidebar.Highlight(SidebarPath(_document));
+        HighlightInSidebar(_document);
         // Text typed while the change was on its way, if any, is kept as a draft of the file it now belongs to.
         KeepGitHubDraft();
     }
@@ -228,7 +228,8 @@ internal sealed partial class DocumentWindow
             case GitHubFailure.SignInNeeded:
                 if (await MessageDialog.ShowAsync(this, title, Loc.T(nameof(Strings.GitHub_SignInAgain)), Loc.T(nameof(Strings.GitHub_SignIn)), Loc.T(nameof(Strings.Action_Cancel))) == 0)
                 {
-                    await GitHubSignInDialog.ShowAsync(this, _workspace.GitHubSession);
+                    // The GitHub panel asks the user to sign in once they are signed out.
+                    ShowPanel(PanelGitHub);
                 }
                 break;
 

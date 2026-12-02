@@ -92,22 +92,17 @@ internal sealed partial class DocumentWindow
     }
 
     /// <summary>
-    /// The sidebar with a settings button under it, for Windows and Linux, where settings have no place in the
-    /// application menu as they do on macOS.
+    /// The settings button of the activity bar, for Windows and Linux, where settings have no place in the application
+    /// menu as they do on macOS.
     /// </summary>
-    private DockPanel WithSettingsButton(Control sidebar)
+    private IconButton SettingsButton()
     {
         var settings = new IconButton(AppIcons.Settings, nameof(Localization.Strings.Action_Settings), Shortcuts.Command(Key.OemComma))
         {
-            HorizontalAlignment = HorizontalAlignment.Left,
-            Margin = new Thickness(AppTheme.Space2, AppTheme.Space1),
+            Margin = new Thickness(0, AppTheme.Space2),
         };
         settings.Click += (_, _) => _workspace.ShowSettings(this);
-        var column = new DockPanel();
-        DockPanel.SetDock(settings, Dock.Bottom);
-        column.Children.Add(settings);
-        column.Children.Add(sidebar);
-        return column;
+        return settings;
     }
 
     /// <summary>Gives a pane around the document the panel background of the theme.</summary>

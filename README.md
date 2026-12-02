@@ -63,12 +63,12 @@ What changed in each version is in the [changelog](CHANGELOG.md).
 - **Find and replace** in the editor, with match case, whole word and regular expressions.
 - The **folder sidebar** lists a folder's Markdown files; New File creates one there. Changes save on their own, or with
   Cmd+S when auto save is off.
-- **Open a GitHub repository** with File > Open GitHub Repository…, after signing in to GitHub. The sidebar lists the
-  Markdown files of its default branch, or of another you pick, and a file opens to edit. Submit… (or Cmd+S) commits
-  your changes to its branch; when the branch takes changes through pull requests, or you cannot write to the
-  repository, they go to a new branch, in your fork if needed, with a pull request. Changes not yet submitted are kept
-  until you submit them. A repository opens once Polhem MD's GitHub App is installed on it; File > Sign Out of GitHub
-  signs out. A GitHub file opened by its address stays read only.
+- **Open a GitHub repository** from the GitHub icon in the activity bar on the left, beside the icon of the files on
+  this computer. Sign in to GitHub there, pick one of the repositories Polhem MD's GitHub App is installed on, and the
+  sidebar lists the Markdown files of its default branch, or of another you pick; a file opens to edit. Submit… (or
+  Cmd+S) commits your changes to its branch; when the branch takes changes through pull requests, or you cannot write
+  to the repository, they go to a new branch, in your fork if needed, with a pull request. Changes not yet submitted
+  are kept until you submit them. A GitHub file opened by its address stays read only.
 
 ## Write with AI
 

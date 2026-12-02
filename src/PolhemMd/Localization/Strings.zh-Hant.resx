@@ -255,8 +255,6 @@
   <data name="GitHub_Checking" xml:space="preserve"><value>正在確認變更要如何送到 GitHub…</value></data>
   <data name="GitHub_Submitting" xml:space="preserve"><value>正在提交到 {0}…</value></data>
   <data name="GitHub_SignIn" xml:space="preserve"><value>登入 GitHub…</value></data>
-  <data name="GitHub_SignInTitle" xml:space="preserve"><value>登入 GitHub</value></data>
-  <data name="GitHub_SignInHint" xml:space="preserve"><value>在 GitHub 輸入這組代碼，讓 Polhem MD 讀取並修改你允許的 repository 中的 Markdown 檔。Polhem MD 不會看到你的密碼。</value></data>
   <data name="GitHub_SignInOpen" xml:space="preserve"><value>複製代碼並開啟 GitHub</value></data>
   <data name="GitHub_SignInWaiting" xml:space="preserve"><value>等待你在 GitHub 輸入代碼…</value></data>
   <data name="GitHub_SignInFailed" xml:space="preserve"><value>無法登入：{0}</value></data>
@@ -300,10 +298,13 @@
   <data name="Sidebar_Truncated" xml:space="preserve"><value>repository 太大，GitHub 無法完整列出，只顯示部分檔案。</value></data>
   <data name="GitHub_Listing" xml:space="preserve"><value>正在列出 {0} 的檔案…</value></data>
   <data name="GitHub_ListFailed" xml:space="preserve"><value>無法開啟 Repository</value></data>
-  <data name="GitHub_RepositoryTitle" xml:space="preserve"><value>開啟 GitHub Repository</value></data>
   <data name="GitHub_RepositoryHint" xml:space="preserve"><value>以下是你安裝了 Polhem MD 的 repository。要開啟其他 repository，請先把 Polhem MD 安裝到該 repository，再重新整理清單。</value></data>
-  <data name="GitHub_RepositoryOpen" xml:space="preserve"><value>開啟</value></data>
   <data name="GitHub_RepositoryInstall" xml:space="preserve"><value>安裝到其他 Repository…</value></data>
   <data name="GitHub_RepositoryLoading" xml:space="preserve"><value>正在載入 repository…</value></data>
   <data name="GitHub_RepositoryNone" xml:space="preserve"><value>Polhem MD 還沒有安裝到任何 repository。請把它安裝到想編輯 Markdown 檔的 repository，再重新整理清單。</value></data>
+  <data name="Activity_Files" xml:space="preserve"><value>本機檔案</value></data>
+  <data name="Activity_GitHub" xml:space="preserve"><value>GitHub</value></data>
+  <data name="GitHub_PanelHint" xml:space="preserve"><value>登入 GitHub 後，就能開啟你安裝了 Polhem MD 的 repository，編輯其中的 Markdown 檔。Polhem MD 不會看到你的密碼。</value></data>
+  <data name="GitHub_AllRepositories" xml:space="preserve"><value>所有 Repository</value></data>
+  <data name="GitHub_SignOut" xml:space="preserve"><value>登出</value></data>
 </root>
