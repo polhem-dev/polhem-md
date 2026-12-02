@@ -119,10 +119,10 @@ internal sealed partial class DocumentWindow : Window, IDocumentHost, IDisposabl
         _sidebar.OpenFolderRequested += (_, _) => _ = OpenFolderAsync();
         _gitHubPanel = new GitHubPanel(workspace.GitHubSession, () => workspace.GitHubClient);
         var tree = _gitHubPanel.Tree;
-        tree.RepositoryFileActivated += (_, path) => _ = OpenFromRepositoryAsync(path);
-        tree.BranchSelected += (_, branch) => _ = ListRepositoryAsync(tree.Repository!, branch);
+        tree.RepositoryFileActivated += (sender, path) => _ = OpenFromRepositoryAsync(path);
+        tree.BranchSelected += (sender, branch) => _ = ListRepositoryAsync(tree.Repository!, branch);
         tree.RepositoryRefreshRequested += (_, _) => _ = ListRepositoryAsync(tree.Repository!, tree.Branch);
-        _gitHubPanel.RepositoryPicked += (_, repository) => _ = ListRepositoryAsync(repository, repository.DefaultBranch);
+        _gitHubPanel.RepositoryPicked += (sender, repository) => _ = ListRepositoryAsync(repository, repository.DefaultBranch);
         _gitHubPanel.SignOutRequested += (_, _) => _ = SignOutOfGitHubAsync();
 
         var overlay = new Canvas();
