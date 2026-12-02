@@ -156,7 +156,17 @@ internal sealed class GitHubPanel : UserControl, IDisposable
     internal string? Code => _code.IsVisible ? _codeText.Text : null;
 
     /// <summary>The error the sign-in or the list shows, if any; for tests.</summary>
-    internal string? Error => _signInError.IsVisible ? _signInError.Text : _listStatus.IsVisible ? _listStatus.Text : null;
+    internal string? Error
+    {
+        get
+        {
+            if (_signInError.IsVisible)
+            {
+                return _signInError.Text;
+            }
+            return _listStatus.IsVisible ? _listStatus.Text : null;
+        }
+    }
 
     /// <summary>Brings the panel up to date as it is shown: signing in, the repositories, or the repository picked.</summary>
     public async Task ActivateAsync()
@@ -201,7 +211,10 @@ internal sealed class GitHubPanel : UserControl, IDisposable
     /// <summary>Starts signing in, as the Sign In button does; returns once signed in, or once it ended otherwise.</summary>
     internal async Task SignInAsync()
     {
-        _signingIn?.Cancel();
+        if (_signingIn is { } earlier)
+        {
+            await earlier.CancelAsync();
+        }
         using var cancel = new CancellationTokenSource();
         _signingIn = cancel;
         _signIn.IsVisible = false;

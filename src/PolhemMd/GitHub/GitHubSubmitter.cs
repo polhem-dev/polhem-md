@@ -126,24 +126,33 @@ internal sealed class GitHubSubmitter(GitHubClient client, Func<TimeSpan, Cancel
         for (var number = 1; number <= BranchNumbers; number++)
         {
             var name = number == 1 ? branch : $"{branch}-{number}";
-            for (var attempt = 1; ; attempt++)
+            if (await TryCreateBranchAsync(repository, name, commit, fork, cancellationToken))
             {
-                try
-                {
-                    if (await client.CreateBranchAsync(repository.Owner, repository.Name, name, commit, cancellationToken))
-                    {
-                        return name;
-                    }
-                    break;
-                }
-                catch (GitHubException ex) when (fork && attempt < ForkTries && ex.Failure is GitHubFailure.NotFound or GitHubFailure.Refused)
-                {
-                    // A fork just made is not ready for a branch yet.
-                    await _delay(s_forkWait, cancellationToken);
-                }
+                return name;
             }
         }
         throw new GitHubException(GitHubFailure.Refused, $"Branches named {branch} already exist.");
+    }
+
+    /// <summary>
+    /// Makes the branch; returns <see langword="false"/> when one by that name exists. In a fork just made, which is not
+    /// ready for a branch at once, it tries again a few times.
+    /// </summary>
+    private async Task<bool> TryCreateBranchAsync(GitHubRepository repository, string name, string commit, bool fork, CancellationToken cancellationToken)
+    {
+        var attempt = 1;
+        while (true)
+        {
+            try
+            {
+                return await client.CreateBranchAsync(repository.Owner, repository.Name, name, commit, cancellationToken);
+            }
+            catch (GitHubException ex) when (fork && attempt < ForkTries && ex.Failure is GitHubFailure.NotFound or GitHubFailure.Refused)
+            {
+                attempt++;
+                await _delay(s_forkWait, cancellationToken);
+            }
+        }
     }
 
     private async Task<GitHubFileContent> AfterCommitAsync(GitHubFile file, DocumentText text, string commit, CancellationToken cancellationToken)

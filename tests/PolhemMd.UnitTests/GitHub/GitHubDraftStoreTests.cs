@@ -42,7 +42,12 @@ public sealed class GitHubDraftStoreTests : IDisposable
     }
 
     [Fact(DisplayName = "Deleting a draft that is not there does nothing")]
-    public void DeleteMissing() => _store.Delete(s_file);
+    public void DeleteMissing()
+    {
+        _store.Delete(s_file);
+
+        Assert.Null(_store.Load(s_file));
+    }
 
     [Fact(DisplayName = "A backup is a new Markdown file named after the repository and the file, never over another")]
     public void Backups()

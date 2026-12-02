@@ -466,7 +466,14 @@ internal sealed class FolderSidebar : UserControl, IDisposable
         }
         if (!_selectingFromCode && _tree.SelectedItem is FolderEntry { IsDirectory: false } entry)
         {
-            (_repository is null ? FileActivated : RepositoryFileActivated)?.Invoke(this, entry.FullPath);
+            if (_repository is null)
+            {
+                FileActivated?.Invoke(this, entry.FullPath);
+            }
+            else
+            {
+                RepositoryFileActivated?.Invoke(this, entry.FullPath);
+            }
         }
     }
 

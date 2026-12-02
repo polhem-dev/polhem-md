@@ -37,7 +37,6 @@ internal sealed class GitHubSession(Task<ICredentialStore> store, GitHubSignIn s
     /// <exception cref="GitHubException">The user is not signed in, or the sign-in ran out; they sign in again.</exception>
     public async Task<string> AccessTokenAsync(CancellationToken cancellationToken)
     {
-        bool signedOut;
         await _lock.WaitAsync(cancellationToken);
         try
         {
@@ -68,16 +67,13 @@ internal sealed class GitHubSession(Task<ICredentialStore> store, GitHubSignIn s
                 }
             }
             await ForgetAsync();
-            signedOut = true;
         }
         finally
         {
             _lock.Release();
         }
-        if (signedOut)
-        {
-            Changed?.Invoke(this, EventArgs.Empty);
-        }
+        // Only a sign-in that ran out gets here; every other way out of the lock returned or threw.
+        Changed?.Invoke(this, EventArgs.Empty);
         throw new GitHubException(GitHubFailure.SignInNeeded, "The GitHub sign-in ran out.");
     }
 

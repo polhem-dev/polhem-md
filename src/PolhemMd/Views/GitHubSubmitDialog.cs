@@ -28,9 +28,15 @@ internal static class GitHubSubmitDialog
             WindowStartupLocation = WindowStartupLocation.CenterOwner,
         };
         Loc.Bind(dialog, Window.TitleProperty, nameof(Strings.GitHub_SubmitTitle));
-        var where = plan.Direct ? nameof(Strings.GitHub_SubmitDirect)
-            : plan.Fork ? nameof(Strings.GitHub_SubmitFork)
-            : nameof(Strings.GitHub_SubmitPullRequest);
+        var where = nameof(Strings.GitHub_SubmitPullRequest);
+        if (plan.Direct)
+        {
+            where = nameof(Strings.GitHub_SubmitDirect);
+        }
+        else if (plan.Fork)
+        {
+            where = nameof(Strings.GitHub_SubmitFork);
+        }
         var explanation = AppTheme.Secondary(new TextBlock { TextWrapping = TextWrapping.Wrap, Text = Loc.F(where, file.FullName, file.Branch) });
         var message = new TextBox
         {

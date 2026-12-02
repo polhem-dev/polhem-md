@@ -20,6 +20,8 @@ internal sealed class GitHubClient(HttpClient http, GitHubSession session)
 {
     private const string ApiVersion = "2022-11-28";
 
+    private const string JsonMediaType = "application/json";
+
     private const int PageSize = 100;
 
     /// <summary>The most pages of a list read, so a very long one stays quick.</summary>
@@ -174,7 +176,7 @@ internal sealed class GitHubClient(HttpClient http, GitHubSession session)
         };
         var payload = new JsonObject { ["query"] = Mutation, ["variables"] = new JsonObject { ["input"] = input } };
         using var request = await RequestAsync(HttpMethod.Post, "graphql", cancellationToken);
-        request.Content = new StringContent(payload.ToJsonString(), Encoding.UTF8, "application/json");
+        request.Content = new StringContent(payload.ToJsonString(), Encoding.UTF8, JsonMediaType);
         var (status, json) = await GitHubHttp.SendAsync(http, request, cancellationToken);
         await CheckStatusAsync(status, json);
         if (json.TryGetProperty("errors", out var errors) && errors.ValueKind == JsonValueKind.Array && errors.GetArrayLength() > 0)
@@ -201,7 +203,7 @@ internal sealed class GitHubClient(HttpClient http, GitHubSession session)
     {
         var body = new JsonObject { ["ref"] = $"refs/heads/{branch}", ["sha"] = commit };
         using var request = await RequestAsync(HttpMethod.Post, $"repos/{Escape(owner)}/{Escape(repository)}/git/refs", cancellationToken);
-        request.Content = new StringContent(body.ToJsonString(), Encoding.UTF8, "application/json");
+        request.Content = new StringContent(body.ToJsonString(), Encoding.UTF8, JsonMediaType);
         var (status, json) = await GitHubHttp.SendAsync(http, request, cancellationToken);
         if (status == HttpStatusCode.UnprocessableEntity && GitHubHttp.Message(json, string.Empty).Contains("already exists", StringComparison.OrdinalIgnoreCase))
         {
@@ -215,7 +217,7 @@ internal sealed class GitHubClient(HttpClient http, GitHubSession session)
     public async Task<GitHubRepository> ForkAsync(string owner, string repository, CancellationToken cancellationToken)
     {
         using var request = await RequestAsync(HttpMethod.Post, $"repos/{Escape(owner)}/{Escape(repository)}/forks", cancellationToken);
-        request.Content = new StringContent("{}", Encoding.UTF8, "application/json");
+        request.Content = new StringContent("{}", Encoding.UTF8, JsonMediaType);
         var (status, json) = await GitHubHttp.SendAsync(http, request, cancellationToken);
         await CheckStatusAsync(status, json);
         var forkOwner = json.TryGetProperty("owner", out var ownerJson) ? GitHubHttp.String(ownerJson, "login") : null;
@@ -238,7 +240,7 @@ internal sealed class GitHubClient(HttpClient http, GitHubSession session)
             fields["body"] = body;
         }
         using var request = await RequestAsync(HttpMethod.Post, $"repos/{Escape(file.Owner)}/{Escape(file.Repository)}/pulls", cancellationToken);
-        request.Content = new StringContent(fields.ToJsonString(), Encoding.UTF8, "application/json");
+        request.Content = new StringContent(fields.ToJsonString(), Encoding.UTF8, JsonMediaType);
         var (status, json) = await GitHubHttp.SendAsync(http, request, cancellationToken);
         await CheckStatusAsync(status, json);
         return Uri.TryCreate(GitHubHttp.String(json, "html_url"), UriKind.Absolute, out var page)
@@ -281,7 +283,11 @@ internal sealed class GitHubClient(HttpClient http, GitHubSession session)
         for (var page = 1; page <= MaxPages; page++)
         {
             var json = await GetAsync($"{path}?per_page={PageSize}&page={page}", cancellationToken);
-            var list = property is null ? json : json.TryGetProperty(property, out var inner) ? inner : default;
+            var list = json;
+            if (property is not null)
+            {
+                list = json.TryGetProperty(property, out var inner) ? inner : default;
+            }
             if (list.ValueKind != JsonValueKind.Array)
             {
                 break;

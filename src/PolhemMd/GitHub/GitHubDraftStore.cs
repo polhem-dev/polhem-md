@@ -68,9 +68,11 @@ internal sealed class GitHubDraftStore(string draftsFolder, string backupsFolder
         var invalid = Path.GetInvalidFileNameChars();
         name = new string([.. name.Select(c => invalid.Contains(c) ? '-' : c)]);
         var path = Path.Combine(BackupsFolder, name + ".md");
-        for (var n = 2; File.Exists(path); n++)
+        var number = 1;
+        while (File.Exists(path))
         {
-            path = Path.Combine(BackupsFolder, $"{name} {n}.md");
+            number++;
+            path = Path.Combine(BackupsFolder, $"{name} {number}.md");
         }
         DocumentFile.Write(path, text);
         return path;
