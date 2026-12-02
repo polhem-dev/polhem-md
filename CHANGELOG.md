@@ -2,6 +2,13 @@
 
 **English** | [繁體中文](CHANGELOG.zh-TW.md)
 
+## [0.1.3] - 2026-12-02
+
+- **Mermaid diagrams of every common kind are drawn**, in the preview and in AI chat replies: class, state, ER, Gantt,
+  pie, mindmap and more, not only flowcharts and sequence diagrams. Diagrams look different from before, and a block
+  with a statement that cannot be drawn, such as `click`, shows as code.
+- The download site links the new version as soon as it is released.
+
 ## [0.1.2] - 2026-12-02
 
 - **The AI chat sends the document once per request.** Each prompt still attaches the document or selection, but
