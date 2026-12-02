@@ -249,9 +249,7 @@
   <data name="Picker_AllowFolder" xml:space="preserve"><value>允许 Polhem MD 读取“{0}”中的文件</value></data>
   <data name="MenuItem_SignOutGitHub" xml:space="preserve"><value>退出 GitHub</value></data>
   <data name="GitHub_BarFile" xml:space="preserve"><value>GitHub：{0} · {1}</value></data>
-  <data name="GitHub_BarRead" xml:space="preserve"><value>{0}——只读。登录 GitHub 即可在这里编辑。</value></data>
   <data name="GitHub_BarUnsubmitted" xml:space="preserve"><value>{0}——有尚未提交的更改</value></data>
-  <data name="GitHub_Edit" xml:space="preserve"><value>编辑</value></data>
   <data name="GitHub_Submit" xml:space="preserve"><value>提交…</value></data>
   <data name="GitHub_OpenOnGitHub" xml:space="preserve"><value>在 GitHub 打开</value></data>
   <data name="GitHub_Checking" xml:space="preserve"><value>正在确认更改要如何送到 GitHub…</value></data>
@@ -296,5 +294,16 @@
   <data name="GitHub_CloseTitle" xml:space="preserve"><value>要提交更改吗？</value></data>
   <data name="GitHub_CloseMessage" xml:space="preserve"><value>{0} 有尚未提交到 GitHub 的更改。留待之后提交的更改，会在下次打开该文件时再出现。</value></data>
   <data name="GitHub_KeepDraft" xml:space="preserve"><value>稍后提交</value></data>
-  <data name="GitHub_RemoteHint" xml:space="preserve"><value>若文件在私有仓库中，请登录 GitHub 后打开。</value></data>
+  <data name="GitHub_RemoteHint" xml:space="preserve"><value>以网址打开的文件一律只读。要编辑仓库中的文件，或打开私有仓库中的文件，请使用“文件 &gt; 打开 GitHub 仓库”。</value></data>
+  <data name="MenuItem_OpenGitHubRepository" xml:space="preserve"><value>打开 GitHub 仓库…</value></data>
+  <data name="Sidebar_Branch" xml:space="preserve"><value>分支</value></data>
+  <data name="Sidebar_Truncated" xml:space="preserve"><value>仓库太大，GitHub 无法完整列出，只显示部分文件。</value></data>
+  <data name="GitHub_Listing" xml:space="preserve"><value>正在列出 {0} 的文件…</value></data>
+  <data name="GitHub_ListFailed" xml:space="preserve"><value>无法打开仓库</value></data>
+  <data name="GitHub_RepositoryTitle" xml:space="preserve"><value>打开 GitHub 仓库</value></data>
+  <data name="GitHub_RepositoryHint" xml:space="preserve"><value>以下是你安装了 Polhem MD 的仓库。要打开其他仓库，请先把 Polhem MD 安装到该仓库，再刷新列表。</value></data>
+  <data name="GitHub_RepositoryOpen" xml:space="preserve"><value>打开</value></data>
+  <data name="GitHub_RepositoryInstall" xml:space="preserve"><value>安装到其他仓库…</value></data>
+  <data name="GitHub_RepositoryLoading" xml:space="preserve"><value>正在加载仓库…</value></data>
+  <data name="GitHub_RepositoryNone" xml:space="preserve"><value>Polhem MD 还没有安装到任何仓库。请把它安装到想编辑 Markdown 文件的仓库，再刷新列表。</value></data>
 </root>

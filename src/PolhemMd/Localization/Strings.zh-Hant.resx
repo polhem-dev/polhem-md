@@ -249,9 +249,7 @@
   <data name="Picker_AllowFolder" xml:space="preserve"><value>允許 Polhem MD 讀取「{0}」裡的檔案</value></data>
   <data name="MenuItem_SignOutGitHub" xml:space="preserve"><value>登出 GitHub</value></data>
   <data name="GitHub_BarFile" xml:space="preserve"><value>GitHub：{0} · {1}</value></data>
-  <data name="GitHub_BarRead" xml:space="preserve"><value>{0}——唯讀。登入 GitHub 即可在這裡編輯。</value></data>
   <data name="GitHub_BarUnsubmitted" xml:space="preserve"><value>{0}——有尚未提交的變更</value></data>
-  <data name="GitHub_Edit" xml:space="preserve"><value>編輯</value></data>
   <data name="GitHub_Submit" xml:space="preserve"><value>提交…</value></data>
   <data name="GitHub_OpenOnGitHub" xml:space="preserve"><value>在 GitHub 開啟</value></data>
   <data name="GitHub_Checking" xml:space="preserve"><value>正在確認變更要如何送到 GitHub…</value></data>
@@ -296,5 +294,16 @@
   <data name="GitHub_CloseTitle" xml:space="preserve"><value>要提交變更嗎？</value></data>
   <data name="GitHub_CloseMessage" xml:space="preserve"><value>{0} 有尚未提交到 GitHub 的變更。留待之後提交的變更，會在下次開啟該檔案時再出現。</value></data>
   <data name="GitHub_KeepDraft" xml:space="preserve"><value>稍後提交</value></data>
-  <data name="GitHub_RemoteHint" xml:space="preserve"><value>若檔案在私有 repository 中，請登入 GitHub 後開啟。</value></data>
+  <data name="GitHub_RemoteHint" xml:space="preserve"><value>以網址開啟的檔案一律唯讀。要編輯 repository 中的檔案，或開啟私有 repository 中的檔案，請使用「檔案 &gt; 開啟 GitHub Repository」。</value></data>
+  <data name="MenuItem_OpenGitHubRepository" xml:space="preserve"><value>開啟 GitHub Repository…</value></data>
+  <data name="Sidebar_Branch" xml:space="preserve"><value>分支</value></data>
+  <data name="Sidebar_Truncated" xml:space="preserve"><value>repository 太大，GitHub 無法完整列出，只顯示部分檔案。</value></data>
+  <data name="GitHub_Listing" xml:space="preserve"><value>正在列出 {0} 的檔案…</value></data>
+  <data name="GitHub_ListFailed" xml:space="preserve"><value>無法開啟 Repository</value></data>
+  <data name="GitHub_RepositoryTitle" xml:space="preserve"><value>開啟 GitHub Repository</value></data>
+  <data name="GitHub_RepositoryHint" xml:space="preserve"><value>以下是你安裝了 Polhem MD 的 repository。要開啟其他 repository，請先把 Polhem MD 安裝到該 repository，再重新整理清單。</value></data>
+  <data name="GitHub_RepositoryOpen" xml:space="preserve"><value>開啟</value></data>
+  <data name="GitHub_RepositoryInstall" xml:space="preserve"><value>安裝到其他 Repository…</value></data>
+  <data name="GitHub_RepositoryLoading" xml:space="preserve"><value>正在載入 repository…</value></data>
+  <data name="GitHub_RepositoryNone" xml:space="preserve"><value>Polhem MD 還沒有安裝到任何 repository。請把它安裝到想編輯 Markdown 檔的 repository，再重新整理清單。</value></data>
 </root>

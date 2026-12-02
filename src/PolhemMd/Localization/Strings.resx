@@ -249,9 +249,7 @@
   <data name="Picker_AllowFolder" xml:space="preserve"><value>Allow Polhem MD to read the files in “{0}”</value></data>
   <data name="MenuItem_SignOutGitHub" xml:space="preserve"><value>Sign Out of GitHub</value></data>
   <data name="GitHub_BarFile" xml:space="preserve"><value>GitHub: {0} · {1}</value></data>
-  <data name="GitHub_BarRead" xml:space="preserve"><value>{0} — read only. Sign in to GitHub to edit it here.</value></data>
   <data name="GitHub_BarUnsubmitted" xml:space="preserve"><value>{0} — changes not yet submitted</value></data>
-  <data name="GitHub_Edit" xml:space="preserve"><value>Edit</value></data>
   <data name="GitHub_Submit" xml:space="preserve"><value>Submit…</value></data>
   <data name="GitHub_OpenOnGitHub" xml:space="preserve"><value>Open on GitHub</value></data>
   <data name="GitHub_Checking" xml:space="preserve"><value>Checking how the change can reach GitHub…</value></data>
@@ -296,5 +294,16 @@
   <data name="GitHub_CloseTitle" xml:space="preserve"><value>Submit Your Changes?</value></data>
   <data name="GitHub_CloseMessage" xml:space="preserve"><value>{0} has changes not yet submitted to GitHub. Changes kept for later are offered again when you next open the file.</value></data>
   <data name="GitHub_KeepDraft" xml:space="preserve"><value>Submit Later</value></data>
-  <data name="GitHub_RemoteHint" xml:space="preserve"><value>If the file is in a private repository, sign in to GitHub to open it.</value></data>
+  <data name="GitHub_RemoteHint" xml:space="preserve"><value>A file opened by its address is read only. To edit files in a repository, or to open one in a private repository, use File &gt; Open GitHub Repository.</value></data>
+  <data name="MenuItem_OpenGitHubRepository" xml:space="preserve"><value>Open GitHub Repository…</value></data>
+  <data name="Sidebar_Branch" xml:space="preserve"><value>Branch</value></data>
+  <data name="Sidebar_Truncated" xml:space="preserve"><value>The repository is too large for GitHub to list in full, so only some of its files are shown.</value></data>
+  <data name="GitHub_Listing" xml:space="preserve"><value>Listing the files of {0}…</value></data>
+  <data name="GitHub_ListFailed" xml:space="preserve"><value>Cannot Open the Repository</value></data>
+  <data name="GitHub_RepositoryTitle" xml:space="preserve"><value>Open GitHub Repository</value></data>
+  <data name="GitHub_RepositoryHint" xml:space="preserve"><value>These are the repositories you installed Polhem MD on. To open another, install Polhem MD on it, then refresh the list.</value></data>
+  <data name="GitHub_RepositoryOpen" xml:space="preserve"><value>Open</value></data>
+  <data name="GitHub_RepositoryInstall" xml:space="preserve"><value>Install on Other Repositories…</value></data>
+  <data name="GitHub_RepositoryLoading" xml:space="preserve"><value>Loading the repositories…</value></data>
+  <data name="GitHub_RepositoryNone" xml:space="preserve"><value>Polhem MD is not installed on any repository yet. Install it on the repositories whose Markdown files you want to edit, then refresh the list.</value></data>
 </root>

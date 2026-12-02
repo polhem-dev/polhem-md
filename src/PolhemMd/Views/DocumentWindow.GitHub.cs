@@ -12,14 +12,13 @@ using PolhemMd.Theme;
 namespace PolhemMd.Views;
 
 /// <summary>
-/// Files on GitHub: reading one to edit once the user signed in, keeping the changes not yet submitted, and submitting
+/// Files on GitHub: reading one from a repository to edit, keeping the changes not yet submitted, and submitting
 /// them, committed to the file's branch or through a pull request.
 /// </summary>
 internal sealed partial class DocumentWindow
 {
     private Border _gitHubBar = null!;
     private TextBlock _gitHubBarText = null!;
-    private Button _gitHubEdit = null!;
     private Button _gitHubSubmit = null!;
     private Button _gitHubOpen = null!;
     private bool _submitting;
@@ -27,26 +26,8 @@ internal sealed partial class DocumentWindow
     /// <summary>Whether the bar about the document's file on GitHub shows; for tests.</summary>
     internal bool ShowsGitHubBar => _gitHubBar.IsVisible;
 
-    /// <summary>The GitHub file the document is, whether it was read to edit or only to read.</summary>
-    private GitHubFile? CurrentGitHubFile =>
-        _document.GitHub?.File ?? (_document.Address is { } address && GitHubFile.TryParse(address, out var file) ? file : null);
-
-    /// <summary>Reads the GitHub file the window shows to read, to edit it, signing in to GitHub first when needed.</summary>
-    public async Task EditOnGitHubAsync()
-    {
-        if (_document.GitHub is not null || CurrentGitHubFile is not { } file)
-        {
-            return;
-        }
-        if (!await _workspace.GitHubSession.IsSignedInAsync() && !await GitHubSignInDialog.ShowAsync(this, _workspace.GitHubSession))
-        {
-            return;
-        }
-        if (await ReadGitHubFileAsync(file) is { } content)
-        {
-            await ShowGitHubFileAsync(content);
-        }
-    }
+    /// <summary>The GitHub file the document is, when it was opened from a repository.</summary>
+    private GitHubFile? CurrentGitHubFile => _document.GitHub?.File;
 
     /// <summary>
     /// Submits the changes to the GitHub file: asks for the commit message, then commits or opens a pull request as the
@@ -115,38 +96,6 @@ internal sealed partial class DocumentWindow
         {
             await Launcher.LaunchUriAsync(GitHubApp.AuthorizationsPage);
         }
-    }
-
-    /// <summary>
-    /// Reads a GitHub address to edit, when the user is signed in. Returns <see langword="false"/> when it cannot be,
-    /// and the address is then read only to read.
-    /// </summary>
-    private async Task<bool> TryLoadGitHubAddressAsync(Uri address)
-    {
-        if (!GitHubFile.TryParse(address, out var file))
-        {
-            return false;
-        }
-        GitHubFileContent content;
-        using (ShowGitHubProgress(Loc.F(nameof(Strings.Remote_Loading), address)))
-        {
-            if (!await _workspace.GitHubSession.IsSignedInAsync())
-            {
-                return false;
-            }
-            try
-            {
-                content = await _workspace.GitHubClient.ReadFileAsync(file, CancellationToken.None);
-            }
-            catch (GitHubException)
-            {
-                // A repository the app may not read, or a ref that is not a branch, still opens to read; its bar offers
-                // to edit, which says why it cannot be.
-                return false;
-            }
-        }
-        await ShowGitHubFileAsync(content);
-        return true;
     }
 
     private async Task<GitHubFileContent?> ReadGitHubFileAsync(GitHubFile file)
@@ -257,6 +206,7 @@ internal sealed partial class DocumentWindow
         DeleteGitHubDraft(original.File);
         _document.TakeGitHub(submitted);
         UpdateViewerBase();
+        _sidebar.Highlight(SidebarPath(_document));
         // Text typed while the change was on its way, if any, is kept as a draft of the file it now belongs to.
         KeepGitHubDraft();
     }
@@ -360,8 +310,6 @@ internal sealed partial class DocumentWindow
     private Border CreateGitHubBar()
     {
         _gitHubBarText = new TextBlock { TextTrimming = TextTrimming.CharacterEllipsis, VerticalAlignment = VerticalAlignment.Center };
-        _gitHubEdit = Loc.Bind(new Button { VerticalAlignment = VerticalAlignment.Center }, ContentControl.ContentProperty, nameof(Strings.GitHub_Edit));
-        _gitHubEdit.Click += (_, _) => _ = EditOnGitHubAsync();
         _gitHubSubmit = Loc.Bind(new Button { VerticalAlignment = VerticalAlignment.Center }, ContentControl.ContentProperty, nameof(Strings.GitHub_Submit));
         _gitHubSubmit.Classes.Add("accent");
         _gitHubSubmit.Click += (_, _) => _ = SubmitToGitHubAsync();
@@ -373,7 +321,7 @@ internal sealed partial class DocumentWindow
                 _ = Launcher.LaunchUriAsync(file.WebAddress);
             }
         };
-        var buttons = new StackPanel { Orientation = Orientation.Horizontal, Spacing = AppTheme.Space2, Margin = new Thickness(AppTheme.Space2, 0, 0, 0), Children = { _gitHubOpen, _gitHubEdit, _gitHubSubmit } };
+        var buttons = new StackPanel { Orientation = Orientation.Horizontal, Spacing = AppTheme.Space2, Margin = new Thickness(AppTheme.Space2, 0, 0, 0), Children = { _gitHubOpen, _gitHubSubmit } };
         DockPanel.SetDock(buttons, Dock.Right);
         _gitHubBar = AppTheme.Bind(
             new Border
@@ -390,7 +338,7 @@ internal sealed partial class DocumentWindow
         return _gitHubBar;
     }
 
-    /// <summary>Shows the bar while the document is a GitHub file: to read, with a button to edit, or edited, to submit.</summary>
+    /// <summary>Shows the bar while the document is a file opened from a GitHub repository, with Submit once it changed.</summary>
     private void UpdateGitHubBar()
     {
         var file = CurrentGitHubFile;
@@ -399,13 +347,9 @@ internal sealed partial class DocumentWindow
         {
             return;
         }
-        var editing = _document.GitHub is not null;
         var where = Loc.F(nameof(Strings.GitHub_BarFile), file.FullName, file.Branch);
-        _gitHubBarText.Text = !editing ? Loc.F(nameof(Strings.GitHub_BarRead), where)
-            : _document.IsDirty ? Loc.F(nameof(Strings.GitHub_BarUnsubmitted), where)
-            : where;
-        _gitHubEdit.IsVisible = !editing;
-        _gitHubSubmit.IsVisible = editing && _document.IsDirty;
+        _gitHubBarText.Text = _document.IsDirty ? Loc.F(nameof(Strings.GitHub_BarUnsubmitted), where) : where;
+        _gitHubSubmit.IsVisible = _document.IsDirty;
         _gitHubSubmit.IsEnabled = !_submitting;
     }
 

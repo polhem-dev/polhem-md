@@ -119,6 +119,43 @@ public sealed class GitHubClientTests : IDisposable
         Assert.Equal(new GitHubRepository("Octo", "notes", false), repository);
     }
 
+    [Fact(DisplayName = "The repositories the app may open are those of every installation, each once and by name")]
+    public async Task InstalledRepositories()
+    {
+        _github.On("GET user/installations?per_page=100&page=1", """{"installations":[{"id":1},{"id":2}]}""")
+            .On("GET user/installations/1/repositories?per_page=100&page=1", """{"repositories":[{"name":"notes","owner":{"login":"octo"},"default_branch":"main","permissions":{"push":true}}]}""")
+            .On("GET user/installations/2/repositories?per_page=100&page=1", """{"repositories":[{"name":"docs","owner":{"login":"acme"},"default_branch":"trunk"},{"name":"notes","owner":{"login":"Octo"}}]}""");
+
+        var repositories = await _github.SignedInClient().InstalledRepositoriesAsync(TestContext.Current.CancellationToken);
+
+        Assert.Equal([new GitHubRepository("acme", "docs", null, "trunk"), new GitHubRepository("octo", "notes", true, "main")], repositories);
+    }
+
+    [Fact(DisplayName = "A list GitHub gives in pages is read page by page until a page is not full")]
+    public async Task ReadsPages()
+    {
+        var full = "[" + string.Join(',', Enumerable.Range(0, 100).Select(i => $$"""{"name":"b{{i:D3}}"}""")) + "]";
+        _github.On("GET repos/octo/notes/branches?per_page=100&page=1", full)
+            .On("GET repos/octo/notes/branches?per_page=100&page=2", """[{"name":"main"}]""");
+
+        var branches = await _github.SignedInClient().BranchesAsync("octo", "notes", TestContext.Current.CancellationToken);
+
+        Assert.Equal(101, branches.Count);
+        Assert.Contains("main", branches);
+        Assert.Equal(2, _github.Requests.Count);
+    }
+
+    [Fact(DisplayName = "A commit's Markdown files are listed by path, and a list GitHub cut short says so")]
+    public async Task MarkdownPaths()
+    {
+        _github.On("GET repos/octo/notes/git/trees/head1?recursive=1", """{"tree":[{"path":"README.md","type":"blob"},{"path":"docs","type":"tree"},{"path":"docs/a.markdown","type":"blob"},{"path":"src/a.cs","type":"blob"},{"path":"lib","type":"commit"}],"truncated":true}""");
+
+        var (paths, truncated) = await _github.SignedInClient().MarkdownPathsAsync("octo", "notes", "head1", TestContext.Current.CancellationToken);
+
+        Assert.Equal(["README.md", "docs/a.markdown"], paths);
+        Assert.True(truncated);
+    }
+
     [Theory(DisplayName = "A branch whose rules require a pull request or restrict updates takes changes through a pull request")]
     [InlineData("""[{"type":"pull_request"}]""", true)]
     [InlineData("""[{"type":"update"}]""", true)]

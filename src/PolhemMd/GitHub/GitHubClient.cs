@@ -8,7 +8,8 @@ using PolhemMd.Documents;
 namespace PolhemMd.GitHub;
 
 /// <summary>
-/// The calls the app makes to GitHub as the signed-in user: reading a file, committing a change to it, and the branch,
+/// The calls the app makes to GitHub as the signed-in user: listing the repositories it may open and their Markdown
+/// files, reading a file, committing a change to it, and the branch,
 /// fork and pull request a change goes through when it cannot go to the branch directly.
 /// </summary>
 /// <remarks>
@@ -18,6 +19,11 @@ namespace PolhemMd.GitHub;
 internal sealed class GitHubClient(HttpClient http, GitHubSession session)
 {
     private const string ApiVersion = "2022-11-28";
+
+    private const int PageSize = 100;
+
+    /// <summary>The most pages of a list read, so a very long one stays quick.</summary>
+    private const int MaxPages = 10;
 
     /// <summary>The commit a branch points to now.</summary>
     /// <exception cref="GitHubException">The branch was not found, or GitHub could not be asked.</exception>
@@ -77,10 +83,50 @@ internal sealed class GitHubClient(HttpClient http, GitHubSession session)
     public async Task<GitHubRepository> RepositoryAsync(string owner, string repository, CancellationToken cancellationToken)
     {
         var json = await GetAsync($"repos/{Escape(owner)}/{Escape(repository)}", cancellationToken);
-        bool? canPush = json.TryGetProperty("permissions", out var permissions) && permissions.TryGetProperty("push", out var push)
-            && push.ValueKind is JsonValueKind.True or JsonValueKind.False ? push.GetBoolean() : null;
-        var ownerLogin = json.TryGetProperty("owner", out var ownerJson) ? GitHubHttp.String(ownerJson, "login") : null;
-        return new GitHubRepository(ownerLogin ?? owner, GitHubHttp.String(json, "name") ?? repository, canPush);
+        return ReadRepository(json) ?? new GitHubRepository(owner, repository, null);
+    }
+
+    /// <summary>
+    /// The repositories the user installed the app on and may read, by name. These are the ones the app can open.
+    /// </summary>
+    public async Task<IReadOnlyList<GitHubRepository>> InstalledRepositoriesAsync(CancellationToken cancellationToken)
+    {
+        var repositories = new List<GitHubRepository>();
+        foreach (var installation in await GetPagesAsync("user/installations", "installations", cancellationToken))
+        {
+            if (installation.TryGetProperty("id", out var id) && id.TryGetInt64(out var number))
+            {
+                var pages = await GetPagesAsync($"user/installations/{number}/repositories", "repositories", cancellationToken);
+                repositories.AddRange(pages.Select(ReadRepository).OfType<GitHubRepository>());
+            }
+        }
+        return [.. repositories.DistinctBy(r => r.FullName, StringComparer.OrdinalIgnoreCase).Order(Comparer<GitHubRepository>.Create((a, b) => StringComparer.OrdinalIgnoreCase.Compare(a.FullName, b.FullName)))];
+    }
+
+    /// <summary>The repository's branches, by name.</summary>
+    public async Task<IReadOnlyList<string>> BranchesAsync(string owner, string repository, CancellationToken cancellationToken)
+    {
+        var pages = await GetPagesAsync($"repos/{Escape(owner)}/{Escape(repository)}/branches", null, cancellationToken);
+        return [.. pages.Select(b => GitHubHttp.String(b, "name")).OfType<string>().Order(StringComparer.OrdinalIgnoreCase)];
+    }
+
+    /// <summary>
+    /// The paths of the Markdown files in a commit. <c>Truncated</c> is set when the repository is too large for GitHub
+    /// to list in one answer, and the list then has only part of it.
+    /// </summary>
+    public async Task<(IReadOnlyList<string> Paths, bool Truncated)> MarkdownPathsAsync(string owner, string repository, string commit, CancellationToken cancellationToken)
+    {
+        var json = await GetAsync($"repos/{Escape(owner)}/{Escape(repository)}/git/trees/{Escape(commit)}?recursive=1", cancellationToken);
+        var paths = json.TryGetProperty("tree", out var tree) && tree.ValueKind == JsonValueKind.Array
+            ? tree.EnumerateArray()
+                .Where(e => GitHubHttp.String(e, "type") == "blob")
+                .Select(e => GitHubHttp.String(e, "path"))
+                .OfType<string>()
+                .Where(DocumentFile.IsMarkdownFile)
+                .ToList()
+            : [];
+        var truncated = json.TryGetProperty("truncated", out var flag) && flag.ValueKind == JsonValueKind.True;
+        return (paths, truncated);
     }
 
     /// <summary>
@@ -211,6 +257,42 @@ internal sealed class GitHubClient(HttpClient http, GitHubSession session)
         }
         var body = text[(end + 1)..].Trim();
         return (text[..end].Trim(), body.Length == 0 ? null : body);
+    }
+
+    private static GitHubRepository? ReadRepository(JsonElement json)
+    {
+        var owner = json.TryGetProperty("owner", out var ownerJson) ? GitHubHttp.String(ownerJson, "login") : null;
+        if (owner is null || GitHubHttp.String(json, "name") is not { } name)
+        {
+            return null;
+        }
+        bool? canPush = json.TryGetProperty("permissions", out var permissions) && permissions.TryGetProperty("push", out var push)
+            && push.ValueKind is JsonValueKind.True or JsonValueKind.False ? push.GetBoolean() : null;
+        return new GitHubRepository(owner, name, canPush, GitHubHttp.String(json, "default_branch"));
+    }
+
+    /// <summary>
+    /// Reads a list GitHub gives in pages, up to <see cref="MaxPages"/> of them. The list is the answer itself, or the
+    /// answer's <paramref name="property"/>.
+    /// </summary>
+    private async Task<List<JsonElement>> GetPagesAsync(string path, string? property, CancellationToken cancellationToken)
+    {
+        var items = new List<JsonElement>();
+        for (var page = 1; page <= MaxPages; page++)
+        {
+            var json = await GetAsync($"{path}?per_page={PageSize}&page={page}", cancellationToken);
+            var list = property is null ? json : json.TryGetProperty(property, out var inner) ? inner : default;
+            if (list.ValueKind != JsonValueKind.Array)
+            {
+                break;
+            }
+            items.AddRange(list.EnumerateArray());
+            if (list.GetArrayLength() < PageSize)
+            {
+                break;
+            }
+        }
+        return items;
     }
 
     private static string ContentsPath(GitHubFile file, string commit) =>

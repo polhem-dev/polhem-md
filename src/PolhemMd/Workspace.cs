@@ -200,6 +200,10 @@ internal sealed class Workspace(SettingsStore settingsStore, Task<ICredentialSto
     public DocumentWindow? FindWindow(string fullPath) =>
         _windows.FirstOrDefault(w => w.DocumentPath is { } p && PathsEqual(p, fullPath));
 
+    /// <summary>The window that has the GitHub file open to edit, if any.</summary>
+    public DocumentWindow? FindWindow(GitHub.GitHubFile file) =>
+        _windows.FirstOrDefault(w => w.Document.GitHub?.File == file);
+
     /// <summary>Shows the settings window, on the models page when <paramref name="models"/> is set.</summary>
     public void ShowSettings(Avalonia.Controls.Window? owner, bool models = false)
     {

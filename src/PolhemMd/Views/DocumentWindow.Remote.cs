@@ -46,11 +46,6 @@ internal sealed partial class DocumentWindow
     /// <summary>Reads the document at <paramref name="address"/> and shows it, read-only, in Preview Only.</summary>
     public async Task LoadAddressAsync(Uri address)
     {
-        // A GitHub file opens to edit once the user signed in to GitHub.
-        if (await TryLoadGitHubAddressAsync(address))
-        {
-            return;
-        }
         string text;
         // A download takes a moment, so the preview says what is on its way until it arrives or fails.
         _loadingBarText.Text = Loc.F(nameof(Strings.Remote_Loading), address);
@@ -63,16 +58,11 @@ internal sealed partial class DocumentWindow
         {
             _loadingBar.IsVisible = false;
             var message = Loc.F(nameof(Strings.Remote_CannotOpen), address, ex.Message);
-            if (GitHubFile.TryParse(address, out var file))
+            if (GitHubFile.TryParse(address, out _))
             {
-                // A file in a private repository is read only through GitHub's API, after the user signed in.
-                if (await MessageDialog.ShowAsync(this, Loc.T(nameof(Strings.Dialog_CannotOpenTitle)), message + "\n\n" + Loc.T(nameof(Strings.GitHub_RemoteHint)), Loc.T(nameof(Strings.GitHub_SignIn)), Loc.T(nameof(Strings.Action_Cancel))) == 0
-                    && await GitHubSignInDialog.ShowAsync(this, _workspace.GitHubSession)
-                    && await ReadGitHubFileAsync(file) is { } content)
-                {
-                    await ShowGitHubFileAsync(content);
-                }
-                return;
+                // A file in a private repository is not read from its address; it opens from its repository, which the
+                // user signs in to GitHub for.
+                message += "\n\n" + Loc.T(nameof(Strings.GitHub_RemoteHint));
             }
             await MessageDialog.ShowAsync(this, Loc.T(nameof(Strings.Dialog_CannotOpenTitle)), message, Loc.T(nameof(Strings.Action_OK)));
             return;

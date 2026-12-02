@@ -133,7 +133,7 @@ internal sealed partial class DocumentWindow
         _editor.ScrollToSourceOffset(0);
         ScrollPreviewToTop();
         WatchFile();
-        _sidebar.Highlight(document.Path);
+        _sidebar.Highlight(SidebarPath(document));
         _chatPanel.ShowReferences(OtherIncludedFiles());
         UpdateTitle();
         UpdateStatus();
@@ -210,7 +210,7 @@ internal sealed partial class DocumentWindow
             _error = null;
             UpdateTitle();
             UpdateStatus();
-            _sidebar.Highlight(_document.Path);
+            _sidebar.Highlight(SidebarPath(_document));
             return true;
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)

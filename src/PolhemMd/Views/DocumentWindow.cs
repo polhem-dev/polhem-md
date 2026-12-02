@@ -114,6 +114,9 @@ internal sealed partial class DocumentWindow : Window, IDocumentHost, IDisposabl
         _sidebar.FileActivated += (sender, path) => _ = OpenFromSidebarAsync(path);
         _sidebar.FileCreated += (sender, path) => _ = OpenNewFileAsync(path);
         _sidebar.OpenFolderRequested += (_, _) => _ = OpenFolderAsync();
+        _sidebar.RepositoryFileActivated += (_, path) => _ = OpenFromRepositoryAsync(path);
+        _sidebar.BranchSelected += (_, branch) => _ = ListRepositoryAsync(_sidebar.Repository!, branch);
+        _sidebar.RepositoryRefreshRequested += (_, _) => _ = ListRepositoryAsync(_sidebar.Repository!, _sidebar.Branch);
 
         var overlay = new Canvas();
         _review = new EditReview(_editor, overlay);

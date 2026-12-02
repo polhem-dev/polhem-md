@@ -249,9 +249,7 @@
   <data name="Picker_AllowFolder" xml:space="preserve"><value>Polhem MD に「{0}」内のファイルの読み取りを許可</value></data>
   <data name="MenuItem_SignOutGitHub" xml:space="preserve"><value>GitHub からサインアウト</value></data>
   <data name="GitHub_BarFile" xml:space="preserve"><value>GitHub: {0} · {1}</value></data>
-  <data name="GitHub_BarRead" xml:space="preserve"><value>{0} — 読み取り専用。GitHub にサインインするとここで編集できます。</value></data>
   <data name="GitHub_BarUnsubmitted" xml:space="preserve"><value>{0} — 未送信の変更があります</value></data>
-  <data name="GitHub_Edit" xml:space="preserve"><value>編集</value></data>
   <data name="GitHub_Submit" xml:space="preserve"><value>送信…</value></data>
   <data name="GitHub_OpenOnGitHub" xml:space="preserve"><value>GitHub で開く</value></data>
   <data name="GitHub_Checking" xml:space="preserve"><value>変更を GitHub に送る方法を確認しています…</value></data>
@@ -296,5 +294,16 @@
   <data name="GitHub_CloseTitle" xml:space="preserve"><value>変更を送信しますか？</value></data>
   <data name="GitHub_CloseMessage" xml:space="preserve"><value>{0} には GitHub に未送信の変更があります。後で送信する変更は、次にファイルを開いたときに再び表示されます。</value></data>
   <data name="GitHub_KeepDraft" xml:space="preserve"><value>後で送信</value></data>
-  <data name="GitHub_RemoteHint" xml:space="preserve"><value>ファイルが非公開リポジトリにある場合は、GitHub にサインインして開いてください。</value></data>
+  <data name="GitHub_RemoteHint" xml:space="preserve"><value>アドレスで開いたファイルは常に読み取り専用です。リポジトリ内のファイルを編集するか、プライベートリポジトリのファイルを開くには、「ファイル &gt; GitHub リポジトリを開く」を使ってください。</value></data>
+  <data name="MenuItem_OpenGitHubRepository" xml:space="preserve"><value>GitHub リポジトリを開く…</value></data>
+  <data name="Sidebar_Branch" xml:space="preserve"><value>ブランチ</value></data>
+  <data name="Sidebar_Truncated" xml:space="preserve"><value>リポジトリが大きすぎて GitHub がすべてを一覧できないため、一部のファイルだけを表示しています。</value></data>
+  <data name="GitHub_Listing" xml:space="preserve"><value>{0} のファイルを一覧しています…</value></data>
+  <data name="GitHub_ListFailed" xml:space="preserve"><value>リポジトリを開けません</value></data>
+  <data name="GitHub_RepositoryTitle" xml:space="preserve"><value>GitHub リポジトリを開く</value></data>
+  <data name="GitHub_RepositoryHint" xml:space="preserve"><value>Polhem MD をインストールしたリポジトリです。ほかのリポジトリを開くには、そこに Polhem MD をインストールしてから一覧を更新してください。</value></data>
+  <data name="GitHub_RepositoryOpen" xml:space="preserve"><value>開く</value></data>
+  <data name="GitHub_RepositoryInstall" xml:space="preserve"><value>ほかのリポジトリにインストール…</value></data>
+  <data name="GitHub_RepositoryLoading" xml:space="preserve"><value>リポジトリを読み込んでいます…</value></data>
+  <data name="GitHub_RepositoryNone" xml:space="preserve"><value>Polhem MD はまだどのリポジトリにもインストールされていません。Markdown ファイルを編集したいリポジトリにインストールしてから、一覧を更新してください。</value></data>
 </root>

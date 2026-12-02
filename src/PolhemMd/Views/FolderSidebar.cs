@@ -10,12 +10,16 @@ using Avalonia.Threading;
 using Avalonia.VisualTree;
 using PolhemMd.Documents;
 using PolhemMd.Folders;
+using PolhemMd.GitHub;
 using PolhemMd.Localization;
 using PolhemMd.Theme;
 
 namespace PolhemMd.Views;
 
-/// <summary>The Markdown files under a folder, read again whenever something in the folder changes.</summary>
+/// <summary>
+/// The Markdown files under a folder, read again whenever something in the folder changes; or those of a branch of a
+/// GitHub repository, read again when asked.
+/// </summary>
 internal sealed class FolderSidebar : UserControl, IDisposable
 {
     private readonly TextBlock _title;
@@ -26,6 +30,9 @@ internal sealed class FolderSidebar : UserControl, IDisposable
     private readonly Control _newFilePanel;
     private readonly TreeView _tree;
     private readonly Panel _empty;
+    private readonly IconButton _newFile;
+    private readonly ComboBox _branchBox;
+    private readonly TextBlock _truncated;
     private readonly HashSet<string> _expanded = new(StringComparer.Ordinal);
     private readonly List<string> _included = [];
     private FileChangeWatcher? _watcher;
@@ -33,6 +40,9 @@ internal sealed class FolderSidebar : UserControl, IDisposable
     private string? _highlighted;
     private bool _selectingFromCode;
     private bool _rightButtonDown;
+    private bool _settingBranch;
+    private GitHubRepository? _repository;
+    private string? _branch;
 
     public FolderSidebar()
     {
@@ -43,14 +53,14 @@ internal sealed class FolderSidebar : UserControl, IDisposable
             VerticalAlignment = VerticalAlignment.Center,
             TextTrimming = TextTrimming.CharacterEllipsis,
         });
-        var newFile = new IconButton(AppIcons.FilePlus, nameof(Strings.Sidebar_NewFile));
-        newFile.Click += (_, _) => BeginNewFile();
+        _newFile = new IconButton(AppIcons.FilePlus, nameof(Strings.Sidebar_NewFile));
+        _newFile.Click += (_, _) => BeginNewFile();
         var refresh = new IconButton(AppIcons.RefreshCw, nameof(Strings.Sidebar_Refresh));
-        refresh.Click += (_, _) => Refresh();
+        refresh.Click += (_, _) => RequestRefresh();
         var collapse = new IconButton(AppIcons.ChevronsDownUp, nameof(Strings.Sidebar_Collapse));
         collapse.Click += (_, _) => CollapseAll();
         // The actions show while the pointer is over the sidebar, so the header is only the folder's name otherwise.
-        _actions = new StackPanel { Orientation = Orientation.Horizontal, Opacity = 0, Children = { newFile, refresh, collapse } };
+        _actions = new StackPanel { Orientation = Orientation.Horizontal, Opacity = 0, Children = { _newFile, refresh, collapse } };
         var header = new DockPanel { Margin = new Thickness(AppTheme.Space3, AppTheme.Space1, AppTheme.Space1, AppTheme.Space1), Height = 32 };
         DockPanel.SetDock(_actions, Dock.Right);
         header.Children.Add(_actions);
@@ -63,6 +73,26 @@ internal sealed class FolderSidebar : UserControl, IDisposable
                 _actions.Opacity = IsPointerOver || _actions.IsKeyboardFocusWithin ? 1 : 0;
             }
         };
+
+        _branchBox = new ComboBox
+        {
+            IsVisible = false,
+            HorizontalAlignment = HorizontalAlignment.Stretch,
+            FontSize = 12,
+            Margin = new Thickness(AppTheme.Space2, 0, AppTheme.Space2, AppTheme.Space2),
+        };
+        Loc.Bind(_branchBox, Avalonia.Automation.AutomationProperties.NameProperty, nameof(Strings.Sidebar_Branch));
+        _branchBox.SelectionChanged += (_, _) =>
+        {
+            if (!_settingBranch && _branchBox.SelectedItem is string branch && branch != _branch)
+            {
+                BranchSelected?.Invoke(this, branch);
+            }
+        };
+        _truncated = Loc.Bind(
+            AppTheme.Secondary(new TextBlock { FontSize = 11, TextWrapping = TextWrapping.Wrap, IsVisible = false, Margin = new Thickness(AppTheme.Space3, 0, AppTheme.Space3, AppTheme.Space2) }),
+            TextBlock.TextProperty,
+            nameof(Strings.Sidebar_Truncated));
 
         _newFileName = Loc.Bind(new TextBox { FontSize = 12 }, TextBox.PlaceholderTextProperty, nameof(Strings.Sidebar_NewFilePlaceholder));
         _newFileName.KeyDown += OnNewFileKeyDown;
@@ -126,6 +156,10 @@ internal sealed class FolderSidebar : UserControl, IDisposable
         var root = new DockPanel();
         DockPanel.SetDock(_header, Dock.Top);
         root.Children.Add(_header);
+        DockPanel.SetDock(_branchBox, Dock.Top);
+        root.Children.Add(_branchBox);
+        DockPanel.SetDock(_truncated, Dock.Top);
+        root.Children.Add(_truncated);
         DockPanel.SetDock(_newFilePanel, Dock.Top);
         root.Children.Add(_newFilePanel);
         root.Children.Add(new Panel { Children = { _tree, _empty } });
@@ -133,8 +167,17 @@ internal sealed class FolderSidebar : UserControl, IDisposable
         ShowEmpty();
     }
 
-    /// <summary>A Markdown file in the list was picked.</summary>
+    /// <summary>A Markdown file in the folder was picked.</summary>
     public event EventHandler<string>? FileActivated;
+
+    /// <summary>A Markdown file in the repository was picked; the argument is its path in the repository.</summary>
+    public event EventHandler<string>? RepositoryFileActivated;
+
+    /// <summary>Another branch of the repository was picked, to list its files.</summary>
+    public event EventHandler<string>? BranchSelected;
+
+    /// <summary>Refresh was asked for while the sidebar shows a repository, whose files are read again from GitHub.</summary>
+    public event EventHandler? RepositoryRefreshRequested;
 
     /// <summary>Rounds a row of the list, and opens a folder's row as it was left.</summary>
     private void OnContainerPrepared(object? sender, ContainerPreparedEventArgs e)
@@ -160,6 +203,12 @@ internal sealed class FolderSidebar : UserControl, IDisposable
     public event EventHandler? IncludedChanged;
 
     public string? Folder => _folder;
+
+    /// <summary>The GitHub repository shown, or <see langword="null"/> when the sidebar shows a folder or nothing.</summary>
+    public GitHubRepository? Repository => _repository;
+
+    /// <summary>The branch of <see cref="Repository"/> whose files are listed.</summary>
+    public string? Branch => _branch;
 
     /// <summary>The files the user included in the AI chat, in the order they were included.</summary>
     public IReadOnlyList<string> IncludedFiles => _included;
@@ -187,18 +236,43 @@ internal sealed class FolderSidebar : UserControl, IDisposable
     public void ShowFolder(string folder)
     {
         _watcher?.Dispose();
-        if (_included.Count > 0)
-        {
-            // The included files belong to the folder that was shown.
-            _included.Clear();
-            IncludedChanged?.Invoke(this, EventArgs.Empty);
-        }
+        ClearIncluded();
+        SetRepositoryMode(null, null, [], false);
         _folder = Path.GetFullPath(folder);
         _expanded.Clear();
         _title.Text = Path.GetFileName(Path.TrimEndingDirectorySeparator(_folder));
         ToolTip.SetTip(_title, _folder);
         Refresh();
         _watcher = FileChangeWatcher.ForFolder(_folder, () => Dispatcher.Post(Refresh));
+    }
+
+    /// <summary>
+    /// Lists the Markdown files of a branch of a GitHub repository. Its files are not watched: Refresh asks for them to be
+    /// read again. New File does not apply, since a file is only made on GitHub by a commit.
+    /// </summary>
+    /// <param name="repository">The repository.</param>
+    /// <param name="branch">The branch listed.</param>
+    /// <param name="branches">The repository's branches, to switch to.</param>
+    /// <param name="entries">The branch's Markdown files, as <see cref="GitHubTree"/> builds them.</param>
+    /// <param name="truncated">Whether GitHub listed only part of a very large repository.</param>
+    public void ShowRepository(GitHubRepository repository, string branch, IReadOnlyList<string> branches, IReadOnlyList<FolderEntry> entries, bool truncated)
+    {
+        _watcher?.Dispose();
+        _watcher = null;
+        ClearIncluded();
+        if (_repository is null || !string.Equals(_repository.FullName, repository.FullName, StringComparison.OrdinalIgnoreCase))
+        {
+            _expanded.Clear();
+        }
+        _folder = null;
+        SetRepositoryMode(repository, branch, branches.Contains(branch, StringComparer.Ordinal) ? branches : [branch, .. branches], truncated);
+        _title.Text = repository.FullName;
+        ToolTip.SetTip(_title, repository.FullName);
+        _tree.ItemsSource = entries;
+        _tree.IsVisible = true;
+        _empty.IsVisible = false;
+        _header.IsVisible = true;
+        Highlight(_highlighted);
     }
 
     /// <summary>Selects the file in the list, when it is there, without opening it again.</summary>
@@ -209,7 +283,7 @@ internal sealed class FolderSidebar : UserControl, IDisposable
         {
             return;
         }
-        var chain = FindChain(entries, path);
+        var chain = FindChain(entries, path, _repository is null ? Workspace.PathsEqual : string.Equals);
         if (chain is null)
         {
             return;
@@ -267,7 +341,8 @@ internal sealed class FolderSidebar : UserControl, IDisposable
         var item = new DockPanel { Background = Brushes.Transparent };
         DockPanel.SetDock(icon, Dock.Left);
         item.Children.Add(icon);
-        if (!entry.IsDirectory)
+        // Only a file on this computer can be included in the AI chat, which reads it from disk.
+        if (!entry.IsDirectory && _repository is null)
         {
             var included = IsIncluded(entry.FullPath);
             var toggle = Loc.Bind(new MenuItem(), Avalonia.Controls.Primitives.HeaderedSelectingItemsControl.HeaderProperty, included ? nameof(Strings.Sidebar_Exclude) : nameof(Strings.Sidebar_Include));
@@ -289,7 +364,7 @@ internal sealed class FolderSidebar : UserControl, IDisposable
 
     private void BeginNewFile()
     {
-        if (_folder is null)
+        if (_folder is null || _repository is not null)
         {
             return;
         }
@@ -391,7 +466,7 @@ internal sealed class FolderSidebar : UserControl, IDisposable
         }
         if (!_selectingFromCode && _tree.SelectedItem is FolderEntry { IsDirectory: false } entry)
         {
-            FileActivated?.Invoke(this, entry.FullPath);
+            (_repository is null ? FileActivated : RepositoryFileActivated)?.Invoke(this, entry.FullPath);
         }
     }
 
@@ -410,15 +485,51 @@ internal sealed class FolderSidebar : UserControl, IDisposable
         }
     }
 
-    private static List<FolderEntry>? FindChain(IReadOnlyList<FolderEntry> entries, string path)
+    private void RequestRefresh()
+    {
+        if (_repository is not null)
+        {
+            RepositoryRefreshRequested?.Invoke(this, EventArgs.Empty);
+        }
+        else
+        {
+            Refresh();
+        }
+    }
+
+    private void ClearIncluded()
+    {
+        if (_included.Count > 0)
+        {
+            // The included files belong to the folder that was shown.
+            _included.Clear();
+            IncludedChanged?.Invoke(this, EventArgs.Empty);
+        }
+    }
+
+    private void SetRepositoryMode(GitHubRepository? repository, string? branch, IReadOnlyList<string> branches, bool truncated)
+    {
+        _repository = repository;
+        _branch = branch;
+        _newFile.IsVisible = repository is null;
+        _truncated.IsVisible = truncated;
+        _settingBranch = true;
+        _branchBox.ItemsSource = branches;
+        _branchBox.SelectedItem = branch;
+        _settingBranch = false;
+        _branchBox.IsVisible = repository is not null;
+        EndNewFile();
+    }
+
+    private static List<FolderEntry>? FindChain(IReadOnlyList<FolderEntry> entries, string path, Func<string, string, bool> same)
     {
         foreach (var entry in entries)
         {
-            if (Workspace.PathsEqual(entry.FullPath, path))
+            if (same(entry.FullPath, path))
             {
                 return [entry];
             }
-            if (entry.IsDirectory && FindChain(entry.Children, path) is { } chain)
+            if (entry.IsDirectory && FindChain(entry.Children, path, same) is { } chain)
             {
                 chain.Insert(0, entry);
                 return chain;
