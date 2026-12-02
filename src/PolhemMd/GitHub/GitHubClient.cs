@@ -1,0 +1,294 @@
+using System.Net;
+using System.Net.Http.Headers;
+using System.Text;
+using System.Text.Json;
+using System.Text.Json.Nodes;
+using PolhemMd.Documents;
+
+namespace PolhemMd.GitHub;
+
+/// <summary>
+/// The calls the app makes to GitHub as the signed-in user: reading a file, committing a change to it, and the branch,
+/// fork and pull request a change goes through when it cannot go to the branch directly.
+/// </summary>
+/// <remarks>
+/// Changes are committed with GraphQL's <c>createCommitOnBranch</c>, whose commits GitHub signs; a commit made through the
+/// REST contents endpoint is not signed, which a branch that requires signed commits refuses.
+/// </remarks>
+internal sealed class GitHubClient(HttpClient http, GitHubSession session)
+{
+    private const string ApiVersion = "2022-11-28";
+
+    /// <summary>The commit a branch points to now.</summary>
+    /// <exception cref="GitHubException">The branch was not found, or GitHub could not be asked.</exception>
+    public async Task<string> BranchHeadAsync(string owner, string repository, string branch, CancellationToken cancellationToken)
+    {
+        var json = await GetAsync($"repos/{Escape(owner)}/{Escape(repository)}/git/ref/heads/{EscapePath(branch)}", cancellationToken);
+        return json.TryGetProperty("object", out var target) && GitHubHttp.String(target, "sha") is { } sha
+            ? sha
+            : throw new GitHubException(GitHubFailure.NotFound, $"The branch {branch} was not found.");
+    }
+
+    /// <summary>
+    /// Reads the file as it is in the commit the branch points to now. The branch is read first, so the file and the
+    /// commit it is checked against later belong together.
+    /// </summary>
+    /// <exception cref="GitHubException">The branch or file was not found, or GitHub could not be asked.</exception>
+    public async Task<GitHubFileContent> ReadFileAsync(GitHubFile file, CancellationToken cancellationToken)
+    {
+        var head = await BranchHeadAsync(file.Owner, file.Repository, file.Branch, cancellationToken);
+        var json = await GetAsync(ContentsPath(file, head), cancellationToken);
+        if (GitHubHttp.String(json, "type") is not "file" || GitHubHttp.String(json, "sha") is not { } sha)
+        {
+            throw new GitHubException(GitHubFailure.NotFound, $"{file.Path} is not a file.");
+        }
+        byte[] bytes;
+        if (GitHubHttp.String(json, "encoding") == "base64" && GitHubHttp.String(json, "content") is { } content)
+        {
+            bytes = Convert.FromBase64String(content.Replace("\n", string.Empty, StringComparison.Ordinal));
+        }
+        else
+        {
+            // A file over a megabyte comes without its content, which the raw media type then gives.
+            bytes = await GetRawAsync(ContentsPath(file, head), cancellationToken);
+        }
+        if (bytes.Length > RemoteDocumentLoader.MaxBytes)
+        {
+            throw new GitHubException(GitHubFailure.Other, Localization.Loc.T(nameof(Localization.Strings.Remote_TooLarge)));
+        }
+        return new GitHubFileContent(file, DocumentFile.Decode(bytes), sha, head);
+    }
+
+    /// <summary>The id of the file's content in a commit, or <see langword="null"/> when the commit has no such file.</summary>
+    public async Task<string?> FileShaAsync(GitHubFile file, string commit, CancellationToken cancellationToken)
+    {
+        try
+        {
+            var json = await GetAsync(ContentsPath(file, commit), cancellationToken);
+            return GitHubHttp.String(json, "sha");
+        }
+        catch (GitHubException ex) when (ex.Failure == GitHubFailure.NotFound)
+        {
+            return null;
+        }
+    }
+
+    /// <summary>The repository, with whether the user may write to it.</summary>
+    public async Task<GitHubRepository> RepositoryAsync(string owner, string repository, CancellationToken cancellationToken)
+    {
+        var json = await GetAsync($"repos/{Escape(owner)}/{Escape(repository)}", cancellationToken);
+        bool? canPush = json.TryGetProperty("permissions", out var permissions) && permissions.TryGetProperty("push", out var push)
+            && push.ValueKind is JsonValueKind.True or JsonValueKind.False ? push.GetBoolean() : null;
+        var ownerLogin = json.TryGetProperty("owner", out var ownerJson) ? GitHubHttp.String(ownerJson, "login") : null;
+        return new GitHubRepository(ownerLogin ?? owner, GitHubHttp.String(json, "name") ?? repository, canPush);
+    }
+
+    /// <summary>
+    /// Whether a rule of the branch keeps changes from going to it directly: one that requires a pull request, or that
+    /// lets no one but those it names update the branch.
+    /// </summary>
+    /// <remarks>
+    /// NOTE: this reads the repository's rulesets only. The older branch protection rules can be read by an admin alone,
+    /// so a branch they protect is tried directly, and a refusal then sends the change through a pull request.
+    /// </remarks>
+    public async Task<bool> BranchNeedsPullRequestAsync(string owner, string repository, string branch, CancellationToken cancellationToken)
+    {
+        var json = await GetAsync($"repos/{Escape(owner)}/{Escape(repository)}/rules/branches/{EscapePath(branch)}", cancellationToken);
+        return json.ValueKind == JsonValueKind.Array
+            && json.EnumerateArray().Any(rule => GitHubHttp.String(rule, "type") is "pull_request" or "update");
+    }
+
+    /// <summary>
+    /// Commits the file's new content to its branch, if the branch still points to <paramref name="expectedHead"/>.
+    /// Returns the new commit, or <see langword="null"/> when the branch has moved on since.
+    /// </summary>
+    /// <exception cref="GitHubException">GitHub refused the commit, or could not be asked.</exception>
+    public async Task<string?> CommitAsync(GitHubFile file, string expectedHead, DocumentText content, string message, CancellationToken cancellationToken)
+    {
+        const string Mutation = """
+            mutation($input: CreateCommitOnBranchInput!) {
+              createCommitOnBranch(input: $input) { commit { oid } }
+            }
+            """;
+        var (headline, body) = SplitMessage(message);
+        var messageJson = new JsonObject { ["headline"] = headline };
+        if (body is not null)
+        {
+            messageJson["body"] = body;
+        }
+        var input = new JsonObject
+        {
+            ["branch"] = new JsonObject { ["repositoryNameWithOwner"] = $"{file.Owner}/{file.Repository}", ["branchName"] = file.Branch },
+            ["message"] = messageJson,
+            ["expectedHeadOid"] = expectedHead,
+            ["fileChanges"] = new JsonObject
+            {
+                ["additions"] = new JsonArray(new JsonObject { ["path"] = file.Path, ["contents"] = Convert.ToBase64String(DocumentFile.Encode(content)) }),
+            },
+        };
+        var payload = new JsonObject { ["query"] = Mutation, ["variables"] = new JsonObject { ["input"] = input } };
+        using var request = await RequestAsync(HttpMethod.Post, "graphql", cancellationToken);
+        request.Content = new StringContent(payload.ToJsonString(), Encoding.UTF8, "application/json");
+        var (status, json) = await GitHubHttp.SendAsync(http, request, cancellationToken);
+        await CheckStatusAsync(status, json);
+        if (json.TryGetProperty("errors", out var errors) && errors.ValueKind == JsonValueKind.Array && errors.GetArrayLength() > 0)
+        {
+            // NOTE: GraphQL reports its errors with a success status, so only the errors list tells them.
+            var first = errors[0];
+            var reason = GitHubHttp.Message(first, "GitHub refused the commit.");
+            return GitHubHttp.String(first, "type") switch
+            {
+                "STALE_DATA" => null,
+                "NOT_FOUND" => throw new GitHubException(GitHubFailure.NotFound, reason),
+                "FORBIDDEN" when IsNotInstalled(reason) => throw new GitHubException(GitHubFailure.NotInstalled, reason),
+                _ => throw new GitHubException(GitHubFailure.Refused, reason),
+            };
+        }
+        return json.TryGetProperty("data", out var data) && data.TryGetProperty("createCommitOnBranch", out var created)
+            && created.TryGetProperty("commit", out var commit) && GitHubHttp.String(commit, "oid") is { } oid
+            ? oid
+            : throw new GitHubException(GitHubFailure.Other, "GitHub did not say which commit it made.");
+    }
+
+    /// <summary>Makes a branch at <paramref name="commit"/>; returns <see langword="false"/> when one by that name exists.</summary>
+    public async Task<bool> CreateBranchAsync(string owner, string repository, string branch, string commit, CancellationToken cancellationToken)
+    {
+        var body = new JsonObject { ["ref"] = $"refs/heads/{branch}", ["sha"] = commit };
+        using var request = await RequestAsync(HttpMethod.Post, $"repos/{Escape(owner)}/{Escape(repository)}/git/refs", cancellationToken);
+        request.Content = new StringContent(body.ToJsonString(), Encoding.UTF8, "application/json");
+        var (status, json) = await GitHubHttp.SendAsync(http, request, cancellationToken);
+        if (status == HttpStatusCode.UnprocessableEntity && GitHubHttp.Message(json, string.Empty).Contains("already exists", StringComparison.OrdinalIgnoreCase))
+        {
+            return false;
+        }
+        await CheckStatusAsync(status, json);
+        return true;
+    }
+
+    /// <summary>The user's fork of the repository, made when they have none; GitHub may take a moment to fill a new one.</summary>
+    public async Task<GitHubRepository> ForkAsync(string owner, string repository, CancellationToken cancellationToken)
+    {
+        using var request = await RequestAsync(HttpMethod.Post, $"repos/{Escape(owner)}/{Escape(repository)}/forks", cancellationToken);
+        request.Content = new StringContent("{}", Encoding.UTF8, "application/json");
+        var (status, json) = await GitHubHttp.SendAsync(http, request, cancellationToken);
+        await CheckStatusAsync(status, json);
+        var forkOwner = json.TryGetProperty("owner", out var ownerJson) ? GitHubHttp.String(ownerJson, "login") : null;
+        return forkOwner is not null && GitHubHttp.String(json, "name") is { } name
+            ? new GitHubRepository(forkOwner, name, true)
+            : throw new GitHubException(GitHubFailure.Other, "GitHub did not say where the fork is.");
+    }
+
+    /// <summary>Opens a pull request and returns its page.</summary>
+    /// <param name="file">The file, on the branch the change is to be merged into.</param>
+    /// <param name="head">The branch with the change, as <c>branch</c>, or as <c>owner:branch</c> in a fork.</param>
+    /// <param name="title">The title.</param>
+    /// <param name="body">The description, or <see langword="null"/>.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    public async Task<Uri> CreatePullRequestAsync(GitHubFile file, string head, string title, string? body, CancellationToken cancellationToken)
+    {
+        var fields = new JsonObject { ["title"] = title, ["head"] = head, ["base"] = file.Branch };
+        if (body is not null)
+        {
+            fields["body"] = body;
+        }
+        using var request = await RequestAsync(HttpMethod.Post, $"repos/{Escape(file.Owner)}/{Escape(file.Repository)}/pulls", cancellationToken);
+        request.Content = new StringContent(fields.ToJsonString(), Encoding.UTF8, "application/json");
+        var (status, json) = await GitHubHttp.SendAsync(http, request, cancellationToken);
+        await CheckStatusAsync(status, json);
+        return Uri.TryCreate(GitHubHttp.String(json, "html_url"), UriKind.Absolute, out var page)
+            ? page
+            : throw new GitHubException(GitHubFailure.Other, "GitHub did not give the pull request's address.");
+    }
+
+    /// <summary>Splits a commit message into its first line and the rest, as Git does.</summary>
+    internal static (string Headline, string? Body) SplitMessage(string message)
+    {
+        var text = message.Replace("\r\n", "\n", StringComparison.Ordinal).Trim();
+        var end = text.IndexOf('\n', StringComparison.Ordinal);
+        if (end < 0)
+        {
+            return (text, null);
+        }
+        var body = text[(end + 1)..].Trim();
+        return (text[..end].Trim(), body.Length == 0 ? null : body);
+    }
+
+    private static string ContentsPath(GitHubFile file, string commit) =>
+        $"repos/{Escape(file.Owner)}/{Escape(file.Repository)}/contents/{EscapePath(file.Path)}?ref={Uri.EscapeDataString(commit)}";
+
+    private async Task<JsonElement> GetAsync(string path, CancellationToken cancellationToken)
+    {
+        using var request = await RequestAsync(HttpMethod.Get, path, cancellationToken);
+        var (status, json) = await GitHubHttp.SendAsync(http, request, cancellationToken);
+        await CheckStatusAsync(status, json);
+        return json;
+    }
+
+    private async Task<byte[]> GetRawAsync(string path, CancellationToken cancellationToken)
+    {
+        using var request = await RequestAsync(HttpMethod.Get, path, cancellationToken);
+        request.Headers.Accept.Clear();
+        request.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("application/vnd.github.raw+json"));
+        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        timeout.CancelAfter(GitHubHttp.Timeout);
+        try
+        {
+            using var response = await http.SendAsync(request, timeout.Token);
+            if (!response.IsSuccessStatusCode)
+            {
+                await CheckStatusAsync(response.StatusCode, default);
+            }
+            return await response.Content.ReadAsByteArrayAsync(timeout.Token);
+        }
+        catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
+        {
+            throw new GitHubException(GitHubFailure.Other, "GitHub did not answer in time.");
+        }
+        catch (HttpRequestException ex)
+        {
+            throw new GitHubException(GitHubFailure.Other, ex.Message, ex);
+        }
+    }
+
+    private async Task<HttpRequestMessage> RequestAsync(HttpMethod method, string path, CancellationToken cancellationToken)
+    {
+        var token = await session.AccessTokenAsync(cancellationToken);
+        var request = new HttpRequestMessage(method, new Uri(GitHubApp.Api, path));
+        request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+        request.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("application/vnd.github+json"));
+        request.Headers.Add("X-GitHub-Api-Version", ApiVersion);
+        return request;
+    }
+
+    private async Task CheckStatusAsync(HttpStatusCode status, JsonElement json)
+    {
+        if ((int)status < 400)
+        {
+            return;
+        }
+        var message = GitHubHttp.Message(json, $"GitHub answered with error {(int)status}.");
+        switch (status)
+        {
+            case HttpStatusCode.Unauthorized:
+                // The token was revoked, or the user uninstalled the app; the user signs in again.
+                await session.SignOutAsync();
+                throw new GitHubException(GitHubFailure.SignInNeeded, message);
+            case HttpStatusCode.Forbidden when IsNotInstalled(message):
+                throw new GitHubException(GitHubFailure.NotInstalled, message);
+            case HttpStatusCode.Forbidden or HttpStatusCode.Conflict or HttpStatusCode.UnprocessableEntity:
+                throw new GitHubException(GitHubFailure.Refused, message);
+            case HttpStatusCode.NotFound:
+                throw new GitHubException(GitHubFailure.NotFound, message);
+            default:
+                throw new GitHubException(GitHubFailure.Other, message);
+        }
+    }
+
+    // GitHub's words when the user may change the repository but the app is not installed on it.
+    private static bool IsNotInstalled(string message) =>
+        message.Contains("not accessible by integration", StringComparison.OrdinalIgnoreCase);
+
+    private static string Escape(string segment) => Uri.EscapeDataString(segment);
+
+    private static string EscapePath(string path) => string.Join('/', path.Split('/').Select(Escape));
+}

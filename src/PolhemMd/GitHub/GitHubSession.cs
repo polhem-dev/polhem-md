@@ -1,0 +1,165 @@
+using PolhemMd.Credentials;
+
+namespace PolhemMd.GitHub;
+
+/// <summary>
+/// The user's sign-in to GitHub: the token, kept in the credential store, and refreshed before it runs out.
+/// </summary>
+internal sealed class GitHubSession(Task<ICredentialStore> store, GitHubSignIn signIn, TimeProvider time) : IDisposable
+{
+    private readonly SemaphoreSlim _lock = new(1, 1);
+    private GitHubToken? _token;
+    private bool _loaded;
+
+    /// <summary>Raised on the thread that signed in or out, after the sign-in changed.</summary>
+    public event EventHandler? Changed;
+
+    public GitHubSignIn SignIn => signIn;
+
+    /// <summary>Whether the user is signed in, as far as the kept token tells.</summary>
+    public async Task<bool> IsSignedInAsync()
+    {
+        await _lock.WaitAsync();
+        try
+        {
+            await LoadAsync();
+            return _token is not null;
+        }
+        finally
+        {
+            _lock.Release();
+        }
+    }
+
+    /// <summary>
+    /// A token to send with a request, refreshed first when it is about to run out.
+    /// </summary>
+    /// <exception cref="GitHubException">The user is not signed in, or the sign-in ran out; they sign in again.</exception>
+    public async Task<string> AccessTokenAsync(CancellationToken cancellationToken)
+    {
+        bool signedOut;
+        await _lock.WaitAsync(cancellationToken);
+        try
+        {
+            await LoadAsync();
+            if (_token is not { } token)
+            {
+                throw new GitHubException(GitHubFailure.SignInNeeded, "Not signed in to GitHub.");
+            }
+            var now = time.GetUtcNow();
+            if (!token.NeedsRefresh(now))
+            {
+                return token.AccessToken;
+            }
+            if (token.CanRefresh(now))
+            {
+                try
+                {
+                    var refreshed = await signIn.RefreshAsync(token.RefreshToken!, cancellationToken);
+                    // IMPORTANT: GitHub takes the old refresh token back as soon as it gives a new one, so the new one is
+                    // kept before it is used. If the store refuses, the token still works for this run.
+                    _token = refreshed;
+                    await KeepAsync(refreshed);
+                    return refreshed.AccessToken;
+                }
+                catch (GitHubException ex) when (ex.Failure == GitHubFailure.SignInNeeded)
+                {
+                    // The refresh token ran out or was revoked; the user signs in again below.
+                }
+            }
+            await ForgetAsync();
+            signedOut = true;
+        }
+        finally
+        {
+            _lock.Release();
+        }
+        if (signedOut)
+        {
+            Changed?.Invoke(this, EventArgs.Empty);
+        }
+        throw new GitHubException(GitHubFailure.SignInNeeded, "The GitHub sign-in ran out.");
+    }
+
+    /// <summary>Keeps the token of a finished sign-in.</summary>
+    public async Task SignedInAsync(GitHubToken token)
+    {
+        await _lock.WaitAsync();
+        try
+        {
+            _token = token;
+            _loaded = true;
+            await KeepAsync(token);
+        }
+        finally
+        {
+            _lock.Release();
+        }
+        Changed?.Invoke(this, EventArgs.Empty);
+    }
+
+    /// <summary>Forgets the token, after the user signed out or GitHub stopped taking it.</summary>
+    public async Task SignOutAsync()
+    {
+        await _lock.WaitAsync();
+        try
+        {
+            await ForgetAsync();
+        }
+        finally
+        {
+            _lock.Release();
+        }
+        Changed?.Invoke(this, EventArgs.Empty);
+    }
+
+    public void Dispose() => _lock.Dispose();
+
+    private async Task LoadAsync()
+    {
+        if (_loaded)
+        {
+            return;
+        }
+        _loaded = true;
+        try
+        {
+            var credentials = await store;
+            // WARNING: reading the macOS Keychain can wait for the user to allow it in a system dialog, so it is never
+            // done on the UI thread.
+            _token = GitHubToken.Deserialize(await Task.Run(() => credentials.Get(GitHubApp.CredentialAccount)));
+        }
+        catch (CredentialStoreException)
+        {
+            _token = null;
+        }
+    }
+
+    private async Task KeepAsync(GitHubToken token)
+    {
+        try
+        {
+            var credentials = await store;
+            await Task.Run(() => credentials.Set(GitHubApp.CredentialAccount, token.Serialize()));
+        }
+        catch (CredentialStoreException)
+        {
+            // The token works for this run; the user signs in again after a restart.
+        }
+    }
+
+    private async Task ForgetAsync()
+    {
+        _token = null;
+        _loaded = true;
+        try
+        {
+            var credentials = await store;
+            await Task.Run(() => credentials.Remove(GitHubApp.CredentialAccount));
+        }
+        catch (CredentialStoreException)
+        {
+            // A token left in the store is refused by GitHub once it runs out, which signs the user out again.
+        }
+    }
+}

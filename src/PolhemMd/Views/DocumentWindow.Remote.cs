@@ -6,6 +6,7 @@ using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Platform.Storage;
 using PolhemMd.Documents;
+using PolhemMd.GitHub;
 using PolhemMd.Localization;
 using PolhemMd.Settings;
 using PolhemMd.Theme;
@@ -45,6 +46,11 @@ internal sealed partial class DocumentWindow
     /// <summary>Reads the document at <paramref name="address"/> and shows it, read-only, in Preview Only.</summary>
     public async Task LoadAddressAsync(Uri address)
     {
+        // A GitHub file opens to edit once the user signed in to GitHub.
+        if (await TryLoadGitHubAddressAsync(address))
+        {
+            return;
+        }
         string text;
         // A download takes a moment, so the preview says what is on its way until it arrives or fails.
         _loadingBarText.Text = Loc.F(nameof(Strings.Remote_Loading), address);
@@ -56,7 +62,19 @@ internal sealed partial class DocumentWindow
         catch (RemoteDocumentException ex)
         {
             _loadingBar.IsVisible = false;
-            await MessageDialog.ShowAsync(this, Loc.T(nameof(Strings.Dialog_CannotOpenTitle)), Loc.F(nameof(Strings.Remote_CannotOpen), address, ex.Message), Loc.T(nameof(Strings.Action_OK)));
+            var message = Loc.F(nameof(Strings.Remote_CannotOpen), address, ex.Message);
+            if (GitHubFile.TryParse(address, out var file))
+            {
+                // A file in a private repository is read only through GitHub's API, after the user signed in.
+                if (await MessageDialog.ShowAsync(this, Loc.T(nameof(Strings.Dialog_CannotOpenTitle)), message + "\n\n" + Loc.T(nameof(Strings.GitHub_RemoteHint)), Loc.T(nameof(Strings.GitHub_SignIn)), Loc.T(nameof(Strings.Action_Cancel))) == 0
+                    && await GitHubSignInDialog.ShowAsync(this, _workspace.GitHubSession)
+                    && await ReadGitHubFileAsync(file) is { } content)
+                {
+                    await ShowGitHubFileAsync(content);
+                }
+                return;
+            }
+            await MessageDialog.ShowAsync(this, Loc.T(nameof(Strings.Dialog_CannotOpenTitle)), message, Loc.T(nameof(Strings.Action_OK)));
             return;
         }
         _loadingBar.IsVisible = false;

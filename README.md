@@ -63,6 +63,11 @@ What changed in each version is in the [changelog](CHANGELOG.md).
 - **Find and replace** in the editor, with match case, whole word and regular expressions.
 - The **folder sidebar** lists a folder's Markdown files; New File creates one there. Changes save on their own, or with
   Cmd+S when auto save is off.
+- **Edit a file on GitHub.** Sign in to GitHub from the bar above a GitHub file, and it opens to edit. Submit… (or
+  Cmd+S) commits your changes to its branch; when the branch takes changes through pull requests, or you cannot write
+  to the repository, they go to a new branch, in your fork if needed, with a pull request. Changes not yet submitted
+  are kept until you submit them. A repository's own files are changed only once Polhem MD's GitHub App is installed
+  on it; File > Sign Out of GitHub signs out.
 
 ## Write with AI
 

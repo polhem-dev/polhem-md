@@ -32,6 +32,8 @@ internal static class AppMenu
             Item(nameof(Strings.MenuItem_Save), () => _ = window.SaveAsync(), Shortcuts.Command(Key.S)),
             Item(nameof(Strings.MenuItem_SaveAs), () => _ = window.SaveAsAsync(), Shortcuts.Command(Key.S, shift: true)),
             new NativeMenuItemSeparator(),
+            Item(nameof(Strings.MenuItem_SignOutGitHub), () => _ = window.SignOutOfGitHubAsync()),
+            new NativeMenuItemSeparator(),
             Item(nameof(Strings.MenuItem_CloseWindow), window.Close, Shortcuts.Command(Key.W)),
         };
         if (!OperatingSystem.IsMacOS())

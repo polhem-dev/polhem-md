@@ -153,4 +153,50 @@ public sealed class MarkdownDocumentTests : IDisposable
         Assert.False(document.IsMissingOnDisk);
         Assert.True(File.Exists(path));
     }
+
+    [Fact(DisplayName = "A GitHub file read to edit can be changed, reads as changed with a draft, and is clean once submitted")]
+    public void GitHubDocument()
+    {
+        var file = new PolhemMd.GitHub.GitHubFile("octo", "notes", "main", "a.md");
+        var read = new PolhemMd.GitHub.GitHubFileContent(file, new DocumentText("old", false), "blob1", "head1");
+
+        var document = MarkdownDocument.FromGitHub(read, "draft");
+
+        Assert.False(document.IsReadOnly);
+        Assert.True(document.IsDirty);
+        Assert.Null(document.Path);
+        Assert.Equal(file.RawAddress, document.Address);
+        Assert.Equal("a.md", document.DisplayName);
+
+        var branch = file.On("octo", "notes", "update");
+        document.TakeGitHub(new PolhemMd.GitHub.GitHubFileContent(branch, new DocumentText("draft", false), "blob2", "head2"));
+
+        Assert.False(document.IsDirty);
+        Assert.Equal(branch.RawAddress, document.Address);
+    }
+
+    [Fact(DisplayName = "A GitHub file saved as a file is no longer a GitHub file")]
+    public void GitHubDocumentSavedAs()
+    {
+        var file = new PolhemMd.GitHub.GitHubFile("octo", "notes", "main", "a.md");
+        var document = MarkdownDocument.FromGitHub(new PolhemMd.GitHub.GitHubFileContent(file, new DocumentText("old", true), "blob1", "head1"));
+
+        document.SaveAs(Path.Combine(_temp.Path, "a.md"));
+
+        Assert.Null(document.GitHub);
+        Assert.Null(document.Address);
+        Assert.False(document.IsReadOnly);
+    }
+
+    [Fact(DisplayName = "Text read from bytes keeps its byte order mark and line endings when written back")]
+    public void EncodeDecode()
+    {
+        var bytes = Encoding.UTF8.GetPreamble().Concat(Encoding.UTF8.GetBytes("a\r\nb\n")).ToArray();
+
+        var text = DocumentFile.Decode(bytes);
+
+        Assert.Equal(new DocumentText("a\r\nb\n", true), text);
+        Assert.Equal(bytes, DocumentFile.Encode(text));
+        Assert.Equal(Encoding.UTF8.GetBytes("plain"), DocumentFile.Encode(DocumentFile.Decode(Encoding.UTF8.GetBytes("plain"))));
+    }
 }

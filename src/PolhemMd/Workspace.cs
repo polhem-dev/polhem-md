@@ -43,6 +43,20 @@ internal sealed class Workspace(SettingsStore settingsStore, Task<ICredentialSto
         set => _http = value;
     }
 
+    private GitHub.GitHubSession? _gitHubSession;
+
+    /// <summary>The user's sign-in to GitHub, made when first needed.</summary>
+    public GitHub.GitHubSession GitHubSession =>
+        _gitHubSession ??= new(CredentialStore, new GitHub.GitHubSignIn(Http, TimeProvider.System), TimeProvider.System);
+
+    /// <summary>Calls GitHub as the signed-in user.</summary>
+    public GitHub.GitHubClient GitHubClient => new(Http, GitHubSession);
+
+    /// <summary>The changes of GitHub files not yet submitted, and the copies a conflict kept, beside the settings file.</summary>
+    public GitHub.GitHubDraftStore GitHubDrafts { get; } = new(
+        Path.Combine(Path.GetDirectoryName(settingsStore.Path) ?? ".", "GitHub Drafts"),
+        Path.Combine(Path.GetDirectoryName(settingsStore.Path) ?? ".", "GitHub Backups"));
+
     public void SaveSettings() => settingsStore.Save(Settings);
 
     private Folders.FolderAccess? _folderAccess;

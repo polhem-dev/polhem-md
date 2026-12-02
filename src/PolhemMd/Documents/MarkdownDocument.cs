@@ -1,3 +1,5 @@
+using PolhemMd.GitHub;
+
 namespace PolhemMd.Documents;
 
 /// <summary>
@@ -21,8 +23,17 @@ internal sealed class MarkdownDocument
     /// <summary>The web address the document was read from, until it is saved as a file; <see langword="null"/> otherwise.</summary>
     public Uri? Address { get; private set; }
 
-    /// <summary>Whether the document is one read from the web, which is shown to read and not to change until saved.</summary>
-    public bool IsReadOnly => Address is not null;
+    /// <summary>
+    /// The GitHub file the document was read from to edit, as it was read or last submitted; <see langword="null"/> for any
+    /// other document. Such a document is changed here and submitted to GitHub, not saved.
+    /// </summary>
+    public GitHubFileContent? GitHub { get; private set; }
+
+    /// <summary>
+    /// Whether the document is one read from the web to read, which is not changed until saved as a file. A GitHub file
+    /// read to edit is not.
+    /// </summary>
+    public bool IsReadOnly => Address is not null && GitHub is null;
 
     /// <summary>The text as the user has it now.</summary>
     public string Text { get; set; }
@@ -45,6 +56,21 @@ internal sealed class MarkdownDocument
 
     /// <summary>A document read from the web at <paramref name="address"/>, read-only until it is saved as a file.</summary>
     public static MarkdownDocument FromAddress(Uri address, string text) => new(null, new DocumentText(text, false)) { Address = address };
+
+    /// <summary>
+    /// A GitHub file read to edit, with <paramref name="text"/> as the user's text when they had changed it before; the
+    /// document reads as changed until the text is submitted.
+    /// </summary>
+    public static MarkdownDocument FromGitHub(GitHubFileContent content, string? text = null) =>
+        new(null, content.Text) { Address = content.File.RawAddress, GitHub = content, Text = text ?? content.Text.Text };
+
+    /// <summary>Takes the file as it is on GitHub after the text was submitted, or after it was read again.</summary>
+    public void TakeGitHub(GitHubFileContent content)
+    {
+        GitHub = content;
+        Address = content.File.RawAddress;
+        Saved = content.Text;
+    }
 
     public static MarkdownDocument Load(string path)
     {
@@ -71,6 +97,7 @@ internal sealed class MarkdownDocument
         Path = fullPath;
         // Saved as a file, the document is the user's own to change; links and images now resolve beside the file.
         Address = null;
+        GitHub = null;
     }
 
     /// <summary>

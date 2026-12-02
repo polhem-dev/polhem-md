@@ -61,6 +61,11 @@ internal sealed partial class DocumentWindow
     /// <summary>Saves to the document's file, or asks for one when it has none. Returns whether it was saved.</summary>
     public async Task<bool> SaveAsync()
     {
+        // A GitHub file is not saved here; its changes go to GitHub.
+        if (_document.GitHub is not null)
+        {
+            return await SubmitToGitHubAsync();
+        }
         if (_document.Path is null)
         {
             return await SaveAsAsync();
@@ -87,9 +92,15 @@ internal sealed partial class DocumentWindow
             await MessageDialog.ShowAsync(this, Loc.T(nameof(Strings.Dialog_FileOpenTitle)), Loc.F(nameof(Strings.Dialog_FileOpenMessage), Path.GetFileName(path)), Loc.T(nameof(Strings.Action_OK)));
             return false;
         }
+        var gitHub = _document.GitHub?.File;
         if (!await TrySaveAsync(() => _document.SaveAs(path)))
         {
             return false;
+        }
+        if (gitHub is not null)
+        {
+            // The changes are in the file now, so the draft kept for GitHub is not needed.
+            DeleteGitHubDraft(gitHub);
         }
         WatchFile();
         UpdateViewerBase();
@@ -147,7 +158,8 @@ internal sealed partial class DocumentWindow
 
     private void ScheduleAutoSave()
     {
-        if (CanAutoSave && _document.IsDirty)
+        // A GitHub file's draft is kept whatever the auto save setting, and dropped once the changes are undone.
+        if ((CanAutoSave && _document.IsDirty) || _document.GitHub is not null)
         {
             _autoSave.Trigger();
         }
@@ -164,6 +176,12 @@ internal sealed partial class DocumentWindow
 
     private void AutoSaveNow()
     {
+        if (_document.GitHub is not null)
+        {
+            KeepGitHubDraft();
+            UpdateStatus();
+            return;
+        }
         if (!CanAutoSave || !_document.IsDirty)
         {
             return;
@@ -443,6 +461,11 @@ internal sealed partial class DocumentWindow
         }
 
         e.Cancel = true;
+        if (_document.GitHub is not null)
+        {
+            await CloseGitHubFileAsync();
+            return;
+        }
         var choice = await MessageDialog.ShowAsync(
             this,
             Loc.T(nameof(Strings.Dialog_SaveChangesTitle)),
@@ -451,6 +474,29 @@ internal sealed partial class DocumentWindow
             Loc.T(nameof(Strings.Action_DontSave)),
             Loc.T(nameof(Strings.Action_Cancel)));
         if (choice == 0 && !await SaveAsync())
+        {
+            return;
+        }
+        if (choice is 0 or 1)
+        {
+            _closeConfirmed = true;
+            Close();
+        }
+    }
+
+    /// <summary>Asks whether to submit the changes to the GitHub file before the window closes, or keep them for later.</summary>
+    private async Task CloseGitHubFileAsync()
+    {
+        _autoSave.Cancel();
+        KeepGitHubDraft();
+        var choice = await MessageDialog.ShowAsync(
+            this,
+            Loc.T(nameof(Strings.GitHub_CloseTitle)),
+            Loc.F(nameof(Strings.GitHub_CloseMessage), _document.DisplayName),
+            Loc.T(nameof(Strings.GitHub_Submit)),
+            Loc.T(nameof(Strings.GitHub_KeepDraft)),
+            Loc.T(nameof(Strings.Action_Cancel)));
+        if (choice == 0 && !await SubmitToGitHubAsync())
         {
             return;
         }

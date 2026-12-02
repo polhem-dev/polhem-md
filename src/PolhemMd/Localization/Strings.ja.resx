@@ -247,4 +247,54 @@
   <data name="Access_Needed" xml:space="preserve"><value>この文書の横にある画像やリンク先のファイルは「{0}」フォルダにあります。表示するにはアクセスを許可してください。</value></data>
   <data name="Access_Allow" xml:space="preserve"><value>アクセスを許可…</value></data>
   <data name="Picker_AllowFolder" xml:space="preserve"><value>Polhem MD に「{0}」内のファイルの読み取りを許可</value></data>
+  <data name="MenuItem_SignOutGitHub" xml:space="preserve"><value>GitHub からサインアウト</value></data>
+  <data name="GitHub_BarFile" xml:space="preserve"><value>GitHub: {0} · {1}</value></data>
+  <data name="GitHub_BarRead" xml:space="preserve"><value>{0} — 読み取り専用。GitHub にサインインするとここで編集できます。</value></data>
+  <data name="GitHub_BarUnsubmitted" xml:space="preserve"><value>{0} — 未送信の変更があります</value></data>
+  <data name="GitHub_Edit" xml:space="preserve"><value>編集</value></data>
+  <data name="GitHub_Submit" xml:space="preserve"><value>送信…</value></data>
+  <data name="GitHub_OpenOnGitHub" xml:space="preserve"><value>GitHub で開く</value></data>
+  <data name="GitHub_Checking" xml:space="preserve"><value>変更を GitHub に送る方法を確認しています…</value></data>
+  <data name="GitHub_Submitting" xml:space="preserve"><value>{0} に送信しています…</value></data>
+  <data name="GitHub_SignIn" xml:space="preserve"><value>GitHub にサインイン…</value></data>
+  <data name="GitHub_SignInTitle" xml:space="preserve"><value>GitHub にサインイン</value></data>
+  <data name="GitHub_SignInHint" xml:space="preserve"><value>このコードを GitHub で入力すると、許可したリポジトリの Markdown ファイルを Polhem MD が読み書きできるようになります。Polhem MD がパスワードを見ることはありません。</value></data>
+  <data name="GitHub_SignInOpen" xml:space="preserve"><value>コードをコピーして GitHub を開く</value></data>
+  <data name="GitHub_SignInWaiting" xml:space="preserve"><value>GitHub でコードが入力されるのを待っています…</value></data>
+  <data name="GitHub_SignInFailed" xml:space="preserve"><value>サインインできませんでした: {0}</value></data>
+  <data name="GitHub_SignInAgain" xml:space="preserve"><value>GitHub へのサインインの期限が切れました。もう一度サインインしてから、やり直してください。</value></data>
+  <data name="GitHub_SignedOutTitle" xml:space="preserve"><value>GitHub からサインアウトしました</value></data>
+  <data name="GitHub_SignedOutMessage" xml:space="preserve"><value>Polhem MD は GitHub のサインイン情報を保持しなくなりました。アクセス権を完全に取り消すには、GitHub の設定で Polhem MD を取り消してください。</value></data>
+  <data name="GitHub_OpenSettings" xml:space="preserve"><value>GitHub の設定を開く</value></data>
+  <data name="GitHub_SubmitTitle" xml:space="preserve"><value>変更を送信</value></data>
+  <data name="GitHub_SubmitDirect" xml:space="preserve"><value>変更は {0} の {1} ブランチに直接コミットされます。</value></data>
+  <data name="GitHub_SubmitPullRequest" xml:space="preserve"><value>{0} の {1} ブランチはプルリクエスト経由でのみ変更できるため、変更を新しいブランチに置き、{1} へのプルリクエストを作成します。</value></data>
+  <data name="GitHub_SubmitFork" xml:space="preserve"><value>{0} への書き込み権限がないため、変更をあなたのフォーク内の新しいブランチに置き、{1} へのプルリクエストを作成します。</value></data>
+  <data name="GitHub_Message" xml:space="preserve"><value>コミットメッセージ</value></data>
+  <data name="GitHub_DefaultMessage" xml:space="preserve"><value>Update {0}</value></data>
+  <data name="GitHub_MessageEmpty" xml:space="preserve"><value>コミットメッセージを入力してください。</value></data>
+  <data name="GitHub_Branch" xml:space="preserve"><value>新しいブランチ</value></data>
+  <data name="GitHub_BranchInvalid" xml:space="preserve"><value>Git はこのブランチ名を受け付けません。英字、数字、「-」「_」「/」を使ってください。</value></data>
+  <data name="GitHub_CommitTo" xml:space="preserve"><value>{0} にコミット</value></data>
+  <data name="GitHub_OpenPullRequestTo" xml:space="preserve"><value>{0} へのプルリクエストを作成</value></data>
+  <data name="GitHub_SubmitFailed" xml:space="preserve"><value>送信できません</value></data>
+  <data name="GitHub_ReadFailed" xml:space="preserve"><value>編集用に開けません</value></data>
+  <data name="GitHub_PullRequestTitle" xml:space="preserve"><value>プルリクエストを作成しました</value></data>
+  <data name="GitHub_PullRequestMessage" xml:space="preserve"><value>変更は {1} ブランチにあり、{0} へのプルリクエストを作成しました。今後送信する変更も {1} に送られます。</value></data>
+  <data name="GitHub_PullRequestRefused" xml:space="preserve"><value>GitHub が {0} への直接コミットを許可しなかったため、変更を {1} ブランチに置き、{0} へのプルリクエストを作成しました。今後送信する変更も {1} に送られます。</value></data>
+  <data name="GitHub_OpenPullRequest" xml:space="preserve"><value>プルリクエストを開く</value></data>
+  <data name="GitHub_PullRequestToOpenTitle" xml:space="preserve"><value>GitHub でプルリクエストを作成</value></data>
+  <data name="GitHub_PullRequestToOpenMessage" xml:space="preserve"><value>変更は {0} の {1} ブランチにあります。Polhem MD はそのリポジトリでプルリクエストを作成できないため、GitHub のページで作成してください。</value></data>
+  <data name="GitHub_ConflictTitle" xml:space="preserve"><value>GitHub 上のファイルが変更されました</value></data>
+  <data name="GitHub_ConflictMessage" xml:space="preserve"><value>{0} を開いた後に、GitHub 上で誰かが変更しました。あなたのテキストはバックアップに保存し、GitHub 上の最新の内容を開きました。変更をもう一度加えてください。</value></data>
+  <data name="GitHub_DraftConflictMessage" xml:space="preserve"><value>{0} に未送信の変更がありましたが、その後 GitHub 上でファイルが変更されました。あなたのテキストはバックアップに保存し、GitHub 上の最新の内容を開きました。</value></data>
+  <data name="GitHub_OpenBackup" xml:space="preserve"><value>バックアップを開く</value></data>
+  <data name="GitHub_DraftFailed" xml:space="preserve"><value>未送信の変更を保存できませんでした: {0}</value></data>
+  <data name="GitHub_NotFoundMessage" xml:space="preserve"><value>GitHub は {0} の {2} ブランチに {1} を見つけられませんでした。または Polhem MD にそのリポジトリを読む権限がありません。リポジトリに Polhem MD をインストールしてから、やり直してください。</value></data>
+  <data name="GitHub_NotInstalledMessage" xml:space="preserve"><value>{0} に Polhem MD がインストールされていません。リポジトリにインストールしてから、やり直してください。</value></data>
+  <data name="GitHub_Install" xml:space="preserve"><value>GitHub でインストール</value></data>
+  <data name="GitHub_CloseTitle" xml:space="preserve"><value>変更を送信しますか？</value></data>
+  <data name="GitHub_CloseMessage" xml:space="preserve"><value>{0} には GitHub に未送信の変更があります。後で送信する変更は、次にファイルを開いたときに再び表示されます。</value></data>
+  <data name="GitHub_KeepDraft" xml:space="preserve"><value>後で送信</value></data>
+  <data name="GitHub_RemoteHint" xml:space="preserve"><value>ファイルが非公開リポジトリにある場合は、GitHub にサインインして開いてください。</value></data>
 </root>

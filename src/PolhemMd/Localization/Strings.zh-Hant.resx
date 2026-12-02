@@ -247,4 +247,54 @@
   <data name="Access_Needed" xml:space="preserve"><value>這份文件旁的圖片與連結的檔案在「{0}」資料夾，允許存取後才能顯示。</value></data>
   <data name="Access_Allow" xml:space="preserve"><value>允許存取…</value></data>
   <data name="Picker_AllowFolder" xml:space="preserve"><value>允許 Polhem MD 讀取「{0}」裡的檔案</value></data>
+  <data name="MenuItem_SignOutGitHub" xml:space="preserve"><value>登出 GitHub</value></data>
+  <data name="GitHub_BarFile" xml:space="preserve"><value>GitHub：{0} · {1}</value></data>
+  <data name="GitHub_BarRead" xml:space="preserve"><value>{0}——唯讀。登入 GitHub 即可在這裡編輯。</value></data>
+  <data name="GitHub_BarUnsubmitted" xml:space="preserve"><value>{0}——有尚未提交的變更</value></data>
+  <data name="GitHub_Edit" xml:space="preserve"><value>編輯</value></data>
+  <data name="GitHub_Submit" xml:space="preserve"><value>提交…</value></data>
+  <data name="GitHub_OpenOnGitHub" xml:space="preserve"><value>在 GitHub 開啟</value></data>
+  <data name="GitHub_Checking" xml:space="preserve"><value>正在確認變更要如何送到 GitHub…</value></data>
+  <data name="GitHub_Submitting" xml:space="preserve"><value>正在提交到 {0}…</value></data>
+  <data name="GitHub_SignIn" xml:space="preserve"><value>登入 GitHub…</value></data>
+  <data name="GitHub_SignInTitle" xml:space="preserve"><value>登入 GitHub</value></data>
+  <data name="GitHub_SignInHint" xml:space="preserve"><value>在 GitHub 輸入這組代碼，讓 Polhem MD 讀取並修改你允許的 repository 中的 Markdown 檔。Polhem MD 不會看到你的密碼。</value></data>
+  <data name="GitHub_SignInOpen" xml:space="preserve"><value>複製代碼並開啟 GitHub</value></data>
+  <data name="GitHub_SignInWaiting" xml:space="preserve"><value>等待你在 GitHub 輸入代碼…</value></data>
+  <data name="GitHub_SignInFailed" xml:space="preserve"><value>無法登入：{0}</value></data>
+  <data name="GitHub_SignInAgain" xml:space="preserve"><value>GitHub 的登入已失效。請重新登入後再試一次。</value></data>
+  <data name="GitHub_SignedOutTitle" xml:space="preserve"><value>已登出 GitHub</value></data>
+  <data name="GitHub_SignedOutMessage" xml:space="preserve"><value>Polhem MD 已不再保留你的 GitHub 登入。若要完全收回它的存取權，請在 GitHub 設定中撤銷 Polhem MD。</value></data>
+  <data name="GitHub_OpenSettings" xml:space="preserve"><value>開啟 GitHub 設定</value></data>
+  <data name="GitHub_SubmitTitle" xml:space="preserve"><value>提交變更</value></data>
+  <data name="GitHub_SubmitDirect" xml:space="preserve"><value>變更會直接 commit 到 {0} 的 {1} 分支。</value></data>
+  <data name="GitHub_SubmitPullRequest" xml:space="preserve"><value>{0} 的 {1} 分支須經 pull request 才能變更，所以變更會放到新分支，並開一個合併到 {1} 的 pull request。</value></data>
+  <data name="GitHub_SubmitFork" xml:space="preserve"><value>你沒有 {0} 的寫入權限，所以變更會放到你 fork 中的新分支，並開一個合併到 {1} 的 pull request。</value></data>
+  <data name="GitHub_Message" xml:space="preserve"><value>Commit 訊息</value></data>
+  <data name="GitHub_DefaultMessage" xml:space="preserve"><value>Update {0}</value></data>
+  <data name="GitHub_MessageEmpty" xml:space="preserve"><value>請填寫 commit 訊息。</value></data>
+  <data name="GitHub_Branch" xml:space="preserve"><value>新分支</value></data>
+  <data name="GitHub_BranchInvalid" xml:space="preserve"><value>Git 不接受這個分支名稱。請使用英文字母、數字、「-」、「_」與「/」。</value></data>
+  <data name="GitHub_CommitTo" xml:space="preserve"><value>Commit 到 {0}</value></data>
+  <data name="GitHub_OpenPullRequestTo" xml:space="preserve"><value>開 Pull Request 到 {0}</value></data>
+  <data name="GitHub_SubmitFailed" xml:space="preserve"><value>無法提交</value></data>
+  <data name="GitHub_ReadFailed" xml:space="preserve"><value>無法開啟編輯</value></data>
+  <data name="GitHub_PullRequestTitle" xml:space="preserve"><value>已開 Pull Request</value></data>
+  <data name="GitHub_PullRequestMessage" xml:space="preserve"><value>變更已放在 {1} 分支，並開了合併到 {0} 的 pull request。之後提交的變更也會送到 {1}。</value></data>
+  <data name="GitHub_PullRequestRefused" xml:space="preserve"><value>GitHub 不允許直接 commit 到 {0}，所以變更已放在 {1} 分支，並開了合併到 {0} 的 pull request。之後提交的變更也會送到 {1}。</value></data>
+  <data name="GitHub_OpenPullRequest" xml:space="preserve"><value>開啟 Pull Request</value></data>
+  <data name="GitHub_PullRequestToOpenTitle" xml:space="preserve"><value>到 GitHub 開 Pull Request</value></data>
+  <data name="GitHub_PullRequestToOpenMessage" xml:space="preserve"><value>變更已放在 {0} 的 {1} 分支。Polhem MD 無法在該 repository 開 pull request，請在 GitHub 的頁面上開啟。</value></data>
+  <data name="GitHub_ConflictTitle" xml:space="preserve"><value>GitHub 上的檔案已變更</value></data>
+  <data name="GitHub_ConflictMessage" xml:space="preserve"><value>你開啟 {0} 之後，有人在 GitHub 上修改了它。你的內容已存成備份，視窗中現在是 GitHub 上的最新版本，請在上面重新修改。</value></data>
+  <data name="GitHub_DraftConflictMessage" xml:space="preserve"><value>{0} 有尚未提交的變更，但 GitHub 上的檔案之後已被修改。你的內容已存成備份，視窗中現在是 GitHub 上的最新版本。</value></data>
+  <data name="GitHub_OpenBackup" xml:space="preserve"><value>開啟備份</value></data>
+  <data name="GitHub_DraftFailed" xml:space="preserve"><value>無法保留尚未提交的變更：{0}</value></data>
+  <data name="GitHub_NotFoundMessage" xml:space="preserve"><value>GitHub 在 {0} 的 {2} 分支找不到 {1}，或 Polhem MD 沒有讀取該 repository 的權限。請在該 repository 安裝 Polhem MD 後再試一次。</value></data>
+  <data name="GitHub_NotInstalledMessage" xml:space="preserve"><value>{0} 尚未安裝 Polhem MD。請在該 repository 安裝後再試一次。</value></data>
+  <data name="GitHub_Install" xml:space="preserve"><value>到 GitHub 安裝</value></data>
+  <data name="GitHub_CloseTitle" xml:space="preserve"><value>要提交變更嗎？</value></data>
+  <data name="GitHub_CloseMessage" xml:space="preserve"><value>{0} 有尚未提交到 GitHub 的變更。留待之後提交的變更，會在下次開啟該檔案時再出現。</value></data>
+  <data name="GitHub_KeepDraft" xml:space="preserve"><value>稍後提交</value></data>
+  <data name="GitHub_RemoteHint" xml:space="preserve"><value>若檔案在私有 repository 中，請登入 GitHub 後開啟。</value></data>
 </root>

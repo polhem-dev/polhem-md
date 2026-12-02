@@ -199,6 +199,9 @@ internal sealed partial class DocumentWindow : Window, IDocumentHost, IDisposabl
         var toolbar = BuildToolbar();
         DockPanel.SetDock(toolbar, Dock.Top);
         root.Children.Add(toolbar);
+        var gitHubBar = CreateGitHubBar();
+        DockPanel.SetDock(gitHubBar, Dock.Top);
+        root.Children.Add(gitHubBar);
         var statusBar = BuildStatusBar();
         DockPanel.SetDock(statusBar, Dock.Bottom);
         root.Children.Add(statusBar);
@@ -485,6 +488,7 @@ internal sealed partial class DocumentWindow : Window, IDocumentHost, IDisposabl
         _titleText.Text = name;
         ToolTip.SetTip(_titleText, _document.Path ?? _document.Address?.ToString());
         _editedDot.IsVisible = edited;
+        UpdateGitHubBar();
     }
 
     /// <summary>The status bar's left side says only what needs the user's attention; the counts are always there.</summary>
