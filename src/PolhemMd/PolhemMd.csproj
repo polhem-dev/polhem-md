@@ -17,8 +17,8 @@
     <PackageReference Include="Avalonia.Desktop" Version="12.2.0" />
     <PackageReference Include="Avalonia.Themes.Fluent" Version="12.2.0" />
     <PackageReference Include="Avalonia.Fonts.Inter" Version="12.2.0" />
-    <PackageReference Include="Polhem.Markdown.Avalonia" Version="0.8.0" />
-    <PackageReference Include="Polhem.Chat.Avalonia" Version="0.7.0" />
+    <PackageReference Include="Polhem.Markdown.Avalonia" Version="0.9.0" />
+    <PackageReference Include="Polhem.Chat.Avalonia" Version="0.8.0" />
     <!-- The way Polhem.Chat's README and gallery connect a model: an OpenAI-compatible client, wrapped so the model can
          call tools. -->
     <PackageReference Include="Microsoft.Extensions.AI" Version="11.0.1" />
