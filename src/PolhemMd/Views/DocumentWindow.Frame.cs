@@ -103,6 +103,8 @@ internal sealed partial class DocumentWindow
         statusBar.Children.Add(_gitHubPlace);
         DockPanel.SetDock(_gitHubBranch, Dock.Left);
         statusBar.Children.Add(_gitHubBranch);
+        DockPanel.SetDock(_webAddress, Dock.Left);
+        statusBar.Children.Add(_webAddress);
         statusBar.Children.Add(_status);
         return OnPanelBackground(Divider(new Border { Child = statusBar, BorderThickness = new Thickness(0, 1, 0, 0) }, Border.BorderBrushProperty), Border.BackgroundProperty);
     }

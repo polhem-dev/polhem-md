@@ -80,4 +80,7 @@ internal static class AppIcons
 
     /// <summary>Lucide "circle-check": something that is set up.</summary>
     public static Geometry CircleCheck { get; } = StreamGeometry.Parse("M22 12a10 10 0 1 1-20 0a10 10 0 1 1 20 0 M9 12l2 2l4-4");
+
+    /// <summary>Lucide "globe": a document opened from a web address.</summary>
+    public static Geometry Globe { get; } = StreamGeometry.Parse("M22 12a10 10 0 1 1-20 0a10 10 0 1 1 20 0 M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20 M2 12h20");
 }

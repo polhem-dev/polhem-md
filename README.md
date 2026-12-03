@@ -49,9 +49,9 @@ What changed in each version is in the [changelog](CHANGELOG.md).
   footnotes, math and diagrams are drawn as on GitHub.
 - Select text across paragraphs and copy it, or select all of it from the Edit menu.
 - **Open a document from the web** with File > Open URL…, or by dropping its address on the window. A GitHub or GitLab
-  file page, or a gist, opens its file. It is shown to read; Save As keeps a copy to edit. Images from the document's
-  own site load at once; those from other sites wait until you choose to load them, so they cannot tell other sites
-  that you read it.
+  file page, or a gist, opens its file. Its address shows in the status bar; click it to open it in your browser. It
+  is shown to read; Save As keeps a copy to edit. Images from the document's own site load at once; those from other
+  sites wait until you choose to load them, so they cannot tell other sites that you read it.
 
 ## Write
 
