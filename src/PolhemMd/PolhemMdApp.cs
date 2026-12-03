@@ -2,7 +2,6 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Controls.Primitives;
-using Avalonia.Platform.Storage;
 using Avalonia.Styling;
 using Polhem.Chat.Avalonia;
 using PolhemMd.Credentials;
@@ -52,28 +51,12 @@ public sealed class PolhemMdApp : Application
 
             desktop.ShutdownRequested += (_, _) => _workspace.OnQuitting();
 
-            var files = (desktop.Args ?? []).Where(File.Exists).ToList();
-            if (!_workspace.RestoreWindows() && files.Count == 0)
-            {
-                _workspace.NewWindow();
-            }
-            _ = _workspace.OpenFromSystemAsync(files);
-
-            // macOS hands over a file opened from Finder, the Dock or `open` as an event once the app runs, not on
-            // the command line; that is the only way it arrives there.
+            _ = _workspace.StartAsync(desktop.Args ?? []);
             if (TryGetFeature(typeof(IActivatableLifetime)) is IActivatableLifetime activatable)
             {
-                activatable.Activated += OnActivated;
+                activatable.Activated += (_, e) => _ = _workspace.OnActivatedAsync(e);
             }
         }
         base.OnFrameworkInitializationCompleted();
-    }
-
-    private void OnActivated(object? sender, ActivatedEventArgs e)
-    {
-        if (e is FileActivatedEventArgs { Kind: ActivationKind.File } files && _workspace is not null)
-        {
-            _ = _workspace.OpenFromSystemAsync(files.Files.Select(f => f.TryGetLocalPath()).OfType<string>());
-        }
     }
 }

@@ -1,5 +1,6 @@
 using System.Runtime.CompilerServices;
 using System.Text.Json;
+using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Headless.XUnit;
 using Avalonia.Threading;
 using Microsoft.Extensions.AI;
@@ -99,6 +100,33 @@ public sealed class DocumentTabsTests : IDisposable
         Assert.Single(workspace.Windows);
         Assert.Equal(["a.md", "b.md"], window.TabNames);
         Assert.Equal(Path.GetFullPath(a), window.ActiveDocument.DocumentPath);
+        CloseAll(workspace);
+    }
+
+    [AvaloniaFact(DisplayName = "At start the files on the command line open in the new window, and paths that are not files are skipped")]
+    public async Task StartsWithCommandLineFiles()
+    {
+        var a = _temp.File("a.md", "a");
+        var workspace = NewWorkspace();
+
+        await workspace.StartAsync([a, Path.Combine(_temp.Path, "missing.md")]);
+
+        var window = Assert.Single(workspace.Windows);
+        Assert.Equal(["a.md"], window.TabNames);
+        CloseAll(workspace);
+    }
+
+    [AvaloniaFact(DisplayName = "At start without files or windows to restore a new window opens, and activations without files open nothing")]
+    public async Task StartsEmptyAndIgnoresOtherActivations()
+    {
+        var workspace = NewWorkspace();
+
+        await workspace.StartAsync([]);
+        await workspace.OnActivatedAsync(new ActivatedEventArgs(ActivationKind.Reopen));
+        await workspace.OnActivatedAsync(new FileActivatedEventArgs([]));
+
+        var window = Assert.Single(workspace.Windows);
+        Assert.True(window.ActiveDocument.IsBlank);
         CloseAll(workspace);
     }
 
