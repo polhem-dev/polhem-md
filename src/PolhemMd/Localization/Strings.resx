@@ -291,7 +291,6 @@
   <data name="GitHub_KeepDraft" xml:space="preserve"><value>Submit Later</value></data>
   <data name="GitHub_RemoteHint" xml:space="preserve"><value>A file opened by its address is read only. To edit files in a repository, or to open one in a private repository, use File &gt; Open GitHub Repository.</value></data>
   <data name="MenuItem_OpenGitHubRepository" xml:space="preserve"><value>Open GitHub Repository…</value></data>
-  <data name="Sidebar_Branch" xml:space="preserve"><value>Branch</value></data>
   <data name="Sidebar_Truncated" xml:space="preserve"><value>The repository is too large for GitHub to list in full, so only some of its files are shown.</value></data>
   <data name="GitHub_Listing" xml:space="preserve"><value>Listing the files of {0}…</value></data>
   <data name="GitHub_ListFailed" xml:space="preserve"><value>Cannot Open the Repository</value></data>
@@ -319,4 +318,5 @@
   <data name="GitHub_Repositories" xml:space="preserve"><value>Repositories you can open</value></data>
   <data name="GitHub_Filter" xml:space="preserve"><value>Filter</value></data>
   <data name="GitHub_ManageRepositories" xml:space="preserve"><value>Manage Repositories…</value></data>
+  <data name="GitHub_SwitchBranch" xml:space="preserve"><value>Switch Branch</value></data>
 </root>

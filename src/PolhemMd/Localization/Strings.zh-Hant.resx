@@ -291,7 +291,6 @@
   <data name="GitHub_KeepDraft" xml:space="preserve"><value>稍後提交</value></data>
   <data name="GitHub_RemoteHint" xml:space="preserve"><value>以網址開啟的檔案一律唯讀。要編輯 repository 中的檔案，或開啟私有 repository 中的檔案，請使用「檔案 &gt; 開啟 GitHub Repository」。</value></data>
   <data name="MenuItem_OpenGitHubRepository" xml:space="preserve"><value>開啟 GitHub Repository…</value></data>
-  <data name="Sidebar_Branch" xml:space="preserve"><value>分支</value></data>
   <data name="Sidebar_Truncated" xml:space="preserve"><value>repository 太大，GitHub 無法完整列出，只顯示部分檔案。</value></data>
   <data name="GitHub_Listing" xml:space="preserve"><value>正在列出 {0} 的檔案…</value></data>
   <data name="GitHub_ListFailed" xml:space="preserve"><value>無法開啟 Repository</value></data>
@@ -319,4 +318,5 @@
   <data name="GitHub_Repositories" xml:space="preserve"><value>可以開啟的 repository</value></data>
   <data name="GitHub_Filter" xml:space="preserve"><value>篩選</value></data>
   <data name="GitHub_ManageRepositories" xml:space="preserve"><value>管理可存取的 Repository…</value></data>
+  <data name="GitHub_SwitchBranch" xml:space="preserve"><value>切換分支</value></data>
 </root>

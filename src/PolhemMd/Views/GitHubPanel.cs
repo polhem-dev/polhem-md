@@ -14,9 +14,9 @@ using PolhemMd.Theme;
 namespace PolhemMd.Views;
 
 /// <summary>
-/// The sidebar's GitHub panel, for browsing: a repository picker at the top, then the repositories the app is
-/// installed on to choose from, or the Markdown files of the repository picked. Connecting and disconnecting GitHub
-/// live in the settings' Connections page; until then the panel points there.
+/// The sidebar's GitHub panel, for browsing: the repositories the app is installed on to choose from, or the Markdown
+/// files of the repository picked, whose name heads the files and opens the repositories to switch to. Connecting and
+/// disconnecting GitHub live in the settings' Connections page; until then the panel points there.
 /// </summary>
 internal sealed class GitHubPanel : UserControl, IDisposable
 {
@@ -68,20 +68,20 @@ internal sealed class GitHubPanel : UserControl, IDisposable
             },
         };
 
-        _pickerText = new TextBlock { FontSize = 12, VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis };
-        var pickerIcon = new IconGlyph(AppIcons.Book, 14) { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, AppTheme.Space2, 0) };
-        var chevron = AppTheme.Bind(new IconGlyph(AppIcons.ChevronDown, 14) { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(AppTheme.Space2, 0, 0, 0) }, TextElement.ForegroundProperty, AppTheme.SecondaryText);
+        // The picker reads as the header of the repository's files, as the folder's name heads a folder's.
+        _pickerText = AppTheme.Secondary(new TextBlock { FontSize = 11, FontWeight = FontWeight.SemiBold, VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis });
+        var chevron = AppTheme.Bind(new IconGlyph(AppIcons.ChevronDown, 12) { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(AppTheme.Space1, 0, 0, 0) }, TextElement.ForegroundProperty, AppTheme.SecondaryText);
         var pickerContent = new DockPanel();
-        DockPanel.SetDock(pickerIcon, Dock.Left);
         DockPanel.SetDock(chevron, Dock.Right);
-        pickerContent.Children.Add(pickerIcon);
         pickerContent.Children.Add(chevron);
         pickerContent.Children.Add(_pickerText);
         _picker = new Button
         {
-            HorizontalAlignment = HorizontalAlignment.Stretch,
-            HorizontalContentAlignment = HorizontalAlignment.Stretch,
-            Margin = new Thickness(AppTheme.Space2, AppTheme.Space2, AppTheme.Space2, AppTheme.Space2),
+            HorizontalAlignment = HorizontalAlignment.Left,
+            Background = Brushes.Transparent,
+            BorderThickness = new Thickness(0),
+            Padding = new Thickness(AppTheme.Space1, 2),
+            Margin = new Thickness(-AppTheme.Space1, 0, 0, 0),
             Content = pickerContent,
         };
         Loc.Bind(_picker, Avalonia.Automation.AutomationProperties.NameProperty, nameof(Strings.GitHub_PickRepository));
@@ -119,7 +119,7 @@ internal sealed class GitHubPanel : UserControl, IDisposable
         _pickerFlyout = new Flyout { Placement = PlacementMode.BottomEdgeAlignedLeft, Content = flyoutContent };
         _pickerFlyout.Opening += (_, _) =>
         {
-            flyoutContent.Width = Math.Max(_picker.Bounds.Width, 220);
+            flyoutContent.Width = Math.Max(Tree.Bounds.Width - 2 * AppTheme.Space2, 220);
             _filter.Text = string.Empty;
             ApplyFilter();
             if (!_listed)
@@ -144,11 +144,8 @@ internal sealed class GitHubPanel : UserControl, IDisposable
         header.Children.Add(heading);
         _chooseView = Docked(new StackPanel { Children = { header, _listStatus } }, _list);
 
-        var connected = new DockPanel();
-        DockPanel.SetDock(_picker, Dock.Top);
-        connected.Children.Add(_picker);
-        connected.Children.Add(new Panel { Children = { _chooseView, Tree } });
-        _connectedView = connected;
+        Tree.RepositoryTitle = _picker;
+        _connectedView = new Panel { Children = { _chooseView, Tree } };
 
         Content = new Panel { Children = { _notConnectedView, _connectedView } };
         _session.Changed += OnSessionChanged;
@@ -161,6 +158,12 @@ internal sealed class GitHubPanel : UserControl, IDisposable
 
     /// <summary>A repository was picked, to list its files; or the one last listed is opened again.</summary>
     public event EventHandler<GitHubRepositoryPick>? RepositoryPicked;
+
+    /// <summary>The repository shown changed, or none is shown any more.</summary>
+    public event EventHandler? ShownChanged;
+
+    /// <summary>The repository whose files the panel lists, or <see langword="null"/> while it lists none.</summary>
+    public GitHubRepository? ShownRepository => _showTree ? Tree.Repository : null;
 
     /// <summary>The panel asks for the settings' Connections page, to connect GitHub or manage the repositories it reaches.</summary>
     public event EventHandler? ConnectRequested;
@@ -217,6 +220,7 @@ internal sealed class GitHubPanel : UserControl, IDisposable
         _restored = true;
         UpdatePicker();
         Show(connected: true);
+        ShownChanged?.Invoke(this, EventArgs.Empty);
     }
 
     public void Dispose()
@@ -306,6 +310,7 @@ internal sealed class GitHubPanel : UserControl, IDisposable
         _repositories = [];
         _list.ItemsSource = null;
         UpdatePicker();
+        ShownChanged?.Invoke(this, EventArgs.Empty);
         _ = ActivateAsync();
     });
 

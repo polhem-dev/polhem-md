@@ -291,7 +291,6 @@
   <data name="GitHub_KeepDraft" xml:space="preserve"><value>稍后提交</value></data>
   <data name="GitHub_RemoteHint" xml:space="preserve"><value>以网址打开的文件一律只读。要编辑仓库中的文件，或打开私有仓库中的文件，请使用“文件 &gt; 打开 GitHub 仓库”。</value></data>
   <data name="MenuItem_OpenGitHubRepository" xml:space="preserve"><value>打开 GitHub 仓库…</value></data>
-  <data name="Sidebar_Branch" xml:space="preserve"><value>分支</value></data>
   <data name="Sidebar_Truncated" xml:space="preserve"><value>仓库太大，GitHub 无法完整列出，只显示部分文件。</value></data>
   <data name="GitHub_Listing" xml:space="preserve"><value>正在列出 {0} 的文件…</value></data>
   <data name="GitHub_ListFailed" xml:space="preserve"><value>无法打开仓库</value></data>
@@ -319,4 +318,5 @@
   <data name="GitHub_Repositories" xml:space="preserve"><value>可以打开的仓库</value></data>
   <data name="GitHub_Filter" xml:space="preserve"><value>筛选</value></data>
   <data name="GitHub_ManageRepositories" xml:space="preserve"><value>管理可访问的仓库…</value></data>
+  <data name="GitHub_SwitchBranch" xml:space="preserve"><value>切换分支</value></data>
 </root>
