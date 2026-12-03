@@ -365,6 +365,24 @@ public sealed class RemoteDocumentTests : IDisposable
         Assert.Equal("# Project\n", File.ReadAllText(Path.Combine(_temp.Path, "README.md")));
     }
 
+    [AvaloniaFact(DisplayName = "The status bar shows a web document's address, to open in the browser, and no address for a file")]
+    public async Task ShowsWebAddress()
+    {
+        var (workspace, _) = NewWorkspace();
+        workspace.Settings.Mode = DocumentMode.Edit;
+        var window = workspace.NewWindow();
+        var file = _temp.File("local.md", "# Local\n");
+
+        await workspace.OpenAddressAsync(new Uri(Raw), window);
+        Assert.Equal(Raw, window.WebAddressText);
+        await window.OpenWebAddressAsync();
+
+        await workspace.OpenFileAsync(file, window);
+        Assert.Null(window.WebAddressText);
+        await window.OpenWebAddressAsync();
+        window.Close();
+    }
+
     private (Workspace Workspace, FakeHttpHandler Handler) NewWorkspace()
     {
         var workspace = new Workspace(

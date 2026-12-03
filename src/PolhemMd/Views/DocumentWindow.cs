@@ -140,6 +140,7 @@ internal sealed partial class DocumentWindow : Window, IDisposable
             AppMenu.BindShortcuts(this, menu);
         }
         CreateGitHubControls();
+        CreateWebAddressControl();
         var toolbar = BuildToolbar();
         DockPanel.SetDock(toolbar, Dock.Top);
         root.Children.Add(toolbar);
@@ -396,6 +397,7 @@ internal sealed partial class DocumentWindow : Window, IDisposable
         ToolTip.SetTip(_titleText, document.Path ?? document.Address?.ToString());
         _editedDot.IsVisible = edited;
         UpdateGitHubControls();
+        UpdateWebAddress();
     }
 
     /// <summary>The status bar's left side says only what needs the user's attention; the counts are always there.</summary>

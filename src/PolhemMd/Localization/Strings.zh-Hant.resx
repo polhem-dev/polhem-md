@@ -268,6 +268,7 @@
   <data name="MenuItem_SignOutGitHub" xml:space="preserve"><value>中斷 GitHub 連線</value></data>
   <data name="GitHub_Submit" xml:space="preserve"><value>提交…</value></data>
   <data name="GitHub_OpenOnGitHub" xml:space="preserve"><value>在 GitHub 開啟</value></data>
+  <data name="Status_OpenInBrowser" xml:space="preserve"><value>在瀏覽器開啟 {0}</value></data>
   <data name="GitHub_Checking" xml:space="preserve"><value>正在確認變更要如何送到 GitHub…</value></data>
   <data name="GitHub_Submitting" xml:space="preserve"><value>正在提交到 {0}…</value></data>
   <data name="GitHub_SignInOpen" xml:space="preserve"><value>複製代碼並開啟 GitHub</value></data>
