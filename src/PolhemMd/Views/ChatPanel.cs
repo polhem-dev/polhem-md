@@ -493,10 +493,13 @@ internal sealed class ChatPanel : UserControl
             tools.Add(session.WebPages.Function);
         }
         var instructions = AssistantInstructions.Text + (session.Host.IsReadOnly
-            ? AssistantInstructions.ReadOnlyText
-            : session.Host.IsReading ? AssistantInstructions.ReadingText : string.Empty);
+            ? AssistantInstructions.ReadOnly(Loc.T(nameof(Strings.Menu_File)), MenuName(nameof(Strings.MenuItem_SaveAs)))
+            : session.Host.IsReading ? AssistantInstructions.Reading(Loc.T(nameof(Strings.Mode_Edit))) : string.Empty);
         return new() { Instructions = instructions, Tools = tools };
     }
+
+    /// <summary>A menu item's name as the menu shows it, without the ellipsis that says it asks for more.</summary>
+    private static string MenuName(string key) => Loc.T(key).TrimEnd('…', '.').Trim();
 
     /// <summary>
     /// Whether this prompt, or one before it in the conversation, carries the selection or the document. The latest

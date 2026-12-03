@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text.Json;
 using Avalonia.Headless.XUnit;
 using Avalonia.Threading;
@@ -6,6 +7,7 @@ using Microsoft.Extensions.AI;
 using Polhem.Chat;
 using PolhemMd.AI;
 using PolhemMd.Credentials;
+using PolhemMd.Localization;
 using PolhemMd.Settings;
 using PolhemMd.Views;
 
@@ -280,9 +282,40 @@ public sealed class ChatPanelTests : IDisposable
         await window.ChatPanel.Runner.SendAsync("Shorten it");
 
         Assert.False(OffersEdits(model.Options[0]));
-        Assert.Contains(AssistantInstructions.ReadingText, model.Options[0]!.Instructions, StringComparison.Ordinal);
+        Assert.Contains(AssistantInstructions.Reading("Edit"), model.Options[0]!.Instructions, StringComparison.Ordinal);
         Assert.True(OffersEdits(model.Options[1]));
-        Assert.DoesNotContain(AssistantInstructions.ReadingText, model.Options[1]!.Instructions, StringComparison.Ordinal);
+        Assert.DoesNotContain(AssistantInstructions.Reading("Edit"), model.Options[1]!.Instructions, StringComparison.Ordinal);
+        window.Close();
+    }
+
+    [AvaloniaFact(DisplayName = "The model is told the names of Edit and of File > Save As as the interface shows them in its language")]
+    public async Task HintsUseInterfaceNames()
+    {
+        const string page = "https://example.test/notes.md";
+        var path = _temp.File("doc.md", "Some text.\n");
+        var model = new ScriptedChatClient(ScriptedChatClient.Text("One."), ScriptedChatClient.Text("Two."));
+        var workspace = NewWorkspace(model: true, client: model);
+        workspace.Http = new FakeHttpHandler().Text(page, "# Notes\n").Client();
+        var window = workspace.NewWindow();
+        await window.ActiveDocument.LoadFileAsync(path);
+        await window.ChatPanel.UpdateModelAsync();
+        window.ChatPanel.ContextChoice.SelectedIndex = 1;
+        try
+        {
+            Loc.SetCulture(CultureInfo.GetCultureInfo("zh-TW"));
+            window.SetMode(DocumentMode.Read);
+            await window.ChatPanel.Runner!.SendAsync("Shorten it");
+            await workspace.OpenAddressAsync(new Uri(page), window);
+            window.ChatPanel.ContextChoice.SelectedIndex = 1;
+            await window.ChatPanel.Runner!.SendAsync("Shorten it");
+        }
+        finally
+        {
+            Loc.SetCulture(CultureInfo.GetCultureInfo("en-US"));
+        }
+
+        Assert.Contains(AssistantInstructions.Reading("編輯"), model.Options[0]!.Instructions, StringComparison.Ordinal);
+        Assert.Contains(AssistantInstructions.ReadOnly("檔案", "另存新檔"), model.Options[1]!.Instructions, StringComparison.Ordinal);
         window.Close();
     }
 
@@ -324,8 +357,8 @@ public sealed class ChatPanelTests : IDisposable
         await window.ChatPanel.Runner.SendAsync("Shorten it");
 
         Assert.All(model.Options, o => Assert.False(OffersEdits(o)));
-        Assert.All(model.Options, o => Assert.Contains(AssistantInstructions.ReadOnlyText, o!.Instructions, StringComparison.Ordinal));
-        Assert.All(model.Options, o => Assert.DoesNotContain(AssistantInstructions.ReadingText, o!.Instructions, StringComparison.Ordinal));
+        Assert.All(model.Options, o => Assert.Contains(AssistantInstructions.ReadOnly("File", "Save As"), o!.Instructions, StringComparison.Ordinal));
+        Assert.All(model.Options, o => Assert.DoesNotContain(AssistantInstructions.Reading("Edit"), o!.Instructions, StringComparison.Ordinal));
         window.Close();
     }
 
