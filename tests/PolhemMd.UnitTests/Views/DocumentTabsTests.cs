@@ -86,6 +86,22 @@ public sealed class DocumentTabsTests : IDisposable
         CloseAll(workspace);
     }
 
+    [AvaloniaFact(DisplayName = "Files the system hands the app open in tabs of the window used last, and paths that are not files are skipped")]
+    public async Task OpensFilesFromSystem()
+    {
+        var (a, b) = (_temp.File("a.md", "a"), _temp.File("b.md", "b"));
+        var workspace = NewWorkspace();
+        var window = workspace.NewWindow();
+
+        await workspace.OpenFromSystemAsync([a, Path.Combine(Path.GetDirectoryName(a)!, "missing.md"), b]);
+        await workspace.OpenFromSystemAsync([a]);
+
+        Assert.Single(workspace.Windows);
+        Assert.Equal(["a.md", "b.md"], window.TabNames);
+        Assert.Equal(Path.GetFullPath(a), window.ActiveDocument.DocumentPath);
+        CloseAll(workspace);
+    }
+
     [AvaloniaFact(DisplayName = "A new document with text keeps its tab, and the file clicked opens in a new one")]
     public async Task UntitledKeepsTab()
     {

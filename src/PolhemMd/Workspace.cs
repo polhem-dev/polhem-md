@@ -239,6 +239,25 @@ internal sealed class Workspace(SettingsStore settingsStore, Task<ICredentialSto
     }
 
     /// <summary>
+    /// Opens the files the system hands the app, from its command line or, on macOS, from Finder, the Dock or
+    /// <c>open</c>, each as <see cref="OpenFileAsync"/> does, and brings the window they opened in to the front. Paths
+    /// that are not files are skipped.
+    /// </summary>
+    public async Task OpenFromSystemAsync(IEnumerable<string> paths)
+    {
+        var opened = false;
+        foreach (var path in paths.Where(File.Exists))
+        {
+            await OpenFileAsync(path, null);
+            opened = true;
+        }
+        if (opened)
+        {
+            LastWindow?.Activate();
+        }
+    }
+
+    /// <summary>
     /// Shows the tab that has the web document open, in any window, or else opens it in <paramref name="window"/>: in
     /// the tab shown when that holds an empty document or another web document, which a new one may take the place of
     /// as in a browser, and else in a new tab.

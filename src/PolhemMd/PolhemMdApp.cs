@@ -2,6 +2,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Controls.Primitives;
+using Avalonia.Platform.Storage;
 using Avalonia.Styling;
 using Polhem.Chat.Avalonia;
 using PolhemMd.Credentials;
@@ -56,11 +57,23 @@ public sealed class PolhemMdApp : Application
             {
                 _workspace.NewWindow();
             }
-            foreach (var file in files)
+            _ = _workspace.OpenFromSystemAsync(files);
+
+            // macOS hands over a file opened from Finder, the Dock or `open` as an event once the app runs, not on
+            // the command line; that is the only way it arrives there.
+            if (TryGetFeature(typeof(IActivatableLifetime)) is IActivatableLifetime activatable)
             {
-                _ = _workspace.OpenFileAsync(file, null);
+                activatable.Activated += OnActivated;
             }
         }
         base.OnFrameworkInitializationCompleted();
+    }
+
+    private void OnActivated(object? sender, ActivatedEventArgs e)
+    {
+        if (e is FileActivatedEventArgs { Kind: ActivationKind.File } files && _workspace is not null)
+        {
+            _ = _workspace.OpenFromSystemAsync(files.Files.Select(f => f.TryGetLocalPath()).OfType<string>());
+        }
     }
 }
