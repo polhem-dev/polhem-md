@@ -149,35 +149,43 @@ internal static partial class PdfTextLayer
         for (var block = first; block.Success; block = block.NextMatch())
         {
             last = block;
-            var ranges = block.Groups[2].Value == "bfrange";
-            foreach (Match entry in (ranges ? RangeEntry() : CharEntry()).Matches(block.Groups[3].Value))
+            if (block.Groups[2].Value == "bfrange")
             {
-                if (!ranges)
-                {
-                    mappings.Add((entry.Groups[1].Value, Hex.Decode(entry.Groups[2].Value)));
-                    continue;
-                }
-                var low = Convert.ToInt32(entry.Groups[1].Value, 16);
-                var high = Convert.ToInt32(entry.Groups[2].Value, 16);
-                var width = entry.Groups[1].Value.Length;
-                var targets = entry.Groups[3].Success
-                    ? null
-                    : HexString().Matches(entry.Groups[4].Value).Select(m => Hex.Decode(m.Groups[1].Value)).ToList();
-                var start = targets is null ? Hex.Decode(entry.Groups[3].Value) : null;
-                for (var code = low; code <= high; code++)
-                {
-                    var target = targets is null ? Hex.Offset(start!, code - low) : code - low < targets.Count ? targets[code - low] : null;
-                    if (target is not null)
-                    {
-                        mappings.Add((code.ToString("X" + width, CultureInfo.InvariantCulture), target));
-                    }
-                }
+                mappings.AddRange(RangeEntry().Matches(block.Groups[3].Value).SelectMany(ExpandRange));
+            }
+            else
+            {
+                mappings.AddRange(CharEntry().Matches(block.Groups[3].Value).Select(e => (e.Groups[1].Value, Hex.Decode(e.Groups[2].Value))));
             }
         }
         if (!mappings.Any(m => m.Target.Any(IsRadical)))
         {
             return null;
         }
+        return cmap[..first.Index] + WriteChars(mappings) + cmap[(last.Index + last.Length)..].TrimStart('\n');
+    }
+
+    /// <summary>
+    /// The mappings of one <c>bfrange</c> entry, one per code: from one first target counting up, or from a list of
+    /// targets.
+    /// </summary>
+    private static IEnumerable<(string Source, string Target)> ExpandRange(Match entry)
+    {
+        var low = Convert.ToInt32(entry.Groups[1].Value, 16);
+        var high = Convert.ToInt32(entry.Groups[2].Value, 16);
+        var width = entry.Groups[1].Value.Length;
+        var targets = entry.Groups[3].Success
+            ? Enumerable.Range(0, high - low + 1).Select(i => Hex.Offset(Hex.Decode(entry.Groups[3].Value), i)).ToList()
+            : HexString().Matches(entry.Groups[4].Value).Select(m => Hex.Decode(m.Groups[1].Value)).ToList();
+        for (var i = 0; i < targets.Count && low + i <= high; i++)
+        {
+            yield return ((low + i).ToString("X" + width, CultureInfo.InvariantCulture), targets[i]);
+        }
+    }
+
+    /// <summary>The mappings as <c>bfchar</c> blocks of at most 100, with each radical written as its ideograph.</summary>
+    private static string WriteChars(List<(string Source, string Target)> mappings)
+    {
         var lines = new StringBuilder();
         foreach (var chunk in mappings.Chunk(100))
         {
@@ -188,7 +196,7 @@ internal static partial class PdfTextLayer
             }
             lines.Append("endbfchar\n");
         }
-        return cmap[..first.Index] + lines + cmap[(last.Index + last.Length)..].TrimStart('\n');
+        return lines.ToString();
     }
 
     private static string Ideographs(string text) =>

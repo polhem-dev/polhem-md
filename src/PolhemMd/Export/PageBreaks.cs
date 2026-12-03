@@ -30,13 +30,11 @@ internal static class PageBreaks
         {
             var end = top + pageHeight;
             var cut = Clear(end, top, unbreakable);
-            foreach (var heading in headings)
+            var bottom = cut;
+            var heading = headings.FirstOrDefault(h => h > top + Tolerance && h < bottom && bottom - h < keepAfterHeading, double.NaN);
+            if (!double.IsNaN(heading))
             {
-                if (heading > top + Tolerance && heading < cut && cut - heading < keepAfterHeading)
-                {
-                    cut = Clear(heading, top, unbreakable);
-                    break;
-                }
+                cut = Clear(heading, top, unbreakable);
             }
             if (cut <= top + Tolerance)
             {

@@ -128,42 +128,44 @@ internal static class PdfExport
     internal static List<(double Top, double Bottom)> Unbreakable(Visual viewer)
     {
         var extents = new List<(double Top, double Bottom)>();
-        Visit(viewer);
+        Visit(viewer, viewer, extents);
         return extents;
+    }
 
-        void Visit(Visual parent)
+    private static void Visit(Visual parent, Visual viewer, List<(double Top, double Bottom)> extents)
+    {
+        // A scroll bar runs the length of what it scrolls, and is not drawn on paper.
+        foreach (var child in parent.GetVisualChildren().Where(c => c.IsVisible && c.Opacity > 0 && c.Bounds.Height > 0 && c is not ScrollBar))
         {
-            foreach (var child in parent.GetVisualChildren())
+            if (child is TextBlock text)
             {
-                // A scroll bar runs the length of what it scrolls, and is not drawn on paper.
-                if (!child.IsVisible || child.Opacity <= 0 || child.Bounds.Height <= 0 || child is ScrollBar)
+                AddLines(text, viewer, extents);
+            }
+            else if (!child.GetVisualChildren().Any())
+            {
+                if (child.TranslatePoint(default, viewer) is { } start)
                 {
-                    continue;
-                }
-                if (child is TextBlock text)
-                {
-                    if (text.TranslatePoint(new Point(0, text.Padding.Top), viewer) is { } start)
-                    {
-                        var y = start.Y;
-                        foreach (var line in text.TextLayout.TextLines)
-                        {
-                            extents.Add((y, y + line.Height));
-                            y += line.Height;
-                        }
-                    }
-                }
-                else if (!child.GetVisualChildren().Any())
-                {
-                    if (child.TranslatePoint(default, viewer) is { } start)
-                    {
-                        extents.Add((start.Y, start.Y + child.Bounds.Height));
-                    }
-                }
-                else
-                {
-                    Visit(child);
+                    extents.Add((start.Y, start.Y + child.Bounds.Height));
                 }
             }
+            else
+            {
+                Visit(child, viewer, extents);
+            }
+        }
+    }
+
+    private static void AddLines(TextBlock text, Visual viewer, List<(double Top, double Bottom)> extents)
+    {
+        if (text.TranslatePoint(new Point(0, text.Padding.Top), viewer) is not { } start)
+        {
+            return;
+        }
+        var y = start.Y;
+        foreach (var height in text.TextLayout.TextLines.Select(line => line.Height))
+        {
+            extents.Add((y, y + height));
+            y += height;
         }
     }
 

@@ -85,7 +85,7 @@ public sealed class ExportTests : IDisposable
 
         var text = System.Text.Encoding.Latin1.GetString(pdf);
         Assert.StartsWith("%PDF-", text, StringComparison.Ordinal);
-        Assert.True(System.Text.RegularExpressions.Regex.Count(text, @"/Type /Page\b") > 1);
+        Assert.True(text.Split("/Type /Page\n").Length - 1 > 1, "The text should run over more than one page.");
         Assert.Contains("(https://example.com/)", text, StringComparison.Ordinal);
         Assert.DoesNotContain("file:", text, StringComparison.Ordinal);
         Assert.DoesNotContain(_temp.Path, text, StringComparison.Ordinal);
@@ -93,14 +93,14 @@ public sealed class ExportTests : IDisposable
         Export.PdfTextLayerTests.AssertOffsetsMatch(pdf);
         Assert.Contains("/Subtype /Image", text, StringComparison.Ordinal);
         // The text is written as text: the fonts map their glyphs back to the characters drawn.
-        var tables = string.Concat(Export.PdfTextLayerTests.ToUnicodeTables(pdf));
-        Assert.Contains("<0050>", tables, StringComparison.Ordinal);
+        var targets = Export.PdfTextLayerTests.Targets(Export.PdfTextLayerTests.ToUnicodeTables(pdf)).ToList();
+        Assert.Contains("0050", targets);
         if (OperatingSystem.IsMacOS())
         {
             // PingFang maps 一 to the Kangxi radical drawn the same, which the export writes back as the ideograph.
-            Assert.Contains("<4E00>", tables, StringComparison.Ordinal);
+            Assert.Contains("4E00", targets);
         }
-        Assert.DoesNotMatch(@"<2F[0-9A-D][0-9A-F]>", tables);
+        Assert.DoesNotContain(targets, t => t.StartsWith("2F", StringComparison.OrdinalIgnoreCase) && t.Length == 4 && t[2] <= 'D');
         // The viewer the PDF was laid out in is gone, leaving the preview the user sees.
         Assert.Same(window.ActiveDocument.Viewer, Assert.Single(Avalonia.VisualTree.VisualExtensions.GetVisualDescendants(window.ActiveDocument).OfType<Polhem.Markdown.Avalonia.MarkdownViewer>()));
         window.Close();

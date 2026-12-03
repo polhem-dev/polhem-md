@@ -178,7 +178,7 @@ internal sealed partial class DocumentView
         {
             await Task.Delay(50, cancellationToken);
             viewer.UpdateLayout();
-            if (loading() == 0 && viewer.Bounds.Height.Equals(height))
+            if (loading() == 0 && Math.Abs(viewer.Bounds.Height - height) < 0.5)
             {
                 steady++;
             }

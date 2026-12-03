@@ -4,7 +4,7 @@ using PolhemMd.Export;
 
 namespace PolhemMd.UnitTests.Export;
 
-public sealed class PdfTextLayerTests
+public sealed partial class PdfTextLayerTests
 {
     private const string Header = "/CIDInit /ProcSet findresource begin\n12 dict begin\nbegincmap\n1 begincodespacerange\n<00> <FF>\nendcodespacerange\n";
 
@@ -77,7 +77,7 @@ public sealed class PdfTextLayerTests
     internal static List<string> ToUnicodeTables(byte[] pdf)
     {
         var text = Encoding.Latin1.GetString(pdf);
-        return [.. System.Text.RegularExpressions.Regex.Matches(text, @"/ToUnicode (\d+) 0 R")
+        return [.. ToUnicodeReference().Matches(text)
             .Select(m => int.Parse(m.Groups[1].Value, System.Globalization.CultureInfo.InvariantCulture))
             .Distinct()
             .Select(number => Inflate(text, number))];
@@ -87,9 +87,9 @@ public sealed class PdfTextLayerTests
     internal static void AssertOffsetsMatch(byte[] pdf)
     {
         var text = Encoding.Latin1.GetString(pdf);
-        var start = int.Parse(System.Text.RegularExpressions.Regex.Match(text, @"startxref\s+(\d+)").Groups[1].Value, System.Globalization.CultureInfo.InvariantCulture);
+        var start = int.Parse(StartXref().Match(text).Groups[1].Value, System.Globalization.CultureInfo.InvariantCulture);
         Assert.StartsWith("xref", text[start..], StringComparison.Ordinal);
-        var entries = System.Text.RegularExpressions.Regex.Matches(text[start..], @"(\d{10}) \d{5} n");
+        var entries = XrefEntry().Matches(text[start..]);
         Assert.NotEmpty(entries);
         for (var i = 0; i < entries.Count; i++)
         {
@@ -97,6 +97,28 @@ public sealed class PdfTextLayerTests
             Assert.StartsWith($"{i + 1} 0 obj", text[offset..], StringComparison.Ordinal);
         }
     }
+
+    /// <summary>
+    /// The characters the tables map glyphs to: the second value of a <c>bfchar</c> line and the third of a
+    /// <c>bfrange</c> line. The first values are glyph numbers, which may fall anywhere.
+    /// </summary>
+    internal static IEnumerable<string> Targets(IEnumerable<string> tables) =>
+        tables.SelectMany(t => t.Split('\n'))
+            .Select(line => HexValue().Matches(line).Select(m => m.Groups[1].Value).ToList())
+            .Where(values => values.Count is 2 or 3)
+            .Select(values => values[^1]);
+
+    [System.Text.RegularExpressions.GeneratedRegex(@"/ToUnicode (\d+) 0 R")]
+    private static partial System.Text.RegularExpressions.Regex ToUnicodeReference();
+
+    [System.Text.RegularExpressions.GeneratedRegex(@"startxref\s+(\d+)")]
+    private static partial System.Text.RegularExpressions.Regex StartXref();
+
+    [System.Text.RegularExpressions.GeneratedRegex(@"(\d{10}) \d{5} n")]
+    private static partial System.Text.RegularExpressions.Regex XrefEntry();
+
+    [System.Text.RegularExpressions.GeneratedRegex(@"<([0-9A-Fa-f]*)>")]
+    private static partial System.Text.RegularExpressions.Regex HexValue();
 
     private static string Inflate(string pdf, int number)
     {
