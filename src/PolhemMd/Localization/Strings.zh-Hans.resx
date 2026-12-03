@@ -345,4 +345,12 @@
   <data name="Picker_ExportPdf" xml:space="preserve"><value>导出为 PDF</value></data>
   <data name="Export_Writing" xml:space="preserve"><value>正在导出…</value></data>
   <data name="Dialog_CannotExportTitle" xml:space="preserve"><value>无法导出</value></data>
+  <data name="Image_AddFailed" xml:space="preserve"><value>无法添加图片</value></data>
+  <data name="Image_ReadFailed" xml:space="preserve"><value>无法读取 {0}：{1}</value></data>
+  <data name="Image_WriteFailed" xml:space="preserve"><value>无法把图片保存到 {0}：{1}</value></data>
+  <data name="Image_LargeTitle" xml:space="preserve"><value>图片很大</value></data>
+  <data name="Image_LargeMessage" xml:space="preserve"><value>{0} 有 {1} MB。大图片会让文档所在的文件夹或仓库很快变大。仍要添加吗？</value></data>
+  <data name="Image_AddAnyway" xml:space="preserve"><value>添加</value></data>
+  <data name="Image_Unnamed" xml:space="preserve"><value>这张图片</value></data>
+  <data name="Image_Checking" xml:space="preserve"><value>正在检查仓库的 images 文件夹里的文件名…</value></data>
 </root>

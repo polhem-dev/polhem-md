@@ -45,7 +45,7 @@ public sealed class GitHubClientTests : IDisposable
     {
         _github.Commit("new1");
 
-        var oid = await _github.SignedInClient().CommitAsync(s_file, "head1", new DocumentText("Hi\n", true), "Update a.md\n\nWhy it changed.", TestContext.Current.CancellationToken);
+        var oid = await _github.SignedInClient().CommitAsync(s_file, "head1", new DocumentText("Hi\n", true), new Dictionary<string, byte[]>(), "Update a.md\n\nWhy it changed.", TestContext.Current.CancellationToken);
 
         Assert.Equal("new1", oid);
         var input = _github.Bodies("POST graphql").Single()["variables"]!["input"]!;
@@ -59,6 +59,19 @@ public sealed class GitHubClientTests : IDisposable
         Assert.Equal(DocumentFile.Encode(new DocumentText("Hi\n", true)), Convert.FromBase64String(addition["contents"]!.GetValue<string>()));
     }
 
+    [Fact(DisplayName = "A commit adds the other files given, such as pasted images, beside the file")]
+    public async Task CommitAddsFiles()
+    {
+        _github.Commit("new1");
+        var files = new Dictionary<string, byte[]> { ["docs/images/a.png"] = [1, 2, 3] };
+
+        await _github.SignedInClient().CommitAsync(s_file, "head1", new DocumentText("![a](images/a.png)\n", false), files, "Add an image", TestContext.Current.CancellationToken);
+
+        var additions = _github.Bodies("POST graphql").Single()["variables"]!["input"]!["fileChanges"]!["additions"]!.AsArray();
+        Assert.Equal(["docs/a.md", "docs/images/a.png"], additions.Select(a => a!["path"]!.GetValue<string>()));
+        Assert.Equal([1, 2, 3], Convert.FromBase64String(additions[1]!["contents"]!.GetValue<string>()));
+    }
+
     [Theory(DisplayName = "GraphQL's errors, sent with a success status, map to what the app does about them")]
     [InlineData("NOT_FOUND", "Could not resolve", nameof(GitHubFailure.NotFound))]
     [InlineData("FORBIDDEN", "Resource not accessible by integration", nameof(GitHubFailure.NotInstalled))]
@@ -68,7 +81,7 @@ public sealed class GitHubClientTests : IDisposable
     {
         _github.CommitError(type, message);
 
-        var ex = await Assert.ThrowsAsync<GitHubException>(() => _github.SignedInClient().CommitAsync(s_file, "head1", new DocumentText("x", false), "m", TestContext.Current.CancellationToken));
+        var ex = await Assert.ThrowsAsync<GitHubException>(() => _github.SignedInClient().CommitAsync(s_file, "head1", new DocumentText("x", false), new Dictionary<string, byte[]>(), "m", TestContext.Current.CancellationToken));
 
         Assert.Equal(Enum.Parse<GitHubFailure>(failure), ex.Failure);
         Assert.Equal(message, ex.Message);
@@ -79,7 +92,7 @@ public sealed class GitHubClientTests : IDisposable
     {
         _github.CommitError("STALE_DATA", "Expected branch to point to head1");
 
-        Assert.Null(await _github.SignedInClient().CommitAsync(s_file, "head1", new DocumentText("x", false), "m", TestContext.Current.CancellationToken));
+        Assert.Null(await _github.SignedInClient().CommitAsync(s_file, "head1", new DocumentText("x", false), new Dictionary<string, byte[]>(), "m", TestContext.Current.CancellationToken));
     }
 
     [Theory(DisplayName = "REST errors map to what the app does about them")]

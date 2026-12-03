@@ -171,11 +171,17 @@ internal sealed class GitHubClient(HttpClient http, GitHubSession session)
     }
 
     /// <summary>
-    /// Commits the file's new content to its branch, if the branch still points to <paramref name="expectedHead"/>.
-    /// Returns the new commit, or <see langword="null"/> when the branch has moved on since.
+    /// Commits the file's new content to its branch, with the files added beside it, if the branch still points to
+    /// <paramref name="expectedHead"/>. Returns the new commit, or <see langword="null"/> when the branch has moved on since.
     /// </summary>
+    /// <param name="file">The file.</param>
+    /// <param name="expectedHead">The commit the branch has to point to.</param>
+    /// <param name="content">The file's new content.</param>
+    /// <param name="addedFiles">Other files the commit adds, by their paths in the repository, such as the images pasted into the file.</param>
+    /// <param name="message">The commit message.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
     /// <exception cref="GitHubException">GitHub refused the commit, or could not be asked.</exception>
-    public async Task<string?> CommitAsync(GitHubFile file, string expectedHead, DocumentText content, string message, CancellationToken cancellationToken)
+    public async Task<string?> CommitAsync(GitHubFile file, string expectedHead, DocumentText content, IReadOnlyDictionary<string, byte[]> addedFiles, string message, CancellationToken cancellationToken)
     {
         const string Mutation = """
             mutation($input: CreateCommitOnBranchInput!) {
@@ -195,7 +201,10 @@ internal sealed class GitHubClient(HttpClient http, GitHubSession session)
             ["expectedHeadOid"] = expectedHead,
             ["fileChanges"] = new JsonObject
             {
-                ["additions"] = new JsonArray(new JsonObject { ["path"] = file.Path, ["contents"] = Convert.ToBase64String(DocumentFile.Encode(content)) }),
+                ["additions"] = new JsonArray([
+                    new JsonObject { ["path"] = file.Path, ["contents"] = Convert.ToBase64String(DocumentFile.Encode(content)) },
+                    .. addedFiles.Select(f => new JsonObject { ["path"] = f.Key, ["contents"] = Convert.ToBase64String(f.Value) }),
+                ]),
             },
         };
         var payload = new JsonObject { ["query"] = Mutation, ["variables"] = new JsonObject { ["input"] = input } };

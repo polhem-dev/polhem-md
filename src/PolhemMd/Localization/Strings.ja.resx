@@ -345,4 +345,12 @@
   <data name="Picker_ExportPdf" xml:space="preserve"><value>PDF として書き出す</value></data>
   <data name="Export_Writing" xml:space="preserve"><value>書き出しています…</value></data>
   <data name="Dialog_CannotExportTitle" xml:space="preserve"><value>書き出せません</value></data>
+  <data name="Image_AddFailed" xml:space="preserve"><value>画像を追加できませんでした</value></data>
+  <data name="Image_ReadFailed" xml:space="preserve"><value>{0} を読み込めませんでした：{1}</value></data>
+  <data name="Image_WriteFailed" xml:space="preserve"><value>画像を {0} に保存できませんでした：{1}</value></data>
+  <data name="Image_LargeTitle" xml:space="preserve"><value>大きな画像</value></data>
+  <data name="Image_LargeMessage" xml:space="preserve"><value>{0} は {1} MB あります。大きな画像は、文書のフォルダーやリポジトリをすぐに大きくします。それでも追加しますか？</value></data>
+  <data name="Image_AddAnyway" xml:space="preserve"><value>追加</value></data>
+  <data name="Image_Unnamed" xml:space="preserve"><value>この画像</value></data>
+  <data name="Image_Checking" xml:space="preserve"><value>リポジトリの images フォルダーにあるファイル名を確認しています…</value></data>
 </root>

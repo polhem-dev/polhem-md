@@ -60,13 +60,15 @@ internal sealed partial class DocumentView
             return false;
         }
         var gitHub = _document.GitHub?.File;
+        var pendingImages = _document.PendingImages.ToList();
         if (!await TrySaveAsync(() => _document.SaveAs(path)))
         {
             return false;
         }
         if (gitHub is not null)
         {
-            // The changes are in the file now, so the draft kept for GitHub is not needed.
+            // The changes are in the file now, its images beside it, so the draft kept for GitHub is not needed.
+            WritePendingImagesBeside(pendingImages, _document.Path!);
             DeleteGitHubDraft(gitHub);
         }
         WatchFile();
@@ -340,6 +342,7 @@ internal sealed partial class DocumentView
     private void UpdateViewerBase()
     {
         _viewer.ImageRequestFilter = ImageFilter();
+        UpdatePreviewImageLoader();
         _viewer.Options = CreateViewerOptions();
     }
 

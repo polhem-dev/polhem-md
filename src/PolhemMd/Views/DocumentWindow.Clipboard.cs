@@ -50,6 +50,10 @@ internal sealed partial class DocumentWindow
             case TextBox box:
                 box.Paste();
                 break;
+            case MarkdownEditor editor when editor == _active.Editor:
+                // The document's own paste, which takes images as well as text.
+                await _active.PasteAsync();
+                break;
             case MarkdownEditor editor:
                 await editor.PasteAsync();
                 break;

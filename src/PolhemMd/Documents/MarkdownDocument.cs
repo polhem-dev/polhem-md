@@ -9,6 +9,7 @@ namespace PolhemMd.Documents;
 internal sealed class MarkdownDocument
 {
     private DocumentText? _pendingDiskText;
+    private readonly List<PastedImage> _pendingImages = [];
 
     private MarkdownDocument(string? path, DocumentText saved)
     {
@@ -34,6 +35,12 @@ internal sealed class MarkdownDocument
     /// read to edit is not.
     /// </summary>
     public bool IsReadOnly => Address is not null && GitHub is null;
+
+    /// <summary>
+    /// The images pasted into a GitHub file that wait to be submitted with it, in the images folder beside it; empty for
+    /// any other document, whose images are written to disk at once.
+    /// </summary>
+    public IReadOnlyList<PastedImage> PendingImages => _pendingImages;
 
     /// <summary>The text as the user has it now.</summary>
     public string Text { get; set; }
@@ -61,15 +68,43 @@ internal sealed class MarkdownDocument
     /// A GitHub file read to edit, with <paramref name="text"/> as the user's text when they had changed it before; the
     /// document reads as changed until the text is submitted.
     /// </summary>
-    public static MarkdownDocument FromGitHub(GitHubFileContent content, string? text = null) =>
-        new(null, content.Text) { Address = content.File.RawAddress, GitHub = content, Text = text ?? content.Text.Text };
+    public static MarkdownDocument FromGitHub(GitHubFileContent content, string? text = null, IEnumerable<PastedImage>? images = null)
+    {
+        var document = new MarkdownDocument(null, content.Text) { Address = content.File.RawAddress, GitHub = content, Text = text ?? content.Text.Text };
+        document._pendingImages.AddRange(images ?? []);
+        return document;
+    }
 
-    /// <summary>Takes the file as it is on GitHub after the text was submitted, or after it was read again.</summary>
+    /// <summary>
+    /// Takes the file as it is on GitHub after the text was submitted, or after it was read again; the images that
+    /// waited went with the text.
+    /// </summary>
     public void TakeGitHub(GitHubFileContent content)
     {
         GitHub = content;
         Address = content.File.RawAddress;
         Saved = content.Text;
+        _pendingImages.Clear();
+    }
+
+    /// <summary>Keeps an image pasted into a GitHub file until the text is submitted.</summary>
+    public void AddPendingImage(PastedImage image) => _pendingImages.Add(image);
+
+    /// <summary>
+    /// The images that wait to be submitted that the text still links to, by their paths in the repository. An image
+    /// pasted and then taken out of the text is left behind.
+    /// </summary>
+    public Dictionary<string, byte[]> ImagesToSubmit()
+    {
+        var files = new Dictionary<string, byte[]>(StringComparer.Ordinal);
+        if (GitHub is { } content)
+        {
+            foreach (var image in _pendingImages.Where(i => Text.Contains(ImageNames.RelativePath(i.Name), StringComparison.Ordinal)))
+            {
+                files[content.File.Beside(ImageNames.RelativePath(image.Name))] = image.Data;
+            }
+        }
+        return files;
     }
 
     public static MarkdownDocument Load(string path)
@@ -98,6 +133,7 @@ internal sealed class MarkdownDocument
         // Saved as a file, the document is the user's own to change; links and images now resolve beside the file.
         Address = null;
         GitHub = null;
+        _pendingImages.Clear();
     }
 
     /// <summary>
