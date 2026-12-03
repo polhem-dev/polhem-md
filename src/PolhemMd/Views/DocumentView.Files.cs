@@ -337,11 +337,36 @@ internal sealed partial class DocumentView
         return new UriBuilder { Scheme = Uri.UriSchemeFile, Host = string.Empty, Path = path }.Uri;
     }
 
+    // Whether the preview's images are loaded here, as a GitHub file's are.
+    private bool _loadsGitHubImages;
+
     private void UpdateViewerBase()
     {
         _viewer.ImageRequestFilter = ImageFilter();
+        // A GitHub file's images are read here, so that those in a private repository are read as the signed-in user;
+        // any other document's are given back to the viewer.
+        if (_document.GitHub is not null)
+        {
+            _viewer.ImageLoader = async (source, token) =>
+                await ReadImageAsync(source, token) is { } image ? new MemoryStream(image.Data.ToArray(), writable: false) : null;
+            _loadsGitHubImages = true;
+        }
+        else if (_loadsGitHubImages)
+        {
+            _viewer.ImageLoader = null;
+            _loadsGitHubImages = false;
+        }
         _viewer.Options = CreateViewerOptions();
     }
+
+    /// <summary>
+    /// Reads an image the document shows, for an export, or for the preview of a GitHub file: one in a GitHub file's own
+    /// repository as the signed-in user, and any other as the web or this computer serves it.
+    /// </summary>
+    private Task<MarkdownImageContent?> ReadImageAsync(Uri source, CancellationToken cancellationToken) =>
+        _document.GitHub is { } content
+            ? _workspace.GitHubImages.ReadAsync(source, content.File, ImageFilter(), cancellationToken)
+            : Export.ExportImages.ReadAsync(source, _workspace.Http, cancellationToken);
 
     /// <summary>The preview's options for the document: the base its links and images resolve against, and their schemes.</summary>
     private MarkdownOptions CreateViewerOptions()
