@@ -97,15 +97,17 @@ internal sealed partial class DocumentWindow
     }
 
     /// <summary>
-    /// The settings button of the activity bar, for Windows and Linux, where settings have no place in the application
-    /// menu as they do on macOS.
+    /// The settings button at the bottom of the activity bar, the size of the panels' icons above it.
     /// </summary>
     private IconButton SettingsButton()
     {
         var settings = new IconButton(AppIcons.Settings, nameof(Localization.Strings.Action_Settings), Shortcuts.Command(Key.OemComma))
         {
+            Width = ActivityBar.ButtonSize,
+            Height = ActivityBar.ButtonSize,
             Margin = new Thickness(0, AppTheme.Space2),
         };
+        settings.Content = new IconGlyph(AppIcons.Settings, ActivityBar.GlyphSize);
         settings.Click += (_, _) => _workspace.ShowSettings(this);
         return settings;
     }

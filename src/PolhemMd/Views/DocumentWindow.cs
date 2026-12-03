@@ -165,8 +165,7 @@ internal sealed partial class DocumentWindow : Window, IDocumentHost, IDisposabl
 
         OnPanelBackground(_panelHost, Avalonia.Controls.Primitives.TemplatedControl.BackgroundProperty);
         _panelHost.Content = _sidebar;
-        // Off macOS, where the app menu has no Settings, the settings button sits at the bottom of the activity bar.
-        _activityBar = OnPanelBackground(new ActivityBar(OperatingSystem.IsMacOS() ? null : SettingsButton()), Avalonia.Controls.Primitives.TemplatedControl.BackgroundProperty);
+        _activityBar = OnPanelBackground(new ActivityBar(SettingsButton()), Avalonia.Controls.Primitives.TemplatedControl.BackgroundProperty);
         _activityBar.Add(PanelFiles, AppIcons.Folder, nameof(Strings.Activity_Files));
         _activityBar.Add(PanelGitHub, AppIcons.GitHub, nameof(Strings.Activity_GitHub));
         _activityBar.Picked += (_, key) => PickPanel(key);
