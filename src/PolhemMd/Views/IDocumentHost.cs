@@ -19,6 +19,11 @@ internal interface IDocumentHost
     /// <summary>Whether the document is shown to read only, as one from the web is, so no edit can be proposed for it.</summary>
     bool IsReadOnly { get; }
 
+    /// <summary>
+    /// Whether the document is being read, in Read, where the chat summarizes and discusses it but proposes no edits.
+    /// </summary>
+    bool IsReading { get; }
+
     /// <summary>The other documents the user included in the chat, with their text as it is now.</summary>
     IReadOnlyList<ReferenceDocument> ReferenceDocuments();
 

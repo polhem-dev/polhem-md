@@ -25,6 +25,8 @@ public sealed class ChatContextLabelTests : IDisposable
             new SettingsStore(Path.Combine(_temp.Path, "settings.json")),
             Task.FromResult<ICredentialStore>(new InMemoryCredentialStore()));
         workspace.Settings.Models = [new ModelSettings { Name = "Test", BaseUrl = "http://localhost:1/v1", ModelName = "test" }];
+        // Edits are proposed only in Edit.
+        workspace.Settings.Mode = DocumentMode.Edit;
         workspace.CreateChatClient = (_, _) => model.AsBuilder().UseFunctionInvocation().Build();
         var window = workspace.NewWindow();
         await window.ActiveDocument.LoadFileAsync(path);

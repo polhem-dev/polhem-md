@@ -42,6 +42,17 @@ internal static class AssistantInstructions
         say so in a sentence; you can still write the changed text in your reply.
         """;
 
+    /// <summary>
+    /// Added to the instructions while the user reads the document in Read, where the model only summarizes and
+    /// discusses it, so it points the user to Edit rather than writing the changed text out.
+    /// </summary>
+    public const string ReadingText = """
+
+        The user is reading the document, not editing it, so you cannot propose edits now. Summarize, explain and
+        discuss it. When the user asks for a change, say in a sentence that switching to Edit at the top of the window
+        lets you propose it, and do not write the changed text out.
+        """;
+
     public const string ProposeEditsDescription =
         "Proposes changes to the open Markdown document. The app shows each change in the editor for the user to accept "
         + "or reject; the document does not change until they do.";
