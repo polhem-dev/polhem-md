@@ -1,0 +1,87 @@
+using PolhemMd.Settings;
+
+namespace PolhemMd.Views;
+
+/// <summary>Keeping the window's tabs when the app quits, and opening them again in the next run.</summary>
+internal sealed partial class DocumentWindow
+{
+    /// <summary>
+    /// The window's mode and the tabs that have a document to open again: a file, a GitHub file or a web address. A new
+    /// document never saved has none. Returns <see langword="null"/> when no tab has one.
+    /// </summary>
+    internal SavedWindow? Save()
+    {
+        var saved = new SavedWindow { Mode = _mode };
+        foreach (var tab in _tabs)
+        {
+            var document = tab.Document;
+            var savedTab = new SavedTab { SplitPreview = tab.SplitPreview };
+            if (document.GitHub is { } gitHub)
+            {
+                savedTab.GitHubFile = gitHub.File;
+            }
+            else if (document.Path is { } path)
+            {
+                savedTab.Path = path;
+            }
+            else if (document.Address is { } address)
+            {
+                savedTab.Address = address;
+            }
+            else
+            {
+                continue;
+            }
+            if (tab == _active)
+            {
+                saved.ActiveTab = saved.Tabs.Count;
+            }
+            saved.Tabs.Add(savedTab);
+        }
+        return saved.Tabs.Count == 0 ? null : saved;
+    }
+
+    /// <summary>
+    /// Opens the saved tabs again, in their order, and shows the one that was shown. A document that can no longer be
+    /// read, such as a file since deleted or a web page while offline, is left out without a message.
+    /// </summary>
+    internal async Task RestoreAsync(SavedWindow saved)
+    {
+        DocumentView? shown = null;
+        for (var i = 0; i < saved.Tabs.Count; i++)
+        {
+            var savedTab = saved.Tabs[i];
+            var view = _active.IsBlank ? _active : NewTab();
+            view.RestoreSplitPreview(savedTab.SplitPreview);
+            if (savedTab.GitHubFile is { } file)
+            {
+                await view.OpenGitHubFileAsync(file, quiet: true);
+            }
+            else if (savedTab.Path is { } path)
+            {
+                if (File.Exists(path))
+                {
+                    await view.LoadFileAsync(path);
+                }
+            }
+            else if (savedTab.Address is { } address)
+            {
+                await view.LoadAddressAsync(address, quiet: true);
+            }
+            if (!view.IsBlank && i == saved.ActiveTab)
+            {
+                shown = view;
+            }
+        }
+        // A tab whose document could not be read again holds nothing, so it goes, unless it is the only tab left.
+        foreach (var blank in _tabs.Where(t => t.IsBlank).ToList())
+        {
+            if (_tabs.Count > 1)
+            {
+                await CloseTabAsync(blank);
+            }
+        }
+        SetMode(saved.Mode, remember: false);
+        ShowTab(shown is not null && _tabs.Contains(shown) ? shown : _active);
+    }
+}

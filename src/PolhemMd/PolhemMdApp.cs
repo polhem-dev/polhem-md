@@ -49,8 +49,10 @@ public sealed class PolhemMdApp : Application
             _workspace.ApplyTheme();
             desktop.ShutdownMode = ShutdownMode.OnLastWindowClose;
 
+            desktop.ShutdownRequested += (_, _) => _workspace.OnQuitting();
+
             var files = (desktop.Args ?? []).Where(File.Exists).ToList();
-            if (files.Count == 0)
+            if (!_workspace.RestoreWindows() && files.Count == 0)
             {
                 _workspace.NewWindow();
             }

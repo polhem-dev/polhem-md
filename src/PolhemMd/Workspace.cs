@@ -125,6 +125,59 @@ internal sealed class Workspace(SettingsStore settingsStore, Task<ICredentialSto
 
     private bool _lastFolderFound;
 
+    // Set while the app quits, when the windows close one by one but all of them are to open again in the next run.
+    private bool _quitting;
+
+    /// <summary>
+    /// Opens the windows open when the app last quit, with their tabs, and returns whether there were any. The tabs fill
+    /// in as their documents are read.
+    /// </summary>
+    public bool RestoreWindows()
+    {
+        var saved = Settings.OpenWindows.Where(w => w.Tabs.Count > 0).ToList();
+        foreach (var window in saved)
+        {
+            _ = NewWindow().RestoreAsync(window);
+        }
+        return saved.Count > 0;
+    }
+
+    /// <summary>Opens the windows open when the app last quit, and waits until their tabs are read; for tests.</summary>
+    internal Task RestoreWindowsAsync() =>
+        Task.WhenAll(Settings.OpenWindows.Where(w => w.Tabs.Count > 0).ToList().Select(w => NewWindow().RestoreAsync(w)));
+
+    /// <summary>
+    /// Keeps every window's tabs, as the app is about to quit, for the next run to open again. The windows that close
+    /// while it quits are then not forgotten one by one.
+    /// </summary>
+    public void OnQuitting()
+    {
+        KeepTabs(_windows);
+        _quitting = true;
+        // A quit that a window stopped, to ask about its changes, leaves the app running; a window closed after that is
+        // closed by the user, and forgotten.
+        Dispatcher.UIThread.Post(() => _quitting = false, DispatcherPriority.Background);
+    }
+
+    /// <summary>
+    /// Keeps the tabs of the windows left when the user closes one, so the closed one does not open again; the last
+    /// window to close keeps its own, as the app quits with it.
+    /// </summary>
+    private void ForgetOrKeepTabs(DocumentWindow closed)
+    {
+        if (_quitting)
+        {
+            return;
+        }
+        KeepTabs(_windows.Count == 1 ? _windows : _windows.Where(w => w != closed));
+    }
+
+    private void KeepTabs(IEnumerable<DocumentWindow> windows)
+    {
+        Settings.OpenWindows = windows.Select(w => w.Save()).OfType<SavedWindow>().ToList();
+        SaveSettings();
+    }
+
     /// <summary>Keeps the folder opened in the sidebar, with its bookmark, for a new window to show again.</summary>
     public void RememberFolder(string folder)
     {
@@ -311,6 +364,7 @@ internal sealed class Workspace(SettingsStore settingsStore, Task<ICredentialSto
         window.Activated += (_, _) => _lastActive = window;
         window.Closed += (_, _) =>
         {
+            ForgetOrKeepTabs(window);
             _windows.Remove(window);
             OnDocumentsChanged();
         };

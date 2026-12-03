@@ -74,16 +74,19 @@ internal sealed partial class DocumentView
         }
     }
 
-    /// <summary>Reads the GitHub file and shows it to edit, with the changes kept from before.</summary>
-    internal async Task OpenGitHubFileAsync(GitHubFile file)
+    /// <summary>
+    /// Reads the GitHub file and shows it to edit, with the changes kept from before. A file that cannot be read is said
+    /// so in a message, unless <paramref name="quiet"/> is set.
+    /// </summary>
+    internal async Task OpenGitHubFileAsync(GitHubFile file, bool quiet = false)
     {
-        if (await ReadGitHubFileAsync(file) is { } content)
+        if (await ReadGitHubFileAsync(file, quiet) is { } content)
         {
             await ShowGitHubFileAsync(content);
         }
     }
 
-    private async Task<GitHubFileContent?> ReadGitHubFileAsync(GitHubFile file)
+    private async Task<GitHubFileContent?> ReadGitHubFileAsync(GitHubFile file, bool quiet = false)
     {
         try
         {
@@ -94,7 +97,10 @@ internal sealed partial class DocumentView
         }
         catch (GitHubException ex)
         {
-            await ShowGitHubFailureAsync(ex, file, nameof(Strings.GitHub_ReadFailed));
+            if (!quiet)
+            {
+                await ShowGitHubFailureAsync(ex, file, nameof(Strings.GitHub_ReadFailed));
+            }
             return null;
         }
     }
