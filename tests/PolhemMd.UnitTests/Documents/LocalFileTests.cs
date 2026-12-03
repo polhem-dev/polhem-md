@@ -30,7 +30,7 @@ public sealed class LocalFileTests
     [InlineData("//evil.example/share/x.md")]
     public void EscapedSlashes(string link)
     {
-        var folder = PolhemMd.Views.DocumentWindow.FolderAddress(Path.GetTempPath());
+        var folder = PolhemMd.Views.DocumentView.FolderAddress(Path.GetTempPath());
 
         AssertNeverShare(new Uri(folder, link));
     }

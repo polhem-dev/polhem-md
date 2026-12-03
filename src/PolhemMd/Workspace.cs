@@ -180,8 +180,8 @@ internal sealed class Workspace(SettingsStore settingsStore, Task<ICredentialSto
             open.Activate();
             return;
         }
-        var target = current is { IsBlank: true } ? current : NewWindow();
-        await target.LoadFileAsync(fullPath);
+        var target = current is { ActiveDocument.IsBlank: true } ? current : NewWindow();
+        await target.ActiveDocument.LoadFileAsync(fullPath);
     }
 
     /// <summary>
@@ -192,21 +192,21 @@ internal sealed class Workspace(SettingsStore settingsStore, Task<ICredentialSto
     public async Task OpenAddressAsync(Uri address, DocumentWindow? current)
     {
         var file = Documents.RemoteAddress.ToFile(address);
-        if (_windows.FirstOrDefault(w => w.Document.Address == file) is { } open)
+        if (_windows.FirstOrDefault(w => w.ActiveDocument.Document.Address == file) is { } open)
         {
             open.Activate();
             return;
         }
-        var target = current is { IsBlank: true } or { Document.IsReadOnly: true } ? current : NewWindow();
-        await target.LoadAddressAsync(file);
+        var target = current is { ActiveDocument.IsBlank: true } or { ActiveDocument.Document.IsReadOnly: true } ? current : NewWindow();
+        await target.ActiveDocument.LoadAddressAsync(file);
     }
 
     public DocumentWindow? FindWindow(string fullPath) =>
-        _windows.FirstOrDefault(w => w.DocumentPath is { } p && PathsEqual(p, fullPath));
+        _windows.FirstOrDefault(w => w.ActiveDocument.DocumentPath is { } p && PathsEqual(p, fullPath));
 
     /// <summary>The window that has the GitHub file open to edit, if any.</summary>
     public DocumentWindow? FindWindow(GitHub.GitHubFile file) =>
-        _windows.FirstOrDefault(w => w.Document.GitHub?.File == file);
+        _windows.FirstOrDefault(w => w.ActiveDocument.Document.GitHub?.File == file);
 
     /// <summary>Shows the settings window, on <paramref name="page"/> when one is given.</summary>
     public void ShowSettings(Avalonia.Controls.Window? owner, SettingsPage? page = null)

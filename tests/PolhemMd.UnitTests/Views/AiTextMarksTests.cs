@@ -19,27 +19,27 @@ public sealed class AiTextMarksTests : IDisposable
         var path = _temp.File("doc.md", Text);
         var workspace = NewWorkspace();
         var window = workspace.NewWindow();
-        await window.LoadFileAsync(path);
+        await window.ActiveDocument.LoadFileAsync(path);
 
-        window.Review.Show(EditLocator.Locate(Text, [new ProposedEdit { Original = "Beta two.", Replacement = "Beta, rewritten." }], null));
-        window.Review.Accept(0);
-        Assert.Equal([(12, 16)], window.AiText.Ranges);
-        Assert.Contains(window.Editor.Marks, m => m.Owner == window.AiText && m.Start == 12 && m.Length == 16);
+        window.ActiveDocument.Review.Show(EditLocator.Locate(Text, [new ProposedEdit { Original = "Beta two.", Replacement = "Beta, rewritten." }], null));
+        window.ActiveDocument.Review.Accept(0);
+        Assert.Equal([(12, 16)], window.ActiveDocument.AiText.Ranges);
+        Assert.Contains(window.ActiveDocument.Editor.Marks, m => m.Owner == window.ActiveDocument.AiText && m.Start == 12 && m.Length == 16);
 
-        window.Editor.Replace(18, 0, "nicely ");
-        Assert.Equal([(12, 6), (25, 10)], window.AiText.Ranges);
+        window.ActiveDocument.Editor.Replace(18, 0, "nicely ");
+        Assert.Equal([(12, 6), (25, 10)], window.ActiveDocument.AiText.Ranges);
 
-        await window.SaveAsync();
+        await window.ActiveDocument.SaveAsync();
         window.Close();
         var again = workspace.NewWindow();
-        await again.LoadFileAsync(path);
-        Assert.Equal([(12, 6), (25, 10)], again.AiText.Ranges);
+        await again.ActiveDocument.LoadFileAsync(path);
+        Assert.Equal([(12, 6), (25, 10)], again.ActiveDocument.AiText.Ranges);
 
         // Turned off in the settings, the tint goes but the AI text is still known.
         workspace.Settings.MarkAiText = false;
         again.OnSettingsChanged();
-        Assert.DoesNotContain(again.Editor.Marks, m => m.Owner == again.AiText);
-        Assert.Equal(2, again.AiText.Ranges.Count);
+        Assert.DoesNotContain(again.ActiveDocument.Editor.Marks, m => m.Owner == again.ActiveDocument.AiText);
+        Assert.Equal(2, again.ActiveDocument.AiText.Ranges.Count);
         again.Close();
     }
 
@@ -48,16 +48,16 @@ public sealed class AiTextMarksTests : IDisposable
     {
         var workspace = NewWorkspace();
         var window = workspace.NewWindow();
-        await window.LoadFileAsync(_temp.File("doc.md", Text));
+        await window.ActiveDocument.LoadFileAsync(_temp.File("doc.md", Text));
 
-        window.Review.Show(EditLocator.Locate(Text, [
+        window.ActiveDocument.Review.Show(EditLocator.Locate(Text, [
             new ProposedEdit { Original = "one", Replacement = "number one" },
             new ProposedEdit { Original = "two", Replacement = "2" },
         ], null));
-        window.Review.AcceptAll();
+        window.ActiveDocument.Review.AcceptAll();
 
-        Assert.Equal("Alpha number one.\n\nBeta 2.\n", window.Editor.Markdown);
-        Assert.Equal([(6, 10), (24, 1)], window.AiText.Ranges);
+        Assert.Equal("Alpha number one.\n\nBeta 2.\n", window.ActiveDocument.Editor.Markdown);
+        Assert.Equal([(6, 10), (24, 1)], window.ActiveDocument.AiText.Ranges);
         window.Close();
     }
 
@@ -66,15 +66,15 @@ public sealed class AiTextMarksTests : IDisposable
     {
         var workspace = NewWorkspace();
         var window = workspace.NewWindow();
-        await window.LoadFileAsync(_temp.File("doc.md", Text));
-        window.Review.Show(EditLocator.Locate(Text, [new ProposedEdit { Original = "Beta two.", Replacement = "B." }], null));
-        window.Review.Accept(0);
+        await window.ActiveDocument.LoadFileAsync(_temp.File("doc.md", Text));
+        window.ActiveDocument.Review.Show(EditLocator.Locate(Text, [new ProposedEdit { Original = "Beta two.", Replacement = "B." }], null));
+        window.ActiveDocument.Review.Accept(0);
 
-        window.Editor.Undo();
-        Assert.Empty(window.AiText.Ranges);
+        window.ActiveDocument.Editor.Undo();
+        Assert.Empty(window.ActiveDocument.AiText.Ranges);
 
-        window.Editor.Redo();
-        Assert.Equal([(12, 2)], window.AiText.Ranges);
+        window.ActiveDocument.Editor.Redo();
+        Assert.Equal([(12, 2)], window.ActiveDocument.AiText.Ranges);
         window.Close();
     }
 

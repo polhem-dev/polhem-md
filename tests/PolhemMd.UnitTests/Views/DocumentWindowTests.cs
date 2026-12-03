@@ -26,12 +26,12 @@ public sealed class DocumentWindowTests : IDisposable
         var workspace = NewWorkspace();
 
         var window = workspace.NewWindow();
-        await window.LoadFileAsync(path);
+        await window.ActiveDocument.LoadFileAsync(path);
         Dispatcher.UIThread.RunJobs();
 
-        Assert.Equal(Path.GetFullPath(path), window.DocumentPath);
-        Assert.Equal("# Hello\n\nSome **bold** text.\n", window.Document.Text);
-        Assert.False(window.IsBlank);
+        Assert.Equal(Path.GetFullPath(path), window.ActiveDocument.DocumentPath);
+        Assert.Equal("# Hello\n\nSome **bold** text.\n", window.ActiveDocument.Document.Text);
+        Assert.False(window.ActiveDocument.IsBlank);
         Assert.Same(window, workspace.FindWindow(Path.GetFullPath(path)));
         window.Close();
     }
@@ -41,25 +41,25 @@ public sealed class DocumentWindowTests : IDisposable
     {
         var workspace = NewWorkspace();
         var window = workspace.NewWindow();
-        window.Editor.Markdown = "# One\n\ntext\n\n## Two\n\nmore\n";
+        window.ActiveDocument.Editor.Markdown = "# One\n\ntext\n\n## Two\n\nmore\n";
         window.SetViewMode(ViewMode.Split);
-        Assert.False(window.PreviewHasOutline);
+        Assert.False(window.ActiveDocument.PreviewHasOutline);
 
         window.SetViewMode(ViewMode.PreviewOnly);
-        Assert.True(window.PreviewHasOutline);
-        Assert.True(window.Reader.IsVisible);
-        Assert.Equal("Contents", window.Reader.OutlineLabel);
-        window.Reader.OutlinePinned = true;
+        Assert.True(window.ActiveDocument.PreviewHasOutline);
+        Assert.True(window.ActiveDocument.Reader.IsVisible);
+        Assert.Equal("Contents", window.ActiveDocument.Reader.OutlineLabel);
+        window.ActiveDocument.Reader.OutlinePinned = true;
         Assert.True(workspace.Settings.PinOutline);
 
         window.SetViewMode(ViewMode.Split);
-        Assert.False(window.PreviewHasOutline);
-        Assert.False(window.Reader.IsVisible);
+        Assert.False(window.ActiveDocument.PreviewHasOutline);
+        Assert.False(window.ActiveDocument.Reader.IsVisible);
         window.Close();
 
         var second = workspace.NewWindow();
         second.SetViewMode(ViewMode.PreviewOnly);
-        Assert.True(second.Reader.OutlinePinned);
+        Assert.True(second.ActiveDocument.Reader.OutlinePinned);
         second.Close();
     }
 
@@ -70,25 +70,25 @@ public sealed class DocumentWindowTests : IDisposable
         var workspace = NewWorkspace();
         var window = workspace.NewWindow();
         window.Show();
-        await window.LoadFileAsync(path);
+        await window.ActiveDocument.LoadFileAsync(path);
         window.SetViewMode(ViewMode.Split);
         Dispatcher.UIThread.RunJobs();
         window.UpdateLayout();
-        var middle = window.Editor.Markdown!.IndexOf("## Heading 60", StringComparison.Ordinal);
-        window.ScrollPreviewTo(middle);
+        var middle = window.ActiveDocument.Editor.Markdown!.IndexOf("## Heading 60", StringComparison.Ordinal);
+        window.ActiveDocument.ScrollPreviewTo(middle);
         Dispatcher.UIThread.RunJobs();
 
         window.SetViewMode(ViewMode.PreviewOnly);
         Dispatcher.UIThread.RunJobs();
         window.UpdateLayout();
         Dispatcher.UIThread.RunJobs();
-        Assert.True(window.Reader.ScrollViewer!.Offset.Y > 0, "the reader starts at the top");
+        Assert.True(window.ActiveDocument.Reader.ScrollViewer!.Offset.Y > 0, "the reader starts at the top");
 
         window.SetViewMode(ViewMode.Split);
         Dispatcher.UIThread.RunJobs();
         window.UpdateLayout();
         Dispatcher.UIThread.RunJobs();
-        Assert.True(window.Editor.FirstVisibleSourceOffset > 0, "the editor went back to the top");
+        Assert.True(window.ActiveDocument.Editor.FirstVisibleSourceOffset > 0, "the editor went back to the top");
         window.Close();
     }
 
@@ -97,15 +97,15 @@ public sealed class DocumentWindowTests : IDisposable
     {
         var workspace = NewWorkspace();
         var window = workspace.NewWindow();
-        Assert.True(window.ShowsWelcome);
+        Assert.True(window.ActiveDocument.ShowsWelcome);
 
-        window.Editor.Markdown = "# Notes";
-        Assert.False(window.ShowsWelcome);
-        window.Editor.Markdown = string.Empty;
-        Assert.True(window.ShowsWelcome);
+        window.ActiveDocument.Editor.Markdown = "# Notes";
+        Assert.False(window.ActiveDocument.ShowsWelcome);
+        window.ActiveDocument.Editor.Markdown = string.Empty;
+        Assert.True(window.ActiveDocument.ShowsWelcome);
 
-        await window.LoadFileAsync(_temp.File("empty.md", string.Empty));
-        Assert.False(window.ShowsWelcome);
+        await window.ActiveDocument.LoadFileAsync(_temp.File("empty.md", string.Empty));
+        Assert.False(window.ActiveDocument.ShowsWelcome);
         window.Close();
     }
 
@@ -116,11 +116,11 @@ public sealed class DocumentWindowTests : IDisposable
         var window = workspace.NewWindow();
 
         window.SetViewMode(ViewMode.Split);
-        Assert.True(window.WelcomeAsksToType);
+        Assert.True(window.ActiveDocument.WelcomeAsksToType);
         window.SetViewMode(ViewMode.PreviewOnly);
-        Assert.False(window.WelcomeAsksToType);
+        Assert.False(window.ActiveDocument.WelcomeAsksToType);
         window.SetViewMode(ViewMode.EditorOnly);
-        Assert.True(window.WelcomeAsksToType);
+        Assert.True(window.ActiveDocument.WelcomeAsksToType);
         window.Close();
     }
 
@@ -148,7 +148,7 @@ public sealed class DocumentWindowTests : IDisposable
         await workspace.OpenFileAsync(path, null);
         await workspace.OpenFileAsync(path, null);
 
-        Assert.Single(workspace.Windows, w => w.DocumentPath == Path.GetFullPath(path));
+        Assert.Single(workspace.Windows, w => w.ActiveDocument.DocumentPath == Path.GetFullPath(path));
         foreach (var window in workspace.Windows.ToList())
         {
             window.Close();
@@ -172,7 +172,7 @@ public sealed class DocumentWindowTests : IDisposable
         {
             Avalonia.Application.Current!.RequestedThemeVariant = variant;
             var window = workspace.NewWindow();
-            await window.LoadFileAsync(path);
+            await window.ActiveDocument.LoadFileAsync(path);
             for (var i = 0; i < 5; i++)
             {
                 Dispatcher.UIThread.RunJobs();
@@ -193,11 +193,11 @@ public sealed class DocumentWindowTests : IDisposable
         var workspace = NewWorkspace();
         workspace.Settings.AutoSave = false;
         var window = workspace.NewWindow();
-        await window.LoadFileAsync(path);
+        await window.ActiveDocument.LoadFileAsync(path);
         Assert.False(window.ShowsEdited);
         Assert.Null(window.StatusText);
 
-        window.Editor.Replace(1, 0, "b");
+        window.ActiveDocument.Editor.Replace(1, 0, "b");
         Dispatcher.UIThread.RunJobs();
         Assert.True(window.ShowsEdited);
 
@@ -375,14 +375,14 @@ public sealed class DocumentWindowTests : IDisposable
     {
         var workspace = NewWorkspace();
         var window = workspace.NewWindow();
-        Assert.False(window.Editor.ShowToolbar);
+        Assert.False(window.ActiveDocument.Editor.ShowToolbar);
 
         window.ToggleFormattingBar();
-        Assert.True(window.Editor.ShowToolbar);
+        Assert.True(window.ActiveDocument.Editor.ShowToolbar);
         Assert.True(workspace.Settings.ShowFormattingBar);
 
         var second = workspace.NewWindow();
-        Assert.True(second.Editor.ShowToolbar);
+        Assert.True(second.ActiveDocument.Editor.ShowToolbar);
         window.Close();
         second.Close();
     }
@@ -392,14 +392,14 @@ public sealed class DocumentWindowTests : IDisposable
     {
         var workspace = NewWorkspace();
         var window = workspace.NewWindow();
-        Assert.Equal("Inter", window.Editor.CodeFontFamily.FamilyNames[0]);
+        Assert.Equal("Inter", window.ActiveDocument.Editor.CodeFontFamily.FamilyNames[0]);
 
         workspace.Settings.EditorFont = EditorFont.Mono;
         workspace.Settings.EditorFontSize = 18;
         workspace.OnSettingsChanged();
 
-        Assert.Equal("Menlo", window.Editor.CodeFontFamily.FamilyNames[0]);
-        Assert.Equal(18, Avalonia.Controls.Documents.TextElement.GetFontSize(window.Editor));
+        Assert.Equal("Menlo", window.ActiveDocument.Editor.CodeFontFamily.FamilyNames[0]);
+        Assert.Equal(18, Avalonia.Controls.Documents.TextElement.GetFontSize(window.ActiveDocument.Editor));
         window.Close();
     }
 
@@ -414,16 +414,16 @@ public sealed class DocumentWindowTests : IDisposable
 
         window.Sidebar.StartNewFile("ideas");
         window.Sidebar.ConfirmNewFile();
-        for (var i = 0; i < 5 && window.DocumentPath is null; i++)
+        for (var i = 0; i < 5 && window.ActiveDocument.DocumentPath is null; i++)
         {
             await Task.Delay(20);
             Dispatcher.UIThread.RunJobs();
         }
         Dispatcher.UIThread.RunJobs();
 
-        Assert.EndsWith("ideas.md", window.DocumentPath, StringComparison.Ordinal);
+        Assert.EndsWith("ideas.md", window.ActiveDocument.DocumentPath, StringComparison.Ordinal);
         Assert.Equal(ViewMode.Split, window.ViewMode);
-        Assert.True(window.Editor.IsKeyboardFocusWithin);
+        Assert.True(window.ActiveDocument.Editor.IsKeyboardFocusWithin);
         window.Close();
     }
 
@@ -433,13 +433,13 @@ public sealed class DocumentWindowTests : IDisposable
         var path = _temp.File("a.md", "one");
         var workspace = NewWorkspace();
         var window = workspace.NewWindow();
-        await window.LoadFileAsync(path);
-        window.Editor.Replace(3, 0, " two");
+        await window.ActiveDocument.LoadFileAsync(path);
+        window.ActiveDocument.Editor.Replace(3, 0, " two");
 
         window.Undo();
-        Assert.Equal("one", window.Editor.Markdown);
+        Assert.Equal("one", window.ActiveDocument.Editor.Markdown);
         window.Redo();
-        Assert.Equal("one two", window.Editor.Markdown);
+        Assert.Equal("one two", window.ActiveDocument.Editor.Markdown);
         window.Close();
     }
 
@@ -449,17 +449,17 @@ public sealed class DocumentWindowTests : IDisposable
         var path = _temp.File("a.md", "one two");
         var workspace = NewWorkspace();
         var window = workspace.NewWindow();
-        await window.LoadFileAsync(path);
-        window.Editor.Focus();
+        await window.ActiveDocument.LoadFileAsync(path);
+        window.ActiveDocument.Editor.Focus();
         Dispatcher.UIThread.RunJobs();
         Assert.IsType<Polhem.Markdown.Avalonia.MarkdownEditor>(window.FocusTarget());
 
         window.SelectAll();
-        Assert.Equal("one two", window.Editor.SelectedText);
+        Assert.Equal("one two", window.ActiveDocument.Editor.SelectedText);
         window.Cut();
-        Assert.Equal(string.Empty, window.Editor.Markdown);
+        Assert.Equal(string.Empty, window.ActiveDocument.Editor.Markdown);
         window.Undo();
-        Assert.Equal("one two", window.Editor.Markdown);
+        Assert.Equal("one two", window.ActiveDocument.Editor.Markdown);
         window.Close();
     }
 
@@ -470,10 +470,10 @@ public sealed class DocumentWindowTests : IDisposable
         var workspace = NewWorkspace();
         var window = workspace.NewWindow();
         window.Show();
-        await window.LoadFileAsync(path);
+        await window.ActiveDocument.LoadFileAsync(path);
         window.SetViewMode(ViewMode.PreviewOnly);
         Dispatcher.UIThread.RunJobs();
-        var text = window.Reader.Viewer!.GetVisualDescendants().OfType<Avalonia.Controls.SelectableTextBlock>().First();
+        var text = window.ActiveDocument.Reader.Viewer!.GetVisualDescendants().OfType<Avalonia.Controls.SelectableTextBlock>().First();
         text.Focusable = true;
         text.Focus();
         Dispatcher.UIThread.RunJobs();
@@ -494,9 +494,9 @@ public sealed class DocumentWindowTests : IDisposable
         var workspace = NewWorkspace();
         var window = workspace.NewWindow();
 
-        Assert.True(window.Editor.LineSpacing > 1);
-        Assert.True(double.IsFinite(window.Editor.TextMaxWidth));
-        Assert.Equal(PolhemMd.Theme.AppFonts.Code, window.Editor.MonospaceFontFamily);
+        Assert.True(window.ActiveDocument.Editor.LineSpacing > 1);
+        Assert.True(double.IsFinite(window.ActiveDocument.Editor.TextMaxWidth));
+        Assert.Equal(PolhemMd.Theme.AppFonts.Code, window.ActiveDocument.Editor.MonospaceFontFamily);
         window.Close();
     }
 
@@ -507,8 +507,8 @@ public sealed class DocumentWindowTests : IDisposable
         var window = workspace.NewWindow();
 
         Assert.Equal(ViewMode.PreviewOnly, window.ViewMode);
-        Assert.True(window.ShowsWelcome);
-        Assert.False(window.WelcomeAsksToType);
+        Assert.True(window.ActiveDocument.ShowsWelcome);
+        Assert.False(window.ActiveDocument.WelcomeAsksToType);
         window.Close();
     }
 

@@ -27,7 +27,7 @@ public sealed class ChatContextLabelTests : IDisposable
         workspace.Settings.Models = [new ModelSettings { Name = "Test", BaseUrl = "http://localhost:1/v1", ModelName = "test" }];
         workspace.CreateChatClient = (_, _) => model.AsBuilder().UseFunctionInvocation().Build();
         var window = workspace.NewWindow();
-        await window.LoadFileAsync(path);
+        await window.ActiveDocument.LoadFileAsync(path);
         await window.ChatPanel.UpdateModelAsync();
         static bool OffersEdits(ChatOptions? options) =>
             options?.Tools?.Any(t => t.Name == AssistantInstructions.ProposeEditsToolName) == true;

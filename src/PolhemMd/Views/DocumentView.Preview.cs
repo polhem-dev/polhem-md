@@ -11,7 +11,7 @@ namespace PolhemMd.Views;
 /// preview shows, the same viewer moves into a <see cref="MarkdownReader"/>, which adds a table of contents of its
 /// headings. The place being read goes with it either way.
 /// </summary>
-internal sealed partial class DocumentWindow
+internal sealed partial class DocumentView
 {
     /// <summary>Whether the preview is in the reader, with its table of contents, rather than beside the editor.</summary>
     internal bool PreviewHasOutline => _reader.Viewer is not null;
@@ -89,11 +89,11 @@ internal sealed partial class DocumentWindow
     /// <summary>Scrolls the preview beside the editor to a source offset; for tests.</summary>
     internal void ScrollPreviewTo(int sourceOffset)
     {
-        UpdateLayout();
+        _window.UpdateLayout();
         SourceSync.ScrollTo(_viewer, _viewerScroll, sourceOffset);
     }
 
-    /// <summary>Scrolls the preview, wherever it is, back to the top, as when another document takes the window.</summary>
+    /// <summary>Scrolls the preview, wherever it is, back to the top, as when another document takes its place.</summary>
     private void ScrollPreviewToTop()
     {
         _viewerScroll.Offset = default;

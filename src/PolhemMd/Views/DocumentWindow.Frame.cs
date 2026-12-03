@@ -122,7 +122,7 @@ internal sealed partial class DocumentWindow
     /// A splitter between panes, wide enough to grab but drawn as a one-pixel line in its middle, as VS Code draws its
     /// sashes; the theme's splitter would paint its whole width.
     /// </summary>
-    private static GridSplitter PaneSplitter()
+    internal static GridSplitter PaneSplitter()
     {
         const double width = 5;
         var line = Avalonia.Media.Color.FromArgb(0x59, 0x80, 0x80, 0x80);

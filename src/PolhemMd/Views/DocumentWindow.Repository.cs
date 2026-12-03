@@ -23,7 +23,7 @@ internal sealed partial class DocumentWindow
         (IReadOnlyList<string> Paths, bool Truncated) files;
         try
         {
-            using (ShowGitHubProgress(Loc.F(nameof(Strings.GitHub_Listing), repository.FullName)))
+            using (_view.ShowGitHubProgress(Loc.F(nameof(Strings.GitHub_Listing), repository.FullName)))
             {
                 shown = repository.DefaultBranch is null ? await client.RepositoryAsync(repository.Owner, repository.Name, CancellationToken.None) : repository;
                 branch ??= shown.DefaultBranch ?? "main";
@@ -39,14 +39,14 @@ internal sealed partial class DocumentWindow
         }
         catch (GitHubException ex)
         {
-            await ShowGitHubFailureAsync(ex, new GitHubFile(repository.Owner, repository.Name, branch ?? repository.DefaultBranch ?? "main", string.Empty), nameof(Strings.GitHub_ListFailed));
+            await GitHubFailureDialog.ShowAsync(this, _workspace, ex, new GitHubFile(repository.Owner, repository.Name, branch ?? repository.DefaultBranch ?? "main", string.Empty), nameof(Strings.GitHub_ListFailed));
             return;
         }
         _gitHubPanel.ShowRepository(shown, branch, branches, GitHubTree.Build(files.Paths), files.Truncated);
         _workspace.Settings.LastGitHubRepository = shown.FullName;
         _workspace.Settings.LastGitHubBranch = branch;
         _workspace.SaveSettings();
-        HighlightInSidebar(_document);
+        HighlightInSidebar(_view.Document);
         if (_panel != PanelGitHub || !_showSidebar)
         {
             ShowPanel(PanelGitHub);
@@ -61,7 +61,7 @@ internal sealed partial class DocumentWindow
             return;
         }
         var file = new GitHubFile(repository.Owner, repository.Name, branch, path);
-        if (_document.GitHub?.File == file)
+        if (_view.Document.GitHub?.File == file)
         {
             return;
         }
@@ -72,33 +72,29 @@ internal sealed partial class DocumentWindow
         }
         // A GitHub file's changes are kept as a draft, so another file can take the window; a document on this computer
         // is saved first, and a new one with text keeps its window.
-        if (_document.GitHub is not null)
+        if (_view.Document.GitHub is not null)
         {
-            _autoSave.Cancel();
-            KeepGitHubDraft();
+            _view.KeepGitHubDraftNow();
         }
-        else if (_document.Path is null && !IsBlank)
+        else if (_view.DocumentPath is null && !_view.IsBlank)
         {
             var window = _workspace.NewWindow();
             await window.ListRepositoryAsync(repository, branch);
             await window.OpenFromRepositoryAsync(path);
             return;
         }
-        else if (_document.IsDirty && !await SaveAsync())
+        else if (_view.Document.IsDirty && !await _view.SaveAsync())
         {
             return;
         }
-        if (await ReadGitHubFileAsync(file) is { } content)
-        {
-            await ShowGitHubFileAsync(content);
-        }
+        await _view.OpenGitHubFileAsync(file);
     }
 
     /// <summary>
     /// Selects the document in the sidebar that lists it: a file on this computer among the folder's files, a GitHub file
     /// among the files of the repository and branch shown.
     /// </summary>
-    private void HighlightInSidebar(MarkdownDocument document)
+    internal void HighlightInSidebar(MarkdownDocument document)
     {
         _sidebar.Highlight(document.Path);
         var tree = _gitHubPanel.Tree;

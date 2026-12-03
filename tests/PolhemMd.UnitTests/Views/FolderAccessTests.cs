@@ -29,9 +29,9 @@ public sealed class FolderAccessTests : IDisposable
     {
         var (workspace, window, document) = await OpenAsync(sandboxed: false);
 
-        Assert.Empty(window.Viewer.HeldBackImages);
-        Assert.False(window.ShowsAccessBar);
-        Assert.True(window.TryOpenLink(new Uri(Path.Combine(Path.GetDirectoryName(document)!, "more.md")), out var opening));
+        Assert.Empty(window.ActiveDocument.Viewer.HeldBackImages);
+        Assert.False(window.ActiveDocument.ShowsAccessBar);
+        Assert.True(window.ActiveDocument.TryOpenLink(new Uri(Path.Combine(Path.GetDirectoryName(document)!, "more.md")), out var opening));
         await opening;
         Assert.Equal(2, workspace.Windows.Count);
         CloseAll(workspace);
@@ -43,23 +43,23 @@ public sealed class FolderAccessTests : IDisposable
         var (workspace, window, document) = await OpenAsync(sandboxed: true);
         var folder = Path.GetDirectoryName(document)!;
 
-        Assert.Equal([new Uri(Path.Combine(folder, "chart.png"))], window.Viewer.HeldBackImages);
-        Assert.True(window.ShowsAccessBar);
-        Assert.False(window.ShowsImagesBar);
+        Assert.Equal([new Uri(Path.Combine(folder, "chart.png"))], window.ActiveDocument.Viewer.HeldBackImages);
+        Assert.True(window.ActiveDocument.ShowsAccessBar);
+        Assert.False(window.ActiveDocument.ShowsImagesBar);
 
         string? asked = null;
-        window.ChooseFolderToAllow = start =>
+        window.ActiveDocument.ChooseFolderToAllow = start =>
         {
             asked = start;
             Unlock();
             return Task.FromResult<string?>(start);
         };
-        await window.AllowHeldBackFolderAsync();
+        await window.ActiveDocument.AllowHeldBackFolderAsync();
         Dispatcher.UIThread.RunJobs();
 
         Assert.Equal(folder, asked);
-        Assert.Empty(window.Viewer.HeldBackImages);
-        Assert.False(window.ShowsAccessBar);
+        Assert.Empty(window.ActiveDocument.Viewer.HeldBackImages);
+        Assert.False(window.ActiveDocument.ShowsAccessBar);
         CloseAll(workspace);
     }
 
@@ -68,16 +68,16 @@ public sealed class FolderAccessTests : IDisposable
     {
         var (workspace, window, document) = await OpenAsync(sandboxed: true);
         var linked = Path.Combine(Path.GetDirectoryName(document)!, "more.md");
-        window.ChooseFolderToAllow = start =>
+        window.ActiveDocument.ChooseFolderToAllow = start =>
         {
             Unlock();
             return Task.FromResult<string?>(start);
         };
 
-        Assert.True(window.TryOpenLink(new Uri(linked), out var opening));
+        Assert.True(window.ActiveDocument.TryOpenLink(new Uri(linked), out var opening));
         await opening;
 
-        Assert.Contains(workspace.Windows, w => w.DocumentPath == Path.GetFullPath(linked));
+        Assert.Contains(workspace.Windows, w => w.ActiveDocument.DocumentPath == Path.GetFullPath(linked));
         CloseAll(workspace);
     }
 
@@ -85,13 +85,13 @@ public sealed class FolderAccessTests : IDisposable
     public async Task NotChosen()
     {
         var (workspace, window, document) = await OpenAsync(sandboxed: true);
-        window.ChooseFolderToAllow = _ => Task.FromResult<string?>(null);
+        window.ActiveDocument.ChooseFolderToAllow = _ => Task.FromResult<string?>(null);
 
-        await window.AllowHeldBackFolderAsync();
-        Assert.True(window.TryOpenLink(new Uri(Path.Combine(Path.GetDirectoryName(document)!, "more.md")), out var opening));
+        await window.ActiveDocument.AllowHeldBackFolderAsync();
+        Assert.True(window.ActiveDocument.TryOpenLink(new Uri(Path.Combine(Path.GetDirectoryName(document)!, "more.md")), out var opening));
         await opening;
 
-        Assert.True(window.ShowsAccessBar);
+        Assert.True(window.ActiveDocument.ShowsAccessBar);
         Assert.Single(workspace.Windows);
         CloseAll(workspace);
     }
@@ -147,8 +147,8 @@ public sealed class FolderAccessTests : IDisposable
         var window = workspace.NewWindow();
         window.Show();
         // No image is read in tests; what matters is which are asked for.
-        window.Viewer.ImageLoader = (_, _) => Task.FromResult<Stream?>(null);
-        await window.LoadFileAsync(document);
+        window.ActiveDocument.Viewer.ImageLoader = (_, _) => Task.FromResult<Stream?>(null);
+        await window.ActiveDocument.LoadFileAsync(document);
         Dispatcher.UIThread.RunJobs();
         window.UpdateLayout();
         Dispatcher.UIThread.RunJobs();

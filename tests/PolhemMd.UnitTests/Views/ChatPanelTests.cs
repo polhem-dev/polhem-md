@@ -65,15 +65,15 @@ public sealed class ChatPanelTests : IDisposable
             ScriptedChatClient.Text("I proposed a shorter sentence."));
         var workspace = NewWorkspace(model: true, client: model);
         var window = workspace.NewWindow();
-        await window.LoadFileAsync(path);
+        await window.ActiveDocument.LoadFileAsync(path);
         await window.ChatPanel.UpdateModelAsync();
 
         await window.ChatPanel.Runner!.SendAsync("Make it shorter");
         Dispatcher.UIThread.RunJobs();
 
-        var edit = Assert.Single(window.Review.Pending);
+        var edit = Assert.Single(window.ActiveDocument.Review.Pending);
         Assert.Equal("This is short.", edit.Replacement);
-        Assert.Equal("# Notes\n\nThis sentence is far too long for what it says.\n", window.Document.Text);
+        Assert.Equal("# Notes\n\nThis sentence is far too long for what it says.\n", window.ActiveDocument.Document.Text);
 
         // The document went with the request as context, and the tool's result told the model what could not be placed.
         var firstRequest = model.Requests[0];
@@ -94,7 +94,7 @@ public sealed class ChatPanelTests : IDisposable
         await window.ChatPanel.Runner!.SendAsync("Hi");
         Assert.NotEmpty(window.ChatPanel.Runner.Conversation.Entries);
 
-        await window.LoadFileAsync(_temp.File("other.md", "other"));
+        await window.ActiveDocument.LoadFileAsync(_temp.File("other.md", "other"));
 
         Assert.Empty(window.ChatPanel.Runner!.Conversation.Entries);
         window.Close();
@@ -155,14 +155,14 @@ public sealed class ChatPanelTests : IDisposable
         var second = _temp.File("second.md", "second");
         var workspace = NewWorkspace(model: true, client: new ScriptedChatClient(ScriptedChatClient.Text("Hello.")));
         var window = workspace.NewWindow();
-        await window.LoadFileAsync(first);
+        await window.ActiveDocument.LoadFileAsync(first);
         await window.ChatPanel.UpdateModelAsync();
         await window.ChatPanel.Runner!.SendAsync("Hi");
         Dispatcher.UIThread.RunJobs();
 
-        await window.LoadFileAsync(second);
+        await window.ActiveDocument.LoadFileAsync(second);
         Assert.Empty(window.ChatPanel.Runner!.Conversation.History);
-        await window.LoadFileAsync(first);
+        await window.ActiveDocument.LoadFileAsync(first);
         var history = window.ChatPanel.Runner!.Conversation.History;
         Assert.Equal(2, history.Count);
         Assert.EndsWith("Hi", history[0].Text, StringComparison.Ordinal);
@@ -171,7 +171,7 @@ public sealed class ChatPanelTests : IDisposable
 
         // A new window, as after the app restarts, shows it too.
         var again = workspace.NewWindow();
-        await again.LoadFileAsync(first);
+        await again.ActiveDocument.LoadFileAsync(first);
         await again.ChatPanel.UpdateModelAsync();
         Assert.Equal(2, again.ChatPanel.Runner!.Conversation.History.Count);
 
@@ -190,11 +190,11 @@ public sealed class ChatPanelTests : IDisposable
         var model = new ScriptedChatClient(ScriptedChatClient.Text("OK."));
         var workspace = NewWorkspace(model: true, client: model);
         var window = workspace.NewWindow();
-        await window.LoadFileAsync(current);
+        await window.ActiveDocument.LoadFileAsync(current);
         await window.ChatPanel.UpdateModelAsync();
         var otherWindow = workspace.NewWindow();
-        await otherWindow.LoadFileAsync(openElsewhere);
-        otherWindow.Editor.Markdown = "unsaved text";
+        await otherWindow.ActiveDocument.LoadFileAsync(openElsewhere);
+        otherWindow.ActiveDocument.Editor.Markdown = "unsaved text";
         workspace.Settings.AutoSave = false;
 
         window.Sidebar.SetIncluded(other, true);
@@ -222,11 +222,11 @@ public sealed class ChatPanelTests : IDisposable
         var model = new ScriptedChatClient(ScriptedChatClient.Text("OK."));
         var workspace = NewWorkspace(model: true, client: model);
         var window = workspace.NewWindow();
-        await window.LoadFileAsync(path);
+        await window.ActiveDocument.LoadFileAsync(path);
         await window.ChatPanel.UpdateModelAsync();
 
         await window.ChatPanel.Runner!.SendAsync("Review it");
-        window.Editor.Markdown = "second draft\n";
+        window.ActiveDocument.Editor.Markdown = "second draft\n";
         await window.ChatPanel.Runner.SendAsync("And now?");
 
         var request = string.Join("\n", model.Requests[1].Select(m => m.Text));
@@ -243,7 +243,7 @@ public sealed class ChatPanelTests : IDisposable
         var model = new ScriptedChatClient(ScriptedChatClient.Text("One."), ScriptedChatClient.Text("Two."), ScriptedChatClient.Text("Three."));
         var workspace = NewWorkspace(model: true, client: model);
         var window = workspace.NewWindow();
-        await window.LoadFileAsync(path);
+        await window.ActiveDocument.LoadFileAsync(path);
         await window.ChatPanel.UpdateModelAsync();
         static bool OffersEdits(ChatOptions? options) =>
             options?.Tools?.Any(t => t.Name == AssistantInstructions.ProposeEditsToolName) == true;
@@ -305,7 +305,7 @@ public sealed class ChatPanelTests : IDisposable
         await window.ChatPanel.Runner!.SendAsync("Hi");
         var path = Path.Combine(_temp.Path, "saved.md");
 
-        window.Document.SaveAs(path);
+        window.ActiveDocument.Document.SaveAs(path);
         window.ChatPanel.OnDocumentSaved(path);
 
         Assert.Equal(2, workspace.ChatHistory.Load(path)?.Count);

@@ -30,8 +30,8 @@ internal static class AppMenu
             Item(nameof(Strings.MenuItem_OpenGitHubRepository), window.OpenGitHubRepository),
             Item(nameof(Strings.MenuItem_OpenUrl), () => _ = window.OpenAddressAsync(), Shortcuts.Command(Key.L)),
             new NativeMenuItemSeparator(),
-            Item(nameof(Strings.MenuItem_Save), () => _ = window.SaveAsync(), Shortcuts.Command(Key.S)),
-            Item(nameof(Strings.MenuItem_SaveAs), () => _ = window.SaveAsAsync(), Shortcuts.Command(Key.S, shift: true)),
+            Item(nameof(Strings.MenuItem_Save), () => _ = window.ActiveDocument.SaveAsync(), Shortcuts.Command(Key.S)),
+            Item(nameof(Strings.MenuItem_SaveAs), () => _ = window.ActiveDocument.SaveAsAsync(), Shortcuts.Command(Key.S, shift: true)),
             new NativeMenuItemSeparator(),
             Item(nameof(Strings.MenuItem_SignOutGitHub), () => _ = window.SignOutOfGitHubAsync()),
             new NativeMenuItemSeparator(),
@@ -91,7 +91,7 @@ internal static class AppMenu
 
         var ai = new NativeMenu
         {
-            Item(nameof(Strings.MenuItem_EditWithAi), window.EditWithAi, Shortcuts.Command(Key.J)),
+            Item(nameof(Strings.MenuItem_EditWithAi), () => window.ActiveDocument.EditWithAi(), Shortcuts.Command(Key.J)),
             chat,
         };
 
