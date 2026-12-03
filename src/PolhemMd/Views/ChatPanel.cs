@@ -91,8 +91,11 @@ internal sealed class ChatPanel : UserControl
             Children = { _modelName, _modelChoice, _context, _references },
         };
 
+        // Neither the conversation nor the hint to connect a model shows until the model's key is read: reading it can
+        // wait on a Keychain prompt, and showing both meanwhile drew one over the other.
         _chat = new ChatView
         {
+            IsVisible = false,
             PromptFooterContent = footer,
             EmptyContent = EmptyState(AppIcons.Sparkles, nameof(Strings.Chat_EmptyTitle), nameof(Strings.Chat_EmptyText)),
         };
@@ -104,6 +107,7 @@ internal sealed class ChatPanel : UserControl
         var noModel = EmptyState(AppIcons.Sparkles, nameof(Strings.Chat_ConnectTitle), nameof(Strings.Chat_ConnectText));
         noModel.Children.Add(new Border { Height = AppTheme.Space1 });
         noModel.Children.Add(openSettings);
+        noModel.IsVisible = false;
         _placeholder = noModel;
 
         _newChat = new IconButton(AppIcons.SquarePen, nameof(Strings.Chat_NewChat));
@@ -148,6 +152,12 @@ internal sealed class ChatPanel : UserControl
 
     /// <summary>Whether a model is connected; without one the panel only says how to connect one.</summary>
     public bool HasModel => _runner is not null;
+
+    /// <summary>Whether the conversation shows; for tests.</summary>
+    internal bool ShowsConversation => _chat.IsVisible;
+
+    /// <summary>Whether the hint to connect a model shows; for tests.</summary>
+    internal bool ShowsConnectHint => _placeholder.IsVisible;
 
     internal ChatRunner? Runner => _runner;
 
