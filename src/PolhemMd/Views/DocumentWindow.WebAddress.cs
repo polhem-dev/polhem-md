@@ -22,11 +22,12 @@ internal sealed partial class DocumentWindow
         WebAddressOf(_active) is { } address ? Launcher.LaunchUriAsync(address) : Task.CompletedTask;
 
     /// <summary>
-    /// The web address of a document opened from one. A GitHub file has one too, but the status bar names its
-    /// repository instead.
+    /// The web address of a document opened from one: the page that shows its file for a GitHub, GitLab or gist file,
+    /// which the document is read raw from. A GitHub file opened from a repository has one too, but the status bar
+    /// names its repository instead.
     /// </summary>
     private static Uri? WebAddressOf(DocumentView view) =>
-        view.Document is { Address: { } address, GitHub: null } ? address : null;
+        view.Document is { Address: { } address, GitHub: null } ? Documents.RemoteAddress.ToPage(address) : null;
 
     private void CreateWebAddressControl()
     {

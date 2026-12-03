@@ -365,7 +365,7 @@ public sealed class RemoteDocumentTests : IDisposable
         Assert.Equal("# Project\n", File.ReadAllText(Path.Combine(_temp.Path, "README.md")));
     }
 
-    [AvaloniaFact(DisplayName = "The status bar shows a web document's address, to open in the browser, and no address for a file")]
+    [AvaloniaFact(DisplayName = "The status bar shows a web document's address, a raw GitHub file's page, to open in the browser, and no address for a file")]
     public async Task ShowsWebAddress()
     {
         var (workspace, _) = NewWorkspace();
@@ -374,7 +374,7 @@ public sealed class RemoteDocumentTests : IDisposable
         var file = _temp.File("local.md", "# Local\n");
 
         await workspace.OpenAddressAsync(new Uri(Raw), window);
-        Assert.Equal(Raw, window.WebAddressText);
+        Assert.Equal("https://github.com/o/r/blob/main/README.md", window.WebAddressText);
         await window.OpenWebAddressAsync();
 
         await workspace.OpenFileAsync(file, window);
