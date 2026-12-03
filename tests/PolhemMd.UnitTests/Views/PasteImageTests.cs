@@ -3,6 +3,7 @@ using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
 using Avalonia.Input.Raw;
+using Avalonia.Media.Imaging;
 using PolhemMd.Credentials;
 using PolhemMd.Localization;
 using PolhemMd.Settings;
@@ -106,6 +107,93 @@ public sealed class PasteImageTests : IDisposable
         window.Close();
     }
 
+    [AvaloniaFact(DisplayName = "Pasting into the editor takes image files from the clipboard before the file name a file manager puts with them")]
+    public async Task PastesImageFiles()
+    {
+        var path = _temp.File("guide.md", "");
+        var image = _temp.File("drop/chart.png", "");
+        await File.WriteAllBytesAsync(image, s_png, TestContext.Current.CancellationToken);
+        var window = await OpenAsync(path);
+        var file = await window.StorageProvider.TryGetFileFromPathAsync(new Uri(image));
+        Assert.NotNull(file);
+        var item = new DataTransferItem();
+        item.SetFile(file);
+        item.SetText("chart.png");
+        await PasteAsync(window, item);
+
+        Assert.Equal(s_png, await File.ReadAllBytesAsync(_temp.File("images/chart.png"), TestContext.Current.CancellationToken));
+        Assert.Equal("![chart](images/chart.png)", window.ActiveDocument.Editor.Markdown);
+        window.Close();
+    }
+
+    [AvaloniaFact(DisplayName = "Pasting a picture with no file, such as a screenshot, keeps it as a PNG named by the time")]
+    public async Task PastesBitmap()
+    {
+        var path = _temp.File("guide.md", "");
+        var window = await OpenAsync(path);
+        using var bitmap = new WriteableBitmap(new PixelSize(2, 3), new Vector(96, 96));
+        var item = new DataTransferItem();
+        item.SetBitmap(bitmap);
+        await PasteAsync(window, item);
+
+        using var written = new Bitmap(_temp.File("images/image-20261203-153012.png"));
+        Assert.Equal(new PixelSize(2, 3), written.PixelSize);
+        Assert.Equal("![image-20261203-153012](images/image-20261203-153012.png)", window.ActiveDocument.Editor.Markdown);
+        window.Close();
+    }
+
+    [AvaloniaFact(DisplayName = "Pasting text pastes the text, with no images folder made")]
+    public async Task PastesText()
+    {
+        var path = _temp.File("guide.md", "");
+        var window = await OpenAsync(path);
+        var item = new DataTransferItem();
+        item.SetText("plain words");
+        await PasteAsync(window, item);
+
+        Assert.Equal("plain words", window.ActiveDocument.Editor.Markdown);
+        Assert.False(Directory.Exists(Path.Combine(_temp.Path, "images")));
+        window.Close();
+    }
+
+    [AvaloniaFact(DisplayName = "An image file that cannot be read is said so, and nothing is added")]
+    public async Task UnreadableFile()
+    {
+        var path = _temp.File("guide.md", "");
+        var image = _temp.File("drop/gone.png", "");
+        var window = await OpenAsync(path);
+        var file = await window.StorageProvider.TryGetFileFromPathAsync(new Uri(image));
+        Assert.NotNull(file);
+        File.Delete(image);
+        var item = new DataTransferItem();
+        item.SetFile(file);
+
+        var pasting = PasteAsync(window, item);
+        var dialog = await Dialogs.NextAsync(window);
+        await Dialogs.ClickAsync(window, dialog, Loc.T(nameof(Strings.Action_OK)));
+        await pasting;
+
+        Assert.Equal("", window.ActiveDocument.Editor.Markdown);
+        window.Close();
+    }
+
+    [AvaloniaFact(DisplayName = "An image that cannot be written beside the document is said so, and no link is added")]
+    public async Task UnwritableFolder()
+    {
+        var path = _temp.File("guide.md", "");
+        // A file where the folder should be.
+        _temp.File("images", "");
+        var window = await OpenAsync(path);
+
+        var adding = window.ActiveDocument.AddImagesAsync([(null, s_png)]);
+        var dialog = await Dialogs.NextAsync(window);
+        await Dialogs.ClickAsync(window, dialog, Loc.T(nameof(Strings.Action_OK)));
+        await adding;
+
+        Assert.Equal("", window.ActiveDocument.Editor.Markdown);
+        window.Close();
+    }
+
     [AvaloniaFact(DisplayName = "A document read from the web takes no images, as it is not changed until saved as a file")]
     public async Task NotIntoWebDocument()
     {
@@ -119,6 +207,15 @@ public sealed class PasteImageTests : IDisposable
 
         Assert.Equal("# Guide\n", window.ActiveDocument.Editor.Markdown);
         window.Close();
+    }
+
+    private static async Task PasteAsync(PolhemMd.Views.DocumentWindow window, DataTransferItem item)
+    {
+        var data = new DataTransfer();
+        data.Add(item);
+        await window.Clipboard!.SetDataAsync(data);
+        window.ActiveDocument.Editor.Focus();
+        await window.PasteAsync();
     }
 
     private async Task<PolhemMd.Views.DocumentWindow> OpenAsync(string path)

@@ -50,10 +50,12 @@ internal sealed partial class DocumentView
             FileTypeChoices = [MarkdownFiles],
             ShowOverwritePrompt = true,
         });
-        if (file?.TryGetLocalPath() is not { } path)
-        {
-            return false;
-        }
+        return file?.TryGetLocalPath() is { } path && await SaveAsAsync(path);
+    }
+
+    /// <summary>Saves the document as the file at <paramref name="path"/>, which the user chose.</summary>
+    internal async Task<bool> SaveAsAsync(string path)
+    {
         if (_workspace.FindDocument(Path.GetFullPath(path)) is { } other && other != this)
         {
             await MessageDialog.ShowAsync(_window, Loc.T(nameof(Strings.Dialog_FileOpenTitle)), Loc.F(nameof(Strings.Dialog_FileOpenMessage), Path.GetFileName(path)), Loc.T(nameof(Strings.Action_OK)));

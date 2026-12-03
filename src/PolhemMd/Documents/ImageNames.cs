@@ -43,8 +43,10 @@ internal static class ImageNames
             stem = "image-" + now.ToString("yyyyMMdd-HHmmss", CultureInfo.InvariantCulture);
         }
         var name = stem + extension;
-        for (var number = 2; isTaken(name); number++)
+        var number = 1;
+        while (isTaken(name))
         {
+            number++;
             name = $"{stem}-{number.ToString(CultureInfo.InvariantCulture)}{extension}";
         }
         return name;

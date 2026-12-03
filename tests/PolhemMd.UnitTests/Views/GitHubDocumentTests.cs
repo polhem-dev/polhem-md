@@ -406,6 +406,44 @@ public sealed class GitHubDocumentTests : IDisposable
         window.Close();
     }
 
+    [AvaloniaFact(DisplayName = "An image is not added when GitHub cannot say whether its name is taken")]
+    public async Task StagingFails()
+    {
+        var image = s_file with { Path = "images/shot.png" };
+        using var github = Repository().File(s_file, "head1", "blob1", "# Project\n")
+            .On(FakeGitHub.ContentsKey(image, "head1"), HttpStatusCode.InternalServerError, """{"message":"down"}""");
+        var (_, window) = await OpenedAsync(github);
+        var view = window.ActiveDocument;
+
+        var adding = view.AddImagesAsync([("shot.png", s_pixel)]);
+        var dialog = await Dialogs.NextAsync(window);
+        await Dialogs.ClickAsync(window, dialog, Loc.T(nameof(Strings.Action_OK)));
+        await adding;
+
+        Assert.Equal("# Project\n", view.Editor.Markdown);
+        Assert.Empty(view.Document.PendingImages);
+        window.Close();
+    }
+
+    [AvaloniaFact(DisplayName = "Saving a GitHub file as a file on this computer puts its waiting images beside it, and its draft goes")]
+    public async Task SavesImagesBesideFile()
+    {
+        using var github = Repository().File(s_file, "head1", "blob1", "# Project\n");
+        var (workspace, window) = await OpenedAsync(github);
+        var view = window.ActiveDocument;
+        view.Editor.CaretOffset = view.Editor.Markdown!.Length;
+        await view.AddImagesAsync([("shot.png", s_pixel)]);
+        var path = Path.Combine(_temp.Path, "saved", "README.md");
+        Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+
+        Assert.True(await view.SaveAsAsync(path));
+
+        Assert.Equal(s_pixel, await File.ReadAllBytesAsync(Path.Combine(_temp.Path, "saved", "images", "shot.png"), TestContext.Current.CancellationToken));
+        Assert.Null(view.Document.GitHub);
+        Assert.Empty(workspace.GitHubDrafts.LoadImages(s_file));
+        window.Close();
+    }
+
     [AvaloniaFact(DisplayName = "Submitting commits the images the text links to with it, and they stop waiting")]
     public async Task SubmitsImages()
     {

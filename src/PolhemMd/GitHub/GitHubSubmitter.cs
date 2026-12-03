@@ -55,18 +55,19 @@ internal sealed class GitHubSubmitter(GitHubClient client, Func<TimeSpan, Cancel
     /// <exception cref="GitHubException">GitHub refused the change, or could not be asked.</exception>
     public async Task<GitHubSubmitResult> SubmitAsync(GitHubFileContent original, DocumentText text, IReadOnlyDictionary<string, byte[]> addedFiles, string message, GitHubSubmitPlan plan, string branch, CancellationToken cancellationToken)
     {
+        var change = new Change(original, text, addedFiles, message);
         if (!plan.Direct)
         {
-            return await PullRequestAsync(original, text, addedFiles, message, plan.Fork, branch, refused: false, cancellationToken);
+            return await PullRequestAsync(change, plan.Fork, branch, refused: false, cancellationToken);
         }
         try
         {
-            return await CommitAsync(original, text, addedFiles, message, cancellationToken);
+            return await CommitAsync(change, cancellationToken);
         }
         catch (GitHubException ex) when (ex.Failure == GitHubFailure.Refused)
         {
             // A branch's protection rules, which the app cannot read, refused the change; it goes through a pull request.
-            return await PullRequestAsync(original, text, addedFiles, message, fork: false, branch, refused: true, cancellationToken);
+            return await PullRequestAsync(change, fork: false, branch, refused: true, cancellationToken);
         }
     }
 
@@ -74,8 +75,9 @@ internal sealed class GitHubSubmitter(GitHubClient client, Func<TimeSpan, Cancel
     /// Commits to the file's branch. When the branch moved on, the commit is tried again on its new head if the file
     /// itself is as it was read; a change of the file itself is a conflict.
     /// </summary>
-    private async Task<GitHubSubmitResult> CommitAsync(GitHubFileContent original, DocumentText text, IReadOnlyDictionary<string, byte[]> addedFiles, string message, CancellationToken cancellationToken)
+    private async Task<GitHubSubmitResult> CommitAsync(Change change, CancellationToken cancellationToken)
     {
+        var (original, text, addedFiles, message) = change;
         var file = original.File;
         var head = original.HeadOid;
         for (var i = 0; i < CommitTries; i++)
@@ -93,8 +95,9 @@ internal sealed class GitHubSubmitter(GitHubClient client, Func<TimeSpan, Cancel
         throw new GitHubException(GitHubFailure.Other, "The branch kept changing; try again in a moment.");
     }
 
-    private async Task<GitHubSubmitResult> PullRequestAsync(GitHubFileContent original, DocumentText text, IReadOnlyDictionary<string, byte[]> addedFiles, string message, bool fork, string branch, bool refused, CancellationToken cancellationToken)
+    private async Task<GitHubSubmitResult> PullRequestAsync(Change change, bool fork, string branch, bool refused, CancellationToken cancellationToken)
     {
+        var (original, text, addedFiles, message) = change;
         var file = original.File;
         var target = fork
             ? await client.ForkAsync(file.Owner, file.Repository, cancellationToken)
@@ -195,4 +198,7 @@ internal sealed class GitHubSubmitter(GitHubClient client, Func<TimeSpan, Cancel
         && !name.StartsWith('-') && name != "@"
         && name.All(c => c > ' ' && c != '\u007f' && c is not ('~' or '^' or ':' or '?' or '*' or '[' or '\\'))
         && name.Split('/').All(part => part.Length > 0 && !part.StartsWith('.'));
+
+    /// <summary>The change submitted: the file as it was read, its new text, the files it adds, and the commit message.</summary>
+    private sealed record Change(GitHubFileContent Original, DocumentText Text, IReadOnlyDictionary<string, byte[]> AddedFiles, string Message);
 }

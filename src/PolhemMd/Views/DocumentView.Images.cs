@@ -45,12 +45,12 @@ internal sealed partial class DocumentView
                 e.Handled = true;
             }
         }, RoutingStrategies.Bubble, handledEventsToo: true);
-        _editor.AddHandler(DragDrop.DropEvent, (_, e) =>
+        _editor.AddHandler(DragDrop.DropEvent, async (_, e) =>
         {
             if (CanAddImages && DroppedImages(e.DataTransfer) is { Count: > 0 } paths)
             {
                 e.Handled = true;
-                _ = AddImageFilesAsync(paths);
+                await AddImageFilesAsync(paths);
             }
         }, RoutingStrategies.Bubble, handledEventsToo: true);
         // NOTE: on macOS the Edit menu takes the paste key and calls PasteAsync. Elsewhere the editor pastes on its own,
@@ -270,18 +270,11 @@ internal sealed partial class DocumentView
     }
 
     /// <summary>
-    /// Has the preview load its images here while a GitHub file has images waiting to be submitted, which the preview
-    /// shows from here as the repository does not have them yet, and gives the loading back to the viewer after.
+    /// Has the preview load a GitHub file's images here: those waiting to be submitted, which the repository does not have
+    /// yet, and those in a private repository, as the signed-in user. Any other document's are given back to the viewer.
     /// </summary>
-    /// <remarks>
-    /// NOTE: the viewer's own loader cannot be called from outside, so while images wait, the others are read as an
-    /// exported page reads them. Redirects are then followed without the viewer's check of each target, as for an
-    /// export; a GitHub file's images come from GitHub's own hosts.
-    /// </remarks>
     private void UpdatePreviewImageLoader()
     {
-        // A GitHub file's images are read here: those waiting to be submitted from here, and those in a private
-        // repository as the signed-in user. Any other document's are given back to the viewer.
         if (_document.GitHub is not null)
         {
             var read = ImageReader();
