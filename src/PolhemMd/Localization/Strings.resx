@@ -11,6 +11,11 @@
   <data name="MenuItem_About" xml:space="preserve"><value>About Polhem MD</value></data>
   <data name="MenuItem_ReportIssue" xml:space="preserve"><value>Report an Issue</value></data>
   <data name="MenuItem_Settings" xml:space="preserve"><value>Settings…</value></data>
+  <data name="MenuItem_Services" xml:space="preserve"><value>Services</value></data>
+  <data name="MenuItem_HideApp" xml:space="preserve"><value>Hide Polhem MD</value></data>
+  <data name="MenuItem_HideOthers" xml:space="preserve"><value>Hide Others</value></data>
+  <data name="MenuItem_ShowAll" xml:space="preserve"><value>Show All</value></data>
+  <data name="MenuItem_Quit" xml:space="preserve"><value>Quit Polhem MD</value></data>
   <data name="MenuItem_NewTab" xml:space="preserve"><value>New Tab</value></data>
   <data name="MenuItem_NewWindow" xml:space="preserve"><value>New Window</value></data>
   <data name="MenuItem_CloseTab" xml:space="preserve"><value>Close Tab</value></data>

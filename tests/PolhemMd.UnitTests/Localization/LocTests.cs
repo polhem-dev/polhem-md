@@ -9,6 +9,9 @@ using Polhem.Markdown;
 using Polhem.Markdown.Avalonia;
 using PolhemMd.AI;
 using PolhemMd.Localization;
+using PolhemMd.Views;
+using PolhemMd.Settings;
+using PolhemMd.Credentials;
 
 namespace PolhemMd.UnitTests.Localization;
 
@@ -71,6 +74,33 @@ public sealed partial class LocTests
         finally
         {
             CultureInfo.CurrentUICulture = before;
+        }
+    }
+
+    [AvaloniaFact(DisplayName = "The items Avalonia adds to the macOS application menu are named in the interface language, and others are left alone")]
+    public void NamesStandardAppMenuItems()
+    {
+        using var temp = new TempDirectory();
+        var workspace = new Workspace(
+            new SettingsStore(Path.Combine(temp.Path, "settings.json")),
+            Task.FromResult<ICredentialStore>(new InMemoryCredentialStore()));
+        var menu = AppMenu.CreateApplicationMenu(workspace);
+        string[] added = ["Services", "Hide Polhem MD", "Hide Others", "Show All", "Quit", "Something Else"];
+        foreach (var header in added)
+        {
+            menu.Add(new NativeMenuItem(header));
+        }
+        var headers = () => menu.Items.Skip(3).OfType<NativeMenuItem>().Select(i => i.Header).ToArray();
+        try
+        {
+            Assert.Equal(["Services", "Hide Polhem MD", "Hide Others", "Show All", "Quit Polhem MD", "Something Else"], headers());
+            Loc.SetCulture(CultureInfo.GetCultureInfo("zh-TW"));
+
+            Assert.Equal(["服務", "隱藏 Polhem MD", "隱藏其他", "顯示全部", "結束 Polhem MD", "Something Else"], headers());
+        }
+        finally
+        {
+            Loc.SetCulture(CultureInfo.GetCultureInfo("en-US"));
         }
     }
 

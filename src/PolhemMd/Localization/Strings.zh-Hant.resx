@@ -11,6 +11,11 @@
   <data name="MenuItem_About" xml:space="preserve"><value>關於 Polhem MD</value></data>
   <data name="MenuItem_ReportIssue" xml:space="preserve"><value>回報問題</value></data>
   <data name="MenuItem_Settings" xml:space="preserve"><value>設定…</value></data>
+  <data name="MenuItem_Services" xml:space="preserve"><value>服務</value></data>
+  <data name="MenuItem_HideApp" xml:space="preserve"><value>隱藏 Polhem MD</value></data>
+  <data name="MenuItem_HideOthers" xml:space="preserve"><value>隱藏其他</value></data>
+  <data name="MenuItem_ShowAll" xml:space="preserve"><value>顯示全部</value></data>
+  <data name="MenuItem_Quit" xml:space="preserve"><value>結束 Polhem MD</value></data>
   <data name="MenuItem_NewTab" xml:space="preserve"><value>新增分頁</value></data>
   <data name="MenuItem_NewWindow" xml:space="preserve"><value>新增視窗</value></data>
   <data name="MenuItem_CloseTab" xml:space="preserve"><value>關閉分頁</value></data>
