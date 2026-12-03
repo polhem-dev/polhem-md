@@ -59,6 +59,8 @@ internal sealed partial class DocumentView : UserControl, IDocumentHost, IDispos
     private FileChangeWatcher? _fileWatcher;
     private bool _loadingText;
     private bool _askingAboutDiskChange;
+    private bool _splitPreview;
+    private readonly IconToggleButton _splitButton;
 
     // Whether the latest click in the preview held the command key, which opens a linked document in a new tab.
     private bool _linkInNewTab;
@@ -130,6 +132,15 @@ internal sealed partial class DocumentView : UserControl, IDocumentHost, IDispos
         editorArea.Children.Add(new Panel { Children = { _editor, overlay } });
         _editorArea = editorArea;
 
+        _splitPreview = workspace.Settings.SplitPreview;
+        // The tab's own choice of the preview beside the editor, at the top right of what the tab shows.
+        _splitButton = new IconToggleButton(AppIcons.Columns2, nameof(Strings.View_SplitPreview), DocumentWindow.SplitPreviewGesture)
+        {
+            HorizontalAlignment = HorizontalAlignment.Right,
+            VerticalAlignment = VerticalAlignment.Top,
+            Margin = new Thickness(0, AppTheme.Space1, AppTheme.Space2, 0),
+        };
+        _splitButton.Click += (_, _) => ToggleSplitPreview();
         _panes = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto,*") };
         _panes.Children.Add(editorArea);
         var paneSplitter = DocumentWindow.PaneSplitter();
@@ -137,7 +148,7 @@ internal sealed partial class DocumentView : UserControl, IDocumentHost, IDispos
         _panes.Children.Add(paneSplitter);
         Grid.SetColumn(_preview, 2);
         _panes.Children.Add(_preview);
-        Content = _panes;
+        Content = new Panel { Children = { _panes, _splitButton } };
 
         // The texts set in code, rather than bound, are set again in the new language.
         Loc.Follow(this, () =>
@@ -222,12 +233,12 @@ internal sealed partial class DocumentView : UserControl, IDocumentHost, IDispos
         _inline.Open();
     }
 
-    /// <summary>Shows the editor beside the preview when only the preview shows, for something to be done in it.</summary>
+    /// <summary>Switches the window to Edit when it is in Read, for something to be done in the editor.</summary>
     internal void ShowEditor()
     {
-        if (_window.ViewMode == ViewMode.PreviewOnly)
+        if (_window.Mode == DocumentMode.Read)
         {
-            _window.SetViewMode(ViewMode.Split);
+            _window.SetMode(DocumentMode.Edit);
         }
     }
 
@@ -246,17 +257,39 @@ internal sealed partial class DocumentView : UserControl, IDocumentHost, IDispos
 
     internal void FocusEditor() => Dispatcher.UIThread.Post(() => _editor.Focus(), DispatcherPriority.Loaded);
 
-    /// <summary>Shows the editor, the preview, or both, as the window's view mode says.</summary>
-    internal void ApplyViewMode(ViewMode mode)
+    /// <summary>Whether the tab shows the preview beside the editor in Edit.</summary>
+    internal bool SplitPreview => _splitPreview;
+
+    /// <summary>
+    /// Shows the preview beside the editor, or hides it, in this tab only, and remembers the choice for new tabs.
+    /// </summary>
+    public void ToggleSplitPreview()
     {
+        _splitPreview = !_splitPreview;
+        _workspace.Settings.SplitPreview = _splitPreview;
+        _workspace.SaveSettings();
+        ApplyMode(_window.Mode);
+        _window.OnSplitPreviewChanged();
+    }
+
+    /// <summary>
+    /// Shows the document as the window's mode says: in Read the reader alone, and in Edit the editor, with the preview
+    /// beside it when the tab asks for it.
+    /// </summary>
+    internal void ApplyMode(DocumentMode mode)
+    {
+        var read = mode == DocumentMode.Read;
+        var showPreview = read || _splitPreview;
         var columns = _panes.ColumnDefinitions;
-        columns[0].Width = mode == ViewMode.PreviewOnly ? new GridLength(0) : GridLength.Star;
-        columns[2].Width = mode == ViewMode.EditorOnly ? new GridLength(0) : GridLength.Star;
-        _editorArea.IsVisible = mode != ViewMode.PreviewOnly;
-        _preview.IsVisible = mode != ViewMode.EditorOnly;
-        ShowPreviewIn(mode == ViewMode.PreviewOnly ? _reader : _viewerScroll);
+        columns[0].Width = read ? new GridLength(0) : GridLength.Star;
+        columns[2].Width = showPreview ? GridLength.Star : new GridLength(0);
+        _editorArea.IsVisible = !read;
+        _preview.IsVisible = showPreview;
+        ShowPreviewIn(read ? _reader : _viewerScroll);
         UpdateWelcome();
-        _panes.Children[1].IsVisible = mode == ViewMode.Split;
+        _panes.Children[1].IsVisible = !read && _splitPreview;
+        _splitButton.IsVisible = !read;
+        _splitButton.IsChecked = _splitPreview;
     }
 
     /// <summary>Draws the document in the font and size the user chose, in the editor and the preview alike.</summary>

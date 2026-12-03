@@ -182,7 +182,7 @@ internal sealed class Workspace(SettingsStore settingsStore, Task<ICredentialSto
             return;
         }
         var target = window ?? LastWindow ?? NewWindow();
-        await target.OpenInNewTabAsync(fullPath);
+        await target.OpenFromOutsideAsync(fullPath);
     }
 
     /// <summary>
@@ -199,7 +199,13 @@ internal sealed class Workspace(SettingsStore settingsStore, Task<ICredentialSto
             return;
         }
         var target = window ?? LastWindow ?? NewWindow();
-        var view = target.ActiveDocument is { IsBlank: true } or { Document.IsReadOnly: true } ? target.ActiveDocument : target.NewTab();
+        var active = target.ActiveDocument;
+        // Read has no tabs, so the web document takes the place of the one shown, as a file would; a new document with
+        // text keeps its tab.
+        var hasPlace = active.Document.Path is not null || active.Document.GitHub is not null;
+        var inPlace = active is { IsBlank: true } or { Document.IsReadOnly: true }
+            || (target.Mode == DocumentMode.Read && hasPlace && await active.LeaveAsync());
+        var view = inPlace ? active : target.NewTab();
         await view.LoadAddressAsync(file);
     }
 

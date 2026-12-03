@@ -72,6 +72,7 @@ internal sealed partial class DocumentWindow
         {
             return;
         }
+        inNewTab &= _mode == PolhemMd.Settings.DocumentMode.Edit;
         // A GitHub file's changes are kept as a draft, so another file can take the tab; a document on this computer
         // is saved first, and a new one with text keeps its tab.
         if (inNewTab || (_active.DocumentPath is null && _active.Document.GitHub is null && !_active.IsBlank))

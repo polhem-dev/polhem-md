@@ -259,7 +259,7 @@ public sealed class InlineAssistTests : IDisposable
         workspace.Settings.Models = [new ModelSettings { Name = "Test", BaseUrl = "http://localhost:1/v1", ModelName = "test" }];
         workspace.CreateChatClient = (_, _) => client;
         // The editor shows beside the preview, as it must for a rewrite.
-        workspace.Settings.ViewMode = ViewMode.Split;
+        workspace.Settings.Mode = DocumentMode.Edit;
         var window = workspace.NewWindow();
         await window.ActiveDocument.LoadFileAsync(_temp.File("doc.md", Text));
         // The chat panel connects its model as the window opens; that finishes before a test replaces the client.

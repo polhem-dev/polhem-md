@@ -3,7 +3,7 @@ using System.Text.Json.Serialization;
 namespace PolhemMd.Settings;
 
 /// <summary>The settings kept between runs. Nothing secret is stored here.</summary>
-internal sealed class AppSettings
+internal sealed class AppSettings : IJsonOnDeserialized
 {
     public ThemePreference Theme { get; set; } = ThemePreference.System;
 
@@ -12,8 +12,16 @@ internal sealed class AppSettings
     /// <summary>Whether text the AI wrote is drawn in violet until the user changes it.</summary>
     public bool MarkAiText { get; set; } = true;
 
-    /// <summary>What a new window shows.</summary>
-    public ViewMode ViewMode { get; set; } = ViewMode.PreviewOnly;
+    /// <summary>Whether a new window opens to read or to edit.</summary>
+    public DocumentMode Mode { get; set; } = DocumentMode.Read;
+
+    /// <summary>Whether a new tab shows the preview beside the editor: the choice the user made last.</summary>
+    public bool SplitPreview { get; set; } = true;
+
+    /// <summary>The view mode of settings saved before <see cref="Mode"/>; read once into it, and never written.</summary>
+    [JsonPropertyName("viewMode")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public ViewMode? LegacyViewMode { get; set; }
 
     public bool ShowSidebar { get; set; } = true;
 
@@ -73,4 +81,16 @@ internal sealed class AppSettings
     /// <summary>The usable model with the ID, or the default model when there is none.</summary>
     public ModelSettings? ModelOrDefault(string? id) =>
         Models.FirstOrDefault(m => m.Id == id && m.IsComplete) ?? DefaultModel;
+
+    /// <summary>Reads the view mode of older settings into the mode and the preview choice.</summary>
+    public void OnDeserialized()
+    {
+        if (LegacyViewMode is not { } legacy)
+        {
+            return;
+        }
+        Mode = legacy == ViewMode.PreviewOnly ? DocumentMode.Read : DocumentMode.Edit;
+        SplitPreview = legacy != ViewMode.EditorOnly;
+        LegacyViewMode = null;
+    }
 }

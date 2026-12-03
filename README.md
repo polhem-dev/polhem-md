@@ -15,7 +15,7 @@ a model running on your computer.
 
 **[Download](#download)** the latest release for macOS, Windows or Linux.
 
-![Reading an article in Preview Only, with its table of contents pinned beside the text](docs/images/reading.png)
+![Reading an article in Read, with its table of contents pinned beside the text](docs/images/reading.png)
 
 ## Download
 
@@ -39,7 +39,9 @@ What changed in each version is in the [changelog](CHANGELOG.md).
 
 ## Read
 
-- **Preview Only** shows the document alone, in a column of a comfortable reading width.
+- **Read**, at the top of the window, shows the document alone, in a column of a comfortable reading width; Cmd+E
+  (Ctrl+E) switches between Read and Edit. Read shows one document at a time: whatever you open takes its place, and
+  back and forward return to the ones before.
 - A rail along the edge marks each heading and the section being read. Point at it to open the table of contents, or pin
   the table beside the text; the app remembers the pin.
 - **Find** in the preview with Cmd+F (Ctrl+F), with match case, whole word and regular expressions.
@@ -55,17 +57,18 @@ What changed in each version is in the [changelog](CHANGELOG.md).
 
 ![Editing beside the live preview, with the folder sidebar and the formatting bar](docs/images/editing.png)
 
-- **Editor and Preview** keeps the preview in step with the editor as you type and scroll. Cmd+1, Cmd+2 and Cmd+3
-  (Ctrl on Windows and Linux) switch between the editor, both, and the preview.
+- **Edit** shows the editor, and the preview beside it in step as you type and scroll. The button at the top right of
+  each tab, or Option+Cmd+P (Ctrl+Alt+P), shows or hides that tab's preview; a new tab follows your last choice.
 - The editor colors Markdown as you write, keeps the text in a centred column with room between the lines, and draws
   code in a monospaced font even when the text is in a proportional one.
 - A **formatting bar** for bold, headings, lists, links, tables and more, from the View menu.
 - **Find and replace** in the editor, with match case, whole word and regular expressions.
 - The **folder sidebar** lists a folder's Markdown files; New File creates one there. Changes save on their own, or with
   Cmd+S when auto save is off.
-- **Tabs** keep several documents in one window. A file clicked in the sidebar or a linked document takes the tab
+- In Edit, **tabs** keep several documents in one window. A file clicked in the sidebar or a linked document takes the tab
   shown; Cmd-click (Ctrl-click), Open in New Tab from a file's menu in the sidebar, File > Open and a dropped file
-  open a new tab. A file already open is shown in its tab, in whichever window has it.
+  open a new tab. A file already open is shown in its tab, in whichever window has it. Cmd+1 to Cmd+8 show a tab by
+  its place, and Cmd+9 the last one.
 - Each tab goes **back and forward** through the documents it showed, scrolled where you left them, with the arrows in
   the toolbar or Cmd+[ and Cmd+]. The Window menu lists the tabs of every window.
 
@@ -123,14 +126,16 @@ Service on Linux), not in the settings file. On Linux without a keyring service,
 
 | Action | macOS | Windows and Linux |
 |--------|-------|-------------------|
-| New tab / new window | Cmd+N / Cmd+Shift+N | Ctrl+N / Ctrl+Shift+N |
+| Read / Edit | Cmd+E | Ctrl+E |
+| New document in a tab / new window | Cmd+N / Cmd+Shift+N | Ctrl+N / Ctrl+Shift+N |
 | Close the tab / the window | Cmd+W / Cmd+Shift+W | Ctrl+W / Ctrl+Shift+W |
 | Next tab / previous tab | Ctrl+Tab / Ctrl+Shift+Tab | Ctrl+Tab / Ctrl+Shift+Tab |
+| First to eighth tab / last tab | Cmd+1 to Cmd+8 / Cmd+9 | Ctrl+1 to Ctrl+8 / Ctrl+9 |
 | Back / forward in the tab | Cmd+[ / Cmd+] | Ctrl+[ / Ctrl+] |
 | Open a file / a folder | Cmd+O / Cmd+Shift+O | Ctrl+O / Ctrl+Shift+O |
 | Open a URL | Cmd+L | Ctrl+L |
 | Save / Save As | Cmd+S / Cmd+Shift+S | Ctrl+S / Ctrl+Shift+S |
-| Editor only / both / preview only | Cmd+1 / Cmd+2 / Cmd+3 | Ctrl+1 / Ctrl+2 / Ctrl+3 |
+| Preview beside the editor | Option+Cmd+P | Ctrl+Alt+P |
 | Show or hide the sidebar | Cmd+Shift+L | Ctrl+Shift+L |
 | Find / Replace | Cmd+F / Option+Cmd+F | Ctrl+F / Ctrl+H |
 | Undo / Redo | Cmd+Z / Cmd+Shift+Z | Ctrl+Z / Ctrl+Shift+Z |

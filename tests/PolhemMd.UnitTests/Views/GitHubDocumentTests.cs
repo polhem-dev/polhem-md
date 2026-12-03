@@ -63,7 +63,7 @@ public sealed class GitHubDocumentTests : IDisposable
     {
         using var github = Repository().File(s_file, "head1", "blob1", "# Project\n");
         var workspace = await SignedInWorkspaceAsync(github);
-        workspace.Settings.ViewMode = ViewMode.PreviewOnly;
+        workspace.Settings.Mode = DocumentMode.Read;
         var window = workspace.NewWindow();
         await window.ListRepositoryAsync(s_repository, null);
 
@@ -72,12 +72,12 @@ public sealed class GitHubDocumentTests : IDisposable
         Assert.Equal(s_file, window.ActiveDocument.Document.GitHub!.File);
         Assert.False(window.ActiveDocument.Document.IsReadOnly);
         Assert.False(window.ActiveDocument.Editor.IsReadOnly);
-        Assert.Equal(ViewMode.Split, window.ViewMode);
+        Assert.Equal(DocumentMode.Edit, window.Mode);
         Assert.True(window.ShowsGitHubPlace);
         Assert.Equal("# Project\n", window.ActiveDocument.Document.Text);
         Assert.False(window.ActiveDocument.Document.IsDirty);
         // Opening a file to edit leaves the view mode new windows take as it was.
-        Assert.Equal(ViewMode.PreviewOnly, workspace.Settings.ViewMode);
+        Assert.Equal(DocumentMode.Read, workspace.Settings.Mode);
         Assert.False(window.ShowsGitHubSubmit);
 
         window.ActiveDocument.Editor.Markdown = "# Project\n\nMore.\n";
@@ -400,7 +400,7 @@ public sealed class GitHubDocumentTests : IDisposable
         var workspace = new Workspace(
             new SettingsStore(Path.Combine(_temp.Path, "settings.json")),
             Task.FromResult<ICredentialStore>(new InMemoryCredentialStore()));
-        workspace.Settings.ViewMode = ViewMode.Split;
+        workspace.Settings.Mode = DocumentMode.Edit;
         workspace.Http = http;
         return workspace;
     }

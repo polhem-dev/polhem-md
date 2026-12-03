@@ -112,7 +112,7 @@ internal sealed partial class DocumentView
     {
         _welcome.IsVisible = IsBlank;
         _previewContent.IsVisible = !IsBlank;
-        _welcomeTypingHint.IsVisible = _window.ViewMode != ViewMode.PreviewOnly;
+        _welcomeTypingHint.IsVisible = _window.Mode == DocumentMode.Edit;
     }
 
     /// <summary>Whether the welcome asks to start typing; for tests.</summary>

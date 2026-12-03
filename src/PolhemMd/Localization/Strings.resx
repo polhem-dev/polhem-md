@@ -27,9 +27,9 @@
   <data name="MenuItem_SaveAs" xml:space="preserve"><value>Save As…</value></data>
   <data name="MenuItem_CloseWindow" xml:space="preserve"><value>Close Window</value></data>
   <data name="MenuItem_EditWithAi" xml:space="preserve"><value>Edit with AI…</value></data>
-  <data name="View_EditorOnly" xml:space="preserve"><value>Editor Only</value></data>
-  <data name="View_Split" xml:space="preserve"><value>Editor and Preview</value></data>
-  <data name="View_PreviewOnly" xml:space="preserve"><value>Preview Only</value></data>
+  <data name="Mode_Read" xml:space="preserve"><value>Read</value></data>
+  <data name="Mode_Edit" xml:space="preserve"><value>Edit</value></data>
+  <data name="View_SplitPreview" xml:space="preserve"><value>Preview Beside Editor</value></data>
   <data name="Action_ToggleSidebar" xml:space="preserve"><value>Pin Sidebar</value></data>
   <data name="Action_ToggleFormattingBar" xml:space="preserve"><value>Show or Hide Formatting Bar</value></data>
   <data name="Action_ToggleChat" xml:space="preserve"><value>Show or Hide AI Chat</value></data>
