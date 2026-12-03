@@ -22,9 +22,6 @@ namespace PolhemMd.Views;
 /// </remarks>
 internal sealed class SettingsWindow : Window
 {
-    private const int GeneralPage = 0;
-    private const int ModelsPage = 1;
-    private const int CommandsPage = 2;
 
 
     private static readonly double[] s_fontSizes = [12, 13, 14, 15, 16, 17, 18, 20, 22, 24];
@@ -43,6 +40,7 @@ internal sealed class SettingsWindow : Window
     private readonly CheckBox _loadRemoteImages;
     private readonly ModelSettingsPage _models;
     private readonly CommandSettingsPage _commands;
+    private readonly ConnectionSettingsPage _connections;
     private readonly Control[] _pages;
     private readonly ToggleButton[] _pageButtons;
     private readonly ContentControl _page;
@@ -50,7 +48,7 @@ internal sealed class SettingsWindow : Window
     private readonly TextBlock _error;
     private readonly Button _save;
     private ICredentialStore? _credentials;
-    private int _selectedPage = -1;
+    private SettingsPage _selectedPage = SettingsPage.General;
 
     public SettingsWindow(Workspace workspace)
     {
@@ -124,13 +122,16 @@ internal sealed class SettingsWindow : Window
         DockPanel.SetDock(modelsIntro, Dock.Top);
         models.Children.Add(modelsIntro);
         models.Children.Add(_models);
-        _pages = [general, models, _commands];
+        _connections = new ConnectionSettingsPage(workspace);
+        Closed += (_, _) => _connections.Detach();
+        _pages = [general, models, _commands, _connections];
 
         _pageButtons =
         [
-            PageButton(AppIcons.Settings, nameof(Strings.Page_General), GeneralPage),
-            PageButton(AppIcons.Bot, nameof(Strings.Page_Models), ModelsPage),
-            PageButton(AppIcons.Command, nameof(Strings.Page_Commands), CommandsPage),
+            PageButton(AppIcons.Settings, nameof(Strings.Page_General), SettingsPage.General),
+            PageButton(AppIcons.Bot, nameof(Strings.Page_Models), SettingsPage.Models),
+            PageButton(AppIcons.Command, nameof(Strings.Page_Commands), SettingsPage.Commands),
+            PageButton(AppIcons.Plug, nameof(Strings.Page_Connections), SettingsPage.Connections),
         ];
         var pageBar = new StackPanel
         {
@@ -169,7 +170,7 @@ internal sealed class SettingsWindow : Window
         root.Children.Add(_footer);
         root.Children.Add(_page);
         Content = root;
-        SelectPage(GeneralPage);
+        SelectPage(SettingsPage.General);
         // Escape closes the window on every page, as Cancel does where the footer shows, so the button is not marked
         // IsCancel as well.
         Shortcuts.BindClose(this, escape: true);
@@ -177,27 +178,31 @@ internal sealed class SettingsWindow : Window
         _keysLoading = LoadKeysAsync();
     }
 
-    /// <summary>The page shown: 0 for General, 1 for Models, 2 for Commands.</summary>
-    internal int SelectedPage => _selectedPage;
+    /// <summary>The page shown.</summary>
+    internal SettingsPage SelectedPage => _selectedPage;
+
+    /// <summary>The GitHub connection on the Connections page; for tests.</summary>
+    internal ConnectionSettingsPage Connections => _connections;
 
     internal int PageCount => _pages.Length;
 
-    /// <summary>Opens the settings on the models page.</summary>
-    public void ShowModels() => SelectPage(ModelsPage);
-
     /// <summary>Shows a page; Save and Cancel show only on the pages that keep drafts.</summary>
-    internal void SelectPage(int index)
+    internal void SelectPage(SettingsPage page)
     {
-        _selectedPage = index;
-        _page.Content = _pages[index];
+        _selectedPage = page;
+        _page.Content = _pages[(int)page];
         for (var i = 0; i < _pageButtons.Length; i++)
         {
-            _pageButtons[i].IsChecked = i == index;
+            _pageButtons[i].IsChecked = i == (int)page;
         }
-        _footer.IsVisible = index != GeneralPage;
+        _footer.IsVisible = page is SettingsPage.Models or SettingsPage.Commands;
+        if (page == SettingsPage.Connections)
+        {
+            _ = _connections.ActivateAsync();
+        }
     }
 
-    private ToggleButton PageButton(Geometry icon, string key, int index)
+    private ToggleButton PageButton(Geometry icon, string key, SettingsPage index)
     {
         var button = new ToggleButton
         {
@@ -289,13 +294,13 @@ internal sealed class SettingsWindow : Window
         var settings = _workspace.Settings;
         if (_models.Validate() is { } modelError)
         {
-            SelectPage(ModelsPage);
+            SelectPage(SettingsPage.Models);
             ShowError(modelError);
             return;
         }
         if (_commands.Validate() is { } commandError)
         {
-            SelectPage(CommandsPage);
+            SelectPage(SettingsPage.Commands);
             ShowError(commandError);
             return;
         }
@@ -305,7 +310,7 @@ internal sealed class SettingsWindow : Window
         }
         catch (CredentialStoreException ex)
         {
-            SelectPage(ModelsPage);
+            SelectPage(SettingsPage.Models);
             ShowError(ex.Message);
             return;
         }

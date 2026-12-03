@@ -66,7 +66,15 @@ internal static class AppIcons
 
     public static Geometry GitHub { get; } = StreamGeometry.Parse("M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4 M9 18c-4.51 2-5-2-7-2");
 
-    public static Geometry ArrowLeft { get; } = StreamGeometry.Parse("M12 19l-7-7 7-7 M19 12H5");
+    /// <summary>Lucide "plug": the services the app connects to, such as GitHub.</summary>
+    public static Geometry Plug { get; } = StreamGeometry.Parse("M12 22v-5 M9 8V2 M15 8V2 M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8Z");
 
-    public static Geometry LogOut { get; } = StreamGeometry.Parse("M16 17l5-5-5-5 M21 12H9 M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4");
+    /// <summary>Lucide "git-branch": a branch of a repository.</summary>
+    public static Geometry GitBranch { get; } = StreamGeometry.Parse("M6 3v12 M21 6a3 3 0 1 1-6 0a3 3 0 1 1 6 0 M9 18a3 3 0 1 1-6 0a3 3 0 1 1 6 0 M18 9a9 9 0 0 1-9 9");
+
+    /// <summary>Lucide "book": a repository.</summary>
+    public static Geometry Book { get; } = StreamGeometry.Parse("M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20");
+
+    /// <summary>Lucide "circle-check": something that is set up.</summary>
+    public static Geometry CircleCheck { get; } = StreamGeometry.Parse("M22 12a10 10 0 1 1-20 0a10 10 0 1 1 20 0 M9 12l2 2l4-4");
 }

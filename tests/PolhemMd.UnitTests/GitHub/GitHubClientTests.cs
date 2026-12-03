@@ -131,6 +131,27 @@ public sealed class GitHubClientTests : IDisposable
         Assert.Equal([new GitHubRepository("acme", "docs", null, "trunk"), new GitHubRepository("octo", "notes", true, "main")], repositories);
     }
 
+    [Fact(DisplayName = "The installations name their account, whether it is an organization, and whether every repository is allowed, by account")]
+    public async Task Installations()
+    {
+        _github.On("GET user/installations?per_page=100&page=1", """{"installations":[{"id":2,"account":{"login":"polhem-dev","type":"Organization"},"repository_selection":"selected"},{"id":1,"account":{"login":"Octo","type":"User"},"repository_selection":"all"}]}""");
+
+        var installations = await _github.SignedInClient().InstallationsAsync(TestContext.Current.CancellationToken);
+
+        Assert.Equal([new GitHubInstallation("Octo", false, true), new GitHubInstallation("polhem-dev", true, false)], installations);
+    }
+
+    [Fact(DisplayName = "The signed-in user is named by login, and an answer without one is a failure")]
+    public async Task UserLogin()
+    {
+        _github.On("GET user", """{"login":"octo"}""").On("GET user", """{}""");
+        var client = _github.SignedInClient();
+
+        Assert.Equal("octo", await client.UserLoginAsync(TestContext.Current.CancellationToken));
+        var ex = await Assert.ThrowsAsync<GitHubException>(() => client.UserLoginAsync(TestContext.Current.CancellationToken));
+        Assert.Equal(GitHubFailure.Other, ex.Failure);
+    }
+
     [Fact(DisplayName = "A list GitHub gives in pages is read page by page until a page is not full")]
     public async Task ReadsPages()
     {

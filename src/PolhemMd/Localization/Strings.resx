@@ -247,17 +247,16 @@
   <data name="Access_Needed" xml:space="preserve"><value>Images and linked files beside this document are in “{0}”. Allow the folder to show them.</value></data>
   <data name="Access_Allow" xml:space="preserve"><value>Allow Access…</value></data>
   <data name="Picker_AllowFolder" xml:space="preserve"><value>Allow Polhem MD to read the files in “{0}”</value></data>
-  <data name="MenuItem_SignOutGitHub" xml:space="preserve"><value>Sign Out of GitHub</value></data>
+  <data name="MenuItem_SignOutGitHub" xml:space="preserve"><value>Disconnect GitHub</value></data>
   <data name="GitHub_Submit" xml:space="preserve"><value>Submit…</value></data>
   <data name="GitHub_OpenOnGitHub" xml:space="preserve"><value>Open on GitHub</value></data>
   <data name="GitHub_Checking" xml:space="preserve"><value>Checking how the change can reach GitHub…</value></data>
   <data name="GitHub_Submitting" xml:space="preserve"><value>Submitting to {0}…</value></data>
-  <data name="GitHub_SignIn" xml:space="preserve"><value>Sign In to GitHub…</value></data>
   <data name="GitHub_SignInOpen" xml:space="preserve"><value>Copy Code and Open GitHub</value></data>
   <data name="GitHub_SignInWaiting" xml:space="preserve"><value>Waiting for you to enter the code on GitHub…</value></data>
   <data name="GitHub_SignInFailed" xml:space="preserve"><value>Could not sign in: {0}</value></data>
   <data name="GitHub_SignInAgain" xml:space="preserve"><value>Your sign-in to GitHub ran out. Sign in again, then try once more.</value></data>
-  <data name="GitHub_SignedOutTitle" xml:space="preserve"><value>Signed Out of GitHub</value></data>
+  <data name="GitHub_SignedOutTitle" xml:space="preserve"><value>Disconnected from GitHub</value></data>
   <data name="GitHub_SignedOutMessage" xml:space="preserve"><value>Polhem MD no longer keeps your GitHub sign-in. To take back its access altogether, revoke Polhem MD in your GitHub settings.</value></data>
   <data name="GitHub_OpenSettings" xml:space="preserve"><value>Open GitHub Settings</value></data>
   <data name="GitHub_SubmitTitle" xml:space="preserve"><value>Submit Changes</value></data>
@@ -296,13 +295,28 @@
   <data name="Sidebar_Truncated" xml:space="preserve"><value>The repository is too large for GitHub to list in full, so only some of its files are shown.</value></data>
   <data name="GitHub_Listing" xml:space="preserve"><value>Listing the files of {0}…</value></data>
   <data name="GitHub_ListFailed" xml:space="preserve"><value>Cannot Open the Repository</value></data>
-  <data name="GitHub_RepositoryHint" xml:space="preserve"><value>These are the repositories you installed Polhem MD on. To open another, install Polhem MD on it, then refresh the list.</value></data>
-  <data name="GitHub_RepositoryInstall" xml:space="preserve"><value>Install on Other Repositories…</value></data>
+  <data name="GitHub_RepositoryInstall" xml:space="preserve"><value>Install on Other Accounts or Repositories…</value></data>
   <data name="GitHub_RepositoryLoading" xml:space="preserve"><value>Loading the repositories…</value></data>
-  <data name="GitHub_RepositoryNone" xml:space="preserve"><value>Polhem MD is not installed on any repository yet. Install it on the repositories whose Markdown files you want to edit, then refresh the list.</value></data>
+  <data name="GitHub_RepositoryNone" xml:space="preserve"><value>Polhem MD is not installed on any repository yet. Install it in Settings &gt; Connections, then refresh the list.</value></data>
   <data name="Activity_Files" xml:space="preserve"><value>Files on This Computer</value></data>
   <data name="Activity_GitHub" xml:space="preserve"><value>GitHub</value></data>
-  <data name="GitHub_PanelHint" xml:space="preserve"><value>Sign in to GitHub to open the repositories you installed Polhem MD on, and edit their Markdown files. Polhem MD never sees your password.</value></data>
-  <data name="GitHub_AllRepositories" xml:space="preserve"><value>All Repositories</value></data>
-  <data name="GitHub_SignOut" xml:space="preserve"><value>Sign Out</value></data>
+  <data name="Page_Connections" xml:space="preserve"><value>Connections</value></data>
+  <data name="Connections_GitHubHint" xml:space="preserve"><value>Connect your GitHub account to open and edit the Markdown files of your repositories in the GitHub panel. Polhem MD never sees your password.</value></data>
+  <data name="GitHub_Connect" xml:space="preserve"><value>Connect GitHub…</value></data>
+  <data name="GitHub_Connected" xml:space="preserve"><value>Connected as @{0}</value></data>
+  <data name="GitHub_ConnectedChecking" xml:space="preserve"><value>Connected</value></data>
+  <data name="GitHub_Disconnect" xml:space="preserve"><value>Disconnect</value></data>
+  <data name="GitHub_AppHint" xml:space="preserve"><value>Polhem MD opens only the repositories of the accounts it is installed on, as each account allows.</value></data>
+  <data name="GitHub_AppPersonal" xml:space="preserve"><value>Personal</value></data>
+  <data name="GitHub_AppOrganization" xml:space="preserve"><value>Organization</value></data>
+  <data name="GitHub_AppAll" xml:space="preserve"><value>All repositories</value></data>
+  <data name="GitHub_AppSelected" xml:space="preserve"><value>Selected repositories</value></data>
+  <data name="GitHub_AppNone" xml:space="preserve"><value>Polhem MD is not installed on any account yet. Install it on the repositories whose Markdown files you want to edit.</value></data>
+  <data name="GitHub_NotConnected" xml:space="preserve"><value>Not Connected to GitHub</value></data>
+  <data name="GitHub_NotConnectedHint" xml:space="preserve"><value>Connect GitHub in Settings to browse and edit the Markdown files of your repositories.</value></data>
+  <data name="GitHub_ConnectInSettings" xml:space="preserve"><value>Connect in Settings…</value></data>
+  <data name="GitHub_PickRepository" xml:space="preserve"><value>Choose a Repository</value></data>
+  <data name="GitHub_Repositories" xml:space="preserve"><value>Repositories you can open</value></data>
+  <data name="GitHub_Filter" xml:space="preserve"><value>Filter</value></data>
+  <data name="GitHub_ManageRepositories" xml:space="preserve"><value>Manage Repositories…</value></data>
 </root>

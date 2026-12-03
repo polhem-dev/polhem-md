@@ -50,6 +50,12 @@ internal sealed class AppSettings
     /// <summary>The folders the user let the sandboxed app read beside the files they opened, the latest first.</summary>
     public List<AllowedFolder> AllowedFolders { get; set; } = [];
 
+    /// <summary>The full name of the GitHub repository last listed in the GitHub panel, such as <c>octo/notes</c>.</summary>
+    public string? LastGitHubRepository { get; set; }
+
+    /// <summary>The branch of <see cref="LastGitHubRepository"/> last listed.</summary>
+    public string? LastGitHubBranch { get; set; }
+
     /// <summary>The connected models, in the order the settings list them.</summary>
     public List<ModelSettings> Models { get; set; } = [];
 

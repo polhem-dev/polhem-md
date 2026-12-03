@@ -2,6 +2,7 @@ using Avalonia;
 using Avalonia.Styling;
 using Avalonia.Threading;
 using PolhemMd.Credentials;
+using PolhemMd.Localization;
 using PolhemMd.Settings;
 using PolhemMd.Views;
 
@@ -45,9 +46,12 @@ internal sealed class Workspace(SettingsStore settingsStore, Task<ICredentialSto
 
     private GitHub.GitHubSession? _gitHubSession;
 
-    /// <summary>The user's sign-in to GitHub, made when first needed.</summary>
-    public GitHub.GitHubSession GitHubSession =>
-        _gitHubSession ??= new(CredentialStore, new GitHub.GitHubSignIn(Http, TimeProvider.System), TimeProvider.System);
+    /// <summary>The user's sign-in to GitHub, made when first needed; tests may give their own.</summary>
+    public GitHub.GitHubSession GitHubSession
+    {
+        get => _gitHubSession ??= new(CredentialStore, new GitHub.GitHubSignIn(Http, TimeProvider.System), TimeProvider.System);
+        internal set => _gitHubSession = value;
+    }
 
     /// <summary>Calls GitHub as the signed-in user.</summary>
     public GitHub.GitHubClient GitHubClient => new(Http, GitHubSession);
@@ -204,22 +208,22 @@ internal sealed class Workspace(SettingsStore settingsStore, Task<ICredentialSto
     public DocumentWindow? FindWindow(GitHub.GitHubFile file) =>
         _windows.FirstOrDefault(w => w.Document.GitHub?.File == file);
 
-    /// <summary>Shows the settings window, on the models page when <paramref name="models"/> is set.</summary>
-    public void ShowSettings(Avalonia.Controls.Window? owner, bool models = false)
+    /// <summary>Shows the settings window, on <paramref name="page"/> when one is given.</summary>
+    public void ShowSettings(Avalonia.Controls.Window? owner, SettingsPage? page = null)
     {
         if (_settingsWindow is not null)
         {
-            if (models)
+            if (page is { } shown)
             {
-                _settingsWindow.ShowModels();
+                _settingsWindow.SelectPage(shown);
             }
             _settingsWindow.Activate();
             return;
         }
         _settingsWindow = new SettingsWindow(this);
-        if (models)
+        if (page is { } first)
         {
-            _settingsWindow.ShowModels();
+            _settingsWindow.SelectPage(first);
         }
         _settingsWindow.Closed += (_, _) => _settingsWindow = null;
         if (owner is not null)
@@ -229,6 +233,23 @@ internal sealed class Workspace(SettingsStore settingsStore, Task<ICredentialSto
         else
         {
             _settingsWindow.Show();
+        }
+    }
+
+    /// <summary>Disconnects GitHub, and offers GitHub's page where the app's access can be taken back.</summary>
+    /// <param name="owner">The window the message about it shows over.</param>
+    public async Task SignOutOfGitHubAsync(Avalonia.Controls.Window owner)
+    {
+        await GitHubSession.SignOutAsync();
+        var choice = await MessageDialog.ShowAsync(
+            owner,
+            Loc.T(nameof(Strings.GitHub_SignedOutTitle)),
+            Loc.T(nameof(Strings.GitHub_SignedOutMessage)),
+            Loc.T(nameof(Strings.GitHub_OpenSettings)),
+            Loc.T(nameof(Strings.Action_OK)));
+        if (choice == 0)
+        {
+            await owner.Launcher.LaunchUriAsync(GitHub.GitHubApp.AuthorizationsPage);
         }
     }
 
