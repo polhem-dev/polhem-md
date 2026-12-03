@@ -66,6 +66,7 @@ public sealed class ShortcutsTests
     [InlineData(0)]
     [InlineData(1)]
     [InlineData(2)]
+    [InlineData(3)]
     public void SettingsClosesWithEscape(int page)
     {
         using var temp = new TempDirectory();
@@ -74,7 +75,7 @@ public sealed class ShortcutsTests
         var closed = 0;
         window.Closed += (_, _) => closed++;
         window.Show();
-        window.SelectPage(page);
+        window.SelectPage((SettingsPage)page);
 
         window.KeyPressQwerty(PhysicalKey.Escape, RawInputModifiers.None);
 

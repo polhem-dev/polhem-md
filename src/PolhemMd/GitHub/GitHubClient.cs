@@ -88,6 +88,30 @@ internal sealed class GitHubClient(HttpClient http, GitHubSession session)
         return ReadRepository(json) ?? new GitHubRepository(owner, repository, null);
     }
 
+    /// <summary>The login of the account signed in.</summary>
+    public async Task<string> UserLoginAsync(CancellationToken cancellationToken)
+    {
+        var json = await GetAsync("user", cancellationToken);
+        return GitHubHttp.String(json, "login") ?? throw new GitHubException(GitHubFailure.Other, "GitHub did not say which account is signed in.");
+    }
+
+    /// <summary>The accounts and organizations the app is installed on that the signed-in user can see, by name.</summary>
+    public async Task<IReadOnlyList<GitHubInstallation>> InstallationsAsync(CancellationToken cancellationToken)
+    {
+        var installations = new List<GitHubInstallation>();
+        foreach (var installation in await GetPagesAsync("user/installations", "installations", cancellationToken))
+        {
+            if (installation.TryGetProperty("account", out var account) && GitHubHttp.String(account, "login") is { } login)
+            {
+                installations.Add(new GitHubInstallation(
+                    login,
+                    GitHubHttp.String(account, "type") == "Organization",
+                    GitHubHttp.String(installation, "repository_selection") == "all"));
+            }
+        }
+        return [.. installations.Order(Comparer<GitHubInstallation>.Create((a, b) => StringComparer.OrdinalIgnoreCase.Compare(a.Account, b.Account)))];
+    }
+
     /// <summary>
     /// The repositories the user installed the app on and may read, by name. These are the ones the app can open.
     /// </summary>

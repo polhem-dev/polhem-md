@@ -348,7 +348,7 @@ internal sealed class InlineAssist
         settings.Click += (_, _) =>
         {
             Close();
-            _workspace.ShowSettings(TopLevel.GetTopLevel(_editor) as Window, models: true);
+            _workspace.ShowSettings(TopLevel.GetTopLevel(_editor) as Window, SettingsPage.Models);
         };
         var close = new IconButton(AppIcons.X, nameof(Strings.Action_Close));
         close.Click += (_, _) => Close();

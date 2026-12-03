@@ -84,21 +84,8 @@ internal sealed partial class DocumentWindow
         }
     }
 
-    /// <summary>Signs out of GitHub, and offers GitHub's page where the app's access can be taken back.</summary>
-    public async Task SignOutOfGitHubAsync()
-    {
-        await _workspace.GitHubSession.SignOutAsync();
-        var choice = await MessageDialog.ShowAsync(
-            this,
-            Loc.T(nameof(Strings.GitHub_SignedOutTitle)),
-            Loc.T(nameof(Strings.GitHub_SignedOutMessage)),
-            Loc.T(nameof(Strings.GitHub_OpenSettings)),
-            Loc.T(nameof(Strings.Action_OK)));
-        if (choice == 0)
-        {
-            await Launcher.LaunchUriAsync(GitHubApp.AuthorizationsPage);
-        }
-    }
+    /// <summary>Disconnects GitHub, as the settings' Connections page does.</summary>
+    public Task SignOutOfGitHubAsync() => _workspace.SignOutOfGitHubAsync(this);
 
     private async Task<GitHubFileContent?> ReadGitHubFileAsync(GitHubFile file)
     {
@@ -228,10 +215,9 @@ internal sealed partial class DocumentWindow
         switch (ex.Failure)
         {
             case GitHubFailure.SignInNeeded:
-                if (await MessageDialog.ShowAsync(this, title, Loc.T(nameof(Strings.GitHub_SignInAgain)), Loc.T(nameof(Strings.GitHub_SignIn)), Loc.T(nameof(Strings.Action_Cancel))) == 0)
+                if (await MessageDialog.ShowAsync(this, title, Loc.T(nameof(Strings.GitHub_SignInAgain)), Loc.T(nameof(Strings.GitHub_Connect)), Loc.T(nameof(Strings.Action_Cancel))) == 0)
                 {
-                    // The GitHub panel asks the user to sign in once they are signed out.
-                    ShowPanel(PanelGitHub);
+                    _workspace.ShowSettings(this, SettingsPage.Connections);
                 }
                 break;
 

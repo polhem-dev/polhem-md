@@ -43,12 +43,15 @@ public sealed class SettingsWindowTests : IDisposable
         Dispatcher.UIThread.RunJobs();
         bool SaveShown() => window.GetVisualDescendants().OfType<Button>().Any(b => b.Content as string == "Save" && b.IsEffectivelyVisible);
 
-        Assert.Equal(0, window.SelectedPage);
+        Assert.Equal(SettingsPage.General, window.SelectedPage);
         Assert.False(SaveShown());
-        window.ShowModels();
+        window.SelectPage(SettingsPage.Models);
         Dispatcher.UIThread.RunJobs();
-        Assert.Equal(1, window.SelectedPage);
+        Assert.Equal(SettingsPage.Models, window.SelectedPage);
         Assert.True(SaveShown());
+        window.SelectPage(SettingsPage.Connections);
+        Dispatcher.UIThread.RunJobs();
+        Assert.False(SaveShown());
         window.Close();
     }
 
@@ -66,7 +69,7 @@ public sealed class SettingsWindowTests : IDisposable
         await window.KeysLoaded;
         Dispatcher.UIThread.RunJobs();
         Assert.False(window.CanSave);
-        window.SelectPage(2);
+        window.SelectPage(SettingsPage.Commands);
         Dispatcher.UIThread.RunJobs();
         Assert.False(window.CanSave);
 

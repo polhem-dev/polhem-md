@@ -7,11 +7,11 @@ namespace PolhemMd.Views;
 
 /// <summary>
 /// A GitHub repository in the sidebar, opened as a folder is: its Markdown files listed by branch, each opening to edit
-/// and submit. The GitHub panel signs the user in and lists the repositories the app is installed on to pick from.
+/// and submit. The GitHub panel lists the repositories the app is installed on to pick from.
 /// </summary>
 internal sealed partial class DocumentWindow
 {
-    /// <summary>Shows the GitHub panel, where the user signs in and picks a repository to open.</summary>
+    /// <summary>Shows the GitHub panel, where the user picks a repository to open.</summary>
     public void OpenGitHubRepository() => ShowPanel(PanelGitHub);
 
     /// <summary>Lists the Markdown files of a branch of the repository, its default branch when none is given, in the sidebar.</summary>
@@ -28,6 +28,11 @@ internal sealed partial class DocumentWindow
                 shown = repository.DefaultBranch is null ? await client.RepositoryAsync(repository.Owner, repository.Name, CancellationToken.None) : repository;
                 branch ??= shown.DefaultBranch ?? "main";
                 branches = await client.BranchesAsync(shown.Owner, shown.Name, CancellationToken.None);
+                if (!branches.Contains(branch, StringComparer.Ordinal) && branches.Count > 0)
+                {
+                    // A branch remembered from before may be gone since.
+                    branch = shown.DefaultBranch is { } fallback && branches.Contains(fallback, StringComparer.Ordinal) ? fallback : branches[0];
+                }
                 var head = await client.BranchHeadAsync(shown.Owner, shown.Name, branch, CancellationToken.None);
                 files = await client.MarkdownPathsAsync(shown.Owner, shown.Name, head, CancellationToken.None);
             }
@@ -38,6 +43,9 @@ internal sealed partial class DocumentWindow
             return;
         }
         _gitHubPanel.ShowRepository(shown, branch, branches, GitHubTree.Build(files.Paths), files.Truncated);
+        _workspace.Settings.LastGitHubRepository = shown.FullName;
+        _workspace.Settings.LastGitHubBranch = branch;
+        _workspace.SaveSettings();
         HighlightInSidebar(_document);
         if (_panel != PanelGitHub || !_showSidebar)
         {
