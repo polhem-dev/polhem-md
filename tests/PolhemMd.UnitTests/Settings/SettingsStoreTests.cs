@@ -25,6 +25,20 @@ public sealed class SettingsStoreTests : IDisposable
             LastFolder = "/notes",
             Models = [new ModelSettings { Name = "Local", BaseUrl = "http://localhost:11434/v1", ModelName = "llama3.2" }],
             Commands = [new CustomCommand { Name = "Newsletter", Prompt = "Rewrite for a newsletter." }],
+            OpenWindows =
+            [
+                new SavedWindow
+                {
+                    Mode = DocumentMode.Edit,
+                    ActiveTab = 1,
+                    Tabs =
+                    [
+                        new SavedTab { Path = "/notes/a.md", SplitPreview = false },
+                        new SavedTab { GitHubFile = new PolhemMd.GitHub.GitHubFile("o", "r", "main", "docs/b.md") },
+                        new SavedTab { Address = new Uri("https://example.test/c.md") },
+                    ],
+                },
+            ],
         };
         settings.DefaultModelId = settings.Models[0].Id;
         settings.Commands[0].ModelId = settings.Models[0].Id;
@@ -45,6 +59,11 @@ public sealed class SettingsStoreTests : IDisposable
         Assert.Equal(settings.Models[0].Id, model.Id);
         Assert.Equal("llama3.2", model.ModelName);
         Assert.Equal(model.Id, loaded.DefaultModelId);
+        var window = Assert.Single(loaded.OpenWindows);
+        Assert.Equal((DocumentMode.Edit, 1), (window.Mode, window.ActiveTab));
+        Assert.Equal(("/notes/a.md", false), (window.Tabs[0].Path, window.Tabs[0].SplitPreview));
+        Assert.Equal(new PolhemMd.GitHub.GitHubFile("o", "r", "main", "docs/b.md"), window.Tabs[1].GitHubFile);
+        Assert.Equal(new Uri("https://example.test/c.md"), window.Tabs[2].Address);
         var command = Assert.Single(loaded.Commands);
         Assert.Equal(("Newsletter", "Rewrite for a newsletter.", model.Id), (command.Name, command.Prompt, command.ModelId));
     }

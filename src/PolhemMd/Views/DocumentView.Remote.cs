@@ -31,8 +31,11 @@ internal sealed partial class DocumentView
     /// <summary>Whether the bar about images from other sites shows; for tests.</summary>
     internal bool ShowsImagesBar => _imagesBar.IsVisible;
 
-    /// <summary>Reads the document at <paramref name="address"/> and shows it, read-only, in Preview Only.</summary>
-    public async Task LoadAddressAsync(Uri address)
+    /// <summary>
+    /// Reads the document at <paramref name="address"/> and shows it, read-only, in Read. A document that cannot be read
+    /// is said so in a message, unless <paramref name="quiet"/> is set.
+    /// </summary>
+    public async Task LoadAddressAsync(Uri address, bool quiet = false)
     {
         string text;
         // A download takes a moment, so the preview says what is on its way until it arrives or fails.
@@ -45,6 +48,10 @@ internal sealed partial class DocumentView
         catch (RemoteDocumentException ex)
         {
             _loadingBar.IsVisible = false;
+            if (quiet)
+            {
+                return;
+            }
             var message = Loc.F(nameof(Strings.Remote_CannotOpen), address, ex.Message);
             if (GitHubFile.TryParse(address, out _))
             {

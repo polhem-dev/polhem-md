@@ -69,6 +69,9 @@ What changed in each version is in the [changelog](CHANGELOG.md).
   shown; Cmd-click (Ctrl-click), Open in New Tab from a file's menu in the sidebar, File > Open and a dropped file
   open a new tab. A file already open is shown in its tab, in whichever window has it. Cmd+1 to Cmd+8 show a tab by
   its place, and Cmd+9 the last one.
+- The next time the app starts, it opens again the windows and tabs that were open when it quit: files, GitHub files and
+  web pages, each window in Read or Edit as it was. A new document never saved is not kept; it is offered to save
+  when it closes.
 - Each tab goes **back and forward** through the documents it showed, scrolled where you left them, with the arrows in
   the toolbar or Cmd+[ and Cmd+]. The Window menu lists the tabs of every window.
 

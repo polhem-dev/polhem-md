@@ -260,6 +260,13 @@ internal sealed partial class DocumentView : UserControl, IDocumentHost, IDispos
     /// <summary>Whether the tab shows the preview beside the editor in Edit.</summary>
     internal bool SplitPreview => _splitPreview;
 
+    /// <summary>Shows the preview beside the editor or not, as the tab did before, without changing the choice for new tabs.</summary>
+    internal void RestoreSplitPreview(bool splitPreview)
+    {
+        _splitPreview = splitPreview;
+        ApplyMode(_window.Mode);
+    }
+
     /// <summary>
     /// Shows the preview beside the editor, or hides it, in this tab only, and remembers the choice for new tabs.
     /// </summary>
