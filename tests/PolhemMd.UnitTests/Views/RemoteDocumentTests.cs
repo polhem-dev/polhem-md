@@ -28,13 +28,13 @@ public sealed class RemoteDocumentTests : IDisposable
         await workspace.OpenAddressAsync(new Uri("https://github.com/o/r/blob/main/README.md"), window);
 
         Assert.Equal(new Uri(Raw), Assert.Single(handler.Requests));
-        Assert.Equal(new Uri(Raw), window.Document.Address);
-        Assert.True(window.Document.IsReadOnly);
-        Assert.True(window.Editor.IsReadOnly);
-        Assert.Equal("README.md", window.Document.DisplayName);
+        Assert.Equal(new Uri(Raw), window.ActiveDocument.Document.Address);
+        Assert.True(window.ActiveDocument.Document.IsReadOnly);
+        Assert.True(window.ActiveDocument.Editor.IsReadOnly);
+        Assert.Equal("README.md", window.ActiveDocument.Document.DisplayName);
         Assert.Equal(ViewMode.PreviewOnly, window.ViewMode);
         Assert.Equal(ViewMode.Split, workspace.Settings.ViewMode);
-        Assert.False(window.Inline.Open());
+        Assert.False(window.ActiveDocument.Inline.Open());
 
         // The same document is brought forward rather than read again.
         await workspace.OpenAddressAsync(new Uri(Raw), null);
@@ -50,15 +50,15 @@ public sealed class RemoteDocumentTests : IDisposable
         var arrive = new TaskCompletionSource();
         handler.Gate = arrive.Task;
         var window = workspace.NewWindow();
-        window.Viewer.ImageLoader = (_, _) => Task.FromResult<Stream?>(null);
+        window.ActiveDocument.Viewer.ImageLoader = (_, _) => Task.FromResult<Stream?>(null);
 
-        var opening = window.LoadAddressAsync(new Uri(Raw));
-        Assert.True(window.ShowsLoadingBar);
+        var opening = window.ActiveDocument.LoadAddressAsync(new Uri(Raw));
+        Assert.True(window.ActiveDocument.ShowsLoadingBar);
 
         arrive.SetResult();
         await opening;
-        Assert.False(window.ShowsLoadingBar);
-        Assert.Equal(new Uri(Raw), window.Document.Address);
+        Assert.False(window.ActiveDocument.ShowsLoadingBar);
+        Assert.Equal(new Uri(Raw), window.ActiveDocument.Document.Address);
         window.Close();
     }
 
@@ -70,7 +70,7 @@ public sealed class RemoteDocumentTests : IDisposable
         window.Show();
         // No image is fetched in tests; what matters is which are asked for.
         var asked = new List<Uri>();
-        window.Viewer.ImageLoader = (uri, _) =>
+        window.ActiveDocument.Viewer.ImageLoader = (uri, _) =>
         {
             lock (asked)
             {
@@ -79,7 +79,7 @@ public sealed class RemoteDocumentTests : IDisposable
             return Task.FromResult<Stream?>(null);
         };
         var logo = new Uri("https://raw.githubusercontent.com/o/r/main/images/logo.png");
-        await window.LoadAddressAsync(new Uri(Raw));
+        await window.ActiveDocument.LoadAddressAsync(new Uri(Raw));
         Dispatcher.UIThread.RunJobs();
         window.UpdateLayout();
         // The viewer calls its ImageLoader on a background thread, so the request may not have been made yet.
@@ -90,19 +90,19 @@ public sealed class RemoteDocumentTests : IDisposable
         }
         Dispatcher.UIThread.RunJobs();
 
-        Assert.NotNull(window.Viewer.ImageRequestFilter);
-        Assert.Equal([new Uri("https://tracker.test/pixel.gif")], window.Viewer.HeldBackImages);
-        Assert.True(window.ShowsImagesBar);
+        Assert.NotNull(window.ActiveDocument.Viewer.ImageRequestFilter);
+        Assert.Equal([new Uri("https://tracker.test/pixel.gif")], window.ActiveDocument.Viewer.HeldBackImages);
+        Assert.True(window.ActiveDocument.ShowsImagesBar);
         lock (asked)
         {
             Assert.Contains(logo, asked);
             Assert.DoesNotContain(new Uri("https://tracker.test/pixel.gif"), asked);
         }
 
-        window.LoadHeldBackImages();
+        window.ActiveDocument.LoadHeldBackImages();
         Dispatcher.UIThread.RunJobs();
-        Assert.Empty(window.Viewer.HeldBackImages);
-        Assert.False(window.ShowsImagesBar);
+        Assert.Empty(window.ActiveDocument.Viewer.HeldBackImages);
+        Assert.False(window.ActiveDocument.ShowsImagesBar);
         window.Close();
 
         bool Asked(Uri uri)
@@ -121,13 +121,13 @@ public sealed class RemoteDocumentTests : IDisposable
         workspace.Settings.LoadRemoteImages = true;
         var window = workspace.NewWindow();
         window.Show();
-        window.Viewer.ImageLoader = (_, _) => Task.FromResult<Stream?>(null);
+        window.ActiveDocument.Viewer.ImageLoader = (_, _) => Task.FromResult<Stream?>(null);
 
-        await window.LoadAddressAsync(new Uri(Raw));
+        await window.ActiveDocument.LoadAddressAsync(new Uri(Raw));
         Dispatcher.UIThread.RunJobs();
 
-        Assert.Empty(window.Viewer.HeldBackImages);
-        Assert.False(window.ShowsImagesBar);
+        Assert.Empty(window.ActiveDocument.Viewer.HeldBackImages);
+        Assert.False(window.ActiveDocument.ShowsImagesBar);
         window.Close();
     }
 
@@ -138,7 +138,7 @@ public sealed class RemoteDocumentTests : IDisposable
         var window = workspace.NewWindow();
         window.Show();
 
-        var opening = window.LoadAddressAsync(new Uri("https://example.com/missing.md"));
+        var opening = window.ActiveDocument.LoadAddressAsync(new Uri("https://example.com/missing.md"));
         Dispatcher.UIThread.RunJobs();
         foreach (var dialog in workspace.Windows.SelectMany(w => w.OwnedWindows).ToList())
         {
@@ -146,7 +146,7 @@ public sealed class RemoteDocumentTests : IDisposable
         }
         await opening;
 
-        Assert.True(window.IsBlank);
+        Assert.True(window.ActiveDocument.IsBlank);
         window.Close();
     }
 
@@ -158,8 +158,8 @@ public sealed class RemoteDocumentTests : IDisposable
         workspace.Settings.Models = [new ModelSettings { Name = "Test", BaseUrl = "http://localhost:1/v1", ModelName = "test" }];
         workspace.CreateChatClient = (_, _) => model;
         var window = workspace.NewWindow();
-        window.Viewer.ImageLoader = (_, _) => Task.FromResult<Stream?>(null);
-        await window.LoadAddressAsync(new Uri(Raw));
+        window.ActiveDocument.Viewer.ImageLoader = (_, _) => Task.FromResult<Stream?>(null);
+        await window.ActiveDocument.LoadAddressAsync(new Uri(Raw));
         await window.ChatPanel.UpdateModelAsync();
 
         await window.ChatPanel.Runner!.SendAsync("Shorten it");
@@ -174,7 +174,7 @@ public sealed class RemoteDocumentTests : IDisposable
     {
         var (workspace, _) = NewWorkspace();
         var window = workspace.NewWindow();
-        window.Viewer.ImageLoader = (_, _) => Task.FromResult<Stream?>(null);
+        window.ActiveDocument.Viewer.ImageLoader = (_, _) => Task.FromResult<Stream?>(null);
         var address = new Avalonia.Input.DataTransfer();
         address.Add(Avalonia.Input.DataTransferItem.CreateText(Raw));
         var words = new Avalonia.Input.DataTransfer();
@@ -183,7 +183,7 @@ public sealed class RemoteDocumentTests : IDisposable
         Assert.Null(window.OpenDropped(words));
         await window.OpenDropped(address)!;
 
-        Assert.Equal(new Uri(Raw), window.Document.Address);
+        Assert.Equal(new Uri(Raw), window.ActiveDocument.Document.Address);
         window.Close();
     }
 
@@ -193,20 +193,20 @@ public sealed class RemoteDocumentTests : IDisposable
         var (workspace, handler) = NewWorkspace();
         handler.Text("https://raw.githubusercontent.com/o/r/main/docs/guide.md", "# Guide\n");
         var window = workspace.NewWindow();
-        window.Viewer.ImageLoader = (_, _) => Task.FromResult<Stream?>(null);
-        await window.LoadAddressAsync(new Uri(Raw));
+        window.ActiveDocument.Viewer.ImageLoader = (_, _) => Task.FromResult<Stream?>(null);
+        await window.ActiveDocument.LoadAddressAsync(new Uri(Raw));
 
-        Assert.False(window.TryOpenLink(new Uri("https://example.com/page.html"), out _));
-        Assert.True(window.TryOpenLink(new Uri("https://raw.githubusercontent.com/o/r/main/docs/guide.md"), out var web));
+        Assert.False(window.ActiveDocument.TryOpenLink(new Uri("https://example.com/page.html"), out _));
+        Assert.True(window.ActiveDocument.TryOpenLink(new Uri("https://raw.githubusercontent.com/o/r/main/docs/guide.md"), out var web));
         await web;
 
-        Assert.Equal("guide.md", window.Document.DisplayName);
+        Assert.Equal("guide.md", window.ActiveDocument.Document.DisplayName);
         Assert.Single(workspace.Windows);
 
         var local = _temp.File("local.md", "# Local\n");
-        Assert.True(window.TryOpenLink(new Uri(local), out var file));
+        Assert.True(window.ActiveDocument.TryOpenLink(new Uri(local), out var file));
         await file;
-        Assert.Contains(workspace.Windows, w => w.DocumentPath == Path.GetFullPath(local));
+        Assert.Contains(workspace.Windows, w => w.ActiveDocument.DocumentPath == Path.GetFullPath(local));
         foreach (var open in workspace.Windows.ToList())
         {
             open.Close();
@@ -221,24 +221,24 @@ public sealed class RemoteDocumentTests : IDisposable
         var guide = _temp.File("guide.md", "# Guide\n");
         var script = _temp.File("run.command", "echo hi\n");
         var window = workspace.NewWindow();
-        await window.LoadFileAsync(path);
+        await window.ActiveDocument.LoadFileAsync(path);
 
-        Assert.Contains("file", window.Viewer.Options!.AllowedLinkSchemes);
+        Assert.Contains("file", window.ActiveDocument.Viewer.Options!.AllowedLinkSchemes);
 
         var run = new Polhem.Markdown.Avalonia.MarkdownLinkActivatedEventArgs(new Uri(script));
-        window.Viewer.RaiseEvent(run);
+        window.ActiveDocument.Viewer.RaiseEvent(run);
         Assert.True(run.Handled);
         Assert.Single(workspace.Windows);
 
         var follow = new Polhem.Markdown.Avalonia.MarkdownLinkActivatedEventArgs(new Uri(guide));
-        window.Viewer.RaiseEvent(follow);
+        window.ActiveDocument.Viewer.RaiseEvent(follow);
         Assert.True(follow.Handled);
-        for (var i = 0; i < 20 && workspace.Windows.All(w => w.DocumentPath != Path.GetFullPath(guide)); i++)
+        for (var i = 0; i < 20 && workspace.Windows.All(w => w.ActiveDocument.DocumentPath != Path.GetFullPath(guide)); i++)
         {
             await Task.Delay(20);
             Avalonia.Threading.Dispatcher.UIThread.RunJobs();
         }
-        Assert.Contains(workspace.Windows, w => w.DocumentPath == Path.GetFullPath(guide));
+        Assert.Contains(workspace.Windows, w => w.ActiveDocument.DocumentPath == Path.GetFullPath(guide));
         foreach (var open in workspace.Windows.ToList())
         {
             open.Close();
@@ -252,18 +252,18 @@ public sealed class RemoteDocumentTests : IDisposable
         var path = _temp.File(Path.Combine("50%25 #1", "notes.md"), "notes\n");
         var guide = _temp.File(Path.Combine("50%25 #1", "My Guide.md"), "# Guide\n");
         var window = workspace.NewWindow();
-        await window.LoadFileAsync(path);
-        var folder = DocumentWindow.FolderAddress(Path.GetDirectoryName(Path.GetFullPath(path))!);
-        Assert.Equal(folder, window.Viewer.Options!.BaseUri);
+        await window.ActiveDocument.LoadFileAsync(path);
+        var folder = DocumentView.FolderAddress(Path.GetDirectoryName(Path.GetFullPath(path))!);
+        Assert.Equal(folder, window.ActiveDocument.Viewer.Options!.BaseUri);
 
         foreach (var link in new[] { "My%20Guide.md#part", "./My%20Guide.md" })
         {
             var target = new Uri(folder, link);
             Assert.Equal(Path.GetFullPath(guide), target.LocalPath);
-            Assert.True(window.TryOpenLink(target, out var opening));
+            Assert.True(window.ActiveDocument.TryOpenLink(target, out var opening));
             await opening;
         }
-        Assert.Contains(workspace.Windows, w => w.DocumentPath == Path.GetFullPath(guide));
+        Assert.Contains(workspace.Windows, w => w.ActiveDocument.DocumentPath == Path.GetFullPath(guide));
         foreach (var open in workspace.Windows.ToList())
         {
             open.Close();
@@ -276,15 +276,15 @@ public sealed class RemoteDocumentTests : IDisposable
         var (workspace, _) = NewWorkspace();
         var path = _temp.File("notes.md", "notes\n");
         var window = workspace.NewWindow();
-        await window.LoadFileAsync(path);
+        await window.ActiveDocument.LoadFileAsync(path);
 
         var share = new Uri("file://evil.example/share/x.md");
-        Assert.False(window.TryOpenLink(share, out _));
-        var folder = DocumentWindow.FolderAddress(Path.GetDirectoryName(Path.GetFullPath(path))!);
+        Assert.False(window.ActiveDocument.TryOpenLink(share, out _));
+        var folder = DocumentView.FolderAddress(Path.GetDirectoryName(Path.GetFullPath(path))!);
         var escaped = new Uri(folder, "/%2Fevil.example/share/x.md");
         Documents.LocalFileTests.AssertNeverShare(escaped);
-        Assert.False(window.TryOpenLink(escaped, out _));
-        var filter = window.Viewer.ImageRequestFilter!;
+        Assert.False(window.ActiveDocument.TryOpenLink(escaped, out _));
+        var filter = window.ActiveDocument.Viewer.ImageRequestFilter!;
         // The filter lets an image through exactly when it is on this computer.
         var image = new Uri(folder, "/%5Cevil.example/share/a.png");
         Assert.Equal(PolhemMd.Documents.LocalFile.TryGetPath(image, out _), filter(image));
@@ -292,7 +292,7 @@ public sealed class RemoteDocumentTests : IDisposable
         Assert.True(filter(new Uri(folder, "a.png")));
         Assert.True(filter(new Uri("https://example.com/a.png")));
         var click = new Polhem.Markdown.Avalonia.MarkdownLinkActivatedEventArgs(share);
-        window.Viewer.RaiseEvent(click);
+        window.ActiveDocument.Viewer.RaiseEvent(click);
         Assert.True(click.Handled);
         Assert.Single(workspace.Windows);
         window.Close();

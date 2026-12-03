@@ -1,0 +1,418 @@
+using Avalonia.Platform.Storage;
+using Avalonia.Threading;
+using Polhem.Markdown;
+using Polhem.Markdown.Avalonia;
+using PolhemMd.Documents;
+using PolhemMd.Localization;
+
+namespace PolhemMd.Views;
+
+/// <summary>The document's file: opening, saving, auto save, and changes made on disk by other programs.</summary>
+internal sealed partial class DocumentView
+{
+    public async Task LoadFileAsync(string path)
+    {
+        MarkdownDocument document;
+        try
+        {
+            document = MarkdownDocument.Load(path);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            await MessageDialog.ShowAsync(_window, Loc.T(nameof(Strings.Dialog_CannotOpenTitle)), Loc.F(nameof(Strings.Dialog_CannotOpenMessage), Path.GetFileName(path), ex.Message), Loc.T(nameof(Strings.Action_OK)));
+            return;
+        }
+        SetDocument(document);
+    }
+
+    /// <summary>Saves to the document's file, or asks for one when it has none. Returns whether it was saved.</summary>
+    public async Task<bool> SaveAsync()
+    {
+        // A GitHub file is not saved here; its changes go to GitHub.
+        if (_document.GitHub is not null)
+        {
+            return await SubmitToGitHubAsync();
+        }
+        if (_document.Path is null)
+        {
+            return await SaveAsAsync();
+        }
+        return await TrySaveAsync(() => _document.Save());
+    }
+
+    public async Task<bool> SaveAsAsync()
+    {
+        var file = await _window.StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
+        {
+            Title = Loc.T(nameof(Strings.Picker_SaveAs)),
+            SuggestedFileName = _document.Path is null ? Loc.T(nameof(Strings.Document_Untitled)) + ".md" : Path.GetFileName(_document.Path),
+            DefaultExtension = "md",
+            FileTypeChoices = [MarkdownFiles],
+            ShowOverwritePrompt = true,
+        });
+        if (file?.TryGetLocalPath() is not { } path)
+        {
+            return false;
+        }
+        if (_workspace.FindWindow(Path.GetFullPath(path)) is { } other && other != _window)
+        {
+            await MessageDialog.ShowAsync(_window, Loc.T(nameof(Strings.Dialog_FileOpenTitle)), Loc.F(nameof(Strings.Dialog_FileOpenMessage), Path.GetFileName(path)), Loc.T(nameof(Strings.Action_OK)));
+            return false;
+        }
+        var gitHub = _document.GitHub?.File;
+        if (!await TrySaveAsync(() => _document.SaveAs(path)))
+        {
+            return false;
+        }
+        if (gitHub is not null)
+        {
+            // The changes are in the file now, so the draft kept for GitHub is not needed.
+            DeleteGitHubDraft(gitHub);
+        }
+        WatchFile();
+        UpdateViewerBase();
+        // A web document saved as a file is the user's own to change from now on.
+        _editor.IsReadOnly = false;
+        ShowState();
+        _window.OnDocumentSaved(_document.Path!);
+        return true;
+    }
+
+    private void SetDocument(MarkdownDocument document)
+    {
+        _autoSave.Cancel();
+        _review.Clear();
+        _inline.Close();
+        _window.OnDocumentReplacing(document.Path);
+        _document = document;
+        _error = null;
+        _imagesAllowed = false;
+        _editor.IsReadOnly = document.IsReadOnly;
+        _loadingText = true;
+        _editor.Markdown = document.Text;
+        _loadingText = false;
+        _aiText.Reset(document.Text, document.Path is { } path ? _workspace.AiText.Load(path, document.Text) : []);
+        // The viewer's options and image filter are set before its text, so the text's images are asked for under them.
+        UpdateViewerBase();
+        _viewer.Markdown = document.Text;
+        _editor.CaretOffset = 0;
+        _editor.ScrollToSourceOffset(0);
+        ScrollPreviewToTop();
+        WatchFile();
+        _window.OnDocumentShown();
+        UpdateWelcome();
+    }
+
+    private void OnTextEdited()
+    {
+        if (_loadingText)
+        {
+            return;
+        }
+        _document.Text = _editor.Markdown ?? string.Empty;
+        _aiText.OnTextChanged(_document.Text);
+        ScheduleAutoSave();
+        ShowState();
+        UpdateWelcome();
+    }
+
+    private bool CanAutoSave => _workspace.Settings.AutoSave && _document.Path is not null && !_document.IsMissingOnDisk;
+
+    private void ScheduleAutoSave()
+    {
+        // A GitHub file's draft is kept whatever the auto save setting, and dropped once the changes are undone.
+        if ((CanAutoSave && _document.IsDirty) || _document.GitHub is not null)
+        {
+            _autoSave.Trigger();
+        }
+    }
+
+    /// <summary>Writes at once what auto save was about to, as when the window loses the focus.</summary>
+    internal void FlushAutoSave()
+    {
+        if (_autoSave.IsPending || (CanAutoSave && _document.IsDirty))
+        {
+            _autoSave.Cancel();
+            AutoSaveNow();
+        }
+    }
+
+    private void AutoSaveNow()
+    {
+        if (_document.GitHub is not null)
+        {
+            KeepGitHubDraft();
+            ShowState();
+            return;
+        }
+        if (!CanAutoSave || !_document.IsDirty)
+        {
+            return;
+        }
+        try
+        {
+            _document.Save();
+            SaveAiText();
+            _error = null;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            _error = Loc.F(nameof(Strings.Status_AutoSaveFailed), ex.Message);
+        }
+        ShowState();
+    }
+
+    private async Task<bool> TrySaveAsync(Action save)
+    {
+        _autoSave.Cancel();
+        try
+        {
+            save();
+            SaveAiText();
+            _error = null;
+            ShowState();
+            _window.HighlightInSidebar(_document);
+            return true;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            await MessageDialog.ShowAsync(_window, Loc.T(nameof(Strings.Dialog_CannotSaveTitle)), ex.Message, Loc.T(nameof(Strings.Action_OK)));
+            return false;
+        }
+    }
+
+    /// <summary>Keeps which parts of the text just saved the AI wrote.</summary>
+    private void SaveAiText()
+    {
+        if (_document.Path is not { } path)
+        {
+            return;
+        }
+        try
+        {
+            _workspace.AiText.Save(path, _document.Text, _aiText.Ranges);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            // The document itself was saved; only the AI text's color would be missing when it is opened again.
+        }
+    }
+
+    private void WatchFile()
+    {
+        _fileWatcher?.Dispose();
+        _fileWatcher = null;
+        if (_document.Path is { } path && Directory.Exists(Path.GetDirectoryName(path)))
+        {
+            _fileWatcher = FileChangeWatcher.ForFile(path, () => Dispatcher.Post(() => _ = OnFileChangedOnDiskAsync()));
+        }
+    }
+
+    private async Task OnFileChangedOnDiskAsync()
+    {
+        if (_askingAboutDiskChange)
+        {
+            return;
+        }
+        switch (_document.CheckDisk())
+        {
+            case DiskState.Missing:
+                _autoSave.Cancel();
+                break;
+
+            case DiskState.Changed when !_document.IsDirty:
+                _document.AcceptDiskChange();
+                ShowReloadedText();
+                break;
+
+            case DiskState.Changed:
+                _askingAboutDiskChange = true;
+                _autoSave.Cancel();
+                var choice = await MessageDialog.ShowAsync(
+                    _window,
+                    Loc.T(nameof(Strings.Dialog_ChangedTitle)),
+                    Loc.F(nameof(Strings.Dialog_ChangedMessage), _document.DisplayName),
+                    Loc.T(nameof(Strings.Action_ReloadFromDisk)),
+                    Loc.T(nameof(Strings.Action_KeepMine)));
+                _askingAboutDiskChange = false;
+                if (choice == 0)
+                {
+                    _document.AcceptDiskChange();
+                    ShowReloadedText();
+                }
+                else
+                {
+                    _document.KeepOwnVersion();
+                    ScheduleAutoSave();
+                }
+                break;
+        }
+        ShowState();
+    }
+
+    private void ShowReloadedText()
+    {
+        var caret = _editor.CaretOffset;
+        var top = _editor.FirstVisibleSourceOffset;
+        _loadingText = true;
+        _editor.Markdown = _document.Text;
+        _loadingText = false;
+        // Text another program wrote is not known to come from the AI.
+        _aiText.Reset(_document.Text, []);
+        _viewer.Markdown = _document.Text;
+        _editor.CaretOffset = Math.Min(caret, _document.Text.Length);
+        _editor.ScrollToSourceOffset(Math.Min(top, _document.Text.Length));
+    }
+
+    private void OnLinkActivated(object? sender, MarkdownLinkActivatedEventArgs e)
+    {
+        if (e.Uri is not { } uri)
+        {
+            return;
+        }
+        if (TryOpenLink(uri, out var opening))
+        {
+            e.Handled = true;
+            _ = opening;
+        }
+        else if (uri.IsFile)
+        {
+            // WARNING: a local file other than a Markdown document is not handed to the system, which would run a
+            // script or an app the link names in a document from someone else.
+            e.Handled = true;
+        }
+    }
+
+    /// <summary>
+    /// Opens a link to a Markdown document in the app: a file on this computer, or one on the web, read as this one is.
+    /// Returns <see langword="false"/> for any other link, which the browser opens.
+    /// </summary>
+    /// <param name="uri">The link.</param>
+    /// <param name="opening">The opening of the document, when the link is to one.</param>
+    internal bool TryOpenLink(Uri uri, out Task opening)
+    {
+        if (uri.IsFile)
+        {
+            if (LocalFile.TryGetPath(uri, out var path) && DocumentFile.IsMarkdownFile(path))
+            {
+                if (!CanReadBeside(path))
+                {
+                    opening = OpenOnceAllowedAsync(path, Path.GetDirectoryName(path)!);
+                    return true;
+                }
+                if (File.Exists(path))
+                {
+                    opening = _workspace.OpenFileAsync(path, null);
+                    return true;
+                }
+            }
+        }
+        else if (RemoteAddress.IsMarkdown(uri))
+        {
+            opening = _workspace.OpenAddressAsync(uri, _window);
+            return true;
+        }
+        opening = Task.CompletedTask;
+        return false;
+    }
+
+    /// <summary>
+    /// The <c>file</c> address of a folder, written out with its path escaped, so that a relative link resolves as a
+    /// browser resolves it: <c>guide.md#part</c> names guide.md, and <c>My%20Guide.md</c> names My Guide.md.
+    /// </summary>
+    internal static Uri FolderAddress(string directory)
+    {
+        // A percent sign and, outside Windows, a backslash are characters of a folder's name, not an escape or a separator.
+        var path = Path.GetFullPath(directory).Replace("%", "%25", StringComparison.Ordinal);
+        if (!OperatingSystem.IsWindows())
+        {
+            path = path.Replace("\\", "%5C", StringComparison.Ordinal);
+        }
+        path = path.Replace(Path.DirectorySeparatorChar, '/');
+        if (!path.EndsWith('/'))
+        {
+            path += "/";
+        }
+        return new UriBuilder { Scheme = Uri.UriSchemeFile, Host = string.Empty, Path = path }.Uri;
+    }
+
+    private void UpdateViewerBase()
+    {
+        var options = new MarkdownOptions();
+        if (_document.Path is { } path && Path.GetDirectoryName(path) is { } directory)
+        {
+            options.BaseUri = FolderAddress(directory);
+            options.AllowedImageSchemes.Add("file");
+            // Links to the files beside the document resolve to file addresses, which the viewer shows as links only
+            // when the scheme is allowed.
+            options.AllowedLinkSchemes.Add("file");
+        }
+        else if (_document.Address is { } address)
+        {
+            options.BaseUri = address;
+            // A document served over http has its own images over http too.
+            options.AllowedImageSchemes.Add(address.Scheme);
+        }
+        _viewer.ImageRequestFilter = _document.Address is { } source
+            ? image => AllowsImage(image, source)
+            // A local image is read only from this computer, never from a share another computer offers, and only once its
+            // folder may be read, which in the App Sandbox waits until the user allows it.
+            : image => !image.IsFile || (LocalFile.TryGetPath(image, out var path) && CanReadBeside(path));
+        _viewer.Options = options;
+    }
+
+    /// <summary>
+    /// Writes what auto save may, and returns whether changes are left that closing has to ask about.
+    /// </summary>
+    internal bool HasChangesToAskAbout()
+    {
+        if (CanAutoSave && _document.IsDirty)
+        {
+            AutoSaveNow();
+        }
+        return _document.IsDirty;
+    }
+
+    /// <summary>
+    /// Asks what to do with the changes before the document closes: save them, or submit a GitHub file's, or let them
+    /// go. Returns whether the document may close.
+    /// </summary>
+    internal async Task<bool> ConfirmCloseAsync()
+    {
+        if (_document.GitHub is not null)
+        {
+            return await ConfirmCloseGitHubFileAsync();
+        }
+        var choice = await MessageDialog.ShowAsync(
+            _window,
+            Loc.T(nameof(Strings.Dialog_SaveChangesTitle)),
+            Loc.F(nameof(Strings.Dialog_SaveChangesMessage), _document.DisplayName),
+            Loc.T(nameof(Strings.Action_Save)),
+            Loc.T(nameof(Strings.Action_DontSave)),
+            Loc.T(nameof(Strings.Action_Cancel)));
+        if (choice == 0 && !await SaveAsync())
+        {
+            return false;
+        }
+        return choice is 0 or 1;
+    }
+
+    /// <summary>Asks whether to submit the changes to the GitHub file before it closes, or keep them for later.</summary>
+    private async Task<bool> ConfirmCloseGitHubFileAsync()
+    {
+        _autoSave.Cancel();
+        KeepGitHubDraft();
+        var choice = await MessageDialog.ShowAsync(
+            _window,
+            Loc.T(nameof(Strings.GitHub_CloseTitle)),
+            Loc.F(nameof(Strings.GitHub_CloseMessage), _document.DisplayName),
+            Loc.T(nameof(Strings.GitHub_Submit)),
+            Loc.T(nameof(Strings.GitHub_KeepDraft)),
+            Loc.T(nameof(Strings.Action_Cancel)));
+        if (choice == 0 && !await SubmitToGitHubAsync())
+        {
+            return false;
+        }
+        return choice is 0 or 1;
+    }
+}

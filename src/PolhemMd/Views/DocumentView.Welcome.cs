@@ -11,10 +11,10 @@ using PolhemMd.Theme;
 namespace PolhemMd.Views;
 
 /// <summary>
-/// The welcome the preview shows in place of a blank page while the window holds only a new, empty document: what the
+/// The welcome the preview shows in place of a blank page while the view holds only a new, empty document: what the
 /// app does, and the buttons to open a file or a folder.
 /// </summary>
-internal sealed partial class DocumentWindow
+internal sealed partial class DocumentView
 {
     private TextBlock _welcomeTypingHint = null!;
 
@@ -30,9 +30,9 @@ internal sealed partial class DocumentWindow
             nameof(Strings.Welcome_StartTyping));
         var openFile = Loc.Bind(new Button(), ContentProperty, nameof(Strings.Welcome_OpenFile));
         openFile.Classes.Add("accent");
-        openFile.Click += (_, _) => _ = OpenAsync();
+        openFile.Click += (_, _) => _ = _window.OpenAsync();
         var openFolder = Loc.Bind(new Button(), ContentProperty, nameof(Strings.Welcome_OpenFolder));
-        openFolder.Click += (_, _) => _ = OpenFolderAsync();
+        openFolder.Click += (_, _) => _ = _window.OpenFolderAsync();
 
         var editWithAi = Shortcuts.Display(Shortcuts.Command(Key.J));
         var features = new StackPanel
@@ -107,12 +107,12 @@ internal sealed partial class DocumentWindow
         return new Grid { ColumnDefinitions = new ColumnDefinitions("32,*"), Children = { glyph, words } };
     }
 
-    /// <summary>Shows the welcome while the window holds only a new, empty document, and the document otherwise.</summary>
+    /// <summary>Shows the welcome while the view holds only a new, empty document, and the document otherwise.</summary>
     private void UpdateWelcome()
     {
         _welcome.IsVisible = IsBlank;
         _previewContent.IsVisible = !IsBlank;
-        _welcomeTypingHint.IsVisible = _viewMode != ViewMode.PreviewOnly;
+        _welcomeTypingHint.IsVisible = _window.ViewMode != ViewMode.PreviewOnly;
     }
 
     /// <summary>Whether the welcome asks to start typing; for tests.</summary>

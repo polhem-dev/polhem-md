@@ -14,7 +14,7 @@ namespace PolhemMd.Views;
 /// The folders beside a document that the App Sandbox keeps the app from reading until the user allows them: the bar
 /// that asks for the folder of the images held back, and the question a link to a file there asks first.
 /// </summary>
-internal sealed partial class DocumentWindow
+internal sealed partial class DocumentView
 {
     private Border _accessBar = null!;
     private TextBlock _accessBarText = null!;
@@ -52,11 +52,11 @@ internal sealed partial class DocumentWindow
 
     private async Task<string?> PickFolderToAllowAsync(string folder)
     {
-        var picked = await StorageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions
+        var picked = await _window.StorageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions
         {
             // NOTE: the macOS folder picker shows the title as its message, so it says why the folder is asked for.
             Title = Loc.F(nameof(Strings.Picker_AllowFolder), FolderName(folder)),
-            SuggestedStartLocation = await StorageProvider.TryGetFolderFromPathAsync(folder),
+            SuggestedStartLocation = await _window.StorageProvider.TryGetFolderFromPathAsync(folder),
         });
         return picked is [var chosen, ..] ? chosen.TryGetLocalPath() : null;
     }

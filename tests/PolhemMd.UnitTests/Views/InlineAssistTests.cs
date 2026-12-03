@@ -21,20 +21,20 @@ public sealed class InlineAssistTests : IDisposable
     {
         var model = new ScriptedChatClient(ScriptedChatClient.Text("This is short."));
         var (window, _) = await OpenAsync(model);
-        window.Editor.CaretOffset = 15;
+        window.ActiveDocument.Editor.CaretOffset = 15;
 
-        Assert.True(window.Inline.Open());
-        await window.Inline.RunAsync("Shorten it", null);
+        Assert.True(window.ActiveDocument.Inline.Open());
+        await window.ActiveDocument.Inline.RunAsync("Shorten it", null);
 
-        Assert.Equal("This is short.", window.Inline.Result);
-        Assert.Equal(Text, window.Editor.Markdown);
+        Assert.Equal("This is short.", window.ActiveDocument.Inline.Result);
+        Assert.Equal(Text, window.ActiveDocument.Editor.Markdown);
         Assert.Contains("This paragraph is rather long.", model.Requests[0][1].Text, StringComparison.Ordinal);
 
-        window.Inline.Accept();
-        Assert.False(window.Inline.IsOpen);
-        Assert.Equal("# Notes\n\nThis is short.\n\nThe end.\n", window.Editor.Markdown);
-        Assert.True(window.Editor.Undo());
-        Assert.Equal(Text, window.Editor.Markdown);
+        window.ActiveDocument.Inline.Accept();
+        Assert.False(window.ActiveDocument.Inline.IsOpen);
+        Assert.Equal("# Notes\n\nThis is short.\n\nThe end.\n", window.ActiveDocument.Editor.Markdown);
+        Assert.True(window.ActiveDocument.Editor.Undo());
+        Assert.Equal(Text, window.ActiveDocument.Editor.Markdown);
         window.Close();
     }
 
@@ -51,13 +51,13 @@ public sealed class InlineAssistTests : IDisposable
             used.Add(model.Name);
             return create(model, key);
         };
-        window.Editor.Select(0, 7);
+        window.ActiveDocument.Editor.Select(0, 7);
 
-        window.Inline.Open();
-        await window.Inline.RunAsync("Polish", second.Id);
-        window.Inline.Close();
-        window.Inline.Open();
-        await window.Inline.RunAsync("Polish", null);
+        window.ActiveDocument.Inline.Open();
+        await window.ActiveDocument.Inline.RunAsync("Polish", second.Id);
+        window.ActiveDocument.Inline.Close();
+        window.ActiveDocument.Inline.Open();
+        await window.ActiveDocument.Inline.RunAsync("Polish", null);
 
         Assert.Equal(["Second", "Test"], used);
         window.Close();
@@ -67,15 +67,15 @@ public sealed class InlineAssistTests : IDisposable
     public async Task ChangedPassage()
     {
         var (window, _) = await OpenAsync(new ScriptedChatClient(ScriptedChatClient.Text("New.")));
-        window.Editor.Select(9, 30);
-        window.Inline.Open();
-        await window.Inline.RunAsync("Shorten it", null);
+        window.ActiveDocument.Editor.Select(9, 30);
+        window.ActiveDocument.Inline.Open();
+        await window.ActiveDocument.Inline.RunAsync("Shorten it", null);
 
-        window.Editor.Replace(14, 9, "sentence");
+        window.ActiveDocument.Editor.Replace(14, 9, "sentence");
         Dispatcher.UIThread.RunJobs();
-        window.Inline.Accept();
+        window.ActiveDocument.Inline.Accept();
 
-        Assert.Equal("# Notes\n\nThis sentence is rather long.\n\nThe end.\n", window.Editor.Markdown);
+        Assert.Equal("# Notes\n\nThis sentence is rather long.\n\nThe end.\n", window.ActiveDocument.Editor.Markdown);
         window.Close();
     }
 
@@ -83,15 +83,15 @@ public sealed class InlineAssistTests : IDisposable
     public async Task Close()
     {
         var (window, _) = await OpenAsync(new ScriptedChatClient(ScriptedChatClient.Text("New.")));
-        window.Editor.Select(9, 30);
-        window.Inline.Open();
-        await window.Inline.RunAsync("Shorten it", null);
+        window.ActiveDocument.Editor.Select(9, 30);
+        window.ActiveDocument.Inline.Open();
+        await window.ActiveDocument.Inline.RunAsync("Shorten it", null);
 
-        window.Inline.Close();
+        window.ActiveDocument.Inline.Close();
 
-        Assert.Equal(Text, window.Editor.Markdown);
-        Assert.Empty(window.Editor.Marks);
-        Assert.Null(window.Inline.Result);
+        Assert.Equal(Text, window.ActiveDocument.Editor.Markdown);
+        Assert.Empty(window.ActiveDocument.Editor.Marks);
+        Assert.Null(window.ActiveDocument.Inline.Result);
         window.Close();
     }
 
@@ -100,14 +100,14 @@ public sealed class InlineAssistTests : IDisposable
     {
         var model = new ScriptedChatClient(ScriptedChatClient.Text("x"));
         var (window, _) = await OpenAsync(model);
-        window.Editor.CaretOffset = 8;
+        window.ActiveDocument.Editor.CaretOffset = 8;
 
-        Assert.False(window.Inline.Open());
-        Assert.True(window.Inline.IsOpen);
-        Assert.Empty(window.Editor.Marks);
+        Assert.False(window.ActiveDocument.Inline.Open());
+        Assert.True(window.ActiveDocument.Inline.IsOpen);
+        Assert.Empty(window.ActiveDocument.Editor.Marks);
 
-        window.Editor.Replace(8, 0, "Hi");
-        Assert.False(window.Inline.IsOpen);
+        window.ActiveDocument.Editor.Replace(8, 0, "Hi");
+        Assert.False(window.ActiveDocument.Inline.IsOpen);
         Assert.Empty(model.Requests);
         window.Close();
     }
@@ -117,20 +117,20 @@ public sealed class InlineAssistTests : IDisposable
     {
         var (window, _) = await OpenAsync(new ScriptedChatClient(ScriptedChatClient.Text("x")));
         window.Width = 560;
-        window.Editor.CaretOffset = 15;
+        window.ActiveDocument.Editor.CaretOffset = 15;
 
-        window.Inline.Open();
-        window.Inline.Input.Text = "news";
+        window.ActiveDocument.Inline.Open();
+        window.ActiveDocument.Inline.Input.Text = "news";
         Dispatcher.UIThread.RunJobs();
         window.UpdateLayout();
         Dispatcher.UIThread.RunJobs();
         window.UpdateLayout();
 
-        var (card, overlay) = window.Inline.Layout;
+        var (card, overlay) = window.ActiveDocument.Inline.Layout;
         Assert.True(overlay.Bounds.Width < 340, $"the editor is {overlay.Bounds.Width} wide");
         var left = Avalonia.Controls.Canvas.GetLeft(card);
         Assert.True(left >= 0 && left + card.Bounds.Width <= overlay.Bounds.Width, $"card {left}+{card.Bounds.Width} in {overlay.Bounds.Width}");
-        Assert.True(window.Inline.Input.Bounds.Width <= card.Bounds.Width);
+        Assert.True(window.ActiveDocument.Inline.Input.Bounds.Width <= card.Bounds.Width);
         window.Close();
     }
 
@@ -139,29 +139,29 @@ public sealed class InlineAssistTests : IDisposable
     {
         var (window, _) = await OpenAsync(new ScriptedChatClient(ScriptedChatClient.Text("A shorter line.")));
         window.Height = 420;
-        window.Editor.Markdown = string.Concat(Enumerable.Range(1, 80).Select(i => $"Line {i} of the document.\n\n"));
-        window.Editor.ScrollToSourceOffset(0);
+        window.ActiveDocument.Editor.Markdown = string.Concat(Enumerable.Range(1, 80).Select(i => $"Line {i} of the document.\n\n"));
+        window.ActiveDocument.Editor.ScrollToSourceOffset(0);
         Dispatcher.UIThread.RunJobs();
         window.UpdateLayout();
-        var (card, overlay) = window.Inline.Layout;
+        var (card, overlay) = window.ActiveDocument.Inline.Layout;
 
         // The last line that shows whole, at the bottom of the editor.
-        var text = window.Editor.Markdown!;
+        var text = window.ActiveDocument.Editor.Markdown!;
         var start = Enumerable.Range(1, 80).Select(i => text.IndexOf($"Line {i} of", StringComparison.Ordinal))
-            .Where(o => window.Editor.GetTextBounds(o, 5) is { } b && window.Editor.TranslatePoint(b.BottomLeft, overlay) is { } p && p.Y <= overlay.Bounds.Height)
+            .Where(o => window.ActiveDocument.Editor.GetTextBounds(o, 5) is { } b && window.ActiveDocument.Editor.TranslatePoint(b.BottomLeft, overlay) is { } p && p.Y <= overlay.Bounds.Height)
             .Last();
-        window.Editor.Select(start, "Line 10 of the document.".Length);
-        window.Inline.Open();
-        await window.Inline.RunAsync("Shorten it", null);
+        window.ActiveDocument.Editor.Select(start, "Line 10 of the document.".Length);
+        window.ActiveDocument.Inline.Open();
+        await window.ActiveDocument.Inline.RunAsync("Shorten it", null);
         for (var i = 0; i < 3; i++)
         {
             Dispatcher.UIThread.RunJobs();
             window.UpdateLayout();
         }
 
-        var bounds = window.Editor.GetTextBounds(start, 5)!.Value;
-        var top = window.Editor.TranslatePoint(bounds.TopLeft, overlay)!.Value.Y;
-        var bottom = window.Editor.TranslatePoint(bounds.BottomLeft, overlay)!.Value.Y;
+        var bounds = window.ActiveDocument.Editor.GetTextBounds(start, 5)!.Value;
+        var top = window.ActiveDocument.Editor.TranslatePoint(bounds.TopLeft, overlay)!.Value.Y;
+        var bottom = window.ActiveDocument.Editor.TranslatePoint(bounds.BottomLeft, overlay)!.Value.Y;
         var cardTop = Avalonia.Controls.Canvas.GetTop(card);
         var cardBottom = cardTop + card.Bounds.Height;
         Assert.True(cardBottom <= top || cardTop >= bottom, $"card {cardTop}..{cardBottom} over the text {top}..{bottom}");
@@ -174,34 +174,34 @@ public sealed class InlineAssistTests : IDisposable
     {
         var (window, _) = await OpenAsync(new ScriptedChatClient(ScriptedChatClient.Text("A shorter line."), ScriptedChatClient.Text("A shorter line.")));
         window.Height = 200;
-        window.Editor.Markdown = string.Concat(Enumerable.Range(1, 80).Select(i => $"Line {i} of the document.\n\n"));
-        window.Editor.ScrollToSourceOffset(0);
+        window.ActiveDocument.Editor.Markdown = string.Concat(Enumerable.Range(1, 80).Select(i => $"Line {i} of the document.\n\n"));
+        window.ActiveDocument.Editor.ScrollToSourceOffset(0);
         Settle(window);
-        var (card, overlay) = window.Inline.Layout;
-        var text = window.Editor.Markdown!;
+        var (card, overlay) = window.ActiveDocument.Inline.Layout;
+        var text = window.ActiveDocument.Editor.Markdown!;
 
         // The card's height with an answer in it, from a first run on the first line.
-        window.Editor.Select(0, 5);
-        window.Inline.Open();
-        await window.Inline.RunAsync("Shorten it", null);
+        window.ActiveDocument.Editor.Select(0, 5);
+        window.ActiveDocument.Inline.Open();
+        await window.ActiveDocument.Inline.RunAsync("Shorten it", null);
         Settle(window);
         var height = card.Bounds.Height;
-        window.Inline.Close();
-        window.Editor.ScrollToSourceOffset(0);
+        window.ActiveDocument.Inline.Close();
+        window.ActiveDocument.Editor.ScrollToSourceOffset(0);
         Settle(window);
 
         // A line in view with no room for the card below it, nor above it.
         var start = Enumerable.Range(1, 80).Select(i => text.IndexOf($"Line {i} of", StringComparison.Ordinal))
-            .First(o => window.Editor.GetTextBounds(o, 5) is { } b
-                && window.Editor.TranslatePoint(b.TopLeft, overlay) is { } top
-                && window.Editor.TranslatePoint(b.BottomLeft, overlay) is { } bottom
+            .First(o => window.ActiveDocument.Editor.GetTextBounds(o, 5) is { } b
+                && window.ActiveDocument.Editor.TranslatePoint(b.TopLeft, overlay) is { } top
+                && window.ActiveDocument.Editor.TranslatePoint(b.BottomLeft, overlay) is { } bottom
                 && top.Y > 8 && bottom.Y + 4 + height > overlay.Bounds.Height - 8 && top.Y - height - 4 < 4);
-        window.Editor.Select(start, 5);
-        window.Inline.Open();
-        await window.Inline.RunAsync("Shorten it", null);
+        window.ActiveDocument.Editor.Select(start, 5);
+        window.ActiveDocument.Inline.Open();
+        await window.ActiveDocument.Inline.RunAsync("Shorten it", null);
         Settle(window);
 
-        Assert.Equal(start, window.Editor.FirstVisibleSourceOffset);
+        Assert.Equal(start, window.ActiveDocument.Editor.FirstVisibleSourceOffset);
         window.Close();
     }
 
@@ -219,16 +219,16 @@ public sealed class InlineAssistTests : IDisposable
     {
         var (window, workspace) = await OpenAsync(new ScriptedChatClient(ScriptedChatClient.Text("x")));
         workspace.Settings.Commands = [new CustomCommand { Name = "Newsletter", Prompt = "Rewrite for a newsletter." }];
-        window.Editor.CaretOffset = 15;
+        window.ActiveDocument.Editor.CaretOffset = 15;
 
-        window.Inline.Open();
+        window.ActiveDocument.Inline.Open();
         Dispatcher.UIThread.RunJobs();
-        Assert.True(window.Inline.Input.IsFocused);
-        Assert.Contains(window.Inline.CommandMatches, c => c.Name == "Polish");
-        Assert.Contains(window.Inline.CommandMatches, c => c.Name == "Newsletter");
+        Assert.True(window.ActiveDocument.Inline.Input.IsFocused);
+        Assert.Contains(window.ActiveDocument.Inline.CommandMatches, c => c.Name == "Polish");
+        Assert.Contains(window.ActiveDocument.Inline.CommandMatches, c => c.Name == "Newsletter");
 
-        window.Inline.Input.Text = "news";
-        Assert.Equal("Newsletter", Assert.Single(window.Inline.CommandMatches).Name);
+        window.ActiveDocument.Inline.Input.Text = "news";
+        Assert.Equal("Newsletter", Assert.Single(window.ActiveDocument.Inline.CommandMatches).Name);
         window.Close();
     }
 
@@ -239,15 +239,15 @@ public sealed class InlineAssistTests : IDisposable
             new SettingsStore(Path.Combine(_temp.Path, "settings.json")),
             Task.FromResult<ICredentialStore>(new InMemoryCredentialStore()));
         var window = workspace.NewWindow();
-        await window.LoadFileAsync(_temp.File("doc.md", Text));
-        window.Editor.CaretOffset = 15;
+        await window.ActiveDocument.LoadFileAsync(_temp.File("doc.md", Text));
+        window.ActiveDocument.Editor.CaretOffset = 15;
 
-        window.Inline.Open();
-        await window.Inline.RunAsync("Shorten it", null);
+        window.ActiveDocument.Inline.Open();
+        await window.ActiveDocument.Inline.RunAsync("Shorten it", null);
 
-        Assert.True(window.Inline.IsOpen);
-        Assert.Null(window.Inline.Result);
-        Assert.Equal(Text, window.Editor.Markdown);
+        Assert.True(window.ActiveDocument.Inline.IsOpen);
+        Assert.Null(window.ActiveDocument.Inline.Result);
+        Assert.Equal(Text, window.ActiveDocument.Editor.Markdown);
         window.Close();
     }
 
@@ -261,7 +261,7 @@ public sealed class InlineAssistTests : IDisposable
         // The editor shows beside the preview, as it must for a rewrite.
         workspace.Settings.ViewMode = ViewMode.Split;
         var window = workspace.NewWindow();
-        await window.LoadFileAsync(_temp.File("doc.md", Text));
+        await window.ActiveDocument.LoadFileAsync(_temp.File("doc.md", Text));
         // The chat panel connects its model as the window opens; that finishes before a test replaces the client.
         await window.ChatPanel.Connecting;
         return (window, workspace);

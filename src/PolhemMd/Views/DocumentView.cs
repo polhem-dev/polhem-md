@@ -1,0 +1,280 @@
+using System.Globalization;
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
+using Avalonia.Layout;
+using Avalonia.Media;
+using Avalonia.Platform.Storage;
+using Avalonia.Threading;
+using Polhem.Markdown.Avalonia;
+using PolhemMd.AI;
+using PolhemMd.Documents;
+using PolhemMd.Localization;
+using PolhemMd.Settings;
+using PolhemMd.Theme;
+
+namespace PolhemMd.Views;
+
+/// <summary>
+/// One Markdown document and what shows it: the editor and the preview side by side, the bars above the preview, and the
+/// AI's proposed edits and command card over the editor. The <see cref="DocumentWindow"/> it is in holds the frame around
+/// it: the sidebar, the toolbar, the status bar and the AI chat.
+/// </summary>
+internal sealed partial class DocumentView : UserControl, IDocumentHost, IDisposable
+{
+    private static readonly TimeSpan s_autoSaveDelay = TimeSpan.FromSeconds(1);
+
+    /// <summary>The Markdown files, for the pickers that open and save them.</summary>
+    internal static readonly FilePickerFileType MarkdownFiles = new("Markdown")
+    {
+        Patterns = [.. DocumentFile.MarkdownExtensions.Select(e => "*" + e)],
+        AppleUniformTypeIdentifiers = ["net.daringfireball.markdown", "public.plain-text"],
+        MimeTypes = ["text/markdown"],
+    };
+
+    /// <summary>The widest the preview's column of text grows, its margins included.</summary>
+    private const double PreviewMaxWidth = 820;
+
+    /// <summary>The editor's line height, as a multiple of the font's: the package's suggestion for prose.</summary>
+    private const double ProseLineSpacing = 1.25;
+
+    private readonly Workspace _workspace;
+    private readonly DocumentWindow _window;
+    private readonly MarkdownEditor _editor;
+    private readonly MarkdownViewer _viewer;
+    private readonly ScrollViewer _viewerScroll;
+    private readonly Border _viewerColumn;
+    private readonly MarkdownReader _reader;
+    private readonly Panel _preview;
+    private readonly Panel _previewContent;
+    private readonly Control _welcome;
+    private readonly Grid _panes;
+    private readonly Control _editorArea;
+    private readonly Debouncer _autoSave;
+    private readonly EditReview _review;
+    private readonly InlineAssist _inline;
+    private readonly AiTextMarks _aiText;
+
+    private MarkdownDocument _document = MarkdownDocument.CreateUntitled();
+    private FileChangeWatcher? _fileWatcher;
+    private bool _loadingText;
+    private bool _askingAboutDiskChange;
+    private string? _error;
+
+    public DocumentView(Workspace workspace, DocumentWindow window)
+    {
+        _workspace = workspace;
+        _window = window;
+
+        // NOTE: the debouncer and the file watchers report on timer threads, so they post to the dispatcher this view
+        // was made on. Looking up `Dispatcher.UIThread` there instead would, while no UI thread is set, as between two
+        // headless tests, make the timer thread the UI thread.
+        _autoSave = new Debouncer(s_autoSaveDelay, () => Dispatcher.Post(AutoSaveNow));
+
+        // The Edit menu's Find and Replace take the find keys, so the editor leaves them to it.
+        _editor = new MarkdownEditor { WordWrap = true, ShowToolbar = workspace.Settings.ShowFormattingBar, HandleFindShortcuts = false, LineSpacing = ProseLineSpacing, TextMaxWidth = PreviewMaxWidth - 64 };
+        // The toolbar's undo and redo are disabled until there is a step to take, and the theme fills a disabled button
+        // with gray; the other toolbar buttons have no fill, so neither do these.
+        _editor.Resources["ButtonBackgroundDisabled"] = Brushes.Transparent;
+        _editor.Resources["ButtonBorderBrushDisabled"] = Brushes.Transparent;
+        _viewer = new MarkdownViewer { CjkFontFamily = AppFonts.Cjk(CultureInfo.CurrentUICulture), CodeFontFamily = AppFonts.Code, ZoomImages = true };
+        _viewer.LinkActivated += OnLinkActivated;
+        // The preview's text stays in a column of a comfortable reading width, centred in a wide pane.
+        _viewerColumn = new Border { Padding = new Thickness(32, 20, 32, 40), MaxWidth = PreviewMaxWidth, HorizontalAlignment = HorizontalAlignment.Center, Child = _viewer };
+        _viewerScroll = new ScrollViewer { Content = _viewerColumn, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled };
+        _reader = CreateReader();
+        _previewContent = new Panel { Children = { _viewerScroll, _reader } };
+        _welcome = CreateWelcome();
+        var loadingBar = CreateLoadingBar();
+        DockPanel.SetDock(loadingBar, Dock.Top);
+        var imagesBar = CreateImagesBar();
+        DockPanel.SetDock(imagesBar, Dock.Top);
+        var accessBar = CreateAccessBar();
+        DockPanel.SetDock(accessBar, Dock.Top);
+        _preview = new DockPanel { Children = { loadingBar, imagesBar, accessBar, new Panel { Children = { _previewContent, _welcome } } } };
+        _ = new SourceSync(_editor, _viewer, _viewerScroll);
+        _editor.PropertyChanged += (_, e) =>
+        {
+            if (e.Property == MarkdownEditor.MarkdownProperty)
+            {
+                OnTextEdited();
+            }
+        };
+
+        var overlay = new Canvas();
+        _review = new EditReview(_editor, overlay);
+        _inline = new InlineAssist(workspace, _editor, overlay, () => _document.DisplayName);
+        _aiText = new AiTextMarks(_editor, () => _workspace.Settings.MarkAiText);
+        _review.Applied += (_, ranges) =>
+        {
+            foreach (var (start, length) in ranges)
+            {
+                _aiText.Add(start, length);
+            }
+        };
+        _inline.Applied += (_, range) => _aiText.Add(range.Start, range.Length);
+        var editWithAi = Loc.Bind(new MenuItem { InputGesture = Shortcuts.Command(Avalonia.Input.Key.J) }, HeaderedSelectingItemsControl.HeaderProperty, nameof(Strings.MenuItem_EditWithAi));
+        editWithAi.Click += (_, _) => EditWithAi();
+        _editor.ContextMenu = new ContextMenu { Items = { editWithAi } };
+        var editorArea = new DockPanel();
+        DockPanel.SetDock(_review.Bar, Dock.Top);
+        editorArea.Children.Add(_review.Bar);
+        editorArea.Children.Add(new Panel { Children = { _editor, overlay } });
+        _editorArea = editorArea;
+
+        _panes = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto,*") };
+        _panes.Children.Add(editorArea);
+        var paneSplitter = DocumentWindow.PaneSplitter();
+        Grid.SetColumn(paneSplitter, 1);
+        _panes.Children.Add(paneSplitter);
+        Grid.SetColumn(_preview, 2);
+        _panes.Children.Add(_preview);
+        Content = _panes;
+
+        // The texts set in code, rather than bound, are set again in the new language.
+        Loc.Follow(this, () =>
+        {
+            ApplyDocumentFont();
+            _editor.ToolbarLabels = PackageTexts.ToolbarLabels();
+            _editor.ToolbarMoreLabel = Loc.T(nameof(Strings.Md_More));
+            _editor.FindBarLabels = PackageTexts.FindBarLabels();
+            _viewer.FindBarLabels = PackageTexts.FindBarLabels();
+        });
+    }
+
+    /// <summary>The document's file, or <see langword="null"/> while it has never been saved.</summary>
+    public string? DocumentPath => _document.Path;
+
+    /// <summary>Whether the view holds only a new document that nothing was typed into, so a file can take its place.</summary>
+    public bool IsBlank => _document.Path is null && _document.Address is null && _document.Text.Length == 0;
+
+    internal MarkdownDocument Document => _document;
+
+    /// <summary>What went wrong with the document that the status bar shows, or <see langword="null"/>.</summary>
+    internal string? Error => _error;
+
+    /// <summary>Whether the document has changes that auto save does not write in a moment, which the window marks.</summary>
+    internal bool ShowsUnsavedChanges => _document.IsDirty && !CanAutoSave;
+
+    internal EditReview Review => _review;
+
+    internal InlineAssist Inline => _inline;
+
+    internal AiTextMarks AiText => _aiText;
+
+    internal MarkdownEditor Editor => _editor;
+
+    internal MarkdownViewer Viewer => _viewer;
+
+    string IDocumentHost.Text => _editor.Markdown ?? string.Empty;
+
+    (int Start, int Length) IDocumentHost.Selection => (_editor.SelectionStart, _editor.SelectionLength);
+
+    string IDocumentHost.DocumentName => _document.DisplayName;
+
+    bool IDocumentHost.IsReadOnly => _document.IsReadOnly;
+
+    IReadOnlyList<ReferenceDocument> IDocumentHost.ReferenceDocuments()
+    {
+        var documents = new List<ReferenceDocument>();
+        foreach (var path in OtherIncludedFiles())
+        {
+            // A document open in a window is sent as the user has it there, edits not yet saved included.
+            if (_workspace.FindWindow(path) is { } open)
+            {
+                documents.Add(ReferenceDocument.Create(path, open.ActiveDocument.Document.Text));
+                continue;
+            }
+            try
+            {
+                documents.Add(ReferenceDocument.Create(path, DocumentFile.Read(path).Text));
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                // A file that was moved or cannot be read is left out of the request.
+            }
+        }
+        return documents;
+    }
+
+    /// <summary>The files included in the chat from the sidebar, other than this document.</summary>
+    internal List<string> OtherIncludedFiles() =>
+        [.. _window.Sidebar.IncludedFiles.Where(p => _document.Path is not { } own || !Workspace.PathsEqual(p, own))];
+
+    void IDocumentHost.ShowProposedEdits(EditPlan plan)
+    {
+        ShowEditor();
+        _review.Show(plan);
+    }
+
+    /// <summary>Opens the AI command card on the selection, or on the paragraph at the caret.</summary>
+    public void EditWithAi()
+    {
+        ShowEditor();
+        _inline.Open();
+    }
+
+    /// <summary>Shows the editor beside the preview when only the preview shows, for something to be done in it.</summary>
+    internal void ShowEditor()
+    {
+        if (_window.ViewMode == ViewMode.PreviewOnly)
+        {
+            _window.SetViewMode(ViewMode.Split);
+        }
+    }
+
+    /// <summary>Puts the caret in the editor once it is laid out.</summary>
+    internal void FocusEditor() => Dispatcher.UIThread.Post(() => _editor.Focus(), DispatcherPriority.Loaded);
+
+    /// <summary>Shows the editor, the preview, or both, as the window's view mode says.</summary>
+    internal void ApplyViewMode(ViewMode mode)
+    {
+        var columns = _panes.ColumnDefinitions;
+        columns[0].Width = mode == ViewMode.PreviewOnly ? new GridLength(0) : GridLength.Star;
+        columns[2].Width = mode == ViewMode.EditorOnly ? new GridLength(0) : GridLength.Star;
+        _editorArea.IsVisible = mode != ViewMode.PreviewOnly;
+        _preview.IsVisible = mode != ViewMode.EditorOnly;
+        ShowPreviewIn(mode == ViewMode.PreviewOnly ? _reader : _viewerScroll);
+        UpdateWelcome();
+        _panes.Children[1].IsVisible = mode == ViewMode.Split;
+    }
+
+    /// <summary>Draws the document in the font and size the user chose, in the editor and the preview alike.</summary>
+    private void ApplyDocumentFont()
+    {
+        var settings = _workspace.Settings;
+        var family = AppFonts.Document(settings.EditorFont, Loc.Culture);
+        _viewer.CjkFontFamily = AppFonts.Cjk(Loc.Culture);
+        _editor.CodeFontFamily = family;
+        // Code keeps a monospaced font when the prose is in a proportional one.
+        _editor.MonospaceFontFamily = AppFonts.Code;
+        Avalonia.Controls.Documents.TextElement.SetFontSize(_editor, settings.EditorFontSize);
+        Avalonia.Controls.Documents.TextElement.SetFontFamily(_viewer, family);
+        Avalonia.Controls.Documents.TextElement.SetFontSize(_viewer, settings.EditorFontSize);
+    }
+
+    /// <summary>Called when the settings change, from this window or another.</summary>
+    internal void OnSettingsChanged()
+    {
+        ApplyDocumentFont();
+        _aiText.Show();
+        if (_workspace.Settings.AutoSave)
+        {
+            ScheduleAutoSave();
+        }
+        else
+        {
+            _autoSave.Cancel();
+        }
+    }
+
+    /// <summary>Tells the window that what it shows of the document, its name, unsaved changes or status, may have changed.</summary>
+    private void ShowState() => _window.ShowDocumentState();
+
+    public void Dispose()
+    {
+        _fileWatcher?.Dispose();
+        _fileWatcher = null;
+        _autoSave.Dispose();
+    }
+}

@@ -1,10 +1,8 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Documents;
-using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Media;
-using Avalonia.Platform.Storage;
 using PolhemMd.Documents;
 using PolhemMd.GitHub;
 using PolhemMd.Localization;
@@ -17,7 +15,7 @@ namespace PolhemMd.Views;
 /// Documents read from the web: opening one by its address, showing it to read, and holding back the images it has
 /// from other sites until the user lets them load.
 /// </summary>
-internal sealed partial class DocumentWindow
+internal sealed partial class DocumentView
 {
     private Border _loadingBar = null!;
     private TextBlock _loadingBarText = null!;
@@ -32,16 +30,6 @@ internal sealed partial class DocumentWindow
 
     /// <summary>Whether the bar about images from other sites shows; for tests.</summary>
     internal bool ShowsImagesBar => _imagesBar.IsVisible;
-
-    /// <summary>Asks for a web address and opens the Markdown document there.</summary>
-    public async Task OpenAddressAsync()
-    {
-        var clipboard = Clipboard is { } board ? await Avalonia.Input.Platform.ClipboardExtensions.TryGetTextAsync(board) : null;
-        if (await UrlDialog.ShowAsync(this, clipboard) is { } address)
-        {
-            await _workspace.OpenAddressAsync(address, this);
-        }
-    }
 
     /// <summary>Reads the document at <paramref name="address"/> and shows it, read-only, in Preview Only.</summary>
     public async Task LoadAddressAsync(Uri address)
@@ -64,13 +52,13 @@ internal sealed partial class DocumentWindow
                 // user signs in to GitHub for.
                 message += "\n\n" + Loc.T(nameof(Strings.GitHub_RemoteHint));
             }
-            await MessageDialog.ShowAsync(this, Loc.T(nameof(Strings.Dialog_CannotOpenTitle)), message, Loc.T(nameof(Strings.Action_OK)));
+            await MessageDialog.ShowAsync(_window, Loc.T(nameof(Strings.Dialog_CannotOpenTitle)), message, Loc.T(nameof(Strings.Action_OK)));
             return;
         }
         _loadingBar.IsVisible = false;
         // A document to read opens to read; the user's own view mode for new windows stays as it was. The preview moves
         // into the reader first, so the document is built where it shows.
-        SetViewMode(ViewMode.PreviewOnly, remember: false);
+        _window.SetViewMode(ViewMode.PreviewOnly, remember: false);
         SetDocument(MarkdownDocument.FromAddress(address, text));
     }
 
@@ -142,42 +130,4 @@ internal sealed partial class DocumentWindow
             _imagesBarText.Text = Loc.F(nameof(Strings.Images_HeldBack), sites);
         }
     }
-
-    /// <summary>Opens a web address or a Markdown file dropped on the window.</summary>
-    private void AcceptDrops()
-    {
-        DragDrop.SetAllowDrop(this, true);
-        AddHandler(DragDrop.DragOverEvent, (_, e) =>
-        {
-            e.DragEffects = DroppedAddress(e.DataTransfer) is not null || DroppedFiles(e.DataTransfer).Any() ? DragDropEffects.Copy : DragDropEffects.None;
-        });
-        AddHandler(DragDrop.DropEvent, (_, e) =>
-        {
-            if (OpenDropped(e.DataTransfer) is { } opening)
-            {
-                e.Handled = true;
-                _ = opening;
-            }
-        });
-    }
-
-    /// <summary>
-    /// Opens what was dropped: a web address, or else the Markdown files. Returns <see langword="null"/> when there is
-    /// neither.
-    /// </summary>
-    internal Task? OpenDropped(IDataTransfer data)
-    {
-        if (DroppedAddress(data) is { } address)
-        {
-            return _workspace.OpenAddressAsync(address, this);
-        }
-        var files = DroppedFiles(data).ToList();
-        return files.Count == 0 ? null : Task.WhenAll(files.Select(path => _workspace.OpenFileAsync(path, this)));
-    }
-
-    private static Uri? DroppedAddress(IDataTransfer data) =>
-        RemoteAddress.TryParse(data.TryGetText(), out var address) ? address : null;
-
-    private static IEnumerable<string> DroppedFiles(IDataTransfer data) =>
-        (data.TryGetFiles() ?? []).Select(f => f.TryGetLocalPath()).OfType<string>().Where(DocumentFile.IsMarkdownFile);
 }
