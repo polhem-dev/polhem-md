@@ -17,14 +17,16 @@ namespace PolhemMd.Views;
 /// </summary>
 internal sealed partial class DocumentWindow
 {
-    private Border _gitHubBar = null!;
-    private TextBlock _gitHubBarText = null!;
+    private Button _gitHubPlace = null!;
+    private TextBlock _gitHubPlaceText = null!;
     private Button _gitHubSubmit = null!;
-    private Button _gitHubOpen = null!;
     private bool _submitting;
 
-    /// <summary>Whether the bar about the document's file on GitHub shows; for tests.</summary>
-    internal bool ShowsGitHubBar => _gitHubBar.IsVisible;
+    /// <summary>Whether the status bar shows the repository and branch of the document's file on GitHub; for tests.</summary>
+    internal bool ShowsGitHubPlace => _gitHubPlace.IsVisible;
+
+    /// <summary>Whether the toolbar offers to submit the changes to GitHub; for tests.</summary>
+    internal bool ShowsGitHubSubmit => _gitHubSubmit.IsVisible;
 
     /// <summary>The GitHub file the document is, when it was opened from a repository.</summary>
     private GitHubFile? CurrentGitHubFile => _document.GitHub?.File;
@@ -308,50 +310,50 @@ internal sealed partial class DocumentWindow
         return new Progress(_loadingBar);
     }
 
-    private Border CreateGitHubBar()
+    /// <summary>
+    /// Creates where a GitHub file shows what it is: its repository and branch at the left of the status bar, opening
+    /// the file on GitHub when clicked, and Submit in the toolbar once it changed.
+    /// </summary>
+    private void CreateGitHubControls()
     {
-        _gitHubBarText = new TextBlock { TextTrimming = TextTrimming.CharacterEllipsis, VerticalAlignment = VerticalAlignment.Center };
-        _gitHubSubmit = Loc.Bind(new Button { VerticalAlignment = VerticalAlignment.Center }, ContentControl.ContentProperty, nameof(Strings.GitHub_Submit));
-        _gitHubSubmit.Classes.Add("accent");
-        _gitHubSubmit.Click += (_, _) => _ = SubmitToGitHubAsync();
-        _gitHubOpen = Loc.Bind(new Button { VerticalAlignment = VerticalAlignment.Center }, ContentControl.ContentProperty, nameof(Strings.GitHub_OpenOnGitHub));
-        _gitHubOpen.Click += (_, _) =>
+        _gitHubPlaceText = AppTheme.Secondary(new TextBlock { FontSize = 11, VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis });
+        var glyph = new IconGlyph(AppIcons.GitHub, 12) { VerticalAlignment = VerticalAlignment.Center };
+        AppTheme.Bind(glyph, TextElement.ForegroundProperty, AppTheme.SecondaryText);
+        _gitHubPlace = new Button
+        {
+            IsVisible = false,
+            Background = Brushes.Transparent,
+            BorderThickness = new Thickness(0),
+            Padding = new Thickness(AppTheme.Space1, 0),
+            Margin = new Thickness(-AppTheme.Space1, 0, AppTheme.Space3, 0),
+            VerticalAlignment = VerticalAlignment.Stretch,
+            VerticalContentAlignment = VerticalAlignment.Center,
+            Content = new StackPanel { Orientation = Orientation.Horizontal, Spacing = AppTheme.Space1, Children = { glyph, _gitHubPlaceText } },
+        };
+        Loc.Bind(_gitHubPlace, ToolTip.TipProperty, nameof(Strings.GitHub_OpenOnGitHub));
+        _gitHubPlace.Click += (_, _) =>
         {
             if (CurrentGitHubFile is { } file)
             {
                 _ = Launcher.LaunchUriAsync(file.WebAddress);
             }
         };
-        var buttons = new StackPanel { Orientation = Orientation.Horizontal, Spacing = AppTheme.Space2, Margin = new Thickness(AppTheme.Space2, 0, 0, 0), Children = { _gitHubOpen, _gitHubSubmit } };
-        DockPanel.SetDock(buttons, Dock.Right);
-        _gitHubBar = AppTheme.Bind(
-            new Border
-            {
-                IsVisible = false,
-                Padding = new Thickness(AppTheme.Space3, AppTheme.Space2),
-                BorderThickness = new Thickness(0, 0, 0, 1),
-                Child = new DockPanel { Children = { buttons, _gitHubBarText } },
-            },
-            Border.BackgroundProperty,
-            AppTheme.PanelBackground);
-        AppTheme.Bind(_gitHubBar, Border.BorderBrushProperty, AppTheme.Divider);
-        TextElement.SetFontSize(_gitHubBar, 12);
-        return _gitHubBar;
+        _gitHubSubmit = Loc.Bind(new Button { IsVisible = false, VerticalAlignment = VerticalAlignment.Center, Padding = new Thickness(AppTheme.Space3, 2), FontSize = 12 }, ContentControl.ContentProperty, nameof(Strings.GitHub_Submit));
+        _gitHubSubmit.Classes.Add("accent");
+        _gitHubSubmit.Click += (_, _) => _ = SubmitToGitHubAsync();
     }
 
-    /// <summary>Shows the bar while the document is a file opened from a GitHub repository, with Submit once it changed.</summary>
-    private void UpdateGitHubBar()
+    /// <summary>Shows the repository and branch while the document is a file opened from GitHub, with Submit once it changed.</summary>
+    private void UpdateGitHubControls()
     {
         var file = CurrentGitHubFile;
-        _gitHubBar.IsVisible = file is not null;
-        if (file is null)
-        {
-            return;
-        }
-        var where = Loc.F(nameof(Strings.GitHub_BarFile), file.FullName, file.Branch);
-        _gitHubBarText.Text = _document.IsDirty ? Loc.F(nameof(Strings.GitHub_BarUnsubmitted), where) : where;
-        _gitHubSubmit.IsVisible = _document.IsDirty;
+        _gitHubPlace.IsVisible = file is not null;
+        _gitHubSubmit.IsVisible = file is not null && _document.IsDirty;
         _gitHubSubmit.IsEnabled = !_submitting;
+        if (file is not null)
+        {
+            _gitHubPlaceText.Text = $"{file.FullName} · {file.Branch}";
+        }
     }
 
     /// <summary>Hides the loading bar when disposed.</summary>

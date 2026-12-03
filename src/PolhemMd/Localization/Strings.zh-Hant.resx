@@ -248,8 +248,6 @@
   <data name="Access_Allow" xml:space="preserve"><value>允許存取…</value></data>
   <data name="Picker_AllowFolder" xml:space="preserve"><value>允許 Polhem MD 讀取「{0}」裡的檔案</value></data>
   <data name="MenuItem_SignOutGitHub" xml:space="preserve"><value>登出 GitHub</value></data>
-  <data name="GitHub_BarFile" xml:space="preserve"><value>GitHub：{0} · {1}</value></data>
-  <data name="GitHub_BarUnsubmitted" xml:space="preserve"><value>{0}——有尚未提交的變更</value></data>
   <data name="GitHub_Submit" xml:space="preserve"><value>提交…</value></data>
   <data name="GitHub_OpenOnGitHub" xml:space="preserve"><value>在 GitHub 開啟</value></data>
   <data name="GitHub_Checking" xml:space="preserve"><value>正在確認變更要如何送到 GitHub…</value></data>

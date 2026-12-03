@@ -248,8 +248,6 @@
   <data name="Access_Allow" xml:space="preserve"><value>アクセスを許可…</value></data>
   <data name="Picker_AllowFolder" xml:space="preserve"><value>Polhem MD に「{0}」内のファイルの読み取りを許可</value></data>
   <data name="MenuItem_SignOutGitHub" xml:space="preserve"><value>GitHub からサインアウト</value></data>
-  <data name="GitHub_BarFile" xml:space="preserve"><value>GitHub: {0} · {1}</value></data>
-  <data name="GitHub_BarUnsubmitted" xml:space="preserve"><value>{0} — 未送信の変更があります</value></data>
   <data name="GitHub_Submit" xml:space="preserve"><value>送信…</value></data>
   <data name="GitHub_OpenOnGitHub" xml:space="preserve"><value>GitHub で開く</value></data>
   <data name="GitHub_Checking" xml:space="preserve"><value>変更を GitHub に送る方法を確認しています…</value></data>

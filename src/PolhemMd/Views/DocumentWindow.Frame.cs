@@ -23,9 +23,9 @@ internal sealed partial class DocumentWindow
     private const double MacWindowButtonsWidth = 78;
 
     /// <summary>
-    /// The toolbar: the sidebar toggle at the left, the view modes and the chat toggle at the right. On macOS it is the
-    /// title bar itself, with the document's name in the middle and a dot beside it while there are unsaved changes; on
-    /// Windows and Linux it sits under the system's title bar, which shows the name.
+    /// The toolbar: the sidebar toggle at the left, Submit for a changed GitHub file, the view modes and the chat toggle
+    /// at the right. On macOS it is the title bar itself, with the document's name in the middle and a dot beside it
+    /// while there are unsaved changes; on Windows and Linux it sits under the system's title bar, which shows the name.
     /// </summary>
     private Border BuildToolbar()
     {
@@ -41,7 +41,7 @@ internal sealed partial class DocumentWindow
             Spacing = AppTheme.Space3,
             HorizontalAlignment = HorizontalAlignment.Right,
             VerticalAlignment = VerticalAlignment.Center,
-            Children = { viewModes, _chatButton },
+            Children = { _gitHubSubmit, viewModes, _chatButton },
         };
         _sidebarButton.HorizontalAlignment = HorizontalAlignment.Left;
         _sidebarButton.VerticalAlignment = VerticalAlignment.Center;
@@ -71,7 +71,7 @@ internal sealed partial class DocumentWindow
             ExtendClientAreaTitleBarHeightHint = bar.Height;
             // Dragging the bar moves the window; its buttons still take clicks.
             WindowDecorationProperties.SetElementRole(bar, WindowDecorationsElementRole.TitleBar);
-            foreach (var button in _viewButtons.Values.Append(_sidebarButton).Append(_chatButton))
+            foreach (Control button in _viewButtons.Values.Append(_sidebarButton).Append(_chatButton).Append<Control>(_gitHubSubmit))
             {
                 WindowDecorationProperties.SetElementRole(button, WindowDecorationsElementRole.User);
             }
@@ -81,12 +81,17 @@ internal sealed partial class DocumentWindow
         return OnPanelBackground(Divider(new Border { Child = bar, BorderThickness = new Thickness(0, 0, 0, 1) }, Border.BorderBrushProperty), Border.BackgroundProperty);
     }
 
-    /// <summary>The status bar: what needs attention at the left, the word and character counts at the right.</summary>
+    /// <summary>
+    /// The status bar: the repository and branch of a file opened from GitHub and what needs attention at the left, the
+    /// word and character counts at the right.
+    /// </summary>
     private Border BuildStatusBar()
     {
         var statusBar = new DockPanel { Margin = new Thickness(AppTheme.Space3, 2), Height = 20 };
         DockPanel.SetDock(_counts, Dock.Right);
         statusBar.Children.Add(_counts);
+        DockPanel.SetDock(_gitHubPlace, Dock.Left);
+        statusBar.Children.Add(_gitHubPlace);
         statusBar.Children.Add(_status);
         return OnPanelBackground(Divider(new Border { Child = statusBar, BorderThickness = new Thickness(0, 1, 0, 0) }, Border.BorderBrushProperty), Border.BackgroundProperty);
     }

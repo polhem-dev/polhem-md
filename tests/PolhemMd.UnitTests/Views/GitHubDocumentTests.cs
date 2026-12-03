@@ -33,7 +33,7 @@ public sealed class GitHubDocumentTests : IDisposable
 
         Assert.Null(window.Document.GitHub);
         Assert.True(window.Document.IsReadOnly);
-        Assert.False(window.ShowsGitHubBar);
+        Assert.False(window.ShowsGitHubPlace);
         Assert.Equal("# Project\n", window.Document.Text);
         Assert.Equal([new Uri(Raw)], handler.Requests);
         window.Close();
@@ -55,7 +55,7 @@ public sealed class GitHubDocumentTests : IDisposable
         window.Close();
     }
 
-    [AvaloniaFact(DisplayName = "A file picked in a repository opens to edit beside its preview, with the GitHub bar")]
+    [AvaloniaFact(DisplayName = "A file picked in a repository opens to edit beside its preview, with its repository and branch in the status bar and Submit once it changed")]
     public async Task OpensFromRepository()
     {
         using var github = Repository().File(s_file, "head1", "blob1", "# Project\n");
@@ -70,11 +70,15 @@ public sealed class GitHubDocumentTests : IDisposable
         Assert.False(window.Document.IsReadOnly);
         Assert.False(window.Editor.IsReadOnly);
         Assert.Equal(ViewMode.Split, window.ViewMode);
-        Assert.True(window.ShowsGitHubBar);
+        Assert.True(window.ShowsGitHubPlace);
         Assert.Equal("# Project\n", window.Document.Text);
         Assert.False(window.Document.IsDirty);
         // Opening a file to edit leaves the view mode new windows take as it was.
         Assert.Equal(ViewMode.PreviewOnly, workspace.Settings.ViewMode);
+        Assert.False(window.ShowsGitHubSubmit);
+
+        window.Editor.Markdown = "# Project\n\nMore.\n";
+        Assert.True(window.ShowsGitHubSubmit);
         window.Close();
     }
 
@@ -341,7 +345,7 @@ public sealed class GitHubDocumentTests : IDisposable
         var workspace = NewWorkspace(new FakeHttpHandler().Client());
         var window = workspace.NewWindow();
 
-        Assert.False(window.ShowsGitHubBar);
+        Assert.False(window.ShowsGitHubPlace);
         window.Close();
     }
 

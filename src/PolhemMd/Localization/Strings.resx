@@ -248,8 +248,6 @@
   <data name="Access_Allow" xml:space="preserve"><value>Allow Access…</value></data>
   <data name="Picker_AllowFolder" xml:space="preserve"><value>Allow Polhem MD to read the files in “{0}”</value></data>
   <data name="MenuItem_SignOutGitHub" xml:space="preserve"><value>Sign Out of GitHub</value></data>
-  <data name="GitHub_BarFile" xml:space="preserve"><value>GitHub: {0} · {1}</value></data>
-  <data name="GitHub_BarUnsubmitted" xml:space="preserve"><value>{0} — changes not yet submitted</value></data>
   <data name="GitHub_Submit" xml:space="preserve"><value>Submit…</value></data>
   <data name="GitHub_OpenOnGitHub" xml:space="preserve"><value>Open on GitHub</value></data>
   <data name="GitHub_Checking" xml:space="preserve"><value>Checking how the change can reach GitHub…</value></data>
