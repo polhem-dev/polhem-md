@@ -60,6 +60,34 @@ internal static class RemoteAddress
     }
 
     /// <summary>
+    /// The page that shows the file at <paramref name="file"/> when it is a raw GitHub, GitLab or gist file, as
+    /// <see cref="ToFile"/> reads a page's file from; any other address as it is.
+    /// </summary>
+    public static Uri ToPage(Uri file)
+    {
+        var segments = file.AbsolutePath.Trim('/').Split('/');
+        var host = file.Host.ToLowerInvariant();
+        // raw.githubusercontent.com/{owner}/{repo}/{ref}/{path} is shown at github.com/{owner}/{repo}/blob/{ref}/{path}.
+        if (host == "raw.githubusercontent.com" && segments.Length >= 4)
+        {
+            return new Uri($"https://github.com/{segments[0]}/{segments[1]}/blob/{string.Join('/', segments.Skip(2))}");
+        }
+        // gitlab.com/{group}/{project}/-/raw/{ref}/{path} is shown at the same place with blob in place of raw.
+        var raw = Array.IndexOf(segments, "raw");
+        if (host == "gitlab.com" && raw > 1 && segments[raw - 1] == "-")
+        {
+            segments[raw] = "blob";
+            return new UriBuilder(file) { Path = "/" + string.Join('/', segments), Query = string.Empty, Fragment = string.Empty }.Uri;
+        }
+        // gist.githubusercontent.com/{owner}/{id}/raw/... is shown at gist.github.com/{owner}/{id}.
+        if (host == "gist.githubusercontent.com" && segments.Length >= 3 && segments[2] == "raw")
+        {
+            return new Uri($"https://gist.github.com/{segments[0]}/{segments[1]}");
+        }
+        return file;
+    }
+
+    /// <summary>
     /// Whether an image comes from the document's own site: the same scheme and host, or two hosts of one code host, and
     /// never <c>http</c> when the document came over <c>https</c>.
     /// </summary>

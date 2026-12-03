@@ -28,6 +28,24 @@ public sealed class RemoteAddressTests
         Assert.Equal(new Uri(expected), RemoteAddress.ToFile(new Uri(address)));
     }
 
+    [Theory(DisplayName = "A raw GitHub, GitLab or gist file is shown on its page, and the page reads back the same file; other addresses stay")]
+    [InlineData("https://raw.githubusercontent.com/o/r/main/docs/a.md", "https://github.com/o/r/blob/main/docs/a.md")]
+    [InlineData("https://gitlab.com/g/sub/p/-/raw/main/README.md", "https://gitlab.com/g/sub/p/-/blob/main/README.md")]
+    [InlineData("https://gist.githubusercontent.com/o/abc123/raw", "https://gist.github.com/o/abc123")]
+    [InlineData("https://gist.githubusercontent.com/o/abc123/raw/sha/notes.md", "https://gist.github.com/o/abc123")]
+    [InlineData("https://example.com/docs/a.md", "https://example.com/docs/a.md")]
+    [InlineData("https://raw.githubusercontent.com/o/r", "https://raw.githubusercontent.com/o/r")]
+    public void ToPage(string file, string expected)
+    {
+        var page = RemoteAddress.ToPage(new Uri(file));
+
+        Assert.Equal(new Uri(expected), page);
+        if (page.Host != "gist.github.com")
+        {
+            Assert.Equal(new Uri(file), RemoteAddress.ToFile(page));
+        }
+    }
+
     [Theory(DisplayName = "An image is from the document's own site on the same host and scheme, or on another host of the same code host")]
     [InlineData("https://example.com/img/a.png", "https://example.com/docs/a.md", true)]
     [InlineData("https://cdn.example.com/a.png", "https://example.com/a.md", false)]
