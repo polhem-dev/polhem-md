@@ -6,7 +6,7 @@
     <RootNamespace>PolhemMd</RootNamespace>
     <NeutralLanguage>en</NeutralLanguage>
     <Product>Polhem MD</Product>
-    <Version>0.1.3</Version>
+    <Version>0.2.0</Version>
     <!-- The Linux keyring interop lays out a native structure by hand. -->
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
