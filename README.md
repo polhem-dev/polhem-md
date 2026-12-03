@@ -10,8 +10,8 @@
 [![Coverage](https://sonarcloud.io/api/project_badges/measure?project=polhem-dev_polhem-md&metric=coverage)](https://sonarcloud.io/project/overview?id=polhem-dev_polhem-md)
 
 A free, open-source Markdown reader and editor for macOS, Windows and Linux. Open a `.md` file to read it with a table of
-contents, or edit it beside a live preview, and ask an AI model you choose to help with the writing: your own API key, or
-a model running on your computer.
+contents, or edit it beside a live preview, on your computer or straight from a GitHub repository, and ask an AI model
+you choose to help with the writing: your own API key, or a model running on your computer.
 
 **[Download](#download)** the latest release for macOS, Windows or Linux.
 

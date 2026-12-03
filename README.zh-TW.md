@@ -10,7 +10,8 @@
 [![Coverage](https://sonarcloud.io/api/project_badges/measure?project=polhem-dev_polhem-md&metric=coverage)](https://sonarcloud.io/project/overview?id=polhem-dev_polhem-md)
 
 免費、開源的 Markdown 閱讀器與編輯器，支援 macOS、Windows 與 Linux。打開 `.md` 檔，可以搭配目錄閱讀，
-也可以一邊編輯一邊預覽，並請你自己選的 AI 模型協助寫作：用你自己的 API key，或在你電腦上執行的本機模型。
+也可以在你的電腦上或直接在 GitHub repository 裡一邊編輯一邊預覽，並請你自己選的 AI 模型協助寫作：
+用你自己的 API key，或在你電腦上執行的本機模型。
 
 **[下載](#下載)** macOS、Windows 或 Linux 的最新版。
 
