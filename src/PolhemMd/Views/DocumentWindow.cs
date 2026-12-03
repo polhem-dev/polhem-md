@@ -204,6 +204,7 @@ internal sealed partial class DocumentWindow : Window, IDisposable
         {
             HighlightInSidebar(view.Document);
             _chatPanel.ShowReferences(view.OtherIncludedFiles());
+            _chatPanel.ShowHints();
         }
         ShowDocumentState(view);
     }
@@ -298,7 +299,7 @@ internal sealed partial class DocumentWindow : Window, IDisposable
         _mode = mode;
         _tabBar.IsVisible = mode == DocumentMode.Edit;
         _active.ApplyMode(mode);
-        _chatPanel.ShowReading(mode == DocumentMode.Read);
+        _chatPanel.ShowHints();
         foreach (var (buttonMode, button) in _modeButtons)
         {
             button.IsChecked = buttonMode == mode;
