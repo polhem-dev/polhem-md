@@ -51,14 +51,10 @@ public sealed class PolhemMdApp : Application
 
             desktop.ShutdownRequested += (_, _) => _workspace.OnQuitting();
 
-            var files = (desktop.Args ?? []).Where(File.Exists).ToList();
-            if (!_workspace.RestoreWindows() && files.Count == 0)
+            _ = _workspace.StartAsync(desktop.Args ?? []);
+            if (TryGetFeature(typeof(IActivatableLifetime)) is IActivatableLifetime activatable)
             {
-                _workspace.NewWindow();
-            }
-            foreach (var file in files)
-            {
-                _ = _workspace.OpenFileAsync(file, null);
+                activatable.Activated += (_, e) => _ = _workspace.OnActivatedAsync(e);
             }
         }
         base.OnFrameworkInitializationCompleted();

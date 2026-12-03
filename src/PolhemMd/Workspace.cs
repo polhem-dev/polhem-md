@@ -1,4 +1,6 @@
 using Avalonia;
+using Avalonia.Controls.ApplicationLifetimes;
+using Avalonia.Platform.Storage;
 using Avalonia.Styling;
 using Avalonia.Threading;
 using PolhemMd.Credentials;
@@ -237,6 +239,48 @@ internal sealed class Workspace(SettingsStore settingsStore, Task<ICredentialSto
         var target = window ?? LastWindow ?? NewWindow();
         await target.OpenFromOutsideAsync(fullPath);
     }
+
+    /// <summary>
+    /// Opens the files the system hands the app, from its command line or, on macOS, from Finder, the Dock or
+    /// <c>open</c>, each as <see cref="OpenFileAsync"/> does, and brings the window they opened in to the front. Paths
+    /// that are not files are skipped.
+    /// </summary>
+    public async Task OpenFromSystemAsync(IEnumerable<string> paths)
+    {
+        var opened = false;
+        foreach (var path in paths.Where(File.Exists))
+        {
+            await OpenFileAsync(path, null);
+            opened = true;
+        }
+        if (opened)
+        {
+            LastWindow?.Activate();
+        }
+    }
+
+    /// <summary>
+    /// Opens the app's first windows: those open when it last quit, or else a new one, and the files on its command
+    /// line.
+    /// </summary>
+    public Task StartAsync(IEnumerable<string> args)
+    {
+        var files = args.Where(File.Exists).ToList();
+        if (!RestoreWindows() && files.Count == 0)
+        {
+            NewWindow();
+        }
+        return OpenFromSystemAsync(files);
+    }
+
+    /// <summary>
+    /// Opens the files the system hands the app while it runs. macOS hands over a file opened from Finder, the Dock or
+    /// <c>open</c> this way, not on the command line.
+    /// </summary>
+    public Task OnActivatedAsync(ActivatedEventArgs e) =>
+        e is FileActivatedEventArgs { Kind: ActivationKind.File } files
+            ? OpenFromSystemAsync(files.Files.Select(StorageProviderExtensions.TryGetLocalPath).OfType<string>())
+            : Task.CompletedTask;
 
     /// <summary>
     /// Shows the tab that has the web document open, in any window, or else opens it in <paramref name="window"/>: in
