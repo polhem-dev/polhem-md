@@ -45,8 +45,8 @@
       <img class="icon" src="icon.png" alt="">
       <h1>Read and write Markdown,<br>with AI on your terms</h1>
       <p class="lead">Polhem MD is a free, open-source Markdown reader and editor for macOS, Windows and Linux. Read a
-        <code>.md</code> file with its table of contents, edit it beside a live preview, and ask an AI model you choose
-        to help with the writing.</p>
+        <code>.md</code> file with its table of contents, edit it beside a live preview, on your computer or straight from a
+        GitHub repository, and ask an AI model you choose to help with the writing.</p>
       <div class="actions">
         <a class="button primary" href="#download">Download</a>
         <a class="button" href="https://github.com/polhem-dev/polhem-md">
@@ -79,8 +79,8 @@
           </div>
           <div class="card">
             <h3>From the web</h3>
-            <p>Open a document by its address, or a GitHub file page or gist. Images from other sites wait until you
-              load them.</p>
+            <p>Open a document by its address, or a GitHub file page or gist. Its address shows in the status bar,
+              and images from other sites wait until you load them.</p>
           </div>
         </div>
       </div>
@@ -96,6 +96,8 @@
             <li>Markdown is colored as you write, in a centred column with room between the lines.</li>
             <li>A formatting bar, find and replace, and a folder sidebar that lists a folder's Markdown files.</li>
             <li>Changes save on their own, or when you save, as you prefer.</li>
+            <li>Tabs keep several documents in one window, and the windows and tabs open again the next time the app
+              starts.</li>
           </ul>
         </div>
         <img class="shot" src="images/editing.png" width="1200" height="800" loading="lazy"
@@ -103,8 +105,27 @@
       </div>
     </section>
 
-    <section id="ai">
+        <section id="github">
       <div class="wrap feature">
+        <div class="text">
+          <h2>Edit on GitHub</h2>
+          <p class="section-lead">Open a repository's Markdown files and commit your changes, with nothing to clone.</p>
+          <ul>
+            <li>Connect your GitHub account in Settings, then pick a repository: the sidebar lists the Markdown files of its
+              branch.</li>
+            <li><strong>Submit…</strong> commits your changes to the branch. When the branch takes changes through pull
+              requests, or you cannot write to it, they go to a new branch with a pull request.</li>
+            <li>Changes not yet submitted are kept until you submit them.</li>
+            <li>Switch repositories from the name above the files, and branches from the status bar.</li>
+          </ul>
+        </div>
+        <img class="shot" src="images/github.png" width="1200" height="800" loading="lazy"
+             alt="A repository's Markdown files in the GitHub panel, one of them open to edit, with Submit… and the branch in the status bar">
+      </div>
+    </section>
+
+<section id="ai" class="alt">
+      <div class="wrap feature reverse">
         <div class="text">
           <h2>Write with AI</h2>
           <p class="section-lead">Help from a model you choose: your own API key, or a model running on your
@@ -127,7 +148,7 @@
       </div>
     </section>
 
-    <section id="more" class="alt">
+    <section id="more">
       <div class="wrap">
         <h2>And more</h2>
         <p class="section-lead">Made to feel at home on your desktop.</p>
@@ -156,7 +177,7 @@
       </div>
     </section>
 
-    <section id="download">
+    <section id="download" class="alt">
       <div class="wrap">
         <h2>Download</h2>
         <p class="section-lead">Version <span data-version>of the latest release</span>, for macOS, Windows and Linux. Each
@@ -187,7 +208,7 @@
       </div>
     </section>
 
-    <section class="alt">
+    <section>
       <div class="wrap star">
         <h2>Free and open source</h2>
         <p>Polhem MD is free and open source. If you find it useful, a star on GitHub helps others find it.</p>
