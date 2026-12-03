@@ -52,7 +52,7 @@ public sealed class GitHubPanelTests : IDisposable
         Assert.Equal(Loc.T(nameof(Strings.GitHub_PickRepository)), panel.PickerText);
     }
 
-    [AvaloniaFact(DisplayName = "Picking a repository asks for its default branch; the picker then names it, and offers the others to switch to")]
+    [AvaloniaFact(DisplayName = "Picking a repository asks for its default branch; the picker then heads its files with its name, and offers the others to switch to")]
     public async Task PicksRepository()
     {
         Installed();
@@ -69,6 +69,9 @@ public sealed class GitHubPanelTests : IDisposable
         Assert.True(panel.ShowsTree);
         Assert.False(panel.ShowsRepositories);
         Assert.Equal("b", panel.PickerText);
+        // The picker heads the repository's files, in the place of a folder's name.
+        Dispatcher.UIThread.RunJobs();
+        Assert.Contains(Dialogs.All<Button>(panel.Tree), b => Avalonia.Automation.AutomationProperties.GetName(b) == Loc.T(nameof(Strings.GitHub_PickRepository)));
         await panel.ActivateAsync();
         Assert.True(panel.ShowsTree);
 

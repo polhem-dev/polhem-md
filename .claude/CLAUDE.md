@@ -18,6 +18,14 @@ A desktop Markdown reader and editor for macOS, Windows and Linux, built with th
   A missing API is asked for as an issue in the package's repository.
 - AI help uses a model the user configures (their own API key, or a local model). The app has no server of its own.
 
+## User interface
+
+- Keep screens uncluttered: show only what the task at hand needs, and put setup (accounts, connections, models) in
+  Settings rather than in the working panels.
+- Prefer icon buttons (`IconButton`, `IconToggleButton`) to text buttons. Their tooltip and accessible name give the
+  words, with the shortcut when there is one. Keep text on a button only where an icon cannot say what it does, such
+  as a dialog's answers or the one action of an empty state.
+
 ## Download site
 
 - `site/` is the download site. `.github/workflows/pages.yml` deploys it with GitHub Pages' Actions source, so

@@ -31,7 +31,7 @@ internal sealed class FolderSidebar : UserControl, IDisposable
     private readonly TreeView _tree;
     private readonly Panel _empty;
     private readonly IconButton _newFile;
-    private readonly ComboBox _branchBox;
+    private readonly ContentControl _titleHost;
     private readonly TextBlock _truncated;
     private readonly HashSet<string> _expanded = new(StringComparer.Ordinal);
     private readonly List<string> _included = [];
@@ -40,7 +40,6 @@ internal sealed class FolderSidebar : UserControl, IDisposable
     private string? _highlighted;
     private bool _selectingFromCode;
     private bool _rightButtonDown;
-    private bool _settingBranch;
     private GitHubRepository? _repository;
     private string? _branch;
 
@@ -64,7 +63,8 @@ internal sealed class FolderSidebar : UserControl, IDisposable
         var header = new DockPanel { Margin = new Thickness(AppTheme.Space3, AppTheme.Space1, AppTheme.Space1, AppTheme.Space1), Height = 32 };
         DockPanel.SetDock(_actions, Dock.Right);
         header.Children.Add(_actions);
-        header.Children.Add(_title);
+        _titleHost = new ContentControl { Content = _title, VerticalAlignment = VerticalAlignment.Center };
+        header.Children.Add(_titleHost);
         _header = header;
         PropertyChanged += (_, e) =>
         {
@@ -74,31 +74,6 @@ internal sealed class FolderSidebar : UserControl, IDisposable
             }
         };
 
-        _branchBox = new ComboBox
-        {
-            IsVisible = false,
-            HorizontalAlignment = HorizontalAlignment.Stretch,
-            FontSize = 12,
-            Margin = new Thickness(AppTheme.Space2, 0, AppTheme.Space2, 0),
-            ItemTemplate = new FuncDataTemplate<string>((branch, _) => new StackPanel
-            {
-                Orientation = Orientation.Horizontal,
-                Spacing = AppTheme.Space2,
-                Children =
-                {
-                    new IconGlyph(AppIcons.GitBranch, 14) { VerticalAlignment = VerticalAlignment.Center },
-                    new TextBlock { Text = branch, VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis },
-                },
-            }),
-        };
-        Loc.Bind(_branchBox, Avalonia.Automation.AutomationProperties.NameProperty, nameof(Strings.Sidebar_Branch));
-        _branchBox.SelectionChanged += (_, _) =>
-        {
-            if (!_settingBranch && _branchBox.SelectedItem is string branch && branch != _branch)
-            {
-                BranchSelected?.Invoke(this, branch);
-            }
-        };
         _truncated = Loc.Bind(
             AppTheme.Secondary(new TextBlock { FontSize = 11, TextWrapping = TextWrapping.Wrap, IsVisible = false, Margin = new Thickness(AppTheme.Space3, 0, AppTheme.Space3, AppTheme.Space2) }),
             TextBlock.TextProperty,
@@ -164,10 +139,6 @@ internal sealed class FolderSidebar : UserControl, IDisposable
         };
 
         var root = new DockPanel();
-        // In a repository the branch comes first, under the GitHub panel's repository picker, and the header below it
-        // keeps only the actions; the repository's name is in the picker.
-        DockPanel.SetDock(_branchBox, Dock.Top);
-        root.Children.Add(_branchBox);
         DockPanel.SetDock(_header, Dock.Top);
         root.Children.Add(_header);
         DockPanel.SetDock(_truncated, Dock.Top);
@@ -184,9 +155,6 @@ internal sealed class FolderSidebar : UserControl, IDisposable
 
     /// <summary>A Markdown file in the repository was picked; the argument is its path in the repository.</summary>
     public event EventHandler<string>? RepositoryFileActivated;
-
-    /// <summary>Another branch of the repository was picked, to list its files.</summary>
-    public event EventHandler<string>? BranchSelected;
 
     /// <summary>Refresh was asked for while the sidebar shows a repository, whose files are read again from GitHub.</summary>
     public event EventHandler? RepositoryRefreshRequested;
@@ -221,6 +189,15 @@ internal sealed class FolderSidebar : UserControl, IDisposable
 
     /// <summary>The branch of <see cref="Repository"/> whose files are listed.</summary>
     public string? Branch => _branch;
+
+    /// <summary>The branches of <see cref="Repository"/>, to switch to.</summary>
+    public IReadOnlyList<string> Branches { get; private set; } = [];
+
+    /// <summary>
+    /// What the header shows in place of the folder's name while a repository is listed, such as the GitHub panel's
+    /// repository picker; the repository's full name when <see langword="null"/>.
+    /// </summary>
+    public Control? RepositoryTitle { get; set; }
 
     /// <summary>The files the user included in the AI chat, in the order they were included.</summary>
     public IReadOnlyList<string> IncludedFiles => _included;
@@ -536,12 +513,8 @@ internal sealed class FolderSidebar : UserControl, IDisposable
         _branch = branch;
         _newFile.IsVisible = repository is null;
         _truncated.IsVisible = truncated;
-        _settingBranch = true;
-        _branchBox.ItemsSource = branches;
-        _branchBox.SelectedItem = branch;
-        _settingBranch = false;
-        _branchBox.IsVisible = repository is not null;
-        _title.IsVisible = repository is null;
+        Branches = branches;
+        _titleHost.Content = repository is not null && RepositoryTitle is { } title ? title : _title;
         EndNewFile();
     }
 

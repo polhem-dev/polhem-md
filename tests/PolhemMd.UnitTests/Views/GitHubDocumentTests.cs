@@ -39,7 +39,7 @@ public sealed class GitHubDocumentTests : IDisposable
         window.Close();
     }
 
-    [AvaloniaFact(DisplayName = "A repository lists the Markdown files of its default branch in the sidebar, with its branches to switch to")]
+    [AvaloniaFact(DisplayName = "A repository lists the Markdown files of its default branch in the sidebar, and the status bar names it with its branch, offering the others to switch to")]
     public async Task ListsRepository()
     {
         using var github = Repository();
@@ -52,6 +52,9 @@ public sealed class GitHubDocumentTests : IDisposable
         Assert.Equal("main", window.GitHubPanel.Tree.Branch);
         Assert.Null(window.Sidebar.Folder);
         Assert.True(window.ShowsSidebar);
+        Assert.Equal("o/r", window.GitHubPlaceText);
+        Assert.Equal("main", window.GitHubBranchText);
+        Assert.Equal(["draft", "main"], window.GitHubBranchChoices);
         window.Close();
     }
 
@@ -82,7 +85,7 @@ public sealed class GitHubDocumentTests : IDisposable
         window.Close();
     }
 
-    [AvaloniaFact(DisplayName = "The file shown is highlighted only in the branch it belongs to")]
+    [AvaloniaFact(DisplayName = "The file shown is highlighted only in the branch it belongs to, and the status bar names its branch apart while another is listed")]
     public async Task HighlightsOwnBranch()
     {
         using var github = Repository().File(s_file, "head1", "blob1", "# Project\n")
@@ -93,12 +96,16 @@ public sealed class GitHubDocumentTests : IDisposable
         await window.ListRepositoryAsync(s_repository, null);
         await window.OpenFromRepositoryAsync("README.md");
         Assert.Equal("README.md", window.GitHubPanel.Tree.SelectedPath);
+        Assert.Equal("o/r", window.GitHubPlaceText);
 
-        await window.ListRepositoryAsync(s_repository, "draft");
+        await window.SwitchBranchAsync("draft");
         Assert.Null(window.GitHubPanel.Tree.SelectedPath);
+        Assert.Equal("draft", window.GitHubBranchText);
+        Assert.Equal("o/r · main", window.GitHubPlaceText);
 
-        await window.ListRepositoryAsync(s_repository, "main");
+        await window.SwitchBranchAsync("main");
         Assert.Equal("README.md", window.GitHubPanel.Tree.SelectedPath);
+        Assert.Equal("o/r", window.GitHubPlaceText);
         window.Close();
     }
 
