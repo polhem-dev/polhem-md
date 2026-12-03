@@ -65,6 +65,8 @@ What changed in each version is in the [changelog](CHANGELOG.md).
 - **Find and replace** in the editor, with match case, whole word and regular expressions.
 - The **folder sidebar** lists a folder's Markdown files; New File creates one there. Changes save on their own, or with
   Cmd+S when auto save is off.
+- **File > Export > HTML…** saves the document as one web page with its images inside, in the preview's font, size,
+  column and theme. Images held back from other sites are left out, and links to files on your computer become text.
 - In Edit, **tabs** keep several documents in one window. A file clicked in the sidebar or a linked document takes the tab
   shown; Cmd-click (Ctrl-click), Open in New Tab from a file's menu in the sidebar, File > Open and a dropped file
   open a new tab. A file already open is shown in its tab, in whichever window has it. Cmd+1 to Cmd+8 show a tab by

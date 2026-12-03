@@ -69,6 +69,10 @@ internal static class AppMenu
             new NativeMenuItemSeparator(),
             Item(nameof(Strings.MenuItem_Save), () => _ = window.ActiveDocument.SaveAsync(), Shortcuts.Command(Key.S)),
             Item(nameof(Strings.MenuItem_SaveAs), () => _ = window.ActiveDocument.SaveAsAsync(), Shortcuts.Command(Key.S, shift: true)),
+            Item(nameof(Strings.MenuItem_Export), new NativeMenu
+            {
+                Item(nameof(Strings.MenuItem_ExportHtml), () => _ = window.ActiveDocument.ExportHtmlAsync()),
+            }),
             new NativeMenuItemSeparator(),
             Item(nameof(Strings.MenuItem_SignOutGitHub), () => _ = window.SignOutOfGitHubAsync()),
             new NativeMenuItemSeparator(),

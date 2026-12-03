@@ -16,9 +16,9 @@ internal static class AppFonts
 {
     public const string Interface = "fonts:Inter#Inter";
 
-    private const string Serif = "Georgia, Cambria, Times New Roman, Noto Serif, DejaVu Serif";
+    internal const string Serif = "Georgia, Cambria, Times New Roman, Noto Serif, DejaVu Serif";
 
-    private const string Mono = "Menlo, Cascadia Mono, Consolas, DejaVu Sans Mono, Liberation Mono";
+    internal const string Mono = "Menlo, Cascadia Mono, Consolas, DejaVu Sans Mono, Liberation Mono";
 
     /// <summary>
     /// The CJK families, the language's own first: Simplified Chinese, Japanese, or else Traditional Chinese. A

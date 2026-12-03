@@ -338,4 +338,9 @@
   <data name="GitHub_Filter" xml:space="preserve"><value>筛选</value></data>
   <data name="GitHub_ManageRepositories" xml:space="preserve"><value>管理可访问的仓库…</value></data>
   <data name="GitHub_SwitchBranch" xml:space="preserve"><value>切换分支</value></data>
+  <data name="MenuItem_Export" xml:space="preserve"><value>导出</value></data>
+  <data name="MenuItem_ExportHtml" xml:space="preserve"><value>HTML…</value></data>
+  <data name="Picker_ExportHtml" xml:space="preserve"><value>导出为 HTML</value></data>
+  <data name="Export_Writing" xml:space="preserve"><value>正在导出…</value></data>
+  <data name="Dialog_CannotExportTitle" xml:space="preserve"><value>无法导出</value></data>
 </root>
