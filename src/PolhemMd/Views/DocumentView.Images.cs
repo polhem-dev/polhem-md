@@ -32,6 +32,11 @@ internal sealed partial class DocumentView
     /// <summary>Takes image files dropped on the editor, and, where the editor takes its own paste key, images pasted.</summary>
     private void AcceptImages()
     {
+        // The text area inside the editor allows drops for its own drags of text; this lets the rest of the editor, such
+        // as its formatting bar, take images too.
+        DragDrop.SetAllowDrop(_editor, true);
+        // IMPORTANT: drag and drop events only bubble, so a tunnel handler is never called and the pointer shows nothing
+        // can be dropped. They are taken even when handled, as the text area handles the drags of text.
         _editor.AddHandler(DragDrop.DragOverEvent, (_, e) =>
         {
             if (CanAddImages && DroppedImages(e.DataTransfer).Count > 0)
@@ -39,7 +44,7 @@ internal sealed partial class DocumentView
                 e.DragEffects = DragDropEffects.Copy;
                 e.Handled = true;
             }
-        }, RoutingStrategies.Tunnel);
+        }, RoutingStrategies.Bubble, handledEventsToo: true);
         _editor.AddHandler(DragDrop.DropEvent, (_, e) =>
         {
             if (CanAddImages && DroppedImages(e.DataTransfer) is { Count: > 0 } paths)
@@ -47,7 +52,7 @@ internal sealed partial class DocumentView
                 e.Handled = true;
                 _ = AddImageFilesAsync(paths);
             }
-        }, RoutingStrategies.Tunnel);
+        }, RoutingStrategies.Bubble, handledEventsToo: true);
         // NOTE: on macOS the Edit menu takes the paste key and calls PasteAsync. Elsewhere the editor pastes on its own,
         // with its own handling of an address pasted over a selection, so the key is left to it, and an image is added
         // after it when the clipboard holds no text that the editor pasted.

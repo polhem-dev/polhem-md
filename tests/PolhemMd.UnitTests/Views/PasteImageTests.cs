@@ -1,4 +1,8 @@
+using Avalonia;
+using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
+using Avalonia.Input;
+using Avalonia.Input.Raw;
 using PolhemMd.Credentials;
 using PolhemMd.Localization;
 using PolhemMd.Settings;
@@ -66,6 +70,39 @@ public sealed class PasteImageTests : IDisposable
         await adding;
 
         Assert.True(File.Exists(Path.Combine(_temp.Path, "images", "big.png")));
+        window.Close();
+    }
+
+    [AvaloniaFact(DisplayName = "An image file dragged over the editor shows it will be copied, and dropping it adds it to the document")]
+    public async Task DropsImageFile()
+    {
+        var path = _temp.File("guide.md", "");
+        var image = _temp.File("drop/chart.png", "");
+        await File.WriteAllBytesAsync(image, s_png, TestContext.Current.CancellationToken);
+        var window = await OpenAsync(path);
+        var editor = window.ActiveDocument.Editor;
+        var point = editor.TranslatePoint(new Point(editor.Bounds.Width / 2, editor.Bounds.Height / 2), window)!.Value;
+        var data = new DataTransfer();
+        var file = await window.StorageProvider.TryGetFileFromPathAsync(new Uri(image));
+        Assert.NotNull(file);
+        data.Add(DataTransferItem.CreateFile(file));
+
+        // Nothing is hit until a frame is rendered.
+        AvaloniaHeadlessPlatform.ForceRenderTimerTick();
+        var effects = DragDropEffects.None;
+        window.AddHandler(DragDrop.DragOverEvent, (_, e) => effects = e.DragEffects, handledEventsToo: true);
+        window.DragDrop(point, RawDragEventType.DragEnter, data, DragDropEffects.Copy | DragDropEffects.Move, RawInputModifiers.None);
+        window.DragDrop(point, RawDragEventType.DragOver, data, DragDropEffects.Copy | DragDropEffects.Move, RawInputModifiers.None);
+        window.DragDrop(point, RawDragEventType.Drop, data, DragDropEffects.Copy | DragDropEffects.Move, RawInputModifiers.None);
+        // The drop adds the image after the event returns.
+        for (var i = 0; i < 200 && string.IsNullOrEmpty(editor.Markdown); i++)
+        {
+            await Task.Delay(10, TestContext.Current.CancellationToken);
+        }
+
+        Assert.Equal(DragDropEffects.Copy, effects);
+        Assert.Equal(s_png, await File.ReadAllBytesAsync(Path.Combine(_temp.Path, "images", "chart.png"), TestContext.Current.CancellationToken));
+        Assert.Equal("![chart](images/chart.png)", editor.Markdown);
         window.Close();
     }
 
