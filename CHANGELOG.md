@@ -2,6 +2,29 @@
 
 **English** | [繁體中文](CHANGELOG.zh-TW.md)
 
+## [0.2.0] - 2026-12-03
+
+- **Edit Markdown files on GitHub.** Connect your GitHub account in Settings > Connections, then pick a repository from
+  the GitHub icon in the activity bar: the sidebar lists its Markdown files, and a file opens to edit. Submit… (Cmd+S)
+  commits your changes to the branch, or to a new branch with a pull request when the branch takes changes that way or
+  you cannot write to it. Changes not yet submitted are kept until you submit them. The branch in the status bar
+  switches to another branch.
+- **Tabs.** In Edit, a window keeps several documents in tabs, and each tab goes back and forward through the documents
+  it showed. The Window menu lists the tabs of every window.
+- **Read and Edit** at the top of the window switch the whole window; the preview beside the editor is chosen per tab.
+- **The app opens again the windows and tabs that were open when it quit**: files, GitHub files and web pages, each
+  window in Read or Edit as it was.
+- A web document's address shows in the status bar; click it to open it in your browser. A raw GitHub, GitLab or gist
+  file shows and opens its page.
+- In Read, and for a document from the web, the AI chat summarizes and discusses the document rather than proposing
+  edits, and says how to change it, naming the commands as the interface shows them. It answers Chinese in the script
+  you write, Traditional or Simplified.
+- On macOS, files opened from Finder, the Dock or `open` open in the app, and the application menu's Services, Hide,
+  Show All and Quit are in the interface language.
+- The settings button sits at the bottom of the activity bar on macOS too.
+- Long names in the folder list end before its scroll bar.
+- The AI chat no longer shows the hint to connect a model for a moment while the model's key is read.
+
 ## [0.1.3] - 2026-12-02
 
 - **Mermaid diagrams of every common kind are drawn**, in the preview and in AI chat replies: class, state, ER, Gantt,
