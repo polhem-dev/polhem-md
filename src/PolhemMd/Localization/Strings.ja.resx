@@ -11,6 +11,11 @@
   <data name="MenuItem_About" xml:space="preserve"><value>Polhem MD について</value></data>
   <data name="MenuItem_ReportIssue" xml:space="preserve"><value>問題を報告</value></data>
   <data name="MenuItem_Settings" xml:space="preserve"><value>設定…</value></data>
+  <data name="MenuItem_Services" xml:space="preserve"><value>サービス</value></data>
+  <data name="MenuItem_HideApp" xml:space="preserve"><value>Polhem MD を非表示</value></data>
+  <data name="MenuItem_HideOthers" xml:space="preserve"><value>ほかを非表示</value></data>
+  <data name="MenuItem_ShowAll" xml:space="preserve"><value>すべてを表示</value></data>
+  <data name="MenuItem_Quit" xml:space="preserve"><value>Polhem MD を終了</value></data>
   <data name="MenuItem_NewTab" xml:space="preserve"><value>新規タブ</value></data>
   <data name="MenuItem_NewWindow" xml:space="preserve"><value>新規ウインドウ</value></data>
   <data name="MenuItem_CloseTab" xml:space="preserve"><value>タブを閉じる</value></data>
