@@ -279,7 +279,7 @@ internal sealed class Workspace(SettingsStore settingsStore, Task<ICredentialSto
     /// </summary>
     public Task OnActivatedAsync(ActivatedEventArgs e) =>
         e is FileActivatedEventArgs { Kind: ActivationKind.File } files
-            ? OpenFromSystemAsync(files.Files.Select(f => f.TryGetLocalPath()).OfType<string>())
+            ? OpenFromSystemAsync(files.Files.Select(StorageProviderExtensions.TryGetLocalPath).OfType<string>())
             : Task.CompletedTask;
 
     /// <summary>
