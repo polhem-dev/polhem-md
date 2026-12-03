@@ -47,22 +47,26 @@ internal static class AssistantInstructions
     /// Added to the instructions while the user reads the document in Read, where the model only summarizes and
     /// discusses it, so it points the user to Edit rather than writing the changed text out.
     /// </summary>
-    public const string ReadingText = """
+    /// <param name="edit">The Edit button's name as the interface shows it, in the interface language.</param>
+    public static string Reading(string edit) => $"""
 
         The user is reading the document, not editing it, so you cannot propose edits now. Summarize, explain and
-        discuss it. When the user asks for a change, say in a sentence that switching to Edit at the top of the window
-        lets you propose it, and do not write the changed text out.
+        discuss it. When the user asks for a change, say in a sentence that switching to "{edit}" at the top of the
+        window lets you propose it, and do not write the changed text out. Name it "{edit}", as the app shows it.
         """;
 
     /// <summary>
     /// Added to the instructions for a document opened from a web address, which is shown to read only, so the model
     /// says how to keep a copy to change rather than writing the changed text out.
     /// </summary>
-    public const string ReadOnlyText = """
+    /// <param name="fileMenu">The File menu's name as the interface shows it, in the interface language.</param>
+    /// <param name="saveAs">The Save As command's name as the interface shows it, in the interface language.</param>
+    public static string ReadOnly(string fileMenu, string saveAs) => $"""
 
         The document was opened from a web address and cannot be changed here, so you cannot propose edits. Summarize,
-        explain and discuss it. When the user asks for a change, say in a sentence that Save As in the File menu keeps
-        a copy that can be edited, and do not write the changed text out.
+        explain and discuss it. When the user asks for a change, say in a sentence that "{saveAs}" in the "{fileMenu}"
+        menu keeps a copy that can be edited, and do not write the changed text out. Name them "{fileMenu}" and
+        "{saveAs}", as the app shows them.
         """;
 
     public const string ProposeEditsDescription =
