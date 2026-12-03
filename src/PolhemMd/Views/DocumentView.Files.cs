@@ -339,6 +339,13 @@ internal sealed partial class DocumentView
 
     private void UpdateViewerBase()
     {
+        _viewer.ImageRequestFilter = ImageFilter();
+        _viewer.Options = CreateViewerOptions();
+    }
+
+    /// <summary>The preview's options for the document: the base its links and images resolve against, and their schemes.</summary>
+    private MarkdownOptions CreateViewerOptions()
+    {
         var options = new MarkdownOptions();
         if (_document.Path is { } path && Path.GetDirectoryName(path) is { } directory)
         {
@@ -354,13 +361,16 @@ internal sealed partial class DocumentView
             // A document served over http has its own images over http too.
             options.AllowedImageSchemes.Add(address.Scheme);
         }
-        _viewer.ImageRequestFilter = _document.Address is { } source
+        return options;
+    }
+
+    /// <summary>Whether the preview loads the image at an address, as things stand now.</summary>
+    private Func<Uri, bool> ImageFilter() =>
+        _document.Address is { } source
             ? image => AllowsImage(image, source)
             // A local image is read only from this computer, never from a share another computer offers, and only once its
             // folder may be read, which in the App Sandbox waits until the user allows it.
             : image => !image.IsFile || (LocalFile.TryGetPath(image, out var path) && CanReadBeside(path));
-        _viewer.Options = options;
-    }
 
     /// <summary>
     /// Writes what auto save may, and returns whether changes are left that closing has to ask about.

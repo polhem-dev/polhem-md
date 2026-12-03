@@ -3,6 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Threading;
 using Polhem.Markdown.Avalonia;
 using PolhemMd.Localization;
+using PolhemMd.Theme;
 
 namespace PolhemMd.Views;
 
@@ -23,7 +24,7 @@ internal sealed partial class DocumentView
         var reader = new MarkdownReader
         {
             // The same column of text as beside the editor: the pane's reading width less its side padding.
-            TextMaxWidth = PreviewMaxWidth - 64,
+            TextMaxWidth = PreviewColumn.TextMaxWidth,
             OutlinePinned = _workspace.Settings.PinOutline,
             IsVisible = false,
         };

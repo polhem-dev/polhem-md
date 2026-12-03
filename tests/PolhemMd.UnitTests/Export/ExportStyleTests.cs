@@ -1,0 +1,77 @@
+using System.Globalization;
+using Polhem.Markdown;
+using PolhemMd.Export;
+using PolhemMd.Settings;
+
+namespace PolhemMd.UnitTests.Export;
+
+public sealed class ExportStyleTests
+{
+    private static readonly CultureInfo s_english = CultureInfo.GetCultureInfo("en-US");
+
+    [Theory(DisplayName = "The page's text is in the document's kind of font, then the CJK fonts, then the kind's generic family")]
+    [InlineData("Sans", "\"Inter\"", "sans-serif")]
+    [InlineData("Serif", "\"Georgia\"", "serif")]
+    [InlineData("Mono", "\"Menlo\"", "monospace")]
+    public void Font(string font, string first, string generic)
+    {
+        var css = ExportStyle.StyleSheet(Enum.Parse<EditorFont>(font), 15, ThemePreference.System, s_english);
+
+        var family = css.Split('\n').Single(l => l.StartsWith("body {", StringComparison.Ordinal));
+        Assert.StartsWith("body { font-family: " + first + ",", family, StringComparison.Ordinal);
+        Assert.Contains("\"PingFang TC\"", family, StringComparison.Ordinal);
+        Assert.Contains(", " + generic + ";", family, StringComparison.Ordinal);
+    }
+
+    [Fact(DisplayName = "The font size and the column are the preview's, in pixels written the same in every culture")]
+    public void SizeAndColumn()
+    {
+        var culture = CultureInfo.CurrentCulture;
+        try
+        {
+            // A culture that writes a decimal comma must not reach the CSS.
+            CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("de-DE");
+            var css = ExportStyle.StyleSheet(EditorFont.Sans, 15.5, ThemePreference.System, s_english);
+
+            Assert.Contains("font-size: 15.5px;", css, StringComparison.Ordinal);
+            Assert.Contains("@media screen { body > .pmd { max-width: 756px; padding: 20px 32px 40px; } }", css, StringComparison.Ordinal);
+        }
+        finally
+        {
+            CultureInfo.CurrentCulture = culture;
+        }
+    }
+
+    [Theory(DisplayName = "A fixed theme fixes the page's colors on screen only, and following the system leaves them to the browser")]
+    [InlineData("System", null)]
+    [InlineData("Light", "@media screen { html { color-scheme: light; } }")]
+    [InlineData("Dark", "@media screen { html { color-scheme: dark; } }")]
+    public void Theme(string theme, string? rule)
+    {
+        var css = ExportStyle.StyleSheet(EditorFont.Sans, 15, Enum.Parse<ThemePreference>(theme), s_english);
+
+        if (rule is null)
+        {
+            Assert.DoesNotContain("color-scheme", css, StringComparison.Ordinal);
+        }
+        else
+        {
+            Assert.Contains(rule, css, StringComparison.Ordinal);
+            // Every color-scheme rule is inside the screen's, so a printed page keeps the package's light colors.
+            Assert.Equal(1, css.Split("color-scheme").Length - 1);
+        }
+    }
+
+    [Theory(DisplayName = "The CSS for any setting is accepted by the page writer, which refuses a style that ends its element")]
+    [InlineData("Sans", "System", "en-US")]
+    [InlineData("Serif", "Dark", "zh-TW")]
+    [InlineData("Mono", "Light", "ja-JP")]
+    public void AcceptedByThePage(string font, string theme, string culture)
+    {
+        var css = ExportStyle.StyleSheet(Enum.Parse<EditorFont>(font), 17, Enum.Parse<ThemePreference>(theme), CultureInfo.GetCultureInfo(culture));
+
+        Assert.DoesNotContain("</style", css, StringComparison.OrdinalIgnoreCase);
+        var page = MarkdownHtml.ToPage("# Title", htmlOptions: new MarkdownHtmlOptions { StyleSheet = css });
+        Assert.Contains(css, page, StringComparison.Ordinal);
+    }
+}

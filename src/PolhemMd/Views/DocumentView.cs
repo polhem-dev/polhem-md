@@ -32,9 +32,6 @@ internal sealed partial class DocumentView : UserControl, IDocumentHost, IDispos
         MimeTypes = ["text/markdown"],
     };
 
-    /// <summary>The widest the preview's column of text grows, its margins included.</summary>
-    private const double PreviewMaxWidth = 820;
-
     /// <summary>The editor's line height, as a multiple of the font's: the package's suggestion for prose.</summary>
     private const double ProseLineSpacing = 1.25;
 
@@ -77,7 +74,7 @@ internal sealed partial class DocumentView : UserControl, IDocumentHost, IDispos
         _autoSave = new Debouncer(s_autoSaveDelay, () => Dispatcher.Post(AutoSaveNow));
 
         // The Edit menu's Find and Replace take the find keys, so the editor leaves them to it.
-        _editor = new MarkdownEditor { WordWrap = true, ShowToolbar = workspace.Settings.ShowFormattingBar, HandleFindShortcuts = false, LineSpacing = ProseLineSpacing, TextMaxWidth = PreviewMaxWidth - 64 };
+        _editor = new MarkdownEditor { WordWrap = true, ShowToolbar = workspace.Settings.ShowFormattingBar, HandleFindShortcuts = false, LineSpacing = ProseLineSpacing, TextMaxWidth = PreviewColumn.TextMaxWidth };
         // The toolbar's undo and redo are disabled until there is a step to take, and the theme fills a disabled button
         // with gray; the other toolbar buttons have no fill, so neither do these.
         _editor.Resources["ButtonBackgroundDisabled"] = Brushes.Transparent;
@@ -85,7 +82,13 @@ internal sealed partial class DocumentView : UserControl, IDocumentHost, IDispos
         _viewer = new MarkdownViewer { CjkFontFamily = AppFonts.Cjk(CultureInfo.CurrentUICulture), CodeFontFamily = AppFonts.Code, ZoomImages = true };
         _viewer.LinkActivated += OnLinkActivated;
         // The preview's text stays in a column of a comfortable reading width, centred in a wide pane.
-        _viewerColumn = new Border { Padding = new Thickness(32, 20, 32, 40), MaxWidth = PreviewMaxWidth, HorizontalAlignment = HorizontalAlignment.Center, Child = _viewer };
+        _viewerColumn = new Border
+        {
+            Padding = new Thickness(PreviewColumn.SidePadding, PreviewColumn.TopPadding, PreviewColumn.SidePadding, PreviewColumn.BottomPadding),
+            MaxWidth = PreviewColumn.MaxWidth,
+            HorizontalAlignment = HorizontalAlignment.Center,
+            Child = _viewer,
+        };
         _viewerScroll = new ScrollViewer { Content = _viewerColumn, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled };
         _reader = CreateReader();
         _previewContent = new Panel { Children = { _viewerScroll, _reader } };

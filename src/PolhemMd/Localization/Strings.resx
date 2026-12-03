@@ -338,4 +338,9 @@
   <data name="GitHub_Filter" xml:space="preserve"><value>Filter</value></data>
   <data name="GitHub_ManageRepositories" xml:space="preserve"><value>Manage Repositories…</value></data>
   <data name="GitHub_SwitchBranch" xml:space="preserve"><value>Switch Branch</value></data>
+  <data name="MenuItem_Export" xml:space="preserve"><value>Export</value></data>
+  <data name="MenuItem_ExportHtml" xml:space="preserve"><value>HTML…</value></data>
+  <data name="Picker_ExportHtml" xml:space="preserve"><value>Export as HTML</value></data>
+  <data name="Export_Writing" xml:space="preserve"><value>Exporting…</value></data>
+  <data name="Dialog_CannotExportTitle" xml:space="preserve"><value>Cannot Export</value></data>
 </root>
