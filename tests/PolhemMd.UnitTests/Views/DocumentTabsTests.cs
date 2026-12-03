@@ -314,12 +314,79 @@ public sealed class DocumentTabsTests : IDisposable
     private static List<Avalonia.Controls.NativeMenuItem> Tabs(Avalonia.Controls.NativeMenu menu) =>
         [.. menu.Items.OfType<Avalonia.Controls.NativeMenuItem>().Where(i => i is not Avalonia.Controls.NativeMenuItemSeparator)];
 
+    [AvaloniaFact(DisplayName = "Read has no tab bar, and a file opened in any way takes the place of the document shown")]
+    public async Task ReadReplaces()
+    {
+        var (a, b, c) = (_temp.File("a.md", "a"), _temp.File("b.md", "b"), _temp.File("c.md", "c"));
+        var workspace = NewWorkspace();
+        var window = workspace.NewWindow();
+        window.SetMode(DocumentMode.Read);
+        Assert.False(window.ShowsTabBar);
+        await window.OpenFileHereAsync(a, inNewTab: false);
+
+        await window.OpenFileHereAsync(b, inNewTab: true);
+        await workspace.OpenFileAsync(c, window);
+
+        Assert.Single(window.Tabs);
+        Assert.Equal(Path.GetFullPath(c), window.ActiveDocument.DocumentPath);
+        await window.ActiveDocument.GoAsync(forward: false);
+        Assert.Equal(Path.GetFullPath(b), window.ActiveDocument.DocumentPath);
+
+        window.SetMode(DocumentMode.Edit);
+        Assert.True(window.ShowsTabBar);
+        await workspace.OpenFileAsync(a, window);
+        Assert.Equal(2, window.Tabs.Count);
+        CloseAll(workspace);
+    }
+
+    [AvaloniaFact(DisplayName = "A new document from Read switches to Edit and opens in a new tab")]
+    public async Task NewDocumentFromRead()
+    {
+        var a = _temp.File("a.md", "a");
+        var workspace = NewWorkspace();
+        var window = workspace.NewWindow();
+        await window.OpenFileHereAsync(a, inNewTab: false);
+        window.SetMode(DocumentMode.Read);
+
+        window.NewDocument();
+
+        Assert.Equal(DocumentMode.Edit, window.Mode);
+        Assert.Equal(2, window.Tabs.Count);
+        Assert.True(window.ActiveDocument.IsBlank);
+        CloseAll(workspace);
+    }
+
+    [AvaloniaFact(DisplayName = "Cmd+1 to Cmd+8 show the tab at that place and Cmd+9 the last, in Edit only, as do the keys to the next tab")]
+    public async Task TabNumbers()
+    {
+        var (a, b, c) = (_temp.File("a.md", "a"), _temp.File("b.md", "b"), _temp.File("c.md", "c"));
+        var workspace = NewWorkspace();
+        var window = workspace.NewWindow();
+        await workspace.OpenFileAsync(a, window);
+        await workspace.OpenFileAsync(b, window);
+        await workspace.OpenFileAsync(c, window);
+
+        window.ShowTabNumber(1);
+        Assert.Same(window.Tabs[0], window.ActiveDocument);
+        window.ShowTabNumber(9);
+        Assert.Same(window.Tabs[2], window.ActiveDocument);
+        window.ShowTabNumber(5);
+        Assert.Same(window.Tabs[2], window.ActiveDocument);
+        Assert.Equal(9, window.KeyBindings.Count(k => k.Gesture is { } g && g.Key is >= Avalonia.Input.Key.D1 and <= Avalonia.Input.Key.D9));
+
+        window.SetMode(DocumentMode.Read);
+        window.ShowTabNumber(1);
+        window.ShowNextTab(1);
+        Assert.Same(window.Tabs[2], window.ActiveDocument);
+        CloseAll(workspace);
+    }
+
     private Workspace NewWorkspace(IChatClient? client = null)
     {
         var workspace = new Workspace(
             new SettingsStore(Path.Combine(_temp.Path, "settings.json")),
             Task.FromResult<ICredentialStore>(new InMemoryCredentialStore()));
-        workspace.Settings.ViewMode = ViewMode.Split;
+        workspace.Settings.Mode = DocumentMode.Edit;
         if (client is not null)
         {
             workspace.Settings.Models = [new ModelSettings { Name = "Test", BaseUrl = "http://localhost:1/v1", ModelName = "test" }];

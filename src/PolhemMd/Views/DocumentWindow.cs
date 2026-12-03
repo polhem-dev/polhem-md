@@ -1,5 +1,6 @@
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.VisualTree;
@@ -35,11 +36,11 @@ internal sealed partial class DocumentWindow : Window, IDisposable
     private readonly ActivityBar _activityBar;
     private readonly ContentControl _panelHost = new();
     private readonly GitHubPanel _gitHubPanel;
-    private readonly Dictionary<ViewMode, IconToggleButton> _viewButtons = [];
+    private readonly Dictionary<DocumentMode, IconToggleButton> _modeButtons = [];
     private readonly ChatPanel _chatPanel;
     private readonly IconToggleButton _chatButton;
 
-    private ViewMode _viewMode;
+    private DocumentMode _mode;
     private bool _showSidebar;
     private bool _showChat;
     private bool _closeConfirmed;
@@ -110,16 +111,15 @@ internal sealed partial class DocumentWindow : Window, IDisposable
         _forwardButton = new IconButton(AppIcons.ArrowRight, nameof(Strings.MenuItem_Forward), Shortcuts.Command(Avalonia.Input.Key.OemCloseBrackets)) { IsEnabled = false };
         _forwardButton.Click += (_, _) => GoForward();
         SetUpSidebar(sidebarColumn);
-        foreach (var (mode, name, icon, key) in new[]
+        foreach (var (mode, name, icon) in new[]
         {
-            (ViewMode.EditorOnly, nameof(Strings.View_EditorOnly), AppIcons.PencilLine, Avalonia.Input.Key.D1),
-            (ViewMode.Split, nameof(Strings.View_Split), AppIcons.Columns2, Avalonia.Input.Key.D2),
-            (ViewMode.PreviewOnly, nameof(Strings.View_PreviewOnly), AppIcons.Eye, Avalonia.Input.Key.D3),
+            (DocumentMode.Read, nameof(Strings.Mode_Read), AppIcons.BookOpen),
+            (DocumentMode.Edit, nameof(Strings.Mode_Edit), AppIcons.PencilLine),
         })
         {
-            var button = new IconToggleButton(icon, name, Shortcuts.Command(key));
-            button.Click += (_, _) => SetViewMode(mode);
-            _viewButtons[mode] = button;
+            var button = new IconToggleButton(icon, name, ModeGesture);
+            button.Click += (_, _) => SetMode(mode);
+            _modeButtons[mode] = button;
         }
         _chatButton = new IconToggleButton(AppIcons.Sparkles, nameof(Strings.Action_ToggleChat), Shortcuts.Command(Avalonia.Input.Key.J, shift: true));
         _chatButton.Click += (_, _) => ToggleChat();
@@ -153,7 +153,8 @@ internal sealed partial class DocumentWindow : Window, IDisposable
 
         _showSidebar = workspace.Settings.ShowSidebar;
         _showChat = workspace.Settings.ShowChat;
-        SetViewMode(workspace.Settings.ViewMode);
+        SetMode(workspace.Settings.Mode);
+        BindTabKeys();
         ApplySidebar();
         ApplyChat();
         // The texts set in code, rather than bound, are set again in the new language.
@@ -168,7 +169,14 @@ internal sealed partial class DocumentWindow : Window, IDisposable
     /// <summary>The document of the tab shown, which the menus and the toolbar act on.</summary>
     internal DocumentView ActiveDocument => _active;
 
-    internal ViewMode ViewMode => _viewMode;
+    /// <summary>Whether the window is for reading its document or editing its documents.</summary>
+    internal DocumentMode Mode => _mode;
+
+    /// <summary>The keys that switch between Read and Edit.</summary>
+    internal static KeyGesture ModeGesture { get; } = Shortcuts.Command(Key.E);
+
+    /// <summary>The keys that show or hide the preview beside the editor in the tab shown.</summary>
+    internal static KeyGesture SplitPreviewGesture { get; } = new(Key.P, Shortcuts.CommandModifier() | KeyModifiers.Alt);
 
     /// <summary>Whether the folder sidebar is pinned beside the document.</summary>
     internal bool ShowsSidebar => _showSidebar;
@@ -232,7 +240,7 @@ internal sealed partial class DocumentWindow : Window, IDisposable
     /// <summary>Opens find in the preview while it has the focus or is all that shows, and else in the editor.</summary>
     public void Find()
     {
-        if (_viewMode == ViewMode.PreviewOnly || FocusIsWithin(_active.Viewer))
+        if (_mode == DocumentMode.Read || !_active.SplitPreview || FocusIsWithin(_active.Viewer))
         {
             _active.Viewer.OpenFind();
         }
@@ -282,24 +290,45 @@ internal sealed partial class DocumentWindow : Window, IDisposable
 
     public void ShowFolder(string folder) => _sidebar.ShowFolder(folder);
 
-    public void SetViewMode(ViewMode mode) => SetViewMode(mode, remember: true);
+    public void SetMode(DocumentMode mode) => SetMode(mode, remember: true);
 
-    /// <summary>Shows the view mode, and keeps it for new windows only when <paramref name="remember"/> is set.</summary>
-    internal void SetViewMode(ViewMode mode, bool remember)
+    /// <summary>Switches between Read and Edit, and keeps the mode for new windows only when <paramref name="remember"/> is set.</summary>
+    internal void SetMode(DocumentMode mode, bool remember)
     {
-        _viewMode = mode;
-        _active.ApplyViewMode(mode);
-        foreach (var (buttonMode, button) in _viewButtons)
+        _mode = mode;
+        _tabBar.IsVisible = mode == DocumentMode.Edit;
+        _active.ApplyMode(mode);
+        foreach (var (buttonMode, button) in _modeButtons)
         {
             button.IsChecked = buttonMode == mode;
         }
         ViewChanged?.Invoke(this, EventArgs.Empty);
-        if (remember && _workspace.Settings.ViewMode != mode)
+        if (remember && _workspace.Settings.Mode != mode)
         {
-            _workspace.Settings.ViewMode = mode;
+            _workspace.Settings.Mode = mode;
             _workspace.SaveSettings();
         }
     }
+
+    /// <summary>Switches from Read to Edit, or back.</summary>
+    public void ToggleMode() => SetMode(_mode == DocumentMode.Read ? DocumentMode.Edit : DocumentMode.Read);
+
+    /// <summary>Shows or hides the preview beside the editor in the tab shown, switching to Edit first in Read.</summary>
+    public void ToggleSplitPreview()
+    {
+        if (_mode == DocumentMode.Read)
+        {
+            SetMode(DocumentMode.Edit);
+            if (_active.SplitPreview)
+            {
+                return;
+            }
+        }
+        _active.ToggleSplitPreview();
+    }
+
+    /// <summary>Called by the tab shown once it shows or hides its preview; the menu follows it.</summary>
+    internal void OnSplitPreviewChanged() => ViewChanged?.Invoke(this, EventArgs.Empty);
 
     /// <summary>Shows or hides the editor's formatting buttons, and remembers the choice for new windows.</summary>
     public void ToggleFormattingBar()

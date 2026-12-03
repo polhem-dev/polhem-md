@@ -22,7 +22,7 @@ public sealed class RemoteDocumentTests : IDisposable
     public async Task OpensReadOnly()
     {
         var (workspace, handler) = NewWorkspace();
-        workspace.Settings.ViewMode = ViewMode.Split;
+        workspace.Settings.Mode = DocumentMode.Edit;
         var window = workspace.NewWindow();
 
         await workspace.OpenAddressAsync(new Uri("https://github.com/o/r/blob/main/README.md"), window);
@@ -32,8 +32,8 @@ public sealed class RemoteDocumentTests : IDisposable
         Assert.True(window.ActiveDocument.Document.IsReadOnly);
         Assert.True(window.ActiveDocument.Editor.IsReadOnly);
         Assert.Equal("README.md", window.ActiveDocument.Document.DisplayName);
-        Assert.Equal(ViewMode.PreviewOnly, window.ViewMode);
-        Assert.Equal(ViewMode.Split, workspace.Settings.ViewMode);
+        Assert.Equal(DocumentMode.Read, window.Mode);
+        Assert.Equal(DocumentMode.Edit, workspace.Settings.Mode);
         Assert.False(window.ActiveDocument.Inline.Open());
 
         // The same document is brought forward rather than read again.

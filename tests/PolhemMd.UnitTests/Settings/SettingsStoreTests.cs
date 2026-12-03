@@ -16,7 +16,8 @@ public sealed class SettingsStoreTests : IDisposable
         {
             Theme = ThemePreference.Dark,
             AutoSave = false,
-            ViewMode = ViewMode.PreviewOnly,
+            Mode = DocumentMode.Edit,
+            SplitPreview = false,
             ShowSidebar = false,
             EditorFont = EditorFont.Serif,
             EditorFontSize = 18,
@@ -33,7 +34,8 @@ public sealed class SettingsStoreTests : IDisposable
 
         Assert.Equal(ThemePreference.Dark, loaded.Theme);
         Assert.False(loaded.AutoSave);
-        Assert.Equal(ViewMode.PreviewOnly, loaded.ViewMode);
+        Assert.Equal(DocumentMode.Edit, loaded.Mode);
+        Assert.False(loaded.SplitPreview);
         Assert.False(loaded.ShowSidebar);
         Assert.Equal(EditorFont.Serif, loaded.EditorFont);
         Assert.Equal(18, loaded.EditorFontSize);
@@ -45,6 +47,23 @@ public sealed class SettingsStoreTests : IDisposable
         Assert.Equal(model.Id, loaded.DefaultModelId);
         var command = Assert.Single(loaded.Commands);
         Assert.Equal(("Newsletter", "Rewrite for a newsletter.", model.Id), (command.Name, command.Prompt, command.ModelId));
+    }
+
+    [Theory(DisplayName = "A view mode saved by an earlier version is read as Read or Edit, with or without the preview beside the editor")]
+    [InlineData("PreviewOnly", "Read", true)]
+    [InlineData("EditorOnly", "Edit", false)]
+    [InlineData("Split", "Edit", true)]
+    public void ReadsEarlierViewMode(string viewMode, string mode, bool splitPreview)
+    {
+        var path = Path.Combine(_temp.Path, "settings.json");
+        File.WriteAllText(path, $$"""{"viewMode":"{{viewMode}}"}""");
+        var store = new SettingsStore(path);
+
+        var loaded = store.Load();
+        Assert.Equal((Enum.Parse<DocumentMode>(mode), splitPreview), (loaded.Mode, loaded.SplitPreview));
+
+        store.Save(loaded);
+        Assert.DoesNotContain("viewMode", File.ReadAllText(path), StringComparison.Ordinal);
     }
 
     [Fact(DisplayName = "The default model is the one chosen while it is usable, and otherwise the first usable one")]

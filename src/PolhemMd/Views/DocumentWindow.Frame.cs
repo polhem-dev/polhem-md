@@ -17,23 +17,24 @@ internal sealed partial class DocumentWindow
     internal string? StatusText => _status.Text;
 
     /// <summary>The toolbar's toggles, for tests.</summary>
-    internal IEnumerable<Avalonia.Controls.Primitives.ToggleButton> ToolbarToggles => _viewButtons.Values.Append(_sidebarButton).Append(_chatButton);
+    internal IEnumerable<Avalonia.Controls.Primitives.ToggleButton> ToolbarToggles => _modeButtons.Values.Append(_sidebarButton).Append(_chatButton);
 
     /// <summary>Room for the window buttons that macOS draws at the left of the title bar.</summary>
     private const double MacWindowButtonsWidth = 78;
 
     /// <summary>
-    /// The toolbar: the sidebar toggle and back and forward at the left, Submit for a changed GitHub file, the view modes and the chat toggle
-    /// at the right. On macOS it is the title bar itself, with the document's name in the middle and a dot beside it
-    /// while there are unsaved changes; on Windows and Linux it sits under the system's title bar, which shows the name.
+    /// The toolbar: the sidebar toggle and back and forward at the left, Read and Edit in the middle, Submit for a changed
+    /// GitHub file and the chat toggle at the right. On macOS it is the title bar itself, with the document's name after
+    /// back and forward and a dot beside it while there are unsaved changes; on Windows and Linux it sits under the
+    /// system's title bar, which shows the name.
     /// </summary>
     private Border BuildToolbar()
     {
         var mac = OperatingSystem.IsMacOS();
-        var viewModes = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 2 };
-        foreach (var button in _viewButtons.Values)
+        var modes = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 2, VerticalAlignment = VerticalAlignment.Center };
+        foreach (var button in _modeButtons.Values)
         {
-            viewModes.Children.Add(button);
+            modes.Children.Add(button);
         }
         var right = new StackPanel
         {
@@ -41,7 +42,7 @@ internal sealed partial class DocumentWindow
             Spacing = AppTheme.Space3,
             HorizontalAlignment = HorizontalAlignment.Right,
             VerticalAlignment = VerticalAlignment.Center,
-            Children = { _gitHubSubmit, viewModes, _chatButton },
+            Children = { _gitHubSubmit, _chatButton },
         };
         var left = new StackPanel
         {
@@ -59,6 +60,8 @@ internal sealed partial class DocumentWindow
             Margin = new Thickness(mac ? MacWindowButtonsWidth : AppTheme.Space2, 0, AppTheme.Space2, 0),
         };
         bar.Children.Add(left);
+        Grid.SetColumn(modes, 1);
+        bar.Children.Add(modes);
         Grid.SetColumn(right, 2);
         bar.Children.Add(right);
         if (mac)
@@ -67,17 +70,17 @@ internal sealed partial class DocumentWindow
             {
                 Orientation = Orientation.Horizontal,
                 Spacing = 6,
+                Margin = new Thickness(AppTheme.Space2, 0, AppTheme.Space2, 0),
                 VerticalAlignment = VerticalAlignment.Center,
                 Children = { _titleText, _editedDot },
             };
-            Grid.SetColumn(title, 1);
-            bar.Children.Add(title);
+            left.Children.Add(title);
 
             ExtendClientAreaToDecorationsHint = true;
             ExtendClientAreaTitleBarHeightHint = bar.Height;
             // Dragging the bar moves the window; its buttons still take clicks.
             WindowDecorationProperties.SetElementRole(bar, WindowDecorationsElementRole.TitleBar);
-            foreach (Control button in _viewButtons.Values.Append(_sidebarButton).Append(_chatButton).Append<Control>(_gitHubSubmit).Append(_backButton).Append(_forwardButton))
+            foreach (Control button in _modeButtons.Values.Append(_sidebarButton).Append(_chatButton).Append<Control>(_gitHubSubmit).Append(_backButton).Append(_forwardButton))
             {
                 WindowDecorationProperties.SetElementRole(button, WindowDecorationsElementRole.User);
             }

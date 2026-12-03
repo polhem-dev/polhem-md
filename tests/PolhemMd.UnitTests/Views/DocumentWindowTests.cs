@@ -36,109 +36,6 @@ public sealed class DocumentWindowTests : IDisposable
         window.Close();
     }
 
-    [AvaloniaFact(DisplayName = "Only the preview shows in a reader with a table of contents, whose pin is remembered, and beside the editor it does not")]
-    public void PreviewOutline()
-    {
-        var workspace = NewWorkspace();
-        var window = workspace.NewWindow();
-        window.ActiveDocument.Editor.Markdown = "# One\n\ntext\n\n## Two\n\nmore\n";
-        window.SetViewMode(ViewMode.Split);
-        Assert.False(window.ActiveDocument.PreviewHasOutline);
-
-        window.SetViewMode(ViewMode.PreviewOnly);
-        Assert.True(window.ActiveDocument.PreviewHasOutline);
-        Assert.True(window.ActiveDocument.Reader.IsVisible);
-        Assert.Equal("Contents", window.ActiveDocument.Reader.OutlineLabel);
-        window.ActiveDocument.Reader.OutlinePinned = true;
-        Assert.True(workspace.Settings.PinOutline);
-
-        window.SetViewMode(ViewMode.Split);
-        Assert.False(window.ActiveDocument.PreviewHasOutline);
-        Assert.False(window.ActiveDocument.Reader.IsVisible);
-        window.Close();
-
-        var second = workspace.NewWindow();
-        second.SetViewMode(ViewMode.PreviewOnly);
-        Assert.True(second.ActiveDocument.Reader.OutlinePinned);
-        second.Close();
-    }
-
-    [AvaloniaFact(DisplayName = "Moving the preview into the reader and back keeps the place being read")]
-    public async Task PreviewKeepsPlace()
-    {
-        var path = _temp.File("long.md", string.Concat(Enumerable.Range(1, 120).Select(i => $"## Heading {i}\n\nParagraph {i}.\n\n")));
-        var workspace = NewWorkspace();
-        var window = workspace.NewWindow();
-        window.Show();
-        await window.ActiveDocument.LoadFileAsync(path);
-        window.SetViewMode(ViewMode.Split);
-        Dispatcher.UIThread.RunJobs();
-        window.UpdateLayout();
-        var middle = window.ActiveDocument.Editor.Markdown!.IndexOf("## Heading 60", StringComparison.Ordinal);
-        window.ActiveDocument.ScrollPreviewTo(middle);
-        Dispatcher.UIThread.RunJobs();
-
-        window.SetViewMode(ViewMode.PreviewOnly);
-        Dispatcher.UIThread.RunJobs();
-        window.UpdateLayout();
-        Dispatcher.UIThread.RunJobs();
-        Assert.True(window.ActiveDocument.Reader.ScrollViewer!.Offset.Y > 0, "the reader starts at the top");
-
-        window.SetViewMode(ViewMode.Split);
-        Dispatcher.UIThread.RunJobs();
-        window.UpdateLayout();
-        Dispatcher.UIThread.RunJobs();
-        Assert.True(window.ActiveDocument.Editor.FirstVisibleSourceOffset > 0, "the editor went back to the top");
-        window.Close();
-    }
-
-    [AvaloniaFact(DisplayName = "A new, empty document shows the welcome in the preview, until there is text or a file")]
-    public async Task Welcome()
-    {
-        var workspace = NewWorkspace();
-        var window = workspace.NewWindow();
-        Assert.True(window.ActiveDocument.ShowsWelcome);
-
-        window.ActiveDocument.Editor.Markdown = "# Notes";
-        Assert.False(window.ActiveDocument.ShowsWelcome);
-        window.ActiveDocument.Editor.Markdown = string.Empty;
-        Assert.True(window.ActiveDocument.ShowsWelcome);
-
-        await window.ActiveDocument.LoadFileAsync(_temp.File("empty.md", string.Empty));
-        Assert.False(window.ActiveDocument.ShowsWelcome);
-        window.Close();
-    }
-
-    [AvaloniaFact(DisplayName = "The welcome asks to start typing only while the editor shows")]
-    public void WelcomeTypingHint()
-    {
-        var workspace = NewWorkspace();
-        var window = workspace.NewWindow();
-
-        window.SetViewMode(ViewMode.Split);
-        Assert.True(window.ActiveDocument.WelcomeAsksToType);
-        window.SetViewMode(ViewMode.PreviewOnly);
-        Assert.False(window.ActiveDocument.WelcomeAsksToType);
-        window.SetViewMode(ViewMode.EditorOnly);
-        Assert.True(window.ActiveDocument.WelcomeAsksToType);
-        window.Close();
-    }
-
-    [AvaloniaFact(DisplayName = "The view mode switches between the editor, both, and the preview, and is remembered")]
-    public void SwitchesViewMode()
-    {
-        var workspace = NewWorkspace();
-        var window = workspace.NewWindow();
-
-        window.SetViewMode(ViewMode.PreviewOnly);
-        Assert.Equal(ViewMode.PreviewOnly, window.ViewMode);
-        Assert.Equal(ViewMode.PreviewOnly, workspace.Settings.ViewMode);
-
-        window.SetViewMode(ViewMode.EditorOnly);
-        Assert.Equal(ViewMode.EditorOnly, workspace.Settings.ViewMode);
-        window.Close();
-    }
-
     [AvaloniaFact(DisplayName = "A file already open in a window is brought forward instead of opened twice")]
     public async Task DoesNotOpenTwice()
     {
@@ -214,12 +111,12 @@ public sealed class DocumentWindowTests : IDisposable
     {
         var workspace = NewWorkspace();
         var window = workspace.NewWindow();
-        window.SetViewMode(ViewMode.PreviewOnly);
+        window.SetMode(DocumentMode.Read);
 
         var toggles = window.ToolbarToggles.ToList();
         Assert.All(toggles, t => Assert.False(string.IsNullOrWhiteSpace(Avalonia.Automation.AutomationProperties.GetName(t))));
-        Assert.Contains(toggles, t => Avalonia.Automation.AutomationProperties.GetName(t) == "Preview Only" && t.IsChecked == true);
-        Assert.Contains(toggles, t => Avalonia.Automation.AutomationProperties.GetName(t) == "Editor Only" && t.IsChecked == false);
+        Assert.Contains(toggles, t => Avalonia.Automation.AutomationProperties.GetName(t) == "Read" && t.IsChecked == true);
+        Assert.Contains(toggles, t => Avalonia.Automation.AutomationProperties.GetName(t) == "Edit" && t.IsChecked == false);
         window.Close();
     }
 
@@ -327,29 +224,33 @@ public sealed class DocumentWindowTests : IDisposable
         window.Close();
     }
 
-    [AvaloniaFact(DisplayName = "The View and AI menus check the view mode, and whether the sidebar is pinned and the formatting bar and the chat are shown")]
+    [AvaloniaFact(DisplayName = "The View and AI menus check Read or Edit, the preview beside the editor, and whether the sidebar is pinned and the formatting bar and the chat are shown")]
     public void MenuChecks()
     {
         var workspace = NewWorkspace();
         var window = workspace.NewWindow();
         var menu = Avalonia.Controls.NativeMenu.GetMenu(window)!;
-        Avalonia.Controls.NativeMenuItem Find(string header) => Items(menu).Single(i => (i.Header as string) == header);
+        // The Edit menu and the Edit choice share a name; only the choice can be checked.
+        Avalonia.Controls.NativeMenuItem Find(string header) =>
+            Items(menu).Single(i => (i.Header as string) == header && i.ToggleType != Avalonia.Controls.MenuItemToggleType.None);
 
-        Assert.Equal(Avalonia.Controls.MenuItemToggleType.Radio, Find("Editor Only").ToggleType);
-        Assert.True(Find("Editor and Preview").IsChecked);
-        Assert.False(Find("Preview Only").IsChecked);
+        Assert.Equal(Avalonia.Controls.MenuItemToggleType.Radio, Find("Read").ToggleType);
+        Assert.True(Find("Edit").IsChecked);
+        Assert.False(Find("Read").IsChecked);
+        Assert.True(Find("Preview Beside Editor").IsChecked);
         Assert.Equal(Avalonia.Controls.MenuItemToggleType.CheckBox, Find("Pin Sidebar").ToggleType);
         Assert.Equal(window.ShowsSidebar, Find("Pin Sidebar").IsChecked);
         Assert.False(Find("Show or Hide Formatting Bar").IsChecked);
         Assert.False(Find("Show or Hide AI Chat").IsChecked);
 
-        window.SetViewMode(ViewMode.PreviewOnly);
+        window.SetMode(DocumentMode.Read);
         window.ToggleSidebar();
         window.ToggleFormattingBar();
         window.ToggleChat();
 
-        Assert.False(Find("Editor and Preview").IsChecked);
-        Assert.True(Find("Preview Only").IsChecked);
+        Assert.False(Find("Edit").IsChecked);
+        Assert.True(Find("Read").IsChecked);
+        Assert.False(Find("Preview Beside Editor").IsChecked);
         Assert.Equal(window.ShowsSidebar, Find("Pin Sidebar").IsChecked);
         Assert.True(Find("Show or Hide Formatting Bar").IsChecked);
         Assert.True(Find("Show or Hide AI Chat").IsChecked);
@@ -424,7 +325,7 @@ public sealed class DocumentWindowTests : IDisposable
         Dispatcher.UIThread.RunJobs();
 
         Assert.EndsWith("ideas.md", window.ActiveDocument.DocumentPath, StringComparison.Ordinal);
-        Assert.Equal(ViewMode.Split, window.ViewMode);
+        Assert.Equal(DocumentMode.Edit, window.Mode);
         Assert.True(window.ActiveDocument.Editor.IsKeyboardFocusWithin);
         window.Close();
     }
@@ -473,7 +374,7 @@ public sealed class DocumentWindowTests : IDisposable
         var window = workspace.NewWindow();
         window.Show();
         await window.ActiveDocument.LoadFileAsync(path);
-        window.SetViewMode(ViewMode.PreviewOnly);
+        window.SetMode(DocumentMode.Read);
         Dispatcher.UIThread.RunJobs();
         var text = window.ActiveDocument.Reader.Viewer!.GetVisualDescendants().OfType<Avalonia.Controls.SelectableTextBlock>().First();
         text.Focusable = true;
@@ -502,18 +403,6 @@ public sealed class DocumentWindowTests : IDisposable
         window.Close();
     }
 
-    [AvaloniaFact(DisplayName = "A first run shows only the preview, with the welcome, and no empty editor beside it")]
-    public void FirstRun()
-    {
-        var workspace = NewWorkspace(firstRun: true);
-        var window = workspace.NewWindow();
-
-        Assert.Equal(ViewMode.PreviewOnly, window.ViewMode);
-        Assert.True(window.ActiveDocument.ShowsWelcome);
-        Assert.False(window.ActiveDocument.WelcomeAsksToType);
-        window.Close();
-    }
-
     /// <summary>
     /// A workspace whose windows show the editor beside the preview, as the tests of the editor need; or, with
     /// <paramref name="firstRun"/>, one with the settings of a first run.
@@ -523,7 +412,7 @@ public sealed class DocumentWindowTests : IDisposable
         var workspace = new Workspace(new SettingsStore(Path.Combine(_temp.Path, "settings.json")), Task.FromResult<ICredentialStore>(new InMemoryCredentialStore()));
         if (!firstRun)
         {
-            workspace.Settings.ViewMode = ViewMode.Split;
+            workspace.Settings.Mode = DocumentMode.Edit;
         }
         return workspace;
     }

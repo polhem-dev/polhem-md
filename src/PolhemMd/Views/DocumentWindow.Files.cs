@@ -3,6 +3,7 @@ using Avalonia.Input;
 using Avalonia.Platform.Storage;
 using PolhemMd.Documents;
 using PolhemMd.Localization;
+using PolhemMd.Settings;
 
 namespace PolhemMd.Views;
 
@@ -17,12 +18,9 @@ internal sealed partial class DocumentWindow
             AllowMultiple = true,
             FileTypeFilter = [DocumentView.MarkdownFiles, FilePickerFileTypes.All],
         });
-        foreach (var file in files)
+        foreach (var path in OneInRead(files.Select(f => f.TryGetLocalPath()).OfType<string>()))
         {
-            if (file.TryGetLocalPath() is { } path)
-            {
-                await _workspace.OpenFileAsync(path, this);
-            }
+            await _workspace.OpenFileAsync(path, this);
         }
     }
 
@@ -66,6 +64,8 @@ internal sealed partial class DocumentWindow
     /// </summary>
     internal async Task OpenFileHereAsync(string path, bool inNewTab)
     {
+        // Read has no tabs, so whatever is opened takes the place of the document shown.
+        inNewTab &= _mode == DocumentMode.Edit;
         if (_active.DocumentPath is { } current && Workspace.PathsEqual(current, path))
         {
             return;
@@ -140,9 +140,12 @@ internal sealed partial class DocumentWindow
         {
             return _workspace.OpenAddressAsync(address, this);
         }
-        var files = DroppedFiles(data).ToList();
+        var files = OneInRead(DroppedFiles(data)).ToList();
         return files.Count == 0 ? null : Task.WhenAll(files.Select(path => _workspace.OpenFileAsync(path, this)));
     }
+
+    /// <summary>The files to open of several: in Read, which shows one document at a time, only the first.</summary>
+    private IEnumerable<string> OneInRead(IEnumerable<string> paths) => _mode == DocumentMode.Read ? paths.Take(1) : paths;
 
     private static Uri? DroppedAddress(IDataTransfer data) =>
         RemoteAddress.TryParse(data.TryGetText(), out var address) ? address : null;

@@ -56,9 +56,9 @@ internal sealed partial class DocumentView
             return;
         }
         _loadingBar.IsVisible = false;
-        // A document to read opens to read; the user's own view mode for new windows stays as it was. The preview moves
-        // into the reader first, so the document is built where it shows.
-        _window.SetViewMode(ViewMode.PreviewOnly, remember: false);
+        // A document to read opens in Read; the mode new windows open in stays as it was. The preview moves into the
+        // reader first, so the document is built where it shows.
+        _window.SetMode(DocumentMode.Read, remember: false);
         SetDocument(MarkdownDocument.FromAddress(address, text));
     }
 

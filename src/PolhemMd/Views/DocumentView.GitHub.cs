@@ -128,10 +128,10 @@ internal sealed partial class DocumentView
                 }
             }
         }
-        // A file read to edit opens with the editor beside the preview; the user's own view mode stays as it was.
-        if (_window.ViewMode == ViewMode.PreviewOnly)
+        // A file read to edit opens in Edit; the mode new windows open in stays as it was.
+        if (_window.Mode == DocumentMode.Read)
         {
-            _window.SetViewMode(ViewMode.Split, remember: false);
+            _window.SetMode(DocumentMode.Edit, remember: false);
         }
         SetDocument(MarkdownDocument.FromGitHub(content, text));
         if (backup is not null)

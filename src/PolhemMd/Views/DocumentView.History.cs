@@ -111,7 +111,7 @@ internal sealed partial class DocumentView
     /// Readies the document to leave the tab: a GitHub file's changes are kept as a draft, and a file's are saved.
     /// Returns whether it may leave.
     /// </summary>
-    private async Task<bool> LeaveAsync()
+    internal async Task<bool> LeaveAsync()
     {
         if (_document.GitHub is not null)
         {

@@ -27,9 +27,9 @@
   <data name="MenuItem_SaveAs" xml:space="preserve"><value>另存为…</value></data>
   <data name="MenuItem_CloseWindow" xml:space="preserve"><value>关闭窗口</value></data>
   <data name="MenuItem_EditWithAi" xml:space="preserve"><value>用 AI 编辑…</value></data>
-  <data name="View_EditorOnly" xml:space="preserve"><value>仅编辑器</value></data>
-  <data name="View_Split" xml:space="preserve"><value>编辑器和预览</value></data>
-  <data name="View_PreviewOnly" xml:space="preserve"><value>仅预览</value></data>
+  <data name="Mode_Read" xml:space="preserve"><value>阅读</value></data>
+  <data name="Mode_Edit" xml:space="preserve"><value>编辑</value></data>
+  <data name="View_SplitPreview" xml:space="preserve"><value>在编辑器旁显示预览</value></data>
   <data name="Action_ToggleSidebar" xml:space="preserve"><value>固定侧栏</value></data>
   <data name="Action_ToggleFormattingBar" xml:space="preserve"><value>显示或隐藏格式栏</value></data>
   <data name="Action_ToggleChat" xml:space="preserve"><value>显示或隐藏 AI 对话</value></data>

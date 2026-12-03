@@ -24,7 +24,7 @@ internal static class AppMenu
     {
         var file = new NativeMenu
         {
-            Item(nameof(Strings.MenuItem_NewTab), () => window.NewTab(), Shortcuts.Command(Key.N)),
+            Item(nameof(Strings.MenuItem_NewTab), window.NewDocument, Shortcuts.Command(Key.N)),
             Item(nameof(Strings.MenuItem_NewWindow), () => workspace.NewWindow(), Shortcuts.Command(Key.N, shift: true)),
             Item(nameof(Strings.MenuItem_Open), () => _ = window.OpenAsync(), Shortcuts.Command(Key.O)),
             Item(nameof(Strings.MenuItem_OpenFolder), () => _ = window.OpenFolderAsync(), Shortcuts.Command(Key.O, shift: true)),
@@ -61,19 +61,20 @@ internal static class AppMenu
             Item(nameof(Strings.MenuItem_Replace), window.Replace, Shortcuts.Replace),
         };
 
-        // The view modes are marked as a group of choices, and what the window shows beside the document with a check.
-        var editorOnly = Toggle(Item(nameof(Strings.View_EditorOnly), () => window.SetViewMode(ViewMode.EditorOnly), Shortcuts.Command(Key.D1)), MenuItemToggleType.Radio);
-        var split = Toggle(Item(nameof(Strings.View_Split), () => window.SetViewMode(ViewMode.Split), Shortcuts.Command(Key.D2)), MenuItemToggleType.Radio);
-        var previewOnly = Toggle(Item(nameof(Strings.View_PreviewOnly), () => window.SetViewMode(ViewMode.PreviewOnly), Shortcuts.Command(Key.D3)), MenuItemToggleType.Radio);
+        // Read and Edit are marked as a pair of choices, which Cmd+E, bound by the window, switches between; what the
+        // window shows beside the document is marked with a check.
+        var read = Toggle(Item(nameof(Strings.Mode_Read), () => window.SetMode(DocumentMode.Read)), MenuItemToggleType.Radio);
+        var write = Toggle(Item(nameof(Strings.Mode_Edit), () => window.SetMode(DocumentMode.Edit)), MenuItemToggleType.Radio);
+        var splitPreview = Toggle(Item(nameof(Strings.View_SplitPreview), window.ToggleSplitPreview, DocumentWindow.SplitPreviewGesture), MenuItemToggleType.CheckBox);
         var sidebar = Toggle(Item(nameof(Strings.Action_ToggleSidebar), window.ToggleSidebar, Shortcuts.Command(Key.L, shift: true)), MenuItemToggleType.CheckBox);
         var formattingBar = Toggle(Item(nameof(Strings.Action_ToggleFormattingBar), window.ToggleFormattingBar), MenuItemToggleType.CheckBox);
         var chat = Toggle(Item(nameof(Strings.Action_ToggleChat), window.ToggleChat, Shortcuts.Command(Key.J, shift: true)), MenuItemToggleType.CheckBox);
 
         void ShowViewState()
         {
-            editorOnly.IsChecked = window.ViewMode == ViewMode.EditorOnly;
-            split.IsChecked = window.ViewMode == ViewMode.Split;
-            previewOnly.IsChecked = window.ViewMode == ViewMode.PreviewOnly;
+            read.IsChecked = window.Mode == DocumentMode.Read;
+            write.IsChecked = window.Mode == DocumentMode.Edit;
+            splitPreview.IsChecked = window.Mode == DocumentMode.Edit && window.ActiveDocument.SplitPreview;
             sidebar.IsChecked = window.ShowsSidebar;
             formattingBar.IsChecked = window.ShowsFormattingBar;
             chat.IsChecked = window.ShowsChat;
@@ -83,10 +84,10 @@ internal static class AppMenu
 
         var view = new NativeMenu
         {
-            editorOnly,
-            split,
-            previewOnly,
+            read,
+            write,
             new NativeMenuItemSeparator(),
+            splitPreview,
             sidebar,
             formattingBar,
             new NativeMenuItemSeparator(),
