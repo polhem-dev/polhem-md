@@ -56,6 +56,8 @@
 - 從「檢視」選單打開**格式列**，可以加粗體、標題、清單、連結、表格等。
 - 編輯器裡的**尋找與取代**，可區分大小寫、全字相符與規則運算式。
 - **資料夾側欄**列出資料夾裡的 Markdown 檔，「新增檔案」可直接在其中建立。變更會自動儲存；關閉自動儲存時用 Cmd+S。
+- 用**分頁**在一個視窗裡開多份文件。在側欄點檔案或點內文連結，會在目前分頁開；Cmd 點（Ctrl 點）、側欄檔案右鍵選單的
+  「在新分頁開啟」、「檔案 > 開啟」與拖進來的檔案則開新分頁。已經開著的檔案，會切到它所在的分頁，不論在哪個視窗。
 
 ## 在 GitHub 上編輯
 
@@ -105,7 +107,9 @@ Linux 沒有密鑰環服務時，key 只在本次執行期間有效。
 
 | 動作 | macOS | Windows 與 Linux |
 |------|-------|------------------|
-| 新視窗 | Cmd+N | Ctrl+N |
+| 新分頁／新視窗 | Cmd+N / Cmd+Shift+N | Ctrl+N / Ctrl+Shift+N |
+| 關閉分頁／視窗 | Cmd+W / Cmd+Shift+W | Ctrl+W / Ctrl+Shift+W |
+| 下一個／上一個分頁 | Ctrl+Tab / Ctrl+Shift+Tab | Ctrl+Tab / Ctrl+Shift+Tab |
 | 開啟檔案／資料夾 | Cmd+O / Cmd+Shift+O | Ctrl+O / Ctrl+Shift+O |
 | 開啟網址 | Cmd+L | Ctrl+L |
 | 儲存／另存新檔 | Cmd+S / Cmd+Shift+S | Ctrl+S / Ctrl+Shift+S |

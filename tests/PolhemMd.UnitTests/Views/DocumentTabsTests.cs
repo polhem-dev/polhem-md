@@ -1,0 +1,270 @@
+using System.Runtime.CompilerServices;
+using System.Text.Json;
+using Avalonia.Headless.XUnit;
+using Avalonia.Threading;
+using Microsoft.Extensions.AI;
+using PolhemMd.AI;
+using PolhemMd.Credentials;
+using PolhemMd.Settings;
+using PolhemMd.Views;
+
+namespace PolhemMd.UnitTests.Views;
+
+public sealed class DocumentTabsTests : IDisposable
+{
+    private readonly TempDirectory _temp = new();
+
+    public void Dispose() => _temp.Dispose();
+
+    [AvaloniaFact(DisplayName = "A file clicked in the sidebar takes the tab shown, without adding a tab")]
+    public async Task ClickReplaces()
+    {
+        var (a, b) = (_temp.File("a.md", "a"), _temp.File("b.md", "b"));
+        var workspace = NewWorkspace();
+        var window = workspace.NewWindow();
+        await window.OpenFileHereAsync(a, inNewTab: false);
+
+        await window.OpenFileHereAsync(b, inNewTab: false);
+
+        Assert.Single(window.Tabs);
+        Assert.Equal(Path.GetFullPath(b), window.ActiveDocument.DocumentPath);
+        CloseAll(workspace);
+    }
+
+    [AvaloniaFact(DisplayName = "A file opened with the command key held gets a tab of its own, after the one shown")]
+    public async Task CommandClickAddsTab()
+    {
+        var (a, b) = (_temp.File("a.md", "a"), _temp.File("b.md", "b"));
+        var workspace = NewWorkspace();
+        var window = workspace.NewWindow();
+        await window.OpenFileHereAsync(a, inNewTab: false);
+
+        await window.OpenFileHereAsync(b, inNewTab: true);
+
+        Assert.Equal(2, window.Tabs.Count);
+        Assert.Same(window.Tabs[1], window.ActiveDocument);
+        Assert.Equal(Path.GetFullPath(a), window.Tabs[0].DocumentPath);
+        Assert.Equal(Path.GetFullPath(b), window.ActiveDocument.DocumentPath);
+        Assert.Equal(["a.md", "b.md"], window.TabNames);
+        Assert.False(window.Tabs[0].IsVisible);
+        CloseAll(workspace);
+    }
+
+    [AvaloniaFact(DisplayName = "A file already open in a tab, of any window, is shown there rather than opened again")]
+    public async Task OpenFileIsShown()
+    {
+        var (a, b) = (_temp.File("a.md", "a"), _temp.File("b.md", "b"));
+        var workspace = NewWorkspace();
+        var window = workspace.NewWindow();
+        await window.OpenFileHereAsync(a, inNewTab: false);
+        await window.OpenFileHereAsync(b, inNewTab: true);
+        var other = workspace.NewWindow();
+
+        await window.OpenFileHereAsync(a, inNewTab: true);
+        Assert.Equal(2, window.Tabs.Count);
+        Assert.Equal(Path.GetFullPath(a), window.ActiveDocument.DocumentPath);
+
+        await workspace.OpenFileAsync(b, other);
+        Assert.Single(other.Tabs);
+        Assert.True(other.ActiveDocument.IsBlank);
+        Assert.Equal(Path.GetFullPath(b), window.ActiveDocument.DocumentPath);
+        CloseAll(workspace);
+    }
+
+    [AvaloniaFact(DisplayName = "Files opened from the File menu, a drop or the system open in new tabs, and a new empty tab takes the first")]
+    public async Task OpenedFilesGetTabs()
+    {
+        var (a, b) = (_temp.File("a.md", "a"), _temp.File("b.md", "b"));
+        var workspace = NewWorkspace();
+        var window = workspace.NewWindow();
+
+        await workspace.OpenFileAsync(a, window);
+        await workspace.OpenFileAsync(b, null);
+
+        Assert.Single(workspace.Windows);
+        Assert.Equal(["a.md", "b.md"], window.TabNames);
+        CloseAll(workspace);
+    }
+
+    [AvaloniaFact(DisplayName = "A new document with text keeps its tab, and the file clicked opens in a new one")]
+    public async Task UntitledKeepsTab()
+    {
+        var a = _temp.File("a.md", "a");
+        var workspace = NewWorkspace();
+        var window = workspace.NewWindow();
+        window.ActiveDocument.Editor.Markdown = "draft";
+        Dispatcher.UIThread.RunJobs();
+
+        await window.OpenFileHereAsync(a, inNewTab: false);
+
+        Assert.Equal(2, window.Tabs.Count);
+        Assert.Equal("draft", window.Tabs[0].Document.Text);
+        Assert.Equal(Path.GetFullPath(a), window.ActiveDocument.DocumentPath);
+        CloseAll(workspace);
+    }
+
+    [AvaloniaFact(DisplayName = "Closing a tab saves its changes, and closing the last one leaves a new, empty document")]
+    public async Task CloseTabSaves()
+    {
+        var a = _temp.File("a.md", "a");
+        var workspace = NewWorkspace();
+        workspace.Settings.AutoSave = true;
+        var window = workspace.NewWindow();
+        await window.OpenFileHereAsync(a, inNewTab: false);
+        window.ActiveDocument.Editor.Replace(1, 0, "b");
+        Dispatcher.UIThread.RunJobs();
+
+        Assert.True(await window.CloseTabAsync(window.ActiveDocument));
+
+        Assert.Equal("ab", await File.ReadAllTextAsync(a));
+        Assert.Single(window.Tabs);
+        Assert.True(window.ActiveDocument.IsBlank);
+        Assert.Contains(window, workspace.Windows);
+        CloseAll(workspace);
+    }
+
+    [AvaloniaFact(DisplayName = "Moving between tabs goes round at the ends, and closing the tab shown shows the next")]
+    public async Task MoveBetweenTabs()
+    {
+        var (a, b, c) = (_temp.File("a.md", "a"), _temp.File("b.md", "b"), _temp.File("c.md", "c"));
+        var workspace = NewWorkspace();
+        var window = workspace.NewWindow();
+        await workspace.OpenFileAsync(a, window);
+        await workspace.OpenFileAsync(b, window);
+        await workspace.OpenFileAsync(c, window);
+
+        window.ShowNextTab(1);
+        Assert.Same(window.Tabs[0], window.ActiveDocument);
+        window.ShowNextTab(-1);
+        Assert.Same(window.Tabs[2], window.ActiveDocument);
+
+        window.ShowTab(window.Tabs[1]);
+        await window.CloseTabAsync(window.ActiveDocument);
+        Assert.Equal(["a.md", "c.md"], window.TabNames);
+        Assert.Equal(Path.GetFullPath(c), window.ActiveDocument.DocumentPath);
+        CloseAll(workspace);
+    }
+
+    [AvaloniaFact(DisplayName = "Tabs of files with the same name show their folders")]
+    public async Task SameNames()
+    {
+        var one = _temp.File(Path.Combine("one", "README.md"), "1");
+        var two = _temp.File(Path.Combine("two", "README.md"), "2");
+        var workspace = NewWorkspace();
+        var window = workspace.NewWindow();
+
+        await workspace.OpenFileAsync(one, window);
+        await workspace.OpenFileAsync(two, window);
+
+        Assert.Equal(["README.md — one", "README.md — two"], window.TabNames);
+        CloseAll(workspace);
+    }
+
+    [AvaloniaFact(DisplayName = "A file included in the chat is sent as its tab has it, unsaved text and all")]
+    public async Task ReferencesReadOtherTabs()
+    {
+        var (a, b) = (_temp.File("a.md", "a"), _temp.File("b.md", "saved"));
+        var workspace = NewWorkspace();
+        workspace.Settings.AutoSave = false;
+        var window = workspace.NewWindow();
+        window.ShowFolder(_temp.Path);
+        await workspace.OpenFileAsync(b, window);
+        window.ActiveDocument.Editor.Markdown = "not saved";
+        Dispatcher.UIThread.RunJobs();
+        await window.OpenFileHereAsync(a, inNewTab: true);
+        window.Sidebar.SetIncluded(Path.GetFullPath(b), true);
+
+        var references = ((IDocumentHost)window.ActiveDocument).ReferenceDocuments();
+
+        Assert.Contains("not saved", Assert.Single(references).ContextText, StringComparison.Ordinal);
+        CloseAll(workspace);
+    }
+
+    [AvaloniaFact(DisplayName = "A reply goes on while another tab is shown, and the edits it proposes go to the tab that asked")]
+    public async Task ChatFollowsItsTab()
+    {
+        var a = _temp.File("a.md", "# Notes\n\nThis sentence is far too long for what it says.\n");
+        var arguments = new Dictionary<string, object?>
+        {
+            ["edits"] = JsonSerializer.SerializeToElement(new[]
+            {
+                new { original = "This sentence is far too long for what it says.", replacement = "This is short." },
+            }),
+        };
+        var model = new GatedChatClient(
+            ScriptedChatClient.Call(AssistantInstructions.ProposeEditsToolName, arguments),
+            ScriptedChatClient.Text("Done."));
+        var workspace = NewWorkspace(model);
+        var window = workspace.NewWindow();
+        await workspace.OpenFileAsync(a, window);
+        await window.ChatPanel.UpdateModelAsync();
+        var asking = window.ActiveDocument;
+        var runner = window.ChatPanel.Runner!;
+
+        var reply = runner.SendAsync("Make it shorter");
+        var other = window.NewTab();
+        Assert.NotSame(runner, window.ChatPanel.Runner);
+        model.Release();
+        await reply;
+        Dispatcher.UIThread.RunJobs();
+
+        Assert.Same(other, window.ActiveDocument);
+        Assert.Equal("This is short.", Assert.Single(asking.Review.Pending).Replacement);
+        Assert.Empty(other.Review.Pending);
+        Assert.Equal("Done.", runner.Conversation.History.Last(m => m.Role == ChatRole.Assistant).Text);
+
+        window.ShowTab(asking);
+        Assert.Same(runner, window.ChatPanel.Runner);
+        CloseAll(workspace);
+    }
+
+    private Workspace NewWorkspace(IChatClient? client = null)
+    {
+        var workspace = new Workspace(
+            new SettingsStore(Path.Combine(_temp.Path, "settings.json")),
+            Task.FromResult<ICredentialStore>(new InMemoryCredentialStore()));
+        workspace.Settings.ViewMode = ViewMode.Split;
+        if (client is not null)
+        {
+            workspace.Settings.Models = [new ModelSettings { Name = "Test", BaseUrl = "http://localhost:1/v1", ModelName = "test" }];
+            workspace.CreateChatClient = (_, _) => client.AsBuilder().UseFunctionInvocation().Build();
+        }
+        return workspace;
+    }
+
+    private static void CloseAll(Workspace workspace)
+    {
+        foreach (var window in workspace.Windows.ToList())
+        {
+            window.Close();
+        }
+    }
+
+    /// <summary>A model whose first reply waits until <see cref="Release"/>, so a test can act while it is on its way.</summary>
+    private sealed class GatedChatClient(params ChatResponseUpdate[][] replies) : IChatClient
+    {
+        private readonly TaskCompletionSource _gate = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        private int _next;
+
+        public void Release() => _gate.TrySetResult();
+
+        public Task<ChatResponse> GetResponseAsync(IEnumerable<ChatMessage> messages, ChatOptions? options = null, CancellationToken cancellationToken = default) =>
+            GetStreamingResponseAsync(messages, options, cancellationToken).ToChatResponseAsync(cancellationToken);
+
+        public async IAsyncEnumerable<ChatResponseUpdate> GetStreamingResponseAsync(
+            IEnumerable<ChatMessage> messages, ChatOptions? options = null, [EnumeratorCancellation] CancellationToken cancellationToken = default)
+        {
+            await _gate.Task.WaitAsync(cancellationToken);
+            foreach (var update in replies[Math.Min(_next++, replies.Length - 1)])
+            {
+                yield return update;
+            }
+        }
+
+        public object? GetService(Type serviceType, object? serviceKey = null) => null;
+
+        public void Dispose()
+        {
+        }
+    }
+}

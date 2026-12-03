@@ -63,6 +63,9 @@ What changed in each version is in the [changelog](CHANGELOG.md).
 - **Find and replace** in the editor, with match case, whole word and regular expressions.
 - The **folder sidebar** lists a folder's Markdown files; New File creates one there. Changes save on their own, or with
   Cmd+S when auto save is off.
+- **Tabs** keep several documents in one window. A file clicked in the sidebar or a linked document takes the tab
+  shown; Cmd-click (Ctrl-click), Open in New Tab from a file's menu in the sidebar, File > Open and a dropped file
+  open a new tab. A file already open is shown in its tab, in whichever window has it.
 
 ## Edit on GitHub
 
@@ -118,7 +121,9 @@ Service on Linux), not in the settings file. On Linux without a keyring service,
 
 | Action | macOS | Windows and Linux |
 |--------|-------|-------------------|
-| New window | Cmd+N | Ctrl+N |
+| New tab / new window | Cmd+N / Cmd+Shift+N | Ctrl+N / Ctrl+Shift+N |
+| Close the tab / the window | Cmd+W / Cmd+Shift+W | Ctrl+W / Ctrl+Shift+W |
+| Next tab / previous tab | Ctrl+Tab / Ctrl+Shift+Tab | Ctrl+Tab / Ctrl+Shift+Tab |
 | Open a file / a folder | Cmd+O / Cmd+Shift+O | Ctrl+O / Ctrl+Shift+O |
 | Open a URL | Cmd+L | Ctrl+L |
 | Save / Save As | Cmd+S / Cmd+Shift+S | Ctrl+S / Ctrl+Shift+S |

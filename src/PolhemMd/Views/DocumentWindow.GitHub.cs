@@ -43,7 +43,7 @@ internal sealed partial class DocumentWindow
 
 
     /// <summary>The GitHub file the document is, when it was opened from a repository.</summary>
-    private GitHubFile? CurrentGitHubFile => _view.Document.GitHub?.File;
+    private GitHubFile? CurrentGitHubFile => _active.Document.GitHub?.File;
 
     /// <summary>Disconnects GitHub, as the settings' Connections page does.</summary>
     public Task SignOutOfGitHubAsync() => _workspace.SignOutOfGitHubAsync(this);
@@ -102,7 +102,7 @@ internal sealed partial class DocumentWindow
         _gitHubBranch.Flyout = _gitHubBranchMenu;
         _gitHubSubmit = Loc.Bind(new Button { IsVisible = false, VerticalAlignment = VerticalAlignment.Center, Padding = new Thickness(AppTheme.Space3, 2), FontSize = 12 }, ContentControl.ContentProperty, nameof(Strings.GitHub_Submit));
         _gitHubSubmit.Classes.Add("accent");
-        _gitHubSubmit.Click += (_, _) => _ = _view.SubmitToGitHubAsync();
+        _gitHubSubmit.Click += (_, _) => _ = _active.SubmitToGitHubAsync();
     }
 
     /// <summary>
@@ -119,8 +119,8 @@ internal sealed partial class DocumentWindow
         _gitHubBranch.IsVisible = branch is not null;
         _gitHubBranchText.Text = branch;
         _gitHubBranchMenu.ItemsSource = BranchMenuItems();
-        _gitHubSubmit.IsVisible = file is not null && _view.Document.IsDirty;
-        _gitHubSubmit.IsEnabled = !_view.IsSubmitting;
+        _gitHubSubmit.IsVisible = file is not null && _active.Document.IsDirty;
+        _gitHubSubmit.IsEnabled = !_active.IsSubmitting;
         if (file is null)
         {
             _gitHubPlaceText.Text = listed?.FullName;

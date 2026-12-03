@@ -54,7 +54,7 @@ internal sealed partial class DocumentView
         {
             return false;
         }
-        if (_workspace.FindWindow(Path.GetFullPath(path)) is { } other && other != _window)
+        if (_workspace.FindDocument(Path.GetFullPath(path)) is { } other && other != this)
         {
             await MessageDialog.ShowAsync(_window, Loc.T(nameof(Strings.Dialog_FileOpenTitle)), Loc.F(nameof(Strings.Dialog_FileOpenMessage), Path.GetFileName(path)), Loc.T(nameof(Strings.Action_OK)));
             return false;
@@ -74,7 +74,7 @@ internal sealed partial class DocumentView
         // A web document saved as a file is the user's own to change from now on.
         _editor.IsReadOnly = false;
         ShowState();
-        _window.OnDocumentSaved(_document.Path!);
+        _window.OnDocumentSaved(this, _document.Path!);
         return true;
     }
 
@@ -83,7 +83,7 @@ internal sealed partial class DocumentView
         _autoSave.Cancel();
         _review.Clear();
         _inline.Close();
-        _window.OnDocumentReplacing(document.Path);
+        _window.OnDocumentReplacing(this, document.Path);
         _document = document;
         _error = null;
         _imagesAllowed = false;
@@ -99,7 +99,7 @@ internal sealed partial class DocumentView
         _editor.ScrollToSourceOffset(0);
         ScrollPreviewToTop();
         WatchFile();
-        _window.OnDocumentShown();
+        _window.OnDocumentShown(this);
         UpdateWelcome();
     }
 
@@ -171,7 +171,7 @@ internal sealed partial class DocumentView
             SaveAiText();
             _error = null;
             ShowState();
-            _window.HighlightInSidebar(_document);
+            HighlightInSidebar();
             return true;
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
@@ -302,7 +302,7 @@ internal sealed partial class DocumentView
                 }
                 if (File.Exists(path))
                 {
-                    opening = _workspace.OpenFileAsync(path, null);
+                    opening = _window.OpenFileHereAsync(path, _linkInNewTab);
                     return true;
                 }
             }

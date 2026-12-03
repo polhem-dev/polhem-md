@@ -12,13 +12,16 @@ using PolhemMd.Theme;
 namespace PolhemMd.Views;
 
 /// <summary>
-/// A window around a <see cref="DocumentView"/>: the activity bar and the sidebar at the left, the toolbar along the top,
-/// the status bar along the bottom, and the AI chat at the right.
+/// A window of documents, each a <see cref="DocumentView"/> in a tab: the activity bar and the sidebar at the left, the
+/// toolbar along the top, the tabs above the documents, the status bar along the bottom, and the AI chat at the right.
 /// </summary>
 internal sealed partial class DocumentWindow : Window, IDisposable
 {
     private readonly Workspace _workspace;
-    private readonly DocumentView _view;
+    private readonly List<DocumentView> _tabs = [];
+    private readonly Panel _documents = new();
+    private readonly DocumentTabBar _tabBar = new();
+    private DocumentView _active;
     private readonly FolderSidebar _sidebar;
     private readonly Grid _body;
     private readonly Grid _panes;
@@ -49,24 +52,34 @@ internal sealed partial class DocumentWindow : Window, IDisposable
         WindowStartupLocation = WindowStartupLocation.CenterScreen;
 
         _sidebar = new FolderSidebar();
-        _sidebar.FileActivated += (sender, path) => _ = OpenFromSidebarAsync(path);
+        _sidebar.FileActivated += (sender, path) => _ = OpenFileHereAsync(path, inNewTab: false);
+        _sidebar.FileActivatedInNewTab += (sender, path) => _ = OpenFileHereAsync(path, inNewTab: true);
         _sidebar.FileCreated += (sender, path) => _ = OpenNewFileAsync(path);
         _sidebar.OpenFolderRequested += (_, _) => _ = OpenFolderAsync();
         _gitHubPanel = new GitHubPanel(workspace.GitHubSession, () => workspace.GitHubClient, workspace.Settings);
         var tree = _gitHubPanel.Tree;
         tree.RepositoryFileActivated += (sender, path) => _ = OpenFromRepositoryAsync(path);
+        tree.RepositoryFileActivatedInNewTab += (sender, path) => _ = OpenFromRepositoryAsync(path, inNewTab: true);
         tree.RepositoryRefreshRequested += (_, _) => _ = ListRepositoryAsync(tree.Repository!, tree.Branch);
         _gitHubPanel.RepositoryPicked += (sender, pick) => _ = ListRepositoryAsync(pick.Repository, pick.Branch ?? pick.Repository.DefaultBranch);
         _gitHubPanel.ConnectRequested += (_, _) => workspace.ShowSettings(this, SettingsPage.Connections);
         _gitHubPanel.ShownChanged += (_, _) => UpdateGitHubControls();
 
-        _view = new DocumentView(workspace, this);
-        _chatPanel = OnPanelBackground(new ChatPanel(workspace, _view), Avalonia.Controls.Primitives.TemplatedControl.BackgroundProperty);
-        _sidebar.IncludedChanged += (_, _) => _chatPanel.ShowReferences(_view.OtherIncludedFiles());
+        _active = new DocumentView(workspace, this);
+        _tabs.Add(_active);
+        _documents.Children.Add(_active);
+        _tabBar.TabPicked += (_, view) => ShowTab(view);
+        _tabBar.TabCloseRequested += (_, view) => _ = CloseTabAsync(view);
+        var documentArea = new DockPanel();
+        DockPanel.SetDock(_tabBar, Dock.Top);
+        documentArea.Children.Add(_tabBar);
+        documentArea.Children.Add(_documents);
+        _chatPanel = OnPanelBackground(new ChatPanel(workspace, _active), Avalonia.Controls.Primitives.TemplatedControl.BackgroundProperty);
+        _sidebar.IncludedChanged += (_, _) => _chatPanel.ShowReferences(_active.OtherIncludedFiles());
         _chatPanel.HideRequested += (_, _) => ToggleChat();
 
         _panes = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto,360") };
-        _panes.Children.Add(_view);
+        _panes.Children.Add(documentArea);
         var chatSplitter = PaneSplitter();
         Grid.SetColumn(chatSplitter, 1);
         _panes.Children.Add(chatSplitter);
@@ -138,16 +151,16 @@ internal sealed partial class DocumentWindow : Window, IDisposable
         ApplySidebar();
         ApplyChat();
         // The texts set in code, rather than bound, are set again in the new language.
-        Loc.Follow(this, ShowDocumentState);
+        Loc.Follow(this, () => ShowDocumentState(_active));
 
-        Deactivated += (_, _) => _view.FlushAutoSave();
+        Deactivated += (_, _) => _active.FlushAutoSave();
         AcceptDrops();
         Closing += OnClosing;
         Closed += (_, _) => Dispose();
     }
 
-    /// <summary>The document the window shows, which the menus and the toolbar act on.</summary>
-    internal DocumentView ActiveDocument => _view;
+    /// <summary>The document of the tab shown, which the menus and the toolbar act on.</summary>
+    internal DocumentView ActiveDocument => _active;
 
     internal ViewMode ViewMode => _viewMode;
 
@@ -158,7 +171,7 @@ internal sealed partial class DocumentWindow : Window, IDisposable
     internal bool ShowsChat => _showChat;
 
     /// <summary>Whether the editor's formatting buttons are shown.</summary>
-    internal bool ShowsFormattingBar => _view.Editor.ShowToolbar;
+    internal bool ShowsFormattingBar => _active.Editor.ShowToolbar;
 
     /// <summary>Raised when the view mode, or what the window shows beside the document, changes; the menu follows it.</summary>
     internal event EventHandler? ViewChanged;
@@ -167,19 +180,22 @@ internal sealed partial class DocumentWindow : Window, IDisposable
 
     internal FolderSidebar Sidebar => _sidebar;
 
-    /// <summary>Called by the document view before another document takes its place: the conversation goes with it.</summary>
-    internal void OnDocumentReplacing(string? path) => _chatPanel.ShowDocument(path);
+    /// <summary>Called by a tab before another document takes its place: the conversation goes with it.</summary>
+    internal void OnDocumentReplacing(DocumentView view, string? path) => _chatPanel.ShowDocument(view, path);
 
-    /// <summary>Called by the document view once it shows another document.</summary>
-    internal void OnDocumentShown()
+    /// <summary>Called by a tab once it shows another document.</summary>
+    internal void OnDocumentShown(DocumentView view)
     {
-        HighlightInSidebar(_view.Document);
-        _chatPanel.ShowReferences(_view.OtherIncludedFiles());
-        ShowDocumentState();
+        if (view == _active)
+        {
+            HighlightInSidebar(view.Document);
+            _chatPanel.ShowReferences(view.OtherIncludedFiles());
+        }
+        ShowDocumentState(view);
     }
 
-    /// <summary>Called by the document view once its document has a file, or another after Save As.</summary>
-    internal void OnDocumentSaved(string path) => _chatPanel.OnDocumentSaved(path);
+    /// <summary>Called by a tab once its document has a file, or another after Save As.</summary>
+    internal void OnDocumentSaved(DocumentView view, string path) => _chatPanel.OnDocumentSaved(view, path);
 
     /// <summary>Undoes in the text box that has the caret, or else in the document.</summary>
     public void Undo()
@@ -190,7 +206,7 @@ internal sealed partial class DocumentWindow : Window, IDisposable
         }
         else
         {
-            _view.Editor.Undo();
+            _active.Editor.Undo();
         }
     }
 
@@ -203,28 +219,28 @@ internal sealed partial class DocumentWindow : Window, IDisposable
         }
         else
         {
-            _view.Editor.Redo();
+            _active.Editor.Redo();
         }
     }
 
     /// <summary>Opens find in the preview while it has the focus or is all that shows, and else in the editor.</summary>
     public void Find()
     {
-        if (_viewMode == ViewMode.PreviewOnly || FocusIsWithin(_view.Viewer))
+        if (_viewMode == ViewMode.PreviewOnly || FocusIsWithin(_active.Viewer))
         {
-            _view.Viewer.OpenFind();
+            _active.Viewer.OpenFind();
         }
         else
         {
-            _view.Editor.OpenFind();
+            _active.Editor.OpenFind();
         }
     }
 
     /// <summary>Opens find and replace in the editor, showing it when only the preview shows.</summary>
     public void Replace()
     {
-        _view.ShowEditor();
-        _view.Editor.OpenReplace();
+        _active.ShowEditor();
+        _active.Editor.OpenReplace();
     }
 
     /// <summary>
@@ -266,7 +282,7 @@ internal sealed partial class DocumentWindow : Window, IDisposable
     internal void SetViewMode(ViewMode mode, bool remember)
     {
         _viewMode = mode;
-        _view.ApplyViewMode(mode);
+        _active.ApplyViewMode(mode);
         foreach (var (buttonMode, button) in _viewButtons)
         {
             button.IsChecked = buttonMode == mode;
@@ -282,9 +298,12 @@ internal sealed partial class DocumentWindow : Window, IDisposable
     /// <summary>Shows or hides the editor's formatting buttons, and remembers the choice for new windows.</summary>
     public void ToggleFormattingBar()
     {
-        var editor = _view.Editor;
-        editor.ShowToolbar = !editor.ShowToolbar;
-        _workspace.Settings.ShowFormattingBar = editor.ShowToolbar;
+        var show = !_active.Editor.ShowToolbar;
+        foreach (var tab in _tabs)
+        {
+            tab.Editor.ShowToolbar = show;
+        }
+        _workspace.Settings.ShowFormattingBar = show;
         _workspace.SaveSettings();
         ViewChanged?.Invoke(this, EventArgs.Empty);
     }
@@ -292,13 +311,28 @@ internal sealed partial class DocumentWindow : Window, IDisposable
     /// <summary>Called when the settings change, from this window or another.</summary>
     public void OnSettingsChanged()
     {
-        _view.OnSettingsChanged();
+        foreach (var tab in _tabs)
+        {
+            tab.OnSettingsChanged();
+        }
         _ = _chatPanel.UpdateModelAsync();
         ShowDocumentState();
     }
 
-    /// <summary>Shows the document's name, its unsaved changes and its status in the toolbar and the status bar.</summary>
-    internal void ShowDocumentState()
+    /// <summary>
+    /// Shows the name and unsaved changes of <paramref name="view"/> in its tab and, when it is the tab shown, in the
+    /// toolbar, with its status in the status bar.
+    /// </summary>
+    internal void ShowDocumentState(DocumentView view)
+    {
+        _tabBar.Show(_tabs, _active);
+        if (view == _active)
+        {
+            ShowDocumentState();
+        }
+    }
+
+    private void ShowDocumentState()
     {
         UpdateTitle();
         UpdateStatus();
@@ -306,10 +340,10 @@ internal sealed partial class DocumentWindow : Window, IDisposable
 
     private void UpdateTitle()
     {
-        var document = _view.Document;
+        var document = _active.Document;
         var name = document.DisplayName;
         // Changes that auto save writes in a moment are not shown as unsaved.
-        var edited = _view.ShowsUnsavedChanges;
+        var edited = _active.ShowsUnsavedChanges;
         var title = edited ? Loc.F(nameof(Strings.Document_EditedTitle), name) : name;
         Title = OperatingSystem.IsMacOS() ? title : $"{title} - Polhem MD";
         _titleText.Text = name;
@@ -321,8 +355,8 @@ internal sealed partial class DocumentWindow : Window, IDisposable
     /// <summary>The status bar's left side says only what needs the user's attention; the counts are always there.</summary>
     private void UpdateStatus()
     {
-        var document = _view.Document;
-        _status.Text = _view.Error
+        var document = _active.Document;
+        _status.Text = _active.Error
             ?? (document.IsMissingOnDisk ? Loc.T(nameof(Strings.Status_Missing)) : null);
         var text = document.Text;
         _counts.Text = Loc.F(nameof(Strings.Status_Counts), TextStatistics.CountWords(text), text.Length);
@@ -330,7 +364,10 @@ internal sealed partial class DocumentWindow : Window, IDisposable
 
     public void Dispose()
     {
-        _view.Dispose();
+        foreach (var tab in _tabs)
+        {
+            tab.Dispose();
+        }
         _sidebar.Dispose();
         _gitHubPanel.Dispose();
     }

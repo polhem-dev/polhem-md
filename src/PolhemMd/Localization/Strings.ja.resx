@@ -11,7 +11,13 @@
   <data name="MenuItem_About" xml:space="preserve"><value>Polhem MD について</value></data>
   <data name="MenuItem_ReportIssue" xml:space="preserve"><value>問題を報告</value></data>
   <data name="MenuItem_Settings" xml:space="preserve"><value>設定…</value></data>
-  <data name="MenuItem_New" xml:space="preserve"><value>新規</value></data>
+  <data name="MenuItem_NewTab" xml:space="preserve"><value>新規タブ</value></data>
+  <data name="MenuItem_NewWindow" xml:space="preserve"><value>新規ウインドウ</value></data>
+  <data name="MenuItem_CloseTab" xml:space="preserve"><value>タブを閉じる</value></data>
+  <data name="MenuItem_ShowNextTab" xml:space="preserve"><value>次のタブを表示</value></data>
+  <data name="MenuItem_ShowPreviousTab" xml:space="preserve"><value>前のタブを表示</value></data>
+  <data name="Tab_Close" xml:space="preserve"><value>タブを閉じる</value></data>
+  <data name="Sidebar_OpenInNewTab" xml:space="preserve"><value>新規タブで開く</value></data>
   <data name="MenuItem_Open" xml:space="preserve"><value>開く…</value></data>
   <data name="MenuItem_OpenFolder" xml:space="preserve"><value>フォルダを開く…</value></data>
   <data name="MenuItem_Save" xml:space="preserve"><value>保存</value></data>

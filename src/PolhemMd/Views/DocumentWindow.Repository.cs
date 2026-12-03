@@ -23,7 +23,7 @@ internal sealed partial class DocumentWindow
         (IReadOnlyList<string> Paths, bool Truncated) files;
         try
         {
-            using (_view.ShowGitHubProgress(Loc.F(nameof(Strings.GitHub_Listing), repository.FullName)))
+            using (_active.ShowGitHubProgress(Loc.F(nameof(Strings.GitHub_Listing), repository.FullName)))
             {
                 shown = repository.DefaultBranch is null ? await client.RepositoryAsync(repository.Owner, repository.Name, CancellationToken.None) : repository;
                 branch ??= shown.DefaultBranch ?? "main";
@@ -46,48 +46,54 @@ internal sealed partial class DocumentWindow
         _workspace.Settings.LastGitHubRepository = shown.FullName;
         _workspace.Settings.LastGitHubBranch = branch;
         _workspace.SaveSettings();
-        HighlightInSidebar(_view.Document);
+        HighlightInSidebar(_active.Document);
         if (_panel != PanelGitHub || !_showSidebar)
         {
             ShowPanel(PanelGitHub);
         }
     }
 
-    /// <summary>Opens a file of the repository in the sidebar, at the branch listed, to edit.</summary>
-    internal async Task OpenFromRepositoryAsync(string path)
+    /// <summary>
+    /// Opens a file of the repository in the sidebar, at the branch listed, to edit: in the tab shown, or in a new one
+    /// when <paramref name="inNewTab"/> is set. A file open in any tab of any window is shown there instead.
+    /// </summary>
+    internal async Task OpenFromRepositoryAsync(string path, bool inNewTab = false)
     {
         if (_gitHubPanel.Tree.Repository is not { } repository || _gitHubPanel.Tree.Branch is not { } branch)
         {
             return;
         }
         var file = new GitHubFile(repository.Owner, repository.Name, branch, path);
-        if (_view.Document.GitHub?.File == file)
+        if (_active.Document.GitHub?.File == file)
         {
             return;
         }
-        if (_workspace.FindWindow(file) is { } open)
-        {
-            open.Activate();
-            return;
-        }
-        // A GitHub file's changes are kept as a draft, so another file can take the window; a document on this computer
-        // is saved first, and a new one with text keeps its window.
-        if (_view.Document.GitHub is not null)
-        {
-            _view.KeepGitHubDraftNow();
-        }
-        else if (_view.DocumentPath is null && !_view.IsBlank)
-        {
-            var window = _workspace.NewWindow();
-            await window.ListRepositoryAsync(repository, branch);
-            await window.OpenFromRepositoryAsync(path);
-            return;
-        }
-        else if (_view.Document.IsDirty && !await _view.SaveAsync())
+        if (_workspace.ShowOpenDocument(file))
         {
             return;
         }
-        await _view.OpenGitHubFileAsync(file);
+        // A GitHub file's changes are kept as a draft, so another file can take the tab; a document on this computer
+        // is saved first, and a new one with text keeps its tab.
+        if (inNewTab || (_active.DocumentPath is null && _active.Document.GitHub is null && !_active.IsBlank))
+        {
+            var added = !_active.IsBlank;
+            var view = added ? NewTab() : _active;
+            await view.OpenGitHubFileAsync(file);
+            if (added && view.IsBlank && _tabs.Contains(view))
+            {
+                await CloseTabAsync(view);
+            }
+            return;
+        }
+        if (_active.Document.GitHub is not null)
+        {
+            _active.KeepGitHubDraftNow();
+        }
+        else if (_active.Document.IsDirty && !await _active.SaveAsync())
+        {
+            return;
+        }
+        await _active.OpenGitHubFileAsync(file);
     }
 
     /// <summary>

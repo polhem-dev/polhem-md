@@ -19,8 +19,10 @@ using PolhemMd.Theme;
 namespace PolhemMd.Views;
 
 /// <summary>
-/// The AI chat beside a document: the user's model, the context sent with each request, and the tools through which the
-/// model proposes edits and reads the web pages the user gives it. Without a model it shows how to connect one, and the rest of the window works as before.
+/// The AI chat beside the documents of a window: the user's model, the context sent with each request, and the tools
+/// through which the model proposes edits and reads the web pages the user gives it. It shows the conversation of one
+/// document at a time; each document keeps its own. Without a model it shows how to connect one, and the rest of the
+/// window works as before.
 /// </summary>
 internal sealed class ChatPanel : UserControl
 {
@@ -33,20 +35,17 @@ internal sealed class ChatPanel : UserControl
     private readonly Workspace _workspace;
     private IReadOnlyList<string> _referencePaths = [];
     private ModelSettings? _shownModel;
-    private readonly IDocumentHost _host;
+    private readonly Dictionary<IDocumentHost, ChatSession> _sessions = [];
+    private ChatSession _session;
+    private IChatClient? _client;
     private readonly ChatView _chat;
     private readonly StatusPicker _context;
     private readonly Control _placeholder;
     private readonly TextBlock _modelName;
     private readonly StatusPicker _modelChoice;
-    private readonly AIFunction _proposeEdits;
-    private readonly WebPageTool _webPages;
-    private ChatRunner? _runner;
     private int _connection;
-    private (int Start, int Length)? _sentRange;
     private string? _modelId;
     private string? _chosenModelId;
-    private string? _documentPath;
     private readonly Control _references;
     private readonly TextBlock _referenceCount;
     private readonly IconButton _newChat;
@@ -55,14 +54,7 @@ internal sealed class ChatPanel : UserControl
     public ChatPanel(Workspace workspace, IDocumentHost host)
     {
         _workspace = workspace;
-        _host = host;
-        _proposeEdits = AIFunctionFactory.Create(
-            // Awaited, so the tool's result is the text for the model rather than the dispatcher's operation object.
-            async ([Description("The changes, each a passage from the document and the text that replaces it.")] ProposedEdit[] edits) =>
-                await Dispatcher.UIThread.InvokeAsync(() => ProposeEdits(edits)),
-            AssistantInstructions.ProposeEditsToolName,
-            AssistantInstructions.ProposeEditsDescription);
-        _webPages = new WebPageTool(() => _workspace.Http);
+        _session = Session(host);
 
         // Like a status line under the prompt: the model, then what goes with the message, as plain text at the right
         // that opens its list when clicked.
@@ -151,7 +143,7 @@ internal sealed class ChatPanel : UserControl
     }
 
     /// <summary>Whether a model is connected; without one the panel only says how to connect one.</summary>
-    public bool HasModel => _runner is not null;
+    public bool HasModel => _client is not null;
 
     /// <summary>Whether the conversation shows; for tests.</summary>
     internal bool ShowsConversation => _chat.IsVisible;
@@ -159,7 +151,11 @@ internal sealed class ChatPanel : UserControl
     /// <summary>Whether the hint to connect a model shows; for tests.</summary>
     internal bool ShowsConnectHint => _placeholder.IsVisible;
 
-    internal ChatRunner? Runner => _runner;
+    /// <summary>The conversation shown.</summary>
+    internal ChatRunner? Runner => _session.Runner;
+
+    /// <summary>The conversation of <paramref name="host"/>, whether shown or not; for tests.</summary>
+    internal ChatRunner? RunnerOf(IDocumentHost host) => _sessions.TryGetValue(host, out var session) ? session.Runner : null;
 
     /// <summary>What goes with a message: the selection or document, the whole document, or nothing.</summary>
     internal StatusPicker ContextChoice => _context;
@@ -167,30 +163,76 @@ internal sealed class ChatPanel : UserControl
     /// <summary>The user asked to hide the panel.</summary>
     public event EventHandler? HideRequested;
 
-    /// <summary>
-    /// Shows the conversation of the document that took the window: the one kept for its file, or a new one.
-    /// </summary>
-    public void ShowDocument(string? path)
+    /// <summary>Shows the conversation of <paramref name="host"/>. A reply in another conversation goes on meanwhile.</summary>
+    public void Show(IDocumentHost host)
     {
-        _runner?.Stop();
-        _documentPath = path;
-        if (_runner is { } previous)
+        _session = Session(host);
+        _chat.Runner = _session.Runner;
+        _newChat.IsEnabled = _session.Runner is not null;
+    }
+
+    /// <summary>
+    /// Starts the conversation of the document that took the place of another in <paramref name="host"/>: the one kept
+    /// for its file, or a new one. The reply of the conversation it replaces stops.
+    /// </summary>
+    public void ShowDocument(IDocumentHost host, string? path)
+    {
+        var session = Session(host);
+        session.Runner?.Stop();
+        session.DocumentPath = path;
+        session.SentRange = null;
+        if (_client is { } client)
         {
-            _runner = NewRunner(previous.Client);
-            _chat.Runner = _runner;
+            session.Runner = NewRunner(session, client);
         }
-        _newChat.IsEnabled = _runner is not null;
+        if (session == _session)
+        {
+            Show(host);
+        }
     }
 
     /// <summary>Keeps the conversation under the document's file, once it has one or after Save As gave it another.</summary>
-    public void OnDocumentSaved(string path)
+    public void OnDocumentSaved(IDocumentHost host, string path)
     {
-        if (_documentPath is { } current && Workspace.PathsEqual(current, path))
+        var session = Session(host);
+        if (session.DocumentPath is { } current && Workspace.PathsEqual(current, path))
         {
             return;
         }
-        _documentPath = path;
-        SaveHistory();
+        session.DocumentPath = path;
+        SaveHistory(session);
+    }
+
+    /// <summary>Lets go of the conversation of a document that closed, stopping its reply.</summary>
+    public void Forget(IDocumentHost host)
+    {
+        if (_sessions.Remove(host, out var session))
+        {
+            session.Runner?.Stop();
+        }
+    }
+
+    /// <summary>The conversation of <paramref name="host"/>, started when it has none yet.</summary>
+    private ChatSession Session(IDocumentHost host)
+    {
+        if (_sessions.TryGetValue(host, out var session))
+        {
+            return session;
+        }
+        session = new ChatSession(host, new WebPageTool(() => _workspace.Http));
+        var asking = session;
+        session.ProposeEdits = AIFunctionFactory.Create(
+            // Awaited, so the tool's result is the text for the model rather than the dispatcher's operation object.
+            async ([Description("The changes, each a passage from the document and the text that replaces it.")] ProposedEdit[] edits) =>
+                await Dispatcher.UIThread.InvokeAsync(() => ProposeEdits(asking, edits)),
+            AssistantInstructions.ProposeEditsToolName,
+            AssistantInstructions.ProposeEditsDescription);
+        if (_client is { } client)
+        {
+            session.Runner = NewRunner(session, client);
+        }
+        _sessions[host] = session;
+        return session;
     }
 
     /// <summary>Shows how many other documents go with each request.</summary>
@@ -206,13 +248,13 @@ internal sealed class ChatPanel : UserControl
     /// <summary>Clears the conversation and what was kept of it.</summary>
     internal void NewChat()
     {
-        if (_runner is null)
+        if (_session.Runner is not { } runner)
         {
             return;
         }
-        _runner.Stop();
-        _runner.Conversation.Clear();
-        SaveHistory();
+        runner.Stop();
+        runner.Conversation.Clear();
+        SaveHistory(_session);
         FocusPrompt();
     }
 
@@ -252,25 +294,28 @@ internal sealed class ChatPanel : UserControl
             ShowModelTip();
         }
 
-        if (client is null)
+        _client = client;
+        foreach (var session in _sessions.Values)
         {
-            _runner?.Stop();
-            _runner = null;
-            _chat.Runner = null;
+            if (client is null)
+            {
+                session.Runner?.Stop();
+                session.Runner = null;
+            }
+            else if (session.Runner is null)
+            {
+                session.Runner = NewRunner(session, client);
+            }
+            else
+            {
+                // The runner reads the client when a turn starts, so a turn in progress finishes on the previous one.
+                session.Runner.Client = client;
+            }
         }
-        else if (_runner is null)
-        {
-            _runner = NewRunner(client);
-            _chat.Runner = _runner;
-        }
-        else
-        {
-            // The runner reads the client when a turn starts, so a turn in progress finishes on the previous one.
-            _runner.Client = client;
-        }
-        _chat.IsVisible = _runner is not null;
-        _placeholder.IsVisible = _runner is null;
-        _newChat.IsEnabled = _runner is not null;
+        _chat.Runner = _session.Runner;
+        _chat.IsVisible = client is not null;
+        _placeholder.IsVisible = client is null;
+        _newChat.IsEnabled = client is not null;
     }
 
     /// <summary>The model this chat uses, or <see langword="null"/> without one.</summary>
@@ -329,25 +374,25 @@ internal sealed class ChatPanel : UserControl
             },
             DispatcherPriority.Loaded);
 
-    private ChatRunner NewRunner(IChatClient client)
+    private ChatRunner NewRunner(ChatSession session, IChatClient client)
     {
         var runner = new ChatRunner(client)
         {
-            Options = Options(offerEdits: true),
+            Options = Options(session, offerEdits: true),
             // Each prompt attaches the document again, so earlier copies go by their labels alone.
             SupersedesEarlierContext = c => IsDocumentContext(c.Label),
         };
         runner.Conversation.DescribeToolCall = DescribeToolCall;
-        runner.MessageSending += OnMessageSending;
-        if (_documentPath is { } path && _workspace.ChatHistory.Load(path) is { } history)
+        runner.MessageSending += (_, e) => OnMessageSending(session, runner, e);
+        if (session.DocumentPath is { } path && _workspace.ChatHistory.Load(path) is { } history)
         {
             runner.Conversation.LoadHistory(history);
         }
         runner.Conversation.PropertyChanged += (_, e) =>
         {
-            if (e.PropertyName == nameof(ChatConversation.CurrentTurn) && runner.Conversation.CurrentTurn is null && runner == _runner)
+            if (e.PropertyName == nameof(ChatConversation.CurrentTurn) && runner.Conversation.CurrentTurn is null && runner == session.Runner)
             {
-                SaveHistory();
+                SaveHistory(session);
             }
         };
         return runner;
@@ -382,16 +427,13 @@ internal sealed class ChatPanel : UserControl
         },
     };
 
-    private void OnMessageSending(object? sender, MessageSendingEventArgs e)
+    private void OnMessageSending(ChatSession session, ChatRunner runner, MessageSendingEventArgs e)
     {
-        AddContext(e);
-        if (sender is ChatRunner runner)
-        {
-            // Only what the user typed counts, not the documents sent with it, so a page cannot lead to another.
-            _webPages.Allow(runner.Conversation.Entries.OfType<UserPromptEntry>().Select(p => p.Text).Append(e.Text));
-            // A document shown to read only takes no edits, so the model is not offered the tool that proposes them.
-            runner.Options = Options(SeesDocument(runner, e) && !_host.IsReadOnly);
-        }
+        AddContext(session, e);
+        // Only what the user typed counts, not the documents sent with it, so a page cannot lead to another.
+        session.WebPages.Allow(runner.Conversation.Entries.OfType<UserPromptEntry>().Select(p => p.Text).Append(e.Text));
+        // A document shown to read only takes no edits, so the model is not offered the tool that proposes them.
+        runner.Options = Options(session, SeesDocument(runner, e) && !session.Host.IsReadOnly);
     }
 
     /// <summary>
@@ -399,16 +441,16 @@ internal sealed class ChatPanel : UserControl
     /// selection of it, because without the text it cannot quote the originals the edits replace; the one that reads web
     /// pages only once the user wrote an address.
     /// </summary>
-    private ChatOptions Options(bool offerEdits)
+    private static ChatOptions Options(ChatSession session, bool offerEdits)
     {
         List<AITool> tools = [];
         if (offerEdits)
         {
-            tools.Add(_proposeEdits);
+            tools.Add(session.ProposeEdits);
         }
-        if (_webPages.HasAddresses)
+        if (session.WebPages.HasAddresses)
         {
-            tools.Add(_webPages.Function);
+            tools.Add(session.WebPages.Function);
         }
         return new() { Instructions = AssistantInstructions.Text, Tools = tools };
     }
@@ -436,44 +478,45 @@ internal sealed class ChatPanel : UserControl
     /// <summary>The part of a label's text before the value put in it.</summary>
     private static string Prefix(string format) => format[..format.IndexOf("{0}", StringComparison.Ordinal)];
 
-    private void AddContext(MessageSendingEventArgs e)
+    private void AddContext(ChatSession session, MessageSendingEventArgs e)
     {
         // Regenerating and editing send the last prompt's context again, so it is added only to a new prompt.
         if (e.ReplacesLastPrompt)
         {
             return;
         }
-        var selection = _host.Selection;
+        var host = session.Host;
+        var selection = host.Selection;
         switch (_context.SelectedIndex)
         {
             case 0 when selection.Length > 0:
-                e.Context.Add(new PromptContext(Loc.T(nameof(Strings.Chat_ContextSelection)), _host.Text.Substring(selection.Start, selection.Length)));
-                _sentRange = selection;
+                e.Context.Add(new PromptContext(Loc.T(nameof(Strings.Chat_ContextSelection)), host.Text.Substring(selection.Start, selection.Length)));
+                session.SentRange = selection;
                 break;
             case 0 or 1:
-                e.Context.Add(new PromptContext(Loc.F(nameof(Strings.Chat_ContextDocument), _host.DocumentName), _host.Text));
-                _sentRange = null;
+                e.Context.Add(new PromptContext(Loc.F(nameof(Strings.Chat_ContextDocument), host.DocumentName), host.Text));
+                session.SentRange = null;
                 break;
             default:
-                _sentRange = null;
+                session.SentRange = null;
                 return;
         }
-        foreach (var reference in _host.ReferenceDocuments())
+        foreach (var reference in host.ReferenceDocuments())
         {
             e.Context.Add(new PromptContext(Loc.F(nameof(Strings.Chat_ContextReference), reference.Name), reference.ContextText));
         }
     }
 
     /// <summary>Keeps the conversation for the document's file; a document without one keeps it only in memory.</summary>
-    private void SaveHistory()
+    private void SaveHistory(ChatSession session)
     {
-        if (_documentPath is not { } path || _runner is null)
+        if (session.DocumentPath is not { } path || session.Runner is not { } runner)
         {
             return;
         }
         try
         {
-            _workspace.ChatHistory.Save(path, _runner.Conversation.SaveHistory());
+            _workspace.ChatHistory.Save(path, runner.Conversation.SaveHistory());
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
@@ -481,11 +524,14 @@ internal sealed class ChatPanel : UserControl
         }
     }
 
-    /// <summary>Runs the model's <c>propose_edits</c> call: shows the edits it could place and tells it about the rest.</summary>
-    private string ProposeEdits(IReadOnlyList<ProposedEdit> edits)
+    /// <summary>
+    /// Runs the model's <c>propose_edits</c> call: shows the edits it could place in the document that asked, whether
+    /// shown or not, and tells the model about the rest.
+    /// </summary>
+    private static string ProposeEdits(ChatSession session, IReadOnlyList<ProposedEdit> edits)
     {
-        var plan = EditLocator.Locate(_host.Text, edits, _sentRange);
-        _host.ShowProposedEdits(plan);
+        var plan = EditLocator.Locate(session.Host.Text, edits, session.SentRange);
+        session.Host.ShowProposedEdits(plan);
         var shown = plan.Edits.Count;
         var noun = shown == 1 ? "edit" : "edits";
         var result = shown == 0

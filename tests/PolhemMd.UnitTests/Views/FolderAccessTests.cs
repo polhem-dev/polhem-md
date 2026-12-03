@@ -33,7 +33,10 @@ public sealed class FolderAccessTests : IDisposable
         Assert.False(window.ActiveDocument.ShowsAccessBar);
         Assert.True(window.ActiveDocument.TryOpenLink(new Uri(Path.Combine(Path.GetDirectoryName(document)!, "more.md")), out var opening));
         await opening;
-        Assert.Equal(2, workspace.Windows.Count);
+        // A linked document opens in the tab shown.
+        Assert.Single(workspace.Windows);
+        Assert.Single(window.Tabs);
+        Assert.Equal("more.md", Path.GetFileName(window.ActiveDocument.DocumentPath));
         CloseAll(workspace);
     }
 
