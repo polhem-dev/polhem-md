@@ -16,6 +16,12 @@ internal sealed class ActivityBar : UserControl
 {
     public const double BarWidth = 44;
 
+    /// <summary>The size of an icon button in the strip.</summary>
+    public const double ButtonSize = 36;
+
+    /// <summary>The size of the icon in an icon button of the strip.</summary>
+    public const double GlyphSize = 20;
+
     private readonly StackPanel _items = new() { Spacing = AppTheme.Space1, Margin = new Thickness(0, AppTheme.Space2) };
     private readonly Dictionary<string, IconToggleButton> _buttons = new(StringComparer.Ordinal);
 
@@ -42,8 +48,8 @@ internal sealed class ActivityBar : UserControl
     /// <param name="shortcut">The keys that show the panel, or <see langword="null"/>.</param>
     public void Add(string key, Geometry icon, string name, KeyGesture? shortcut = null)
     {
-        var button = new IconToggleButton(icon, name, shortcut) { Width = 36, Height = 36, HorizontalAlignment = HorizontalAlignment.Center };
-        button.Content = new IconGlyph(icon, 20);
+        var button = new IconToggleButton(icon, name, shortcut) { Width = ButtonSize, Height = ButtonSize, HorizontalAlignment = HorizontalAlignment.Center };
+        button.Content = new IconGlyph(icon, GlyphSize);
         button.Click += (_, _) => Picked?.Invoke(this, key);
         _buttons[key] = button;
         _items.Children.Add(button);
