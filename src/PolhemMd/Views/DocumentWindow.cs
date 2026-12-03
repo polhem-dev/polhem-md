@@ -30,6 +30,8 @@ internal sealed partial class DocumentWindow : Window, IDisposable
     private readonly TextBlock _titleText;
     private readonly Control _editedDot;
     private readonly IconToggleButton _sidebarButton;
+    private readonly IconButton _backButton;
+    private readonly IconButton _forwardButton;
     private readonly ActivityBar _activityBar;
     private readonly ContentControl _panelHost = new();
     private readonly GitHubPanel _gitHubPanel;
@@ -103,6 +105,10 @@ internal sealed partial class DocumentWindow : Window, IDisposable
 
         _sidebarButton = new IconToggleButton(AppIcons.PanelLeft, nameof(Strings.Action_ToggleSidebar), Shortcuts.Command(Avalonia.Input.Key.L, shift: true));
         _sidebarButton.Click += (_, _) => ToggleSidebar();
+        _backButton = new IconButton(AppIcons.ArrowLeft, nameof(Strings.MenuItem_Back), Shortcuts.Command(Avalonia.Input.Key.OemOpenBrackets)) { IsEnabled = false };
+        _backButton.Click += (_, _) => GoBack();
+        _forwardButton = new IconButton(AppIcons.ArrowRight, nameof(Strings.MenuItem_Forward), Shortcuts.Command(Avalonia.Input.Key.OemCloseBrackets)) { IsEnabled = false };
+        _forwardButton.Click += (_, _) => GoForward();
         SetUpSidebar(sidebarColumn);
         foreach (var (mode, name, icon, key) in new[]
         {
@@ -330,13 +336,22 @@ internal sealed partial class DocumentWindow : Window, IDisposable
         {
             ShowDocumentState();
         }
+        _workspace.OnDocumentsChanged();
     }
 
     private void ShowDocumentState()
     {
         UpdateTitle();
         UpdateStatus();
+        _backButton.IsEnabled = _active.CanGoBack;
+        _forwardButton.IsEnabled = _active.CanGoForward;
     }
+
+    /// <summary>Goes back to the document the tab shown showed before.</summary>
+    public void GoBack() => _ = _active.GoAsync(forward: false);
+
+    /// <summary>Goes forward again to the document the tab shown went back from.</summary>
+    public void GoForward() => _ = _active.GoAsync(forward: true);
 
     private void UpdateTitle()
     {

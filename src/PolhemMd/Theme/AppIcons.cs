@@ -47,6 +47,10 @@ internal static class AppIcons
 
     public static Geometry ChevronDown { get; } = StreamGeometry.Parse("M6 9l6 6 6-6");
 
+    public static Geometry ArrowLeft { get; } = StreamGeometry.Parse("M12 19l-7-7 7-7 M19 12H5");
+
+    public static Geometry ArrowRight { get; } = StreamGeometry.Parse("M5 12h14 M12 5l7 7-7 7");
+
     public static Geometry RotateCcw { get; } = StreamGeometry.Parse("M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8 M3 3v5h5");
 
     public static Geometry Square { get; } = StreamGeometry.Parse("M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2z");

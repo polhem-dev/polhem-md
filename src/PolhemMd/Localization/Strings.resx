@@ -16,6 +16,9 @@
   <data name="MenuItem_CloseTab" xml:space="preserve"><value>Close Tab</value></data>
   <data name="MenuItem_ShowNextTab" xml:space="preserve"><value>Show Next Tab</value></data>
   <data name="MenuItem_ShowPreviousTab" xml:space="preserve"><value>Show Previous Tab</value></data>
+  <data name="MenuItem_Back" xml:space="preserve"><value>Back</value></data>
+  <data name="MenuItem_Forward" xml:space="preserve"><value>Forward</value></data>
+  <data name="Menu_Window" xml:space="preserve"><value>Window</value></data>
   <data name="Tab_Close" xml:space="preserve"><value>Close tab</value></data>
   <data name="Sidebar_OpenInNewTab" xml:space="preserve"><value>Open in New Tab</value></data>
   <data name="MenuItem_Open" xml:space="preserve"><value>Open…</value></data>

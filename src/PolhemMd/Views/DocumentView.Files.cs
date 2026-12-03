@@ -83,6 +83,7 @@ internal sealed partial class DocumentView
         _autoSave.Cancel();
         _review.Clear();
         _inline.Close();
+        RememberLeaving(document);
         _window.OnDocumentReplacing(this, document.Path);
         _document = document;
         _error = null;

@@ -23,7 +23,7 @@ internal sealed partial class DocumentWindow
     private const double MacWindowButtonsWidth = 78;
 
     /// <summary>
-    /// The toolbar: the sidebar toggle at the left, Submit for a changed GitHub file, the view modes and the chat toggle
+    /// The toolbar: the sidebar toggle and back and forward at the left, Submit for a changed GitHub file, the view modes and the chat toggle
     /// at the right. On macOS it is the title bar itself, with the document's name in the middle and a dot beside it
     /// while there are unsaved changes; on Windows and Linux it sits under the system's title bar, which shows the name.
     /// </summary>
@@ -43,8 +43,14 @@ internal sealed partial class DocumentWindow
             VerticalAlignment = VerticalAlignment.Center,
             Children = { _gitHubSubmit, viewModes, _chatButton },
         };
-        _sidebarButton.HorizontalAlignment = HorizontalAlignment.Left;
-        _sidebarButton.VerticalAlignment = VerticalAlignment.Center;
+        var left = new StackPanel
+        {
+            Orientation = Orientation.Horizontal,
+            Spacing = 2,
+            HorizontalAlignment = HorizontalAlignment.Left,
+            VerticalAlignment = VerticalAlignment.Center,
+            Children = { _sidebarButton, _backButton, _forwardButton },
+        };
 
         var bar = new Grid
         {
@@ -52,7 +58,7 @@ internal sealed partial class DocumentWindow
             Height = mac ? 38 : 36,
             Margin = new Thickness(mac ? MacWindowButtonsWidth : AppTheme.Space2, 0, AppTheme.Space2, 0),
         };
-        bar.Children.Add(_sidebarButton);
+        bar.Children.Add(left);
         Grid.SetColumn(right, 2);
         bar.Children.Add(right);
         if (mac)
@@ -71,7 +77,7 @@ internal sealed partial class DocumentWindow
             ExtendClientAreaTitleBarHeightHint = bar.Height;
             // Dragging the bar moves the window; its buttons still take clicks.
             WindowDecorationProperties.SetElementRole(bar, WindowDecorationsElementRole.TitleBar);
-            foreach (Control button in _viewButtons.Values.Append(_sidebarButton).Append(_chatButton).Append<Control>(_gitHubSubmit))
+            foreach (Control button in _viewButtons.Values.Append(_sidebarButton).Append(_chatButton).Append<Control>(_gitHubSubmit).Append(_backButton).Append(_forwardButton))
             {
                 WindowDecorationProperties.SetElementRole(button, WindowDecorationsElementRole.User);
             }
