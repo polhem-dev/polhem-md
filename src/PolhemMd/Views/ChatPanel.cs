@@ -100,7 +100,7 @@ internal sealed class ChatPanel : UserControl
         // Without a model the panel's one way forward keeps its words.
         var openSettings = Loc.Bind(new Button { HorizontalAlignment = HorizontalAlignment.Center }, ContentProperty, nameof(Strings.Action_OpenSettings));
         openSettings.Classes.Add("accent");
-        openSettings.Click += (_, _) => _workspace.ShowSettings(TopLevel.GetTopLevel(this) as Window, models: true);
+        openSettings.Click += (_, _) => _workspace.ShowSettings(TopLevel.GetTopLevel(this) as Window, SettingsPage.Models);
         var noModel = EmptyState(AppIcons.Sparkles, nameof(Strings.Chat_ConnectTitle), nameof(Strings.Chat_ConnectText));
         noModel.Children.Add(new Border { Height = AppTheme.Space1 });
         noModel.Children.Add(openSettings);

@@ -79,7 +79,17 @@ internal sealed class FolderSidebar : UserControl, IDisposable
             IsVisible = false,
             HorizontalAlignment = HorizontalAlignment.Stretch,
             FontSize = 12,
-            Margin = new Thickness(AppTheme.Space2, 0, AppTheme.Space2, AppTheme.Space2),
+            Margin = new Thickness(AppTheme.Space2, 0, AppTheme.Space2, 0),
+            ItemTemplate = new FuncDataTemplate<string>((branch, _) => new StackPanel
+            {
+                Orientation = Orientation.Horizontal,
+                Spacing = AppTheme.Space2,
+                Children =
+                {
+                    new IconGlyph(AppIcons.GitBranch, 14) { VerticalAlignment = VerticalAlignment.Center },
+                    new TextBlock { Text = branch, VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis },
+                },
+            }),
         };
         Loc.Bind(_branchBox, Avalonia.Automation.AutomationProperties.NameProperty, nameof(Strings.Sidebar_Branch));
         _branchBox.SelectionChanged += (_, _) =>
@@ -154,10 +164,12 @@ internal sealed class FolderSidebar : UserControl, IDisposable
         };
 
         var root = new DockPanel();
-        DockPanel.SetDock(_header, Dock.Top);
-        root.Children.Add(_header);
+        // In a repository the branch comes first, under the GitHub panel's repository picker, and the header below it
+        // keeps only the actions; the repository's name is in the picker.
         DockPanel.SetDock(_branchBox, Dock.Top);
         root.Children.Add(_branchBox);
+        DockPanel.SetDock(_header, Dock.Top);
+        root.Children.Add(_header);
         DockPanel.SetDock(_truncated, Dock.Top);
         root.Children.Add(_truncated);
         DockPanel.SetDock(_newFilePanel, Dock.Top);
@@ -529,6 +541,7 @@ internal sealed class FolderSidebar : UserControl, IDisposable
         _branchBox.SelectedItem = branch;
         _settingBranch = false;
         _branchBox.IsVisible = repository is not null;
+        _title.IsVisible = repository is null;
         EndNewFile();
     }
 

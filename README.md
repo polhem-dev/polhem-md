@@ -64,8 +64,10 @@ What changed in each version is in the [changelog](CHANGELOG.md).
 - The **folder sidebar** lists a folder's Markdown files; New File creates one there. Changes save on their own, or with
   Cmd+S when auto save is off.
 - **Open a GitHub repository** from the GitHub icon in the activity bar on the left, beside the icon of the files on
-  this computer. Sign in to GitHub there, pick one of the repositories Polhem MD's GitHub App is installed on, and the
-  sidebar lists the Markdown files of its default branch, or of another you pick; a file opens to edit. Submit… (or
+  this computer. Connect your GitHub account in Settings > Connections, where you also see which accounts Polhem MD's
+  GitHub App is installed on. Then pick a repository from the list at the top of the GitHub panel, and the sidebar
+  lists the Markdown files of its default branch, or of another you pick; a file opens to edit. The repository and
+  branch you last opened come back the next time. Submit… (or
   Cmd+S) commits your changes to its branch; when the branch takes changes through pull requests, or you cannot write
   to the repository, they go to a new branch, in your fork if needed, with a pull request. Changes not yet submitted
   are kept until you submit them. A GitHub file opened by its address stays read only.

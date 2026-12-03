@@ -247,17 +247,16 @@
   <data name="Access_Needed" xml:space="preserve"><value>この文書の横にある画像やリンク先のファイルは「{0}」フォルダにあります。表示するにはアクセスを許可してください。</value></data>
   <data name="Access_Allow" xml:space="preserve"><value>アクセスを許可…</value></data>
   <data name="Picker_AllowFolder" xml:space="preserve"><value>Polhem MD に「{0}」内のファイルの読み取りを許可</value></data>
-  <data name="MenuItem_SignOutGitHub" xml:space="preserve"><value>GitHub からサインアウト</value></data>
+  <data name="MenuItem_SignOutGitHub" xml:space="preserve"><value>GitHub との接続を解除</value></data>
   <data name="GitHub_Submit" xml:space="preserve"><value>送信…</value></data>
   <data name="GitHub_OpenOnGitHub" xml:space="preserve"><value>GitHub で開く</value></data>
   <data name="GitHub_Checking" xml:space="preserve"><value>変更を GitHub に送る方法を確認しています…</value></data>
   <data name="GitHub_Submitting" xml:space="preserve"><value>{0} に送信しています…</value></data>
-  <data name="GitHub_SignIn" xml:space="preserve"><value>GitHub にサインイン…</value></data>
   <data name="GitHub_SignInOpen" xml:space="preserve"><value>コードをコピーして GitHub を開く</value></data>
   <data name="GitHub_SignInWaiting" xml:space="preserve"><value>GitHub でコードが入力されるのを待っています…</value></data>
   <data name="GitHub_SignInFailed" xml:space="preserve"><value>サインインできませんでした: {0}</value></data>
   <data name="GitHub_SignInAgain" xml:space="preserve"><value>GitHub へのサインインの期限が切れました。もう一度サインインしてから、やり直してください。</value></data>
-  <data name="GitHub_SignedOutTitle" xml:space="preserve"><value>GitHub からサインアウトしました</value></data>
+  <data name="GitHub_SignedOutTitle" xml:space="preserve"><value>GitHub との接続を解除しました</value></data>
   <data name="GitHub_SignedOutMessage" xml:space="preserve"><value>Polhem MD は GitHub のサインイン情報を保持しなくなりました。アクセス権を完全に取り消すには、GitHub の設定で Polhem MD を取り消してください。</value></data>
   <data name="GitHub_OpenSettings" xml:space="preserve"><value>GitHub の設定を開く</value></data>
   <data name="GitHub_SubmitTitle" xml:space="preserve"><value>変更を送信</value></data>
@@ -296,13 +295,28 @@
   <data name="Sidebar_Truncated" xml:space="preserve"><value>リポジトリが大きすぎて GitHub がすべてを一覧できないため、一部のファイルだけを表示しています。</value></data>
   <data name="GitHub_Listing" xml:space="preserve"><value>{0} のファイルを一覧しています…</value></data>
   <data name="GitHub_ListFailed" xml:space="preserve"><value>リポジトリを開けません</value></data>
-  <data name="GitHub_RepositoryHint" xml:space="preserve"><value>Polhem MD をインストールしたリポジトリです。ほかのリポジトリを開くには、そこに Polhem MD をインストールしてから一覧を更新してください。</value></data>
-  <data name="GitHub_RepositoryInstall" xml:space="preserve"><value>ほかのリポジトリにインストール…</value></data>
+  <data name="GitHub_RepositoryInstall" xml:space="preserve"><value>ほかのアカウントやリポジトリにインストール…</value></data>
   <data name="GitHub_RepositoryLoading" xml:space="preserve"><value>リポジトリを読み込んでいます…</value></data>
-  <data name="GitHub_RepositoryNone" xml:space="preserve"><value>Polhem MD はまだどのリポジトリにもインストールされていません。Markdown ファイルを編集したいリポジトリにインストールしてから、一覧を更新してください。</value></data>
+  <data name="GitHub_RepositoryNone" xml:space="preserve"><value>Polhem MD はまだどのリポジトリにもインストールされていません。「設定 › 接続」でインストールしてから、一覧を更新してください。</value></data>
   <data name="Activity_Files" xml:space="preserve"><value>このコンピュータのファイル</value></data>
   <data name="Activity_GitHub" xml:space="preserve"><value>GitHub</value></data>
-  <data name="GitHub_PanelHint" xml:space="preserve"><value>GitHub にサインインすると、Polhem MD をインストールしたリポジトリを開いて Markdown ファイルを編集できます。Polhem MD がパスワードを見ることはありません。</value></data>
-  <data name="GitHub_AllRepositories" xml:space="preserve"><value>すべてのリポジトリ</value></data>
-  <data name="GitHub_SignOut" xml:space="preserve"><value>サインアウト</value></data>
+  <data name="Page_Connections" xml:space="preserve"><value>接続</value></data>
+  <data name="Connections_GitHubHint" xml:space="preserve"><value>GitHub アカウントに接続すると、GitHub パネルでリポジトリの Markdown ファイルを開いて編集できます。Polhem MD がパスワードを見ることはありません。</value></data>
+  <data name="GitHub_Connect" xml:space="preserve"><value>GitHub に接続…</value></data>
+  <data name="GitHub_Connected" xml:space="preserve"><value>@{0} として接続しています</value></data>
+  <data name="GitHub_ConnectedChecking" xml:space="preserve"><value>接続しています</value></data>
+  <data name="GitHub_Disconnect" xml:space="preserve"><value>接続を解除</value></data>
+  <data name="GitHub_AppHint" xml:space="preserve"><value>Polhem MD が開けるのは、インストールされたアカウントで許可されたリポジトリだけです。</value></data>
+  <data name="GitHub_AppPersonal" xml:space="preserve"><value>個人</value></data>
+  <data name="GitHub_AppOrganization" xml:space="preserve"><value>組織</value></data>
+  <data name="GitHub_AppAll" xml:space="preserve"><value>すべてのリポジトリ</value></data>
+  <data name="GitHub_AppSelected" xml:space="preserve"><value>選択したリポジトリ</value></data>
+  <data name="GitHub_AppNone" xml:space="preserve"><value>Polhem MD はまだどのアカウントにもインストールされていません。Markdown ファイルを編集したいリポジトリにインストールしてください。</value></data>
+  <data name="GitHub_NotConnected" xml:space="preserve"><value>GitHub に接続していません</value></data>
+  <data name="GitHub_NotConnectedHint" xml:space="preserve"><value>設定で GitHub に接続すると、リポジトリの Markdown ファイルを閲覧・編集できます。</value></data>
+  <data name="GitHub_ConnectInSettings" xml:space="preserve"><value>設定で接続…</value></data>
+  <data name="GitHub_PickRepository" xml:space="preserve"><value>リポジトリを選択</value></data>
+  <data name="GitHub_Repositories" xml:space="preserve"><value>開けるリポジトリ</value></data>
+  <data name="GitHub_Filter" xml:space="preserve"><value>絞り込み</value></data>
+  <data name="GitHub_ManageRepositories" xml:space="preserve"><value>アクセスできるリポジトリを管理…</value></data>
 </root>

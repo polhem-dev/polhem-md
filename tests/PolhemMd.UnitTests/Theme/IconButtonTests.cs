@@ -40,7 +40,7 @@ public sealed class IconButtonTests : IDisposable
         var buttons = new List<Button>();
         for (var i = 0; i < window.PageCount; i++)
         {
-            window.SelectPage(i);
+            window.SelectPage((SettingsPage)i);
             Dispatcher.UIThread.RunJobs();
             buttons.AddRange(window.GetVisualDescendants().OfType<Button>().Where(b => b is IconButton));
         }
