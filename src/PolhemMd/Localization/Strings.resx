@@ -247,4 +247,62 @@
   <data name="Access_Needed" xml:space="preserve"><value>Images and linked files beside this document are in “{0}”. Allow the folder to show them.</value></data>
   <data name="Access_Allow" xml:space="preserve"><value>Allow Access…</value></data>
   <data name="Picker_AllowFolder" xml:space="preserve"><value>Allow Polhem MD to read the files in “{0}”</value></data>
+  <data name="MenuItem_SignOutGitHub" xml:space="preserve"><value>Sign Out of GitHub</value></data>
+  <data name="GitHub_Submit" xml:space="preserve"><value>Submit…</value></data>
+  <data name="GitHub_OpenOnGitHub" xml:space="preserve"><value>Open on GitHub</value></data>
+  <data name="GitHub_Checking" xml:space="preserve"><value>Checking how the change can reach GitHub…</value></data>
+  <data name="GitHub_Submitting" xml:space="preserve"><value>Submitting to {0}…</value></data>
+  <data name="GitHub_SignIn" xml:space="preserve"><value>Sign In to GitHub…</value></data>
+  <data name="GitHub_SignInOpen" xml:space="preserve"><value>Copy Code and Open GitHub</value></data>
+  <data name="GitHub_SignInWaiting" xml:space="preserve"><value>Waiting for you to enter the code on GitHub…</value></data>
+  <data name="GitHub_SignInFailed" xml:space="preserve"><value>Could not sign in: {0}</value></data>
+  <data name="GitHub_SignInAgain" xml:space="preserve"><value>Your sign-in to GitHub ran out. Sign in again, then try once more.</value></data>
+  <data name="GitHub_SignedOutTitle" xml:space="preserve"><value>Signed Out of GitHub</value></data>
+  <data name="GitHub_SignedOutMessage" xml:space="preserve"><value>Polhem MD no longer keeps your GitHub sign-in. To take back its access altogether, revoke Polhem MD in your GitHub settings.</value></data>
+  <data name="GitHub_OpenSettings" xml:space="preserve"><value>Open GitHub Settings</value></data>
+  <data name="GitHub_SubmitTitle" xml:space="preserve"><value>Submit Changes</value></data>
+  <data name="GitHub_SubmitDirect" xml:space="preserve"><value>The change is committed to the {1} branch of {0}.</value></data>
+  <data name="GitHub_SubmitPullRequest" xml:space="preserve"><value>The {1} branch of {0} takes changes through pull requests, so the change goes to a new branch and a pull request into {1} is opened.</value></data>
+  <data name="GitHub_SubmitFork" xml:space="preserve"><value>You cannot write to {0}, so the change goes to a new branch in your fork of it, and a pull request into {1} is opened.</value></data>
+  <data name="GitHub_Message" xml:space="preserve"><value>Commit message</value></data>
+  <data name="GitHub_DefaultMessage" xml:space="preserve"><value>Update {0}</value></data>
+  <data name="GitHub_MessageEmpty" xml:space="preserve"><value>Write a commit message.</value></data>
+  <data name="GitHub_Branch" xml:space="preserve"><value>New branch</value></data>
+  <data name="GitHub_BranchInvalid" xml:space="preserve"><value>Git does not take this as a branch name. Use letters, digits, “-”, “_” and “/”.</value></data>
+  <data name="GitHub_CommitTo" xml:space="preserve"><value>Commit to {0}</value></data>
+  <data name="GitHub_OpenPullRequestTo" xml:space="preserve"><value>Open Pull Request into {0}</value></data>
+  <data name="GitHub_SubmitFailed" xml:space="preserve"><value>Cannot Submit</value></data>
+  <data name="GitHub_ReadFailed" xml:space="preserve"><value>Cannot Open for Editing</value></data>
+  <data name="GitHub_PullRequestTitle" xml:space="preserve"><value>Pull Request Opened</value></data>
+  <data name="GitHub_PullRequestMessage" xml:space="preserve"><value>The change is on the {1} branch, in a pull request into {0}. Changes you submit from now on go to {1} too.</value></data>
+  <data name="GitHub_PullRequestRefused" xml:space="preserve"><value>GitHub did not let the change be committed to {0} directly, so it is on the {1} branch, in a pull request into {0}. Changes you submit from now on go to {1} too.</value></data>
+  <data name="GitHub_OpenPullRequest" xml:space="preserve"><value>Open Pull Request</value></data>
+  <data name="GitHub_PullRequestToOpenTitle" xml:space="preserve"><value>Open the Pull Request on GitHub</value></data>
+  <data name="GitHub_PullRequestToOpenMessage" xml:space="preserve"><value>The change is on the {1} branch of {0}. Polhem MD may not open a pull request in that repository, so open it on GitHub’s page.</value></data>
+  <data name="GitHub_ConflictTitle" xml:space="preserve"><value>The File Changed on GitHub</value></data>
+  <data name="GitHub_ConflictMessage" xml:space="preserve"><value>Someone changed {0} on GitHub after you opened it. Your text is kept in a backup, and the file as it is on GitHub now is open, to make your changes to again.</value></data>
+  <data name="GitHub_DraftConflictMessage" xml:space="preserve"><value>You had changes to {0} not yet submitted, but the file changed on GitHub since. Your text is kept in a backup, and the file as it is on GitHub now is open.</value></data>
+  <data name="GitHub_OpenBackup" xml:space="preserve"><value>Open Backup</value></data>
+  <data name="GitHub_DraftFailed" xml:space="preserve"><value>Changes not yet submitted could not be kept: {0}</value></data>
+  <data name="GitHub_NotFoundMessage" xml:space="preserve"><value>GitHub did not find {1} on the {2} branch of {0}, or Polhem MD may not read that repository. Install Polhem MD on the repository to let it, then try again.</value></data>
+  <data name="GitHub_NotInstalledMessage" xml:space="preserve"><value>Polhem MD is not installed on {0}. Install it on the repository, then try again.</value></data>
+  <data name="GitHub_Install" xml:space="preserve"><value>Install on GitHub</value></data>
+  <data name="GitHub_CloseTitle" xml:space="preserve"><value>Submit Your Changes?</value></data>
+  <data name="GitHub_CloseMessage" xml:space="preserve"><value>{0} has changes not yet submitted to GitHub. Changes kept for later are offered again when you next open the file.</value></data>
+  <data name="GitHub_KeepDraft" xml:space="preserve"><value>Submit Later</value></data>
+  <data name="GitHub_RemoteHint" xml:space="preserve"><value>A file opened by its address is read only. To edit files in a repository, or to open one in a private repository, use File &gt; Open GitHub Repository.</value></data>
+  <data name="MenuItem_OpenGitHubRepository" xml:space="preserve"><value>Open GitHub Repository…</value></data>
+  <data name="Sidebar_Branch" xml:space="preserve"><value>Branch</value></data>
+  <data name="Sidebar_Truncated" xml:space="preserve"><value>The repository is too large for GitHub to list in full, so only some of its files are shown.</value></data>
+  <data name="GitHub_Listing" xml:space="preserve"><value>Listing the files of {0}…</value></data>
+  <data name="GitHub_ListFailed" xml:space="preserve"><value>Cannot Open the Repository</value></data>
+  <data name="GitHub_RepositoryHint" xml:space="preserve"><value>These are the repositories you installed Polhem MD on. To open another, install Polhem MD on it, then refresh the list.</value></data>
+  <data name="GitHub_RepositoryInstall" xml:space="preserve"><value>Install on Other Repositories…</value></data>
+  <data name="GitHub_RepositoryLoading" xml:space="preserve"><value>Loading the repositories…</value></data>
+  <data name="GitHub_RepositoryNone" xml:space="preserve"><value>Polhem MD is not installed on any repository yet. Install it on the repositories whose Markdown files you want to edit, then refresh the list.</value></data>
+  <data name="Activity_Files" xml:space="preserve"><value>Files on This Computer</value></data>
+  <data name="Activity_GitHub" xml:space="preserve"><value>GitHub</value></data>
+  <data name="GitHub_PanelHint" xml:space="preserve"><value>Sign in to GitHub to open the repositories you installed Polhem MD on, and edit their Markdown files. Polhem MD never sees your password.</value></data>
+  <data name="GitHub_AllRepositories" xml:space="preserve"><value>All Repositories</value></data>
+  <data name="GitHub_SignOut" xml:space="preserve"><value>Sign Out</value></data>
 </root>

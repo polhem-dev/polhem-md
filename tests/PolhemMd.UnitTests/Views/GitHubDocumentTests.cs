@@ -1,0 +1,400 @@
+using System.Net;
+using Avalonia.Headless.XUnit;
+using PolhemMd.Credentials;
+using PolhemMd.Documents;
+using PolhemMd.GitHub;
+using PolhemMd.Localization;
+using PolhemMd.Settings;
+using PolhemMd.UnitTests.GitHub;
+using PolhemMd.Views;
+
+namespace PolhemMd.UnitTests.Views;
+
+public sealed class GitHubDocumentTests : IDisposable
+{
+    private const string Page = "https://github.com/o/r/blob/main/README.md";
+    private const string Raw = "https://raw.githubusercontent.com/o/r/main/README.md";
+    private static readonly GitHubFile s_file = new("o", "r", "main", "README.md");
+    private static readonly GitHubRepository s_repository = new("o", "r", true, "main");
+
+    private readonly TempDirectory _temp = new();
+
+    public void Dispose() => _temp.Dispose();
+
+    [AvaloniaFact(DisplayName = "A GitHub file opened by its address is read only, even when signed in to GitHub, and shows no GitHub bar")]
+    public async Task AddressIsReadOnly()
+    {
+        var handler = new FakeHttpHandler().Text(Raw, "# Project\n");
+        var workspace = NewWorkspace(handler.Client());
+        await workspace.GitHubSession.SignedInAsync(new GitHubToken("t", null, null, null));
+        var window = workspace.NewWindow();
+
+        await workspace.OpenAddressAsync(new Uri(Page), window);
+
+        Assert.Null(window.Document.GitHub);
+        Assert.True(window.Document.IsReadOnly);
+        Assert.False(window.ShowsGitHubPlace);
+        Assert.Equal("# Project\n", window.Document.Text);
+        Assert.Equal([new Uri(Raw)], handler.Requests);
+        window.Close();
+    }
+
+    [AvaloniaFact(DisplayName = "A repository lists the Markdown files of its default branch in the sidebar, with its branches to switch to")]
+    public async Task ListsRepository()
+    {
+        using var github = Repository();
+        var workspace = await SignedInWorkspaceAsync(github);
+        var window = workspace.NewWindow();
+
+        await window.ListRepositoryAsync(new GitHubRepository("o", "r", null), null);
+
+        Assert.Equal(s_repository, window.GitHubPanel.Tree.Repository);
+        Assert.Equal("main", window.GitHubPanel.Tree.Branch);
+        Assert.Null(window.Sidebar.Folder);
+        Assert.True(window.ShowsSidebar);
+        window.Close();
+    }
+
+    [AvaloniaFact(DisplayName = "A file picked in a repository opens to edit beside its preview, with its repository and branch in the status bar and Submit once it changed")]
+    public async Task OpensFromRepository()
+    {
+        using var github = Repository().File(s_file, "head1", "blob1", "# Project\n");
+        var workspace = await SignedInWorkspaceAsync(github);
+        workspace.Settings.ViewMode = ViewMode.PreviewOnly;
+        var window = workspace.NewWindow();
+        await window.ListRepositoryAsync(s_repository, null);
+
+        await window.OpenFromRepositoryAsync("README.md");
+
+        Assert.Equal(s_file, window.Document.GitHub!.File);
+        Assert.False(window.Document.IsReadOnly);
+        Assert.False(window.Editor.IsReadOnly);
+        Assert.Equal(ViewMode.Split, window.ViewMode);
+        Assert.True(window.ShowsGitHubPlace);
+        Assert.Equal("# Project\n", window.Document.Text);
+        Assert.False(window.Document.IsDirty);
+        // Opening a file to edit leaves the view mode new windows take as it was.
+        Assert.Equal(ViewMode.PreviewOnly, workspace.Settings.ViewMode);
+        Assert.False(window.ShowsGitHubSubmit);
+
+        window.Editor.Markdown = "# Project\n\nMore.\n";
+        Assert.True(window.ShowsGitHubSubmit);
+        window.Close();
+    }
+
+    [AvaloniaFact(DisplayName = "The file shown is highlighted only in the branch it belongs to")]
+    public async Task HighlightsOwnBranch()
+    {
+        using var github = Repository().File(s_file, "head1", "blob1", "# Project\n")
+            .Head("o", "r", "draft", "head9")
+            .On("GET repos/o/r/git/trees/head9?recursive=1", """{"tree":[{"path":"README.md","type":"blob"}],"truncated":false}""");
+        var workspace = await SignedInWorkspaceAsync(github);
+        var window = workspace.NewWindow();
+        await window.ListRepositoryAsync(s_repository, null);
+        await window.OpenFromRepositoryAsync("README.md");
+        Assert.Equal("README.md", window.GitHubPanel.Tree.SelectedPath);
+
+        await window.ListRepositoryAsync(s_repository, "draft");
+        Assert.Null(window.GitHubPanel.Tree.SelectedPath);
+
+        await window.ListRepositoryAsync(s_repository, "main");
+        Assert.Equal("README.md", window.GitHubPanel.Tree.SelectedPath);
+        window.Close();
+    }
+
+    [AvaloniaFact(DisplayName = "Changes kept as a draft come back when the file on GitHub is still the one they were made to")]
+    public async Task RestoresDraft()
+    {
+        using var github = Repository("head2").File(s_file, "head2", "blob1", "# Project\n");
+        var workspace = await SignedInWorkspaceAsync(github);
+        workspace.GitHubDrafts.Save(new GitHubFileContent(s_file, new DocumentText("# Project\n", false), "blob1", "head1"), "# Project\n\nMore.\n");
+        var window = workspace.NewWindow();
+        await window.ListRepositoryAsync(s_repository, null);
+
+        await window.OpenFromRepositoryAsync("README.md");
+
+        Assert.Equal("# Project\n\nMore.\n", window.Document.Text);
+        Assert.True(window.Document.IsDirty);
+        // The file is taken as GitHub has it now, which the draft's changes apply to as they did.
+        Assert.Equal("head2", window.Document.GitHub!.HeadOid);
+        window.Close();
+    }
+
+    [AvaloniaFact(DisplayName = "Picking another file of the repository keeps the changes to the one shown as a draft")]
+    public async Task KeepsDraftWhenSwitching()
+    {
+        var other = s_file with { Path = "docs/guide.md" };
+        using var github = Repository().File(s_file, "head1", "blob1", "# Project\n").File(other, "head1", "blob2", "# Guide\n");
+        var workspace = await SignedInWorkspaceAsync(github);
+        var window = workspace.NewWindow();
+        await window.ListRepositoryAsync(s_repository, null);
+        await window.OpenFromRepositoryAsync("README.md");
+        window.Editor.Markdown = "# Project\n\nMore.\n";
+
+        await window.OpenFromRepositoryAsync("docs/guide.md");
+
+        Assert.Equal(other, window.Document.GitHub!.File);
+        Assert.Equal("# Project\n\nMore.\n", workspace.GitHubDrafts.Load(s_file)!.Value.Text);
+        window.Close();
+    }
+
+    [AvaloniaFact(DisplayName = "Submitting commits the changes to the file's branch, and the draft goes")]
+    public async Task SubmitsDirectly()
+    {
+        using var github = Repository().File(s_file, "head1", "blob1", "# Project\n")
+            .On("GET repos/o/r/rules/branches/main", "[]")
+            .Commit("head2")
+            .On(FakeGitHub.ContentsKey(s_file, "head2"), """{"type":"file","sha":"blob2"}""");
+        var (workspace, window) = await OpenedAsync(github);
+        window.Editor.Markdown = "# Project\n\nMore.\n";
+
+        var saving = window.SaveAsync();
+        var dialog = await Dialogs.NextAsync(window);
+        await Dialogs.ClickAsync(window, dialog, Loc.F(nameof(Strings.GitHub_CommitTo), "main"));
+
+        Assert.True(await saving);
+        Assert.False(window.Document.IsDirty);
+        Assert.Equal("head2", window.Document.GitHub!.HeadOid);
+        Assert.Null(workspace.GitHubDrafts.Load(s_file));
+        window.Close();
+    }
+
+    [AvaloniaFact(DisplayName = "A branch that takes changes through pull requests gets one, and the file moves to its branch")]
+    public async Task SubmitsPullRequest()
+    {
+        var branch = s_file.On("o", "r", "polhem-md/update-readme");
+        using var github = Repository().File(s_file, "head1", "blob1", "# Project\n")
+            .On("GET repos/o/r/rules/branches/main", """[{"type":"pull_request"}]""")
+            .On("POST repos/o/r/git/refs", HttpStatusCode.Created, "{}")
+            .Commit("head2")
+            .On(FakeGitHub.ContentsKey(branch, "head2"), """{"type":"file","sha":"blob2"}""")
+            .On("POST repos/o/r/pulls", HttpStatusCode.Created, """{"html_url":"https://github.com/o/r/pull/1"}""");
+        var (_, window) = await OpenedAsync(github);
+        window.Editor.Markdown = "# Project\n\nMore.\n";
+
+        var saving = window.SaveAsync();
+        var dialog = await Dialogs.NextAsync(window);
+        await Dialogs.ClickAsync(window, dialog, Loc.F(nameof(Strings.GitHub_OpenPullRequestTo), "main"));
+        dialog = await Dialogs.NextAsync(window);
+        await Dialogs.ClickAsync(window, dialog, Loc.T(nameof(Strings.Action_OK)));
+
+        Assert.True(await saving);
+        Assert.Equal(branch, window.Document.GitHub!.File);
+        window.Close();
+    }
+
+    [AvaloniaFact(DisplayName = "When the file changed on GitHub since it was read, the changes go to a backup and the file is read again")]
+    public async Task SubmitConflict()
+    {
+        using var github = Repository().Head("o", "r", "main", "head1").Head("o", "r", "main", "head2")
+            .File(s_file, "head1", "blob1", "# Project\n")
+            .File(s_file, "head2", "blob9", "# Changed\n")
+            .On("GET repos/o/r/rules/branches/main", "[]")
+            .CommitError("STALE_DATA");
+        var (workspace, window) = await OpenedAsync(github);
+        window.Editor.Markdown = "# Project\n\nMore.\n";
+
+        var saving = window.SaveAsync();
+        var dialog = await Dialogs.NextAsync(window);
+        await Dialogs.ClickAsync(window, dialog, Loc.F(nameof(Strings.GitHub_CommitTo), "main"));
+        dialog = await Dialogs.NextAsync(window);
+        await Dialogs.ClickAsync(window, dialog, Loc.T(nameof(Strings.Action_OK)));
+
+        Assert.False(await saving);
+        Assert.Equal("# Changed\n", window.Document.Text);
+        Assert.False(window.Document.IsDirty);
+        var backup = Assert.Single(Directory.GetFiles(workspace.GitHubDrafts.BackupsFolder));
+        Assert.Equal("# Project\n\nMore.\n", File.ReadAllText(backup));
+        window.Close();
+    }
+
+    [AvaloniaFact(DisplayName = "A repository GitHub does not find offers to install the app, and nothing is submitted")]
+    public async Task SubmitFails()
+    {
+        using var github = Repository().File(s_file, "head1", "blob1", "# Project\n");
+        var (_, window) = await OpenedAsync(github);
+        github.On("GET repos/o/r", HttpStatusCode.NotFound, """{"message":"Not Found"}""");
+        window.Editor.Markdown = "# Project\n\nMore.\n";
+
+        var saving = window.SaveAsync();
+        var dialog = await Dialogs.NextAsync(window);
+        await Dialogs.ClickAsync(window, dialog, Loc.T(nameof(Strings.Action_Cancel)));
+
+        Assert.False(await saving);
+        Assert.True(window.Document.IsDirty);
+        Assert.False(window.Editor.IsReadOnly);
+        window.Close();
+    }
+
+    [AvaloniaFact(DisplayName = "A repository that cannot be listed says why, and the sidebar stays as it was")]
+    public async Task ListFails()
+    {
+        using var github = new FakeGitHub();
+        var workspace = await SignedInWorkspaceAsync(github);
+        var window = workspace.NewWindow();
+        window.Show();
+
+        var listing = window.ListRepositoryAsync(new GitHubRepository("o", "r", null), null);
+        var dialog = await Dialogs.NextAsync(window);
+        await Dialogs.ClickAsync(window, dialog, Loc.T(nameof(Strings.Action_Cancel)));
+        await listing;
+
+        Assert.Null(window.GitHubPanel.Tree.Repository);
+        window.Close();
+    }
+
+    [AvaloniaFact(DisplayName = "Open GitHub Repository in the File menu shows the GitHub panel, where a repository picked opens in the sidebar")]
+    public async Task MenuOpensRepository()
+    {
+        using var github = Repository()
+            .On("GET user/installations?per_page=100&page=1", """{"installations":[{"id":1}]}""")
+            .On("GET user/installations/1/repositories?per_page=100&page=1", """{"repositories":[{"name":"r","owner":{"login":"o"},"default_branch":"main"}]}""");
+        var workspace = await SignedInWorkspaceAsync(github);
+        var window = workspace.NewWindow();
+        window.Show();
+
+        Item(window, nameof(Strings.MenuItem_OpenGitHubRepository)).Command!.Execute(null);
+        Assert.Equal(DocumentWindow.PanelGitHub, window.Panel);
+        Assert.Equal(DocumentWindow.PanelGitHub, window.ActivityBar.Marked);
+        await UntilAsync(() => window.GitHubPanel.Repositories.Any());
+        window.GitHubPanel.Pick(0);
+        await UntilAsync(() => window.GitHubPanel.ShowsTree);
+
+        Assert.Equal("o/r", window.GitHubPanel.Tree.Repository?.FullName);
+        window.Close();
+    }
+
+    [AvaloniaFact(DisplayName = "The activity bar switches the sidebar between its panels, and picking the panel shown hides the sidebar")]
+    public void ActivityBar()
+    {
+        var workspace = NewWorkspace(new FakeHttpHandler().Client());
+        var window = workspace.NewWindow();
+        window.Show();
+
+        window.ActivityBar.Pick(DocumentWindow.PanelGitHub);
+        Assert.True(window.ShowsSidebar);
+        Assert.Equal(DocumentWindow.PanelGitHub, window.Panel);
+        Assert.Equal(DocumentWindow.PanelGitHub, window.ActivityBar.Marked);
+
+        window.ActivityBar.Pick(DocumentWindow.PanelFiles);
+        Assert.True(window.ShowsSidebar);
+        Assert.Equal(DocumentWindow.PanelFiles, window.ActivityBar.Marked);
+
+        window.ActivityBar.Pick(DocumentWindow.PanelFiles);
+        Assert.False(window.ShowsSidebar);
+        Assert.Null(window.ActivityBar.Marked);
+        window.Close();
+    }
+
+    [AvaloniaFact(DisplayName = "Signing out of GitHub from the File menu forgets the sign-in and points to GitHub's settings")]
+    public async Task SignsOut()
+    {
+        using var github = new FakeGitHub();
+        var workspace = await SignedInWorkspaceAsync(github);
+        var window = workspace.NewWindow();
+        window.Show();
+
+        Item(window, nameof(Strings.MenuItem_SignOutGitHub)).Command!.Execute(null);
+        var dialog = await Dialogs.NextAsync(window);
+        await Dialogs.ClickAsync(window, dialog, Loc.T(nameof(Strings.Action_OK)));
+
+        Assert.False(await workspace.GitHubSession.IsSignedInAsync());
+        window.Close();
+    }
+
+    [AvaloniaFact(DisplayName = "Closing a window with changes not yet submitted can keep them as a draft for later")]
+    public async Task CloseKeepsDraft()
+    {
+        using var github = Repository().File(s_file, "head1", "blob1", "# Project\n");
+        var (workspace, window) = await OpenedAsync(github);
+        window.Editor.Markdown = "# Project\n\nMore.\n";
+        var closed = false;
+        window.Closed += (_, _) => closed = true;
+
+        window.Close();
+        var dialog = await Dialogs.NextAsync(window);
+        await Dialogs.ClickAsync(window, dialog, Loc.T(nameof(Strings.GitHub_KeepDraft)));
+        for (var i = 0; i < 100 && !closed; i++)
+        {
+            Avalonia.Threading.Dispatcher.UIThread.RunJobs();
+            await Task.Delay(5, TestContext.Current.CancellationToken);
+        }
+
+        Assert.True(closed);
+        Assert.Equal("# Project\n\nMore.\n", workspace.GitHubDrafts.Load(s_file)!.Value.Text);
+    }
+
+    [AvaloniaFact(DisplayName = "A GitHub address that cannot be read says to open its repository instead")]
+    public async Task AddressHint()
+    {
+        var workspace = NewWorkspace(new FakeHttpHandler().Client());
+        var window = workspace.NewWindow();
+        window.Show();
+
+        var opening = workspace.OpenAddressAsync(new Uri(Page), window);
+        var dialog = await Dialogs.NextAsync(window);
+        Assert.Contains(Dialogs.All<Avalonia.Controls.TextBlock>(dialog), t => t.Text?.Contains(Loc.T(nameof(Strings.GitHub_RemoteHint)), StringComparison.Ordinal) == true);
+        await Dialogs.ClickAsync(window, dialog, Loc.T(nameof(Strings.Action_OK)));
+        await opening;
+        window.Close();
+    }
+
+    [AvaloniaFact(DisplayName = "A file on this computer shows no GitHub bar")]
+    public void NoBarForFiles()
+    {
+        var workspace = NewWorkspace(new FakeHttpHandler().Client());
+        var window = workspace.NewWindow();
+
+        Assert.False(window.ShowsGitHubPlace);
+        window.Close();
+    }
+
+    private async Task<(Workspace, DocumentWindow)> OpenedAsync(FakeGitHub github)
+    {
+        var workspace = await SignedInWorkspaceAsync(github);
+        var window = workspace.NewWindow();
+        window.Show();
+        await window.ListRepositoryAsync(s_repository, null);
+        await window.OpenFromRepositoryAsync("README.md");
+        return (workspace, window);
+    }
+
+    private static async Task UntilAsync(Func<bool> condition)
+    {
+        for (var i = 0; i < 400 && !condition(); i++)
+        {
+            Avalonia.Threading.Dispatcher.UIThread.RunJobs();
+            await Task.Delay(5);
+        }
+        Assert.True(condition());
+    }
+
+    private static Avalonia.Controls.NativeMenuItem Item(DocumentWindow window, string key) =>
+        Flatten(Avalonia.Controls.NativeMenu.GetMenu(window)!).Single(i => i.Header == Loc.T(key));
+
+    private static IEnumerable<Avalonia.Controls.NativeMenuItem> Flatten(Avalonia.Controls.NativeMenu menu) =>
+        menu.Items.OfType<Avalonia.Controls.NativeMenuItem>().SelectMany(i => i.Menu is { } sub ? Flatten(sub) : [i]);
+
+    private static FakeGitHub Repository(string head = "head1") => new FakeGitHub()
+        .On("GET repos/o/r", """{"name":"r","owner":{"login":"o"},"permissions":{"push":true},"default_branch":"main"}""")
+        .On("GET repos/o/r/branches?per_page=100&page=1", """[{"name":"main"},{"name":"draft"}]""")
+        .Head("o", "r", "main", head)
+        .On($"GET repos/o/r/git/trees/{head}?recursive=1", """{"tree":[{"path":"README.md","type":"blob"},{"path":"docs","type":"tree"},{"path":"docs/guide.md","type":"blob"},{"path":"src/a.cs","type":"blob"}],"truncated":false}""");
+
+    private async Task<Workspace> SignedInWorkspaceAsync(FakeGitHub github)
+    {
+        var workspace = NewWorkspace(new HttpClient(github, disposeHandler: false));
+        await workspace.GitHubSession.SignedInAsync(new GitHubToken("t", null, null, null));
+        return workspace;
+    }
+
+    private Workspace NewWorkspace(HttpClient http)
+    {
+        var workspace = new Workspace(
+            new SettingsStore(Path.Combine(_temp.Path, "settings.json")),
+            Task.FromResult<ICredentialStore>(new InMemoryCredentialStore()));
+        workspace.Settings.ViewMode = ViewMode.Split;
+        workspace.Http = http;
+        return workspace;
+    }
+}

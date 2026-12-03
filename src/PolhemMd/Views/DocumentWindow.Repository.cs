@@ -1,0 +1,105 @@
+using PolhemMd.Documents;
+using PolhemMd.GitHub;
+using PolhemMd.Localization;
+using PolhemMd.Settings;
+
+namespace PolhemMd.Views;
+
+/// <summary>
+/// A GitHub repository in the sidebar, opened as a folder is: its Markdown files listed by branch, each opening to edit
+/// and submit. The GitHub panel signs the user in and lists the repositories the app is installed on to pick from.
+/// </summary>
+internal sealed partial class DocumentWindow
+{
+    /// <summary>Shows the GitHub panel, where the user signs in and picks a repository to open.</summary>
+    public void OpenGitHubRepository() => ShowPanel(PanelGitHub);
+
+    /// <summary>Lists the Markdown files of a branch of the repository, its default branch when none is given, in the sidebar.</summary>
+    internal async Task ListRepositoryAsync(GitHubRepository repository, string? branch)
+    {
+        var client = _workspace.GitHubClient;
+        GitHubRepository shown;
+        IReadOnlyList<string> branches;
+        (IReadOnlyList<string> Paths, bool Truncated) files;
+        try
+        {
+            using (ShowGitHubProgress(Loc.F(nameof(Strings.GitHub_Listing), repository.FullName)))
+            {
+                shown = repository.DefaultBranch is null ? await client.RepositoryAsync(repository.Owner, repository.Name, CancellationToken.None) : repository;
+                branch ??= shown.DefaultBranch ?? "main";
+                branches = await client.BranchesAsync(shown.Owner, shown.Name, CancellationToken.None);
+                var head = await client.BranchHeadAsync(shown.Owner, shown.Name, branch, CancellationToken.None);
+                files = await client.MarkdownPathsAsync(shown.Owner, shown.Name, head, CancellationToken.None);
+            }
+        }
+        catch (GitHubException ex)
+        {
+            await ShowGitHubFailureAsync(ex, new GitHubFile(repository.Owner, repository.Name, branch ?? repository.DefaultBranch ?? "main", string.Empty), nameof(Strings.GitHub_ListFailed));
+            return;
+        }
+        _gitHubPanel.ShowRepository(shown, branch, branches, GitHubTree.Build(files.Paths), files.Truncated);
+        HighlightInSidebar(_document);
+        if (_panel != PanelGitHub || !_showSidebar)
+        {
+            ShowPanel(PanelGitHub);
+        }
+    }
+
+    /// <summary>Opens a file of the repository in the sidebar, at the branch listed, to edit.</summary>
+    internal async Task OpenFromRepositoryAsync(string path)
+    {
+        if (_gitHubPanel.Tree.Repository is not { } repository || _gitHubPanel.Tree.Branch is not { } branch)
+        {
+            return;
+        }
+        var file = new GitHubFile(repository.Owner, repository.Name, branch, path);
+        if (_document.GitHub?.File == file)
+        {
+            return;
+        }
+        if (_workspace.FindWindow(file) is { } open)
+        {
+            open.Activate();
+            return;
+        }
+        // A GitHub file's changes are kept as a draft, so another file can take the window; a document on this computer
+        // is saved first, and a new one with text keeps its window.
+        if (_document.GitHub is not null)
+        {
+            _autoSave.Cancel();
+            KeepGitHubDraft();
+        }
+        else if (_document.Path is null && !IsBlank)
+        {
+            var window = _workspace.NewWindow();
+            await window.ListRepositoryAsync(repository, branch);
+            await window.OpenFromRepositoryAsync(path);
+            return;
+        }
+        else if (_document.IsDirty && !await SaveAsync())
+        {
+            return;
+        }
+        if (await ReadGitHubFileAsync(file) is { } content)
+        {
+            await ShowGitHubFileAsync(content);
+        }
+    }
+
+    /// <summary>
+    /// Selects the document in the sidebar that lists it: a file on this computer among the folder's files, a GitHub file
+    /// among the files of the repository and branch shown.
+    /// </summary>
+    private void HighlightInSidebar(MarkdownDocument document)
+    {
+        _sidebar.Highlight(document.Path);
+        var tree = _gitHubPanel.Tree;
+        _gitHubPanel.Tree.Highlight(
+            document.GitHub?.File is { } file
+                && tree.Repository is { } repository
+                && string.Equals(repository.FullName, file.FullName, StringComparison.OrdinalIgnoreCase)
+                && tree.Branch == file.Branch
+                ? file.Path
+                : null);
+    }
+}

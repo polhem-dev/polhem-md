@@ -6,6 +6,7 @@ using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Platform.Storage;
 using PolhemMd.Documents;
+using PolhemMd.GitHub;
 using PolhemMd.Localization;
 using PolhemMd.Settings;
 using PolhemMd.Theme;
@@ -56,7 +57,14 @@ internal sealed partial class DocumentWindow
         catch (RemoteDocumentException ex)
         {
             _loadingBar.IsVisible = false;
-            await MessageDialog.ShowAsync(this, Loc.T(nameof(Strings.Dialog_CannotOpenTitle)), Loc.F(nameof(Strings.Remote_CannotOpen), address, ex.Message), Loc.T(nameof(Strings.Action_OK)));
+            var message = Loc.F(nameof(Strings.Remote_CannotOpen), address, ex.Message);
+            if (GitHubFile.TryParse(address, out _))
+            {
+                // A file in a private repository is not read from its address; it opens from its repository, which the
+                // user signs in to GitHub for.
+                message += "\n\n" + Loc.T(nameof(Strings.GitHub_RemoteHint));
+            }
+            await MessageDialog.ShowAsync(this, Loc.T(nameof(Strings.Dialog_CannotOpenTitle)), message, Loc.T(nameof(Strings.Action_OK)));
             return;
         }
         _loadingBar.IsVisible = false;

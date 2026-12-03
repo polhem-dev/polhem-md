@@ -48,6 +48,9 @@ internal sealed partial class DocumentWindow : Window, IDocumentHost, IDisposabl
     private readonly TextBlock _titleText;
     private readonly Control _editedDot;
     private readonly IconToggleButton _sidebarButton;
+    private readonly ActivityBar _activityBar;
+    private readonly ContentControl _panelHost = new();
+    private readonly GitHubPanel _gitHubPanel;
     private readonly Dictionary<ViewMode, IconToggleButton> _viewButtons = [];
     private readonly Debouncer _autoSave;
     private readonly EditReview _review;
@@ -114,6 +117,13 @@ internal sealed partial class DocumentWindow : Window, IDocumentHost, IDisposabl
         _sidebar.FileActivated += (sender, path) => _ = OpenFromSidebarAsync(path);
         _sidebar.FileCreated += (sender, path) => _ = OpenNewFileAsync(path);
         _sidebar.OpenFolderRequested += (_, _) => _ = OpenFolderAsync();
+        _gitHubPanel = new GitHubPanel(workspace.GitHubSession, () => workspace.GitHubClient);
+        var tree = _gitHubPanel.Tree;
+        tree.RepositoryFileActivated += (sender, path) => _ = OpenFromRepositoryAsync(path);
+        tree.BranchSelected += (sender, branch) => _ = ListRepositoryAsync(tree.Repository!, branch);
+        tree.RepositoryRefreshRequested += (_, _) => _ = ListRepositoryAsync(tree.Repository!, tree.Branch);
+        _gitHubPanel.RepositoryPicked += (sender, repository) => _ = ListRepositoryAsync(repository, repository.DefaultBranch);
+        _gitHubPanel.SignOutRequested += (_, _) => _ = SignOutOfGitHubAsync();
 
         var overlay = new Canvas();
         _review = new EditReview(_editor, overlay);
@@ -153,8 +163,14 @@ internal sealed partial class DocumentWindow : Window, IDocumentHost, IDisposabl
         Grid.SetColumn(_chatPanel, 4);
         _panes.Children.Add(_chatPanel);
 
-        OnPanelBackground(_sidebar, Avalonia.Controls.Primitives.TemplatedControl.BackgroundProperty);
-        Control sidebarColumn = OperatingSystem.IsMacOS() ? _sidebar : OnPanelBackground(WithSettingsButton(_sidebar), Avalonia.Controls.Panel.BackgroundProperty);
+        OnPanelBackground(_panelHost, Avalonia.Controls.Primitives.TemplatedControl.BackgroundProperty);
+        _panelHost.Content = _sidebar;
+        // Off macOS, where the app menu has no Settings, the settings button sits at the bottom of the activity bar.
+        _activityBar = OnPanelBackground(new ActivityBar(OperatingSystem.IsMacOS() ? null : SettingsButton()), Avalonia.Controls.Primitives.TemplatedControl.BackgroundProperty);
+        _activityBar.Add(PanelFiles, AppIcons.Folder, nameof(Strings.Activity_Files));
+        _activityBar.Add(PanelGitHub, AppIcons.GitHub, nameof(Strings.Activity_GitHub));
+        _activityBar.Picked += (_, key) => PickPanel(key);
+        Control sidebarColumn = _panelHost;
         _body = new Grid { ColumnDefinitions = new ColumnDefinitions("240,Auto,*") };
         _body.Children.Add(_sidebarHost);
         var sidebarSplitter = PaneSplitter();
@@ -196,12 +212,15 @@ internal sealed partial class DocumentWindow : Window, IDocumentHost, IDisposabl
             root.Children.Add(menuBar);
             AppMenu.BindShortcuts(this, menu);
         }
+        CreateGitHubControls();
         var toolbar = BuildToolbar();
         DockPanel.SetDock(toolbar, Dock.Top);
         root.Children.Add(toolbar);
         var statusBar = BuildStatusBar();
         DockPanel.SetDock(statusBar, Dock.Bottom);
         root.Children.Add(statusBar);
+        DockPanel.SetDock(_activityBar, Dock.Left);
+        root.Children.Add(_activityBar);
         root.Children.Add(_body);
         Content = root;
 
@@ -485,6 +504,7 @@ internal sealed partial class DocumentWindow : Window, IDocumentHost, IDisposabl
         _titleText.Text = name;
         ToolTip.SetTip(_titleText, _document.Path ?? _document.Address?.ToString());
         _editedDot.IsVisible = edited;
+        UpdateGitHubControls();
     }
 
     /// <summary>The status bar's left side says only what needs the user's attention; the counts are always there.</summary>
@@ -501,6 +521,7 @@ internal sealed partial class DocumentWindow : Window, IDocumentHost, IDisposabl
         _fileWatcher?.Dispose();
         _fileWatcher = null;
         _sidebar.Dispose();
+        _gitHubPanel.Dispose();
         _autoSave.Dispose();
     }
 

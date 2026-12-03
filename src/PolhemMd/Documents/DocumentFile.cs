@@ -13,13 +13,30 @@ internal static class DocumentFile
 
     public static bool IsMarkdownFile(string path) => MarkdownExtensions.Contains(Path.GetExtension(path));
 
-    public static DocumentText Read(string path)
+    public static DocumentText Read(string path) => Decode(File.ReadAllBytes(path));
+
+    /// <summary>Reads a file's bytes as UTF-8 text, noting whether they start with a byte order mark.</summary>
+    public static DocumentText Decode(ReadOnlySpan<byte> bytes)
     {
-        var bytes = File.ReadAllBytes(path);
         var preamble = Encoding.UTF8.Preamble;
-        var hasBom = bytes.AsSpan().StartsWith(preamble);
-        var text = s_utf8.GetString(hasBom ? bytes.AsSpan(preamble.Length) : bytes);
+        var hasBom = bytes.StartsWith(preamble);
+        var text = s_utf8.GetString(hasBom ? bytes[preamble.Length..] : bytes);
         return new DocumentText(text, hasBom);
+    }
+
+    /// <summary>The bytes a file with the text holds: UTF-8, after a byte order mark when the text had one.</summary>
+    public static byte[] Encode(DocumentText content)
+    {
+        var text = s_utf8.GetBytes(content.Text);
+        if (!content.HasByteOrderMark)
+        {
+            return text;
+        }
+        var preamble = Encoding.UTF8.Preamble;
+        var bytes = new byte[preamble.Length + text.Length];
+        preamble.CopyTo(bytes);
+        text.CopyTo(bytes, preamble.Length);
+        return bytes;
     }
 
     /// <summary>
@@ -35,11 +52,7 @@ internal static class DocumentFile
         {
             using (var stream = new FileStream(temporary, FileMode.CreateNew, FileAccess.Write, FileShare.None))
             {
-                if (content.HasByteOrderMark)
-                {
-                    stream.Write(Encoding.UTF8.Preamble);
-                }
-                stream.Write(s_utf8.GetBytes(content.Text));
+                stream.Write(Encode(content));
                 stream.Flush(flushToDisk: true);
             }
             File.Move(temporary, path, overwrite: true);
