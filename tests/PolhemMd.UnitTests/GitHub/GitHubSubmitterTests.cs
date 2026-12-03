@@ -9,6 +9,7 @@ public sealed class GitHubSubmitterTests : IDisposable
     private static readonly GitHubFile s_file = new("octo", "notes", "main", "docs/Read Me.md");
     private static readonly GitHubFileContent s_original = new(s_file, new DocumentText("old\n", false), "blob1", "head1");
     private static readonly DocumentText s_text = new("new\n", false);
+    private static readonly Dictionary<string, byte[]> s_noFiles = [];
 
     private readonly FakeGitHub _github = new();
 
@@ -57,7 +58,7 @@ public sealed class GitHubSubmitterTests : IDisposable
     {
         _github.Commit("head2").On(FakeGitHub.ContentsKey(s_file, "head2"), """{"type":"file","sha":"blob2"}""");
 
-        var result = await Submitter().SubmitAsync(s_original, s_text, "Update", Direct, "unused", TestContext.Current.CancellationToken);
+        var result = await Submitter().SubmitAsync(s_original, s_text, s_noFiles, "Update", Direct, "unused", TestContext.Current.CancellationToken);
 
         Assert.Equal(GitHubSubmitOutcome.Committed, result.Outcome);
         Assert.Equal(new GitHubFileContent(s_file, s_text, "blob2", "head2"), result.Content);
@@ -72,7 +73,7 @@ public sealed class GitHubSubmitterTests : IDisposable
             .On(FakeGitHub.ContentsKey(s_file, "head2"), """{"type":"file","sha":"blob1"}""")
             .On(FakeGitHub.ContentsKey(s_file, "head3"), """{"type":"file","sha":"blob3"}""");
 
-        var result = await Submitter().SubmitAsync(s_original, s_text, "Update", Direct, "unused", TestContext.Current.CancellationToken);
+        var result = await Submitter().SubmitAsync(s_original, s_text, s_noFiles, "Update", Direct, "unused", TestContext.Current.CancellationToken);
 
         Assert.Equal(GitHubSubmitOutcome.Committed, result.Outcome);
         Assert.Equal("head3", result.Content!.HeadOid);
@@ -86,7 +87,7 @@ public sealed class GitHubSubmitterTests : IDisposable
             .Head("octo", "notes", "main", "head2")
             .On(FakeGitHub.ContentsKey(s_file, "head2"), """{"type":"file","sha":"blob2"}""");
 
-        var result = await Submitter().SubmitAsync(s_original, s_text, "Update", Direct, "unused", TestContext.Current.CancellationToken);
+        var result = await Submitter().SubmitAsync(s_original, s_text, s_noFiles, "Update", Direct, "unused", TestContext.Current.CancellationToken);
 
         Assert.Equal(GitHubSubmitOutcome.Conflict, result.Outcome);
         Assert.Null(result.Content);
@@ -98,7 +99,7 @@ public sealed class GitHubSubmitterTests : IDisposable
     {
         _github.CommitError("STALE_DATA").Head("octo", "notes", "main", "head2");
 
-        var result = await Submitter().SubmitAsync(s_original, s_text, "Update", Direct, "unused", TestContext.Current.CancellationToken);
+        var result = await Submitter().SubmitAsync(s_original, s_text, s_noFiles, "Update", Direct, "unused", TestContext.Current.CancellationToken);
 
         Assert.Equal(GitHubSubmitOutcome.Conflict, result.Outcome);
     }
@@ -113,7 +114,7 @@ public sealed class GitHubSubmitterTests : IDisposable
             .On("POST repos/octo/notes/pulls", HttpStatusCode.Created, """{"html_url":"https://github.com/octo/notes/pull/7"}""");
         var plan = new GitHubSubmitPlan(Direct: false, Fork: false, "polhem-md/update-read-me");
 
-        var result = await Submitter().SubmitAsync(s_original, s_text, "Update Read Me.md\n\nBecause.", plan, "polhem-md/update-read-me", TestContext.Current.CancellationToken);
+        var result = await Submitter().SubmitAsync(s_original, s_text, s_noFiles, "Update Read Me.md\n\nBecause.", plan, "polhem-md/update-read-me", TestContext.Current.CancellationToken);
 
         Assert.Equal(GitHubSubmitOutcome.PullRequestOpened, result.Outcome);
         Assert.Equal(new Uri("https://github.com/octo/notes/pull/7"), result.Page);
@@ -137,7 +138,7 @@ public sealed class GitHubSubmitterTests : IDisposable
             .On("POST repos/octo/notes/pulls", HttpStatusCode.Created, """{"html_url":"https://github.com/octo/notes/pull/8"}""");
         var plan = new GitHubSubmitPlan(Direct: false, Fork: false, "fix");
 
-        var result = await Submitter().SubmitAsync(s_original, s_text, "Update", plan, "fix", TestContext.Current.CancellationToken);
+        var result = await Submitter().SubmitAsync(s_original, s_text, s_noFiles, "Update", plan, "fix", TestContext.Current.CancellationToken);
 
         Assert.Equal("fix-2", result.Content!.File.Branch);
         Assert.Equal(["refs/heads/fix", "refs/heads/fix-2"], _github.Bodies("POST repos/octo/notes/git/refs").Select(b => b["ref"]!.GetValue<string>()));
@@ -151,7 +152,7 @@ public sealed class GitHubSubmitterTests : IDisposable
             .On(FakeGitHub.ContentsKey(s_file.On("octo", "notes", "polhem-md/update-read-me"), "head2"), """{"type":"file","sha":"blob2"}""")
             .On("POST repos/octo/notes/pulls", HttpStatusCode.Created, """{"html_url":"https://github.com/octo/notes/pull/9"}""");
 
-        var result = await Submitter().SubmitAsync(s_original, s_text, "Update", Direct, "polhem-md/update-read-me", TestContext.Current.CancellationToken);
+        var result = await Submitter().SubmitAsync(s_original, s_text, s_noFiles, "Update", Direct, "polhem-md/update-read-me", TestContext.Current.CancellationToken);
 
         Assert.Equal(GitHubSubmitOutcome.PullRequestOpened, result.Outcome);
         Assert.True(result.WasRefusedDirectly);
@@ -169,7 +170,7 @@ public sealed class GitHubSubmitterTests : IDisposable
             .On("POST repos/octo/notes/pulls", HttpStatusCode.Forbidden, """{"message":"Resource not accessible by integration"}""");
         var plan = new GitHubSubmitPlan(Direct: false, Fork: true, "polhem-md/update-read-me");
 
-        var result = await Submitter().SubmitAsync(s_original, s_text, "Update", plan, "polhem-md/update-read-me", TestContext.Current.CancellationToken);
+        var result = await Submitter().SubmitAsync(s_original, s_text, s_noFiles, "Update", plan, "polhem-md/update-read-me", TestContext.Current.CancellationToken);
 
         Assert.Equal(GitHubSubmitOutcome.PullRequestToOpen, result.Outcome);
         Assert.Equal(onFork, result.Content!.File);

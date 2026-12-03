@@ -50,23 +50,27 @@ internal sealed partial class DocumentView
             FileTypeChoices = [MarkdownFiles],
             ShowOverwritePrompt = true,
         });
-        if (file?.TryGetLocalPath() is not { } path)
-        {
-            return false;
-        }
+        return file?.TryGetLocalPath() is { } path && await SaveAsAsync(path);
+    }
+
+    /// <summary>Saves the document as the file at <paramref name="path"/>, which the user chose.</summary>
+    internal async Task<bool> SaveAsAsync(string path)
+    {
         if (_workspace.FindDocument(Path.GetFullPath(path)) is { } other && other != this)
         {
             await MessageDialog.ShowAsync(_window, Loc.T(nameof(Strings.Dialog_FileOpenTitle)), Loc.F(nameof(Strings.Dialog_FileOpenMessage), Path.GetFileName(path)), Loc.T(nameof(Strings.Action_OK)));
             return false;
         }
         var gitHub = _document.GitHub?.File;
+        var pendingImages = _document.PendingImages.ToList();
         if (!await TrySaveAsync(() => _document.SaveAs(path)))
         {
             return false;
         }
         if (gitHub is not null)
         {
-            // The changes are in the file now, so the draft kept for GitHub is not needed.
+            // The changes are in the file now, its images beside it, so the draft kept for GitHub is not needed.
+            WritePendingImagesBeside(pendingImages, _document.Path!);
             DeleteGitHubDraft(gitHub);
         }
         WatchFile();
@@ -337,39 +341,12 @@ internal sealed partial class DocumentView
         return new UriBuilder { Scheme = Uri.UriSchemeFile, Host = string.Empty, Path = path }.Uri;
     }
 
-    // Whether the preview's images are loaded here, as a GitHub file's are.
-    private bool _loadsGitHubImages;
-
     private void UpdateViewerBase()
     {
         _viewer.ImageRequestFilter = ImageFilter();
-        // A GitHub file's images are read here, so that those in a private repository are read as the signed-in user;
-        // any other document's are given back to the viewer.
-        if (_document.GitHub is { } content)
-        {
-            // The loader runs on a background thread, so it holds the file and the rules as they are now.
-            var reader = _workspace.GitHubImages;
-            var filter = ImageFilter();
-            _viewer.ImageLoader = async (source, token) =>
-                await reader.ReadAsync(source, content.File, filter, token) is { } image ? new MemoryStream(image.Data.ToArray(), writable: false) : null;
-            _loadsGitHubImages = true;
-        }
-        else if (_loadsGitHubImages)
-        {
-            _viewer.ImageLoader = null;
-            _loadsGitHubImages = false;
-        }
+        UpdatePreviewImageLoader();
         _viewer.Options = CreateViewerOptions();
     }
-
-    /// <summary>
-    /// Reads an image the document shows, for an export, or for the preview of a GitHub file: one in a GitHub file's own
-    /// repository as the signed-in user, and any other as the web or this computer serves it.
-    /// </summary>
-    private Task<MarkdownImageContent?> ReadImageAsync(Uri source, CancellationToken cancellationToken) =>
-        _document.GitHub is { } content
-            ? _workspace.GitHubImages.ReadAsync(source, content.File, ImageFilter(), cancellationToken)
-            : Export.ExportImages.ReadAsync(source, _workspace.Http, cancellationToken);
 
     /// <summary>The preview's options for the document: the base its links and images resolve against, and their schemes.</summary>
     private MarkdownOptions CreateViewerOptions()

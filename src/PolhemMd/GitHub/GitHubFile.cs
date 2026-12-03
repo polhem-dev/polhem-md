@@ -19,6 +19,9 @@ internal sealed record GitHubFile(string Owner, string Repository, string Branch
     /// <summary>The address the file's own text is served at.</summary>
     public Uri RawAddress => new($"https://raw.githubusercontent.com/{Escape(Owner)}/{Escape(Repository)}/{Escape(Branch)}/{EscapePath(Path)}");
 
+    /// <summary>The path in the repository of a file named by its path relative to this one's folder.</summary>
+    public string Beside(string relativePath) => Path[..(Path.LastIndexOf('/') + 1)] + relativePath;
+
     /// <summary>The same file on another branch, or in a fork.</summary>
     public GitHubFile On(string owner, string repository, string branch) => this with { Owner = owner, Repository = repository, Branch = branch };
 

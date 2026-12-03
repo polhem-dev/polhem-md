@@ -199,4 +199,21 @@ public sealed class MarkdownDocumentTests : IDisposable
         Assert.Equal(bytes, DocumentFile.Encode(text));
         Assert.Equal(Encoding.UTF8.GetBytes("plain"), DocumentFile.Encode(DocumentFile.Decode(Encoding.UTF8.GetBytes("plain"))));
     }
+
+    [Fact(DisplayName = "A GitHub file submits the images waiting with it that its text still links to, beside it in the repository")]
+    public void ImagesToSubmit()
+    {
+        var file = new PolhemMd.GitHub.GitHubFile("o", "r", "main", "docs/guide.md");
+        var content = new PolhemMd.GitHub.GitHubFileContent(file, new DocumentText("# Guide\n", false), "blob1", "head1");
+        var document = MarkdownDocument.FromGitHub(content, "# Guide\n\n![a](images/a.png)\n", [new PastedImage("a.png", [1])]);
+        document.AddPendingImage(new PastedImage("removed.png", [2]));
+
+        var files = document.ImagesToSubmit();
+
+        Assert.Equal(["docs/images/a.png"], files.Keys);
+        Assert.Equal([1], files["docs/images/a.png"]);
+
+        document.TakeGitHub(content with { HeadOid = "head2" });
+        Assert.Empty(document.PendingImages);
+    }
 }

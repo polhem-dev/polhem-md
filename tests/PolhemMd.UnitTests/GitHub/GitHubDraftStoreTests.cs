@@ -54,13 +54,47 @@ public sealed class GitHubDraftStoreTests : IDisposable
     {
         var now = new DateTimeOffset(2026, 12, 2, 10, 30, 0, TimeSpan.Zero);
 
-        var first = _store.Backup(s_file, new DocumentText("mine", true), now);
-        var second = _store.Backup(s_file, new DocumentText("mine again", false), now);
+        var first = _store.Backup(s_file, new DocumentText("mine", true), [], now);
+        var second = _store.Backup(s_file, new DocumentText("mine again", false), [], now);
 
         Assert.NotEqual(first, second);
         Assert.StartsWith("Notes a ", Path.GetFileName(first), StringComparison.Ordinal);
         Assert.EndsWith(".md", first, StringComparison.Ordinal);
         Assert.Equal(new DocumentText("mine", true), DocumentFile.Read(first));
         Assert.Equal(new DocumentText("mine again", false), DocumentFile.Read(second));
+    }
+
+    [Fact(DisplayName = "The images pasted into a file wait with its draft, and go when it is deleted")]
+    public void Images()
+    {
+        _store.Save(new GitHubFileContent(s_file, new DocumentText("old", false), "blob1", "head1"), "new");
+        _store.SaveImage(s_file, new PastedImage("b.png", [2]));
+        _store.SaveImage(s_file, new PastedImage("a.png", [1]));
+
+        var images = _store.LoadImages(s_file);
+
+        Assert.Equal(["a.png", "b.png"], images.Select(i => i.Name));
+        Assert.Equal([1], images[0].Data);
+        Assert.Empty(_store.LoadImages(s_file with { Path = "docs/b.md" }));
+
+        _store.Delete(s_file);
+        Assert.Empty(_store.LoadImages(s_file));
+    }
+
+    [Fact(DisplayName = "An image name with a folder in it is refused, so it cannot be written outside the draft's images")]
+    public void ImageNameWithFolder() =>
+        Assert.Throws<ArgumentException>(() => _store.SaveImage(s_file, new PastedImage("../escape.png", [1])));
+
+    [Fact(DisplayName = "A backup puts its images in the images folder beside it, keeping one already there")]
+    public void BackupImages()
+    {
+        var folder = Path.Combine(_temp.Path, "Backups", ImageNames.Folder);
+        Directory.CreateDirectory(folder);
+        File.WriteAllBytes(Path.Combine(folder, "taken.png"), [9]);
+
+        _store.Backup(s_file, new DocumentText("![](images/a.png)", false), [new PastedImage("a.png", [1]), new PastedImage("taken.png", [2])], DateTimeOffset.Now);
+
+        Assert.Equal([1], File.ReadAllBytes(Path.Combine(folder, "a.png")));
+        Assert.Equal([9], File.ReadAllBytes(Path.Combine(folder, "taken.png")));
     }
 }

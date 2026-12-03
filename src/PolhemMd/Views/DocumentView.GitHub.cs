@@ -57,7 +57,7 @@ internal sealed partial class DocumentView
             GitHubSubmitResult result;
             using (ShowGitHubProgress(Loc.F(nameof(Strings.GitHub_Submitting), original.File.FullName)))
             {
-                result = await submitter.SubmitAsync(original, text, answer.Message, plan, answer.Branch, CancellationToken.None);
+                result = await submitter.SubmitAsync(original, text, _document.ImagesToSubmit(), answer.Message, plan, answer.Branch, CancellationToken.None);
             }
             return await AfterSubmitAsync(original, text, result);
         }
@@ -113,18 +113,21 @@ internal sealed partial class DocumentView
     {
         string? text = null;
         string? backup = null;
+        IReadOnlyList<PastedImage> images = [];
         if (_workspace.GitHubDrafts.Load(content.File) is { } draft)
         {
+            images = _workspace.GitHubDrafts.LoadImages(content.File);
             if (draft.Original.BlobSha == content.BlobSha)
             {
                 text = draft.Text;
             }
             else
             {
-                backup = TryBackup(content.File, new DocumentText(draft.Text, draft.Original.Text.HasByteOrderMark));
+                backup = TryBackup(content.File, new DocumentText(draft.Text, draft.Original.Text.HasByteOrderMark), images);
                 if (backup is not null)
                 {
                     DeleteGitHubDraft(content.File);
+                    images = [];
                 }
                 else
                 {
@@ -139,7 +142,7 @@ internal sealed partial class DocumentView
         {
             _window.SetMode(DocumentMode.Edit, remember: false);
         }
-        SetDocument(MarkdownDocument.FromGitHub(content, text));
+        SetDocument(MarkdownDocument.FromGitHub(content, text, images));
         if (backup is not null)
         {
             await OfferBackupAsync(Loc.T(nameof(Strings.GitHub_ConflictTitle)), Loc.F(nameof(Strings.GitHub_DraftConflictMessage), content.File.Name), backup);
@@ -177,7 +180,7 @@ internal sealed partial class DocumentView
             default:
                 // The file changed on GitHub since it was read: the user's text goes to a backup, and the file as it is
                 // now takes its place, to make the changes to again.
-                if (TryBackup(original.File, text) is not { } backup)
+                if (TryBackup(original.File, text, _document.PendingImages) is not { } backup)
                 {
                     return false;
                 }
@@ -257,11 +260,11 @@ internal sealed partial class DocumentView
         }
     }
 
-    private string? TryBackup(GitHubFile file, DocumentText text)
+    private string? TryBackup(GitHubFile file, DocumentText text, IReadOnlyList<PastedImage> images)
     {
         try
         {
-            return _workspace.GitHubDrafts.Backup(file, text, DateTimeOffset.Now);
+            return _workspace.GitHubDrafts.Backup(file, text, images, DateTimeOffset.Now);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {

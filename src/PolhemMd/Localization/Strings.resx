@@ -345,4 +345,12 @@
   <data name="Picker_ExportPdf" xml:space="preserve"><value>Export as PDF</value></data>
   <data name="Export_Writing" xml:space="preserve"><value>Exporting…</value></data>
   <data name="Dialog_CannotExportTitle" xml:space="preserve"><value>Cannot Export</value></data>
+  <data name="Image_AddFailed" xml:space="preserve"><value>Could not add the image</value></data>
+  <data name="Image_ReadFailed" xml:space="preserve"><value>{0} could not be read: {1}</value></data>
+  <data name="Image_WriteFailed" xml:space="preserve"><value>The image could not be saved in {0}: {1}</value></data>
+  <data name="Image_LargeTitle" xml:space="preserve"><value>Large image</value></data>
+  <data name="Image_LargeMessage" xml:space="preserve"><value>{0} is {1} MB. Large images make the document's folder, or its repository, grow quickly. Add it anyway?</value></data>
+  <data name="Image_AddAnyway" xml:space="preserve"><value>Add</value></data>
+  <data name="Image_Unnamed" xml:space="preserve"><value>The image</value></data>
+  <data name="Image_Checking" xml:space="preserve"><value>Checking the names in the repository's images folder…</value></data>
 </root>

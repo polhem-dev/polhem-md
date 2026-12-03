@@ -17,6 +17,9 @@ public sealed class GitHubDocumentTests : IDisposable
     private static readonly GitHubFile s_file = new("o", "r", "main", "README.md");
     private static readonly GitHubRepository s_repository = new("o", "r", true, "main");
 
+    /// <summary>A real image of one pixel, which the viewer can decode and draw.</summary>
+    private static readonly byte[] s_pixel = Convert.FromBase64String("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==");
+
     private readonly TempDirectory _temp = new();
 
     public void Dispose() => _temp.Dispose();
@@ -377,6 +380,108 @@ public sealed class GitHubDocumentTests : IDisposable
         var window = workspace.NewWindow();
 
         Assert.False(window.ShowsGitHubPlace);
+        window.Close();
+    }
+
+    [AvaloniaFact(DisplayName = "An image pasted into a GitHub file waits with its draft, by a name the repository's images folder does not have, and shows in an export")]
+    public async Task StagesImage()
+    {
+        var taken = s_file with { Path = "images/image-20261203-153012.png" };
+        using var github = Repository().File(s_file, "head1", "blob1", "# Project\n")
+            .On(FakeGitHub.ContentsKey(taken, "head1"), """{"type":"file","sha":"blob9"}""");
+        var (workspace, window) = await OpenedAsync(github);
+        var view = window.ActiveDocument;
+        view.ImageTime = () => new DateTime(2026, 12, 3, 15, 30, 12);
+        view.Editor.CaretOffset = view.Editor.Markdown!.Length;
+
+        await view.AddImagesAsync([(null, s_pixel)]);
+
+        Assert.Equal("# Project\n![image-20261203-153012-2](images/image-20261203-153012-2.png)", view.Editor.Markdown);
+        Assert.Equal(["image-20261203-153012-2.png"], view.Document.PendingImages.Select(i => i.Name));
+        Assert.Equal(["image-20261203-153012-2.png"], workspace.GitHubDrafts.LoadImages(s_file).Select(i => i.Name));
+        // The image is not in the repository yet, so it comes from the app, not from GitHub.
+        var page = await view.WriteHtmlPageAsync(TestContext.Current.CancellationToken);
+        Assert.Contains("data:image/png;base64," + Convert.ToBase64String(s_pixel), page, StringComparison.Ordinal);
+        Assert.DoesNotContain(github.Keys, k => k.Contains("image-20261203-153012-2", StringComparison.Ordinal) && !k.StartsWith("GET repos/o/r/contents/", StringComparison.Ordinal));
+        window.Close();
+    }
+
+    [AvaloniaFact(DisplayName = "An image is not added when GitHub cannot say whether its name is taken")]
+    public async Task StagingFails()
+    {
+        var image = s_file with { Path = "images/shot.png" };
+        using var github = Repository().File(s_file, "head1", "blob1", "# Project\n")
+            .On(FakeGitHub.ContentsKey(image, "head1"), HttpStatusCode.InternalServerError, """{"message":"down"}""");
+        var (_, window) = await OpenedAsync(github);
+        var view = window.ActiveDocument;
+
+        var adding = view.AddImagesAsync([("shot.png", s_pixel)]);
+        var dialog = await Dialogs.NextAsync(window);
+        await Dialogs.ClickAsync(window, dialog, Loc.T(nameof(Strings.Action_OK)));
+        await adding;
+
+        Assert.Equal("# Project\n", view.Editor.Markdown);
+        Assert.Empty(view.Document.PendingImages);
+        window.Close();
+    }
+
+    [AvaloniaFact(DisplayName = "Saving a GitHub file as a file on this computer puts its waiting images beside it, and its draft goes")]
+    public async Task SavesImagesBesideFile()
+    {
+        using var github = Repository().File(s_file, "head1", "blob1", "# Project\n");
+        var (workspace, window) = await OpenedAsync(github);
+        var view = window.ActiveDocument;
+        view.Editor.CaretOffset = view.Editor.Markdown!.Length;
+        await view.AddImagesAsync([("shot.png", s_pixel)]);
+        var path = Path.Combine(_temp.Path, "saved", "README.md");
+        Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+
+        Assert.True(await view.SaveAsAsync(path));
+
+        Assert.Equal(s_pixel, await File.ReadAllBytesAsync(Path.Combine(_temp.Path, "saved", "images", "shot.png"), TestContext.Current.CancellationToken));
+        Assert.Null(view.Document.GitHub);
+        Assert.Empty(workspace.GitHubDrafts.LoadImages(s_file));
+        window.Close();
+    }
+
+    [AvaloniaFact(DisplayName = "Submitting commits the images the text links to with it, and they stop waiting")]
+    public async Task SubmitsImages()
+    {
+        using var github = Repository().File(s_file, "head1", "blob1", "# Project\n")
+            .On("GET repos/o/r/rules/branches/main", "[]")
+            .Commit("head2")
+            .On(FakeGitHub.ContentsKey(s_file, "head2"), """{"type":"file","sha":"blob2"}""");
+        var (workspace, window) = await OpenedAsync(github);
+        var view = window.ActiveDocument;
+        await view.AddImagesAsync([("kept.png", s_pixel)]);
+        await view.AddImagesAsync([("dropped.png", s_pixel)]);
+        view.Editor.Markdown = "# Project\n\n![kept](images/kept.png)\n";
+
+        var saving = view.SaveAsync();
+        var dialog = await Dialogs.NextAsync(window);
+        await Dialogs.ClickAsync(window, dialog, Loc.F(nameof(Strings.GitHub_CommitTo), "main"));
+
+        Assert.True(await saving);
+        var additions = github.Bodies("POST graphql").Single()["variables"]!["input"]!["fileChanges"]!["additions"]!.AsArray();
+        Assert.Equal(["README.md", "images/kept.png"], additions.Select(a => a!["path"]!.GetValue<string>()));
+        Assert.Empty(view.Document.PendingImages);
+        Assert.Empty(workspace.GitHubDrafts.LoadImages(s_file));
+        window.Close();
+    }
+
+    [AvaloniaFact(DisplayName = "Images kept with a draft come back with it")]
+    public async Task RestoresDraftImages()
+    {
+        using var github = Repository().File(s_file, "head1", "blob1", "# Project\n");
+        var workspace = await SignedInWorkspaceAsync(github);
+        workspace.GitHubDrafts.Save(new GitHubFileContent(s_file, new DocumentText("# Project\n", false), "blob1", "head1"), "# Project\n![a](images/a.png)\n");
+        workspace.GitHubDrafts.SaveImage(s_file, new PastedImage("a.png", s_pixel));
+        var window = workspace.NewWindow();
+        await window.ListRepositoryAsync(s_repository, null);
+
+        await window.OpenFromRepositoryAsync("README.md");
+
+        Assert.Equal(["a.png"], window.ActiveDocument.Document.PendingImages.Select(i => i.Name));
         window.Close();
     }
 
