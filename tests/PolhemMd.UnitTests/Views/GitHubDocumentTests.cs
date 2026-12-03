@@ -78,6 +78,26 @@ public sealed class GitHubDocumentTests : IDisposable
         window.Close();
     }
 
+    [AvaloniaFact(DisplayName = "The file shown is highlighted only in the branch it belongs to")]
+    public async Task HighlightsOwnBranch()
+    {
+        using var github = Repository().File(s_file, "head1", "blob1", "# Project\n")
+            .Head("o", "r", "draft", "head9")
+            .On("GET repos/o/r/git/trees/head9?recursive=1", """{"tree":[{"path":"README.md","type":"blob"}],"truncated":false}""");
+        var workspace = await SignedInWorkspaceAsync(github);
+        var window = workspace.NewWindow();
+        await window.ListRepositoryAsync(s_repository, null);
+        await window.OpenFromRepositoryAsync("README.md");
+        Assert.Equal("README.md", window.GitHubPanel.Tree.SelectedPath);
+
+        await window.ListRepositoryAsync(s_repository, "draft");
+        Assert.Null(window.GitHubPanel.Tree.SelectedPath);
+
+        await window.ListRepositoryAsync(s_repository, "main");
+        Assert.Equal("README.md", window.GitHubPanel.Tree.SelectedPath);
+        window.Close();
+    }
+
     [AvaloniaFact(DisplayName = "Changes kept as a draft come back when the file on GitHub is still the one they were made to")]
     public async Task RestoresDraft()
     {

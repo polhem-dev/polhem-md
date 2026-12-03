@@ -38,6 +38,7 @@ internal sealed partial class DocumentWindow
             return;
         }
         _gitHubPanel.ShowRepository(shown, branch, branches, GitHubTree.Build(files.Paths), files.Truncated);
+        HighlightInSidebar(_document);
         if (_panel != PanelGitHub || !_showSidebar)
         {
             ShowPanel(PanelGitHub);

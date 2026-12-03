@@ -272,7 +272,8 @@ internal sealed class FolderSidebar : UserControl, IDisposable
         _tree.IsVisible = true;
         _empty.IsVisible = false;
         _header.IsVisible = true;
-        Highlight(_highlighted);
+        // The highlighted file may belong to another branch, so the window highlights it again for this one.
+        _highlighted = null;
     }
 
     /// <summary>Selects the file in the list, when it is there, without opening it again.</summary>
@@ -306,6 +307,9 @@ internal sealed class FolderSidebar : UserControl, IDisposable
         _watcher?.Dispose();
         _watcher = null;
     }
+
+    /// <summary>The path of the file selected in the list, for tests.</summary>
+    internal string? SelectedPath => (_tree.SelectedItem as FolderEntry)?.FullPath;
 
     internal void Refresh()
     {
