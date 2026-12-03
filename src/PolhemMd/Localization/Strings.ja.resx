@@ -291,7 +291,6 @@
   <data name="GitHub_KeepDraft" xml:space="preserve"><value>後で送信</value></data>
   <data name="GitHub_RemoteHint" xml:space="preserve"><value>アドレスで開いたファイルは常に読み取り専用です。リポジトリ内のファイルを編集するか、プライベートリポジトリのファイルを開くには、「ファイル &gt; GitHub リポジトリを開く」を使ってください。</value></data>
   <data name="MenuItem_OpenGitHubRepository" xml:space="preserve"><value>GitHub リポジトリを開く…</value></data>
-  <data name="Sidebar_Branch" xml:space="preserve"><value>ブランチ</value></data>
   <data name="Sidebar_Truncated" xml:space="preserve"><value>リポジトリが大きすぎて GitHub がすべてを一覧できないため、一部のファイルだけを表示しています。</value></data>
   <data name="GitHub_Listing" xml:space="preserve"><value>{0} のファイルを一覧しています…</value></data>
   <data name="GitHub_ListFailed" xml:space="preserve"><value>リポジトリを開けません</value></data>
@@ -319,4 +318,5 @@
   <data name="GitHub_Repositories" xml:space="preserve"><value>開けるリポジトリ</value></data>
   <data name="GitHub_Filter" xml:space="preserve"><value>絞り込み</value></data>
   <data name="GitHub_ManageRepositories" xml:space="preserve"><value>アクセスできるリポジトリを管理…</value></data>
+  <data name="GitHub_SwitchBranch" xml:space="preserve"><value>ブランチを切り替え</value></data>
 </root>

@@ -72,9 +72,6 @@ internal static class AppIcons
     /// <summary>Lucide "git-branch": a branch of a repository.</summary>
     public static Geometry GitBranch { get; } = StreamGeometry.Parse("M6 3v12 M21 6a3 3 0 1 1-6 0a3 3 0 1 1 6 0 M9 18a3 3 0 1 1-6 0a3 3 0 1 1 6 0 M18 9a9 9 0 0 1-9 9");
 
-    /// <summary>Lucide "book": a repository.</summary>
-    public static Geometry Book { get; } = StreamGeometry.Parse("M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20");
-
     /// <summary>Lucide "circle-check": something that is set up.</summary>
     public static Geometry CircleCheck { get; } = StreamGeometry.Parse("M22 12a10 10 0 1 1-20 0a10 10 0 1 1 20 0 M9 12l2 2l4-4");
 }
