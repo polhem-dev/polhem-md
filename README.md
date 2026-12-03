@@ -101,7 +101,8 @@ What changed in each version is in the [changelog](CHANGELOG.md).
   sign-in is reported as such.
 - When you ask for a change, the model proposes edits that show in the editor, struck through with the new text below.
   Accept or reject each one, or all of them; nothing changes until you do, and one undo takes an accepted edit back.
-  In Read the chat only summarizes and discusses the document; it proposes changes in Edit.
+  In Read the chat only summarizes and discusses the document; it proposes changes in Edit. A document opened from the
+  web is not changed here: Save As keeps a copy to edit.
 - **Edit with AI** (Cmd+J) rewrites the selection, or the paragraph at the caret, in place: type an instruction or pick
   a command such as Polish, Shorten, Expand, Translate, Fix Grammar or Make a Table, then accept, retry or discard.
 - Save instructions you use often as your own commands in Settings, each with the model it runs on, and use them with

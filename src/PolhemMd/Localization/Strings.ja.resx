@@ -140,6 +140,8 @@
   <data name="Chat_ModelTip" xml:space="preserve"><value>このチャットで使うモデル</value></data>
   <data name="Chat_EmptyTitle" xml:space="preserve"><value>この文書について質問</value></data>
   <data name="Chat_EmptyText" xml:space="preserve"><value>変更を頼むこともできます。提案された変更はエディタに表示され、採用するか却下するかを選べます。</value></data>
+  <data name="Chat_EmptyReadingText" xml:space="preserve"><value>要約や説明、議論を頼めます。変更を提案してもらうには「編集」に切り替えてください。</value></data>
+  <data name="Chat_EmptyReadOnlyText" xml:space="preserve"><value>要約や説明、議論を頼めます。Web から開いた文書はここでは変更できません。「別名で保存」でコピーを作ると編集できます。</value></data>
   <data name="Chat_ConnectTitle" xml:space="preserve"><value>モデルを接続</value></data>
   <data name="Chat_ConnectText" xml:space="preserve"><value>自分の API キー、またはローカルの Ollama や LM Studio サーバーを使って、文書について質問したり変更の提案を受けたりできます。</value></data>
   <data name="Chat_NewChat" xml:space="preserve"><value>新しいチャット</value></data>

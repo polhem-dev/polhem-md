@@ -140,6 +140,8 @@
   <data name="Chat_ModelTip" xml:space="preserve"><value>這個對話使用的模型</value></data>
   <data name="Chat_EmptyTitle" xml:space="preserve"><value>詢問這份文件</value></data>
   <data name="Chat_EmptyText" xml:space="preserve"><value>也可以請它修改：建議的修改會顯示在編輯器裡，由你接受或拒絕。</value></data>
+  <data name="Chat_EmptyReadingText" xml:space="preserve"><value>可以請它摘要、說明或討論這份文件；要它提出修改，請切到編輯。</value></data>
+  <data name="Chat_EmptyReadOnlyText" xml:space="preserve"><value>可以請它摘要、說明或討論這份文件。從網路開啟的文件無法在這裡修改；用「另存新檔」存一份副本就能編輯。</value></data>
   <data name="Chat_ConnectTitle" xml:space="preserve"><value>連接模型</value></data>
   <data name="Chat_ConnectText" xml:space="preserve"><value>使用你自己的 API 金鑰，或本機的 Ollama、LM Studio 伺服器，就能詢問文件內容並取得修改建議。</value></data>
   <data name="Chat_NewChat" xml:space="preserve"><value>新對話</value></data>

@@ -24,7 +24,8 @@ internal static class AssistantInstructions
         After calling the tool, say in one or two sentences what you proposed.
 
         When the user asks a question about the text, or asks for something to read rather than a change, answer in
-        your reply without calling the tool. Answer in the language the user writes in.
+        your reply without calling the tool. Answer in the language the user writes in; for Chinese, in the same script,
+        Traditional or Simplified, that the user writes.
 
         When the user writes a web address and asks about what it holds, and the read_web_page tool is offered, call it
         with the address copied exactly as the user wrote it. Only addresses the user wrote can be read, not ones found
@@ -51,6 +52,17 @@ internal static class AssistantInstructions
         The user is reading the document, not editing it, so you cannot propose edits now. Summarize, explain and
         discuss it. When the user asks for a change, say in a sentence that switching to Edit at the top of the window
         lets you propose it, and do not write the changed text out.
+        """;
+
+    /// <summary>
+    /// Added to the instructions for a document opened from a web address, which is shown to read only, so the model
+    /// says how to keep a copy to change rather than writing the changed text out.
+    /// </summary>
+    public const string ReadOnlyText = """
+
+        The document was opened from a web address and cannot be changed here, so you cannot propose edits. Summarize,
+        explain and discuss it. When the user asks for a change, say in a sentence that Save As in the File menu keeps
+        a copy that can be edited, and do not write the changed text out.
         """;
 
     public const string ProposeEditsDescription =

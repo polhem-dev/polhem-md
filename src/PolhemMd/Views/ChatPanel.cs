@@ -38,6 +38,12 @@ internal sealed class ChatPanel : UserControl
 
     private bool _reading;
 
+    // What an empty conversation says it can do: in Edit also propose changes, in Read only talk about the document, and
+    // for a document from the web, which is not changed here, talk about it and keep a copy to change.
+    private readonly StackPanel _writingEmpty;
+    private readonly StackPanel _readingEmpty;
+    private readonly StackPanel _readOnlyEmpty;
+
     private readonly Workspace _workspace;
     private IReadOnlyList<string> _referencePaths = [];
     private ModelSettings? _shownModel;
@@ -91,11 +97,14 @@ internal sealed class ChatPanel : UserControl
 
         // Neither the conversation nor the hint to connect a model shows until the model's key is read: reading it can
         // wait on a Keychain prompt, and showing both meanwhile drew one over the other.
+        _writingEmpty = EmptyState(AppIcons.Sparkles, nameof(Strings.Chat_EmptyTitle), nameof(Strings.Chat_EmptyText));
+        _readingEmpty = EmptyState(AppIcons.Sparkles, nameof(Strings.Chat_EmptyTitle), nameof(Strings.Chat_EmptyReadingText));
+        _readOnlyEmpty = EmptyState(AppIcons.Sparkles, nameof(Strings.Chat_EmptyTitle), nameof(Strings.Chat_EmptyReadOnlyText));
         _chat = new ChatView
         {
             IsVisible = false,
             PromptFooterContent = footer,
-            EmptyContent = EmptyState(AppIcons.Sparkles, nameof(Strings.Chat_EmptyTitle), nameof(Strings.Chat_EmptyText)),
+            EmptyContent = _writingEmpty,
         };
 
         // Without a model the panel's one way forward keeps its words.
@@ -169,12 +178,20 @@ internal sealed class ChatPanel : UserControl
     /// <summary>The user asked to hide the panel.</summary>
     public event EventHandler? HideRequested;
 
-    /// <summary>Offers the suggestions for reading the document, in Read, or for writing it, in Edit.</summary>
-    public void ShowReading(bool reading)
+    /// <summary>
+    /// Offers the suggestions for reading the document shown, in Read or when it cannot be changed here, or for writing
+    /// it, in Edit, with what an empty conversation says it can do. Called when the mode, the tab or its document changes.
+    /// </summary>
+    public void ShowHints()
     {
-        _reading = reading;
-        _chat.Suggestions = Texts(reading ? s_readingSuggestions : s_suggestions);
+        var host = _session.Host;
+        _reading = host.IsReading || host.IsReadOnly;
+        _chat.Suggestions = Texts(_reading ? s_readingSuggestions : s_suggestions);
+        _chat.EmptyContent = host.IsReadOnly ? _readOnlyEmpty : host.IsReading ? _readingEmpty : _writingEmpty;
     }
+
+    /// <summary>The line under an empty conversation's title; for tests.</summary>
+    internal string? EmptyText => ((_chat.EmptyContent as StackPanel)?.Children[2] as TextBlock)?.Text;
 
     /// <summary>The suggestions offered while the conversation is empty; for tests.</summary>
     internal IEnumerable<string>? Suggestions => _chat.Suggestions;
@@ -185,6 +202,7 @@ internal sealed class ChatPanel : UserControl
         _session = Session(host);
         _chat.Runner = _session.Runner;
         _newChat.IsEnabled = _session.Runner is not null;
+        ShowHints();
     }
 
     /// <summary>
@@ -217,6 +235,11 @@ internal sealed class ChatPanel : UserControl
         }
         session.DocumentPath = path;
         SaveHistory(session);
+        // A web document saved as a file can be changed now.
+        if (session == _session)
+        {
+            ShowHints();
+        }
     }
 
     /// <summary>Lets go of the conversation of a document that closed, stopping its reply.</summary>
@@ -469,7 +492,9 @@ internal sealed class ChatPanel : UserControl
         {
             tools.Add(session.WebPages.Function);
         }
-        var instructions = session.Host.IsReading ? AssistantInstructions.Text + AssistantInstructions.ReadingText : AssistantInstructions.Text;
+        var instructions = AssistantInstructions.Text + (session.Host.IsReadOnly
+            ? AssistantInstructions.ReadOnlyText
+            : session.Host.IsReading ? AssistantInstructions.ReadingText : string.Empty);
         return new() { Instructions = instructions, Tools = tools };
     }
 

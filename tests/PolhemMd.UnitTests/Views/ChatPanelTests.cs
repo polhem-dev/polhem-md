@@ -286,7 +286,7 @@ public sealed class ChatPanelTests : IDisposable
         window.Close();
     }
 
-    [AvaloniaFact(DisplayName = "The suggestions in Read ask about the document, and in Edit offer changes to it")]
+    [AvaloniaFact(DisplayName = "The suggestions and the empty conversation's text in Read ask about the document, and in Edit offer changes to it")]
     public void SuggestionsFollowMode()
     {
         var workspace = NewWorkspace(model: false, client: null);
@@ -294,8 +294,38 @@ public sealed class ChatPanelTests : IDisposable
 
         window.SetMode(DocumentMode.Read);
         Assert.Equal(["Summarize this document", "Explain the main points", "List the conclusions and to-dos"], window.ChatPanel.Suggestions);
+        Assert.Equal("Ask for a summary, an explanation or a discussion. To have changes proposed, switch to Edit.", window.ChatPanel.EmptyText);
         window.SetMode(DocumentMode.Edit);
         Assert.Equal(["Summarize this document", "Suggest a clearer title", "Fix spelling and grammar"], window.ChatPanel.Suggestions);
+        Assert.Equal("Or ask for a change: proposed changes show in the editor for you to accept or reject.", window.ChatPanel.EmptyText);
+        window.Close();
+    }
+
+    [AvaloniaFact(DisplayName = "A document from the web is offered no edits in Read or Edit, and the model and the empty conversation point to Save As")]
+    public async Task WebDocumentPointsToSaveAs()
+    {
+        const string page = "https://example.test/notes.md";
+        var model = new ScriptedChatClient(ScriptedChatClient.Text("One."), ScriptedChatClient.Text("Two."));
+        var workspace = NewWorkspace(model: true, client: model);
+        workspace.Http = new FakeHttpHandler().Text(page, "# Notes\n").Client();
+        var window = workspace.NewWindow();
+        await workspace.OpenAddressAsync(new Uri(page), window);
+        await window.ChatPanel.UpdateModelAsync();
+        window.ChatPanel.ContextChoice.SelectedIndex = 1;
+        static bool OffersEdits(ChatOptions? options) =>
+            options?.Tools?.Any(t => t.Name == AssistantInstructions.ProposeEditsToolName) == true;
+
+        Assert.Equal(DocumentMode.Read, window.Mode);
+        Assert.Contains("Save As keeps a copy to edit", window.ChatPanel.EmptyText, StringComparison.Ordinal);
+        await window.ChatPanel.Runner!.SendAsync("Shorten it");
+        window.SetMode(DocumentMode.Edit);
+        Assert.Contains("Save As keeps a copy to edit", window.ChatPanel.EmptyText, StringComparison.Ordinal);
+        Assert.Equal("Summarize this document", window.ChatPanel.Suggestions!.First());
+        await window.ChatPanel.Runner.SendAsync("Shorten it");
+
+        Assert.All(model.Options, o => Assert.False(OffersEdits(o)));
+        Assert.All(model.Options, o => Assert.Contains(AssistantInstructions.ReadOnlyText, o!.Instructions, StringComparison.Ordinal));
+        Assert.All(model.Options, o => Assert.DoesNotContain(AssistantInstructions.ReadingText, o!.Instructions, StringComparison.Ordinal));
         window.Close();
     }
 

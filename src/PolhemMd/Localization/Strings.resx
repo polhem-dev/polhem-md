@@ -140,6 +140,8 @@
   <data name="Chat_ModelTip" xml:space="preserve"><value>The model this chat uses</value></data>
   <data name="Chat_EmptyTitle" xml:space="preserve"><value>Ask about this document</value></data>
   <data name="Chat_EmptyText" xml:space="preserve"><value>Or ask for a change: proposed changes show in the editor for you to accept or reject.</value></data>
+  <data name="Chat_EmptyReadingText" xml:space="preserve"><value>Ask for a summary, an explanation or a discussion. To have changes proposed, switch to Edit.</value></data>
+  <data name="Chat_EmptyReadOnlyText" xml:space="preserve"><value>Ask for a summary, an explanation or a discussion. A page from the web is not changed here; Save As keeps a copy to edit.</value></data>
   <data name="Chat_ConnectTitle" xml:space="preserve"><value>Connect a model</value></data>
   <data name="Chat_ConnectText" xml:space="preserve"><value>Use your own API key, or a local Ollama or LM Studio server, to ask about the document and have changes proposed.</value></data>
   <data name="Chat_NewChat" xml:space="preserve"><value>New Chat</value></data>
