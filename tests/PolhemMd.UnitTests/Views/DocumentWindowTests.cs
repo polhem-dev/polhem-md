@@ -221,6 +221,20 @@ public sealed class DocumentWindowTests : IDisposable
         window.Close();
     }
 
+    [AvaloniaFact(DisplayName = "The settings button at the bottom of the activity bar opens the settings, on every system")]
+    public void ActivityBarOpensSettings()
+    {
+        var workspace = NewWorkspace();
+        var window = workspace.NewWindow();
+        var name = PolhemMd.Localization.Loc.T(nameof(PolhemMd.Localization.Strings.Action_Settings));
+
+        Dialogs.Click(Dialogs.All<Avalonia.Controls.Button>(window.ActivityBar).Single(b => Avalonia.Automation.AutomationProperties.GetName(b) == name));
+
+        var settings = Assert.Single(window.OwnedWindows.OfType<SettingsWindow>());
+        settings.Close();
+        window.Close();
+    }
+
     [AvaloniaFact(DisplayName = "An unpinned sidebar floats over the document while the pointer is at the window's left edge, and the toggle pins it")]
     public void FloatingSidebar()
     {
