@@ -25,6 +25,26 @@ public sealed class ChatPanelTests : IDisposable
         await window.ChatPanel.UpdateModelAsync();
 
         Assert.False(window.ChatPanel.HasModel);
+        Assert.True(window.ChatPanel.ShowsConnectHint);
+        Assert.False(window.ChatPanel.ShowsConversation);
+        window.Close();
+    }
+
+    [AvaloniaFact(DisplayName = "While the model's key is still being read, the chat shows neither the conversation nor the hint to connect a model")]
+    public async Task NothingWhileConnecting()
+    {
+        using var store = new WaitingCredentialStore();
+        var workspace = NewWorkspace(model: true, client: new ScriptedChatClient(), store);
+        var window = workspace.NewWindow();
+        Dispatcher.UIThread.RunJobs();
+
+        Assert.False(window.ChatPanel.ShowsConversation);
+        Assert.False(window.ChatPanel.ShowsConnectHint);
+
+        store.Release();
+        await window.ChatPanel.Connecting;
+        Assert.True(window.ChatPanel.ShowsConversation);
+        Assert.False(window.ChatPanel.ShowsConnectHint);
         window.Close();
     }
 
@@ -326,11 +346,11 @@ public sealed class ChatPanelTests : IDisposable
         window.Close();
     }
 
-    private Workspace NewWorkspace(bool model, IChatClient? client)
+    private Workspace NewWorkspace(bool model, IChatClient? client, ICredentialStore? store = null)
     {
         var workspace = new Workspace(
             new SettingsStore(Path.Combine(_temp.Path, "settings.json")),
-            Task.FromResult<ICredentialStore>(new InMemoryCredentialStore()));
+            Task.FromResult(store ?? new InMemoryCredentialStore()));
         if (model)
         {
             workspace.Settings.Models = [new ModelSettings { Name = "Test", BaseUrl = "http://localhost:1/v1", ModelName = "test" }];
@@ -340,5 +360,33 @@ public sealed class ChatPanelTests : IDisposable
             workspace.CreateChatClient = (_, _) => client.AsBuilder().UseFunctionInvocation().Build();
         }
         return workspace;
+    }
+
+    /// <summary>A store whose reads wait, as the Keychain does while its prompt is open, until <see cref="Release"/>.</summary>
+    private sealed class WaitingCredentialStore : ICredentialStore, IDisposable
+    {
+        private readonly ManualResetEventSlim _released = new();
+
+        public string Description => "Waiting";
+
+        public bool IsPersistent => false;
+
+        public string? Get(string account)
+        {
+            _released.Wait(TimeSpan.FromSeconds(10));
+            return null;
+        }
+
+        public void Set(string account, string secret)
+        {
+        }
+
+        public void Remove(string account)
+        {
+        }
+
+        public void Release() => _released.Set();
+
+        public void Dispose() => _released.Dispose();
     }
 }
