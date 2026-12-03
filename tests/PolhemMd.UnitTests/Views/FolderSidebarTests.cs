@@ -1,3 +1,4 @@
+using Avalonia;
 using Avalonia.Headless.XUnit;
 using Avalonia.Threading;
 using PolhemMd.Views;
@@ -52,6 +53,35 @@ public sealed class FolderSidebarTests : IDisposable
         folder = Avalonia.VisualTree.VisualExtensions.GetVisualDescendants(sidebar).OfType<Avalonia.Controls.TreeViewItem>()
             .Single(r => r.DataContext is PolhemMd.Folders.FolderEntry { IsDirectory: true });
         Assert.True(folder.IsExpanded);
+        window.Close();
+        sidebar.Dispose();
+    }
+
+    [AvaloniaFact(DisplayName = "A long name ends in an ellipsis clear of the scroll bar, and the list does not scroll sideways")]
+    public void LongNamesClearScrollBar()
+    {
+        for (var i = 0; i < 40; i++)
+        {
+            _temp.File($"blog-a-rather-long-file-name-that-does-not-fit-{i:00}.md", "x");
+        }
+        var sidebar = new FolderSidebar();
+        var window = new Avalonia.Controls.Window { Content = sidebar, Width = 240, Height = 300 };
+        window.Show();
+        sidebar.ShowFolder(_temp.Path);
+        Dispatcher.UIThread.RunJobs();
+        window.UpdateLayout();
+
+        var scroll = Avalonia.VisualTree.VisualExtensions.GetVisualDescendants(sidebar).OfType<Avalonia.Controls.ScrollViewer>().First();
+        var bar = Avalonia.VisualTree.VisualExtensions.GetVisualDescendants(scroll).OfType<Avalonia.Controls.Primitives.ScrollBar>()
+            .Single(b => b.Orientation == Avalonia.Layout.Orientation.Vertical);
+        var name = Avalonia.VisualTree.VisualExtensions.GetVisualDescendants(sidebar).OfType<Avalonia.Controls.TextBlock>()
+            .First(t => t.Text?.StartsWith("blog-a-rather", StringComparison.Ordinal) == true);
+        var nameRight = name.TranslatePoint(new Avalonia.Point(name.Bounds.Width, 0), scroll)!.Value.X;
+        var barLeft = bar.TranslatePoint(new Avalonia.Point(0, 0), scroll)!.Value.X;
+
+        Assert.True(scroll.Extent.Height > scroll.Viewport.Height);
+        Assert.Equal(scroll.Viewport.Width, scroll.Extent.Width);
+        Assert.True(nameRight <= barLeft, $"The name ends at {nameRight}, past the scroll bar at {barLeft}.");
         window.Close();
         sidebar.Dispose();
     }
