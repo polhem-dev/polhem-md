@@ -1,5 +1,6 @@
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
 using Avalonia.Controls.Templates;
 using Avalonia.Input;
 using Avalonia.Interactivity;
@@ -94,11 +95,16 @@ internal sealed class FolderSidebar : UserControl, IDisposable
             Children = { _newFileName, _newFileError },
         };
 
+        // The scroll bar is drawn over the list rather than beside it, so the list keeps the Fluent theme's
+        // `ScrollBarSize` clear on the right, and long names end in an ellipsis there instead of scrolling sideways
+        // under the bar.
         _tree = new TreeView
         {
             ItemTemplate = new FuncTreeDataTemplate<FolderEntry>(CreateItem, entry => entry.Children),
             Margin = new Thickness(AppTheme.Space1, 0),
+            Padding = new Thickness(0, 0, AppTheme.Space4, 0),
         };
+        ScrollViewer.SetHorizontalScrollBarVisibility(_tree, ScrollBarVisibility.Disabled);
         // The chosen file gets a light accent tint, not the theme's strong accent fill.
         foreach (var state in new[] { string.Empty, "PointerOver", "Pressed" })
         {
