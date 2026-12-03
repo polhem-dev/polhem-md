@@ -1,3 +1,4 @@
+using System.Collections.Specialized;
 using Avalonia.Controls;
 using Avalonia.Input;
 using PolhemMd.Localization;
@@ -11,13 +12,48 @@ namespace PolhemMd.Views;
 /// </summary>
 internal static class AppMenu
 {
+    /// <summary>
+    /// The items Avalonia adds to the application menu on macOS, by the English header it gives each, and the key of
+    /// <see cref="Strings"/> that names it in the interface language.
+    /// </summary>
+    private static readonly Dictionary<string, string> s_standardItems = new(StringComparer.Ordinal)
+    {
+        ["Services"] = nameof(Strings.MenuItem_Services),
+        ["Hide Polhem MD"] = nameof(Strings.MenuItem_HideApp),
+        ["Hide Others"] = nameof(Strings.MenuItem_HideOthers),
+        ["Show All"] = nameof(Strings.MenuItem_ShowAll),
+        ["Quit"] = nameof(Strings.MenuItem_Quit),
+    };
+
     /// <summary>The application menu that macOS shows under the app's name.</summary>
-    public static NativeMenu CreateApplicationMenu(Workspace workspace) =>
-    [
-        Item(nameof(Strings.MenuItem_About), () => AboutWindow.Show(null)),
-        new NativeMenuItemSeparator(),
-        Item(nameof(Strings.MenuItem_Settings), () => workspace.ShowSettings(null), Shortcuts.Command(Key.OemComma)),
-    ];
+    public static NativeMenu CreateApplicationMenu(Workspace workspace)
+    {
+        NativeMenu menu =
+        [
+            Item(nameof(Strings.MenuItem_About), () => AboutWindow.Show(null)),
+            new NativeMenuItemSeparator(),
+            Item(nameof(Strings.MenuItem_Settings), () => workspace.ShowSettings(null), Shortcuts.Command(Key.OemComma)),
+        ];
+        // NOTE: Avalonia appends Services, Hide, Hide Others, Show All and Quit to this menu once it shows it, with
+        // English headers. Their actions are internal to Avalonia, so the items are kept and only renamed here.
+        if (menu.Items is INotifyCollectionChanged items)
+        {
+            items.CollectionChanged += (_, e) => LocalizeStandardItems(e.NewItems);
+        }
+        return menu;
+    }
+
+    /// <summary>Names the items Avalonia added to the application menu in the interface language.</summary>
+    internal static void LocalizeStandardItems(System.Collections.IList? added)
+    {
+        foreach (var item in added?.OfType<NativeMenuItem>() ?? [])
+        {
+            if (item.Header is { } header && s_standardItems.TryGetValue(header, out var key))
+            {
+                Loc.Bind(item, NativeMenuItem.HeaderProperty, key);
+            }
+        }
+    }
 
     /// <summary>The menu bar of a document window.</summary>
     public static NativeMenu CreateWindowMenu(DocumentWindow window, Workspace workspace)
