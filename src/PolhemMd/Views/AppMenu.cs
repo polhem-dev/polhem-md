@@ -92,6 +92,9 @@ internal static class AppMenu
             new NativeMenuItemSeparator(),
             Item(nameof(Strings.MenuItem_ShowNextTab), () => window.ShowNextTab(1), new KeyGesture(Key.Tab, KeyModifiers.Control)),
             Item(nameof(Strings.MenuItem_ShowPreviousTab), () => window.ShowNextTab(-1), new KeyGesture(Key.Tab, KeyModifiers.Control | KeyModifiers.Shift)),
+            new NativeMenuItemSeparator(),
+            Item(nameof(Strings.MenuItem_Back), window.GoBack, Shortcuts.Command(Key.OemOpenBrackets)),
+            Item(nameof(Strings.MenuItem_Forward), window.GoForward, Shortcuts.Command(Key.OemCloseBrackets)),
         };
 
         var ai = new NativeMenu
@@ -106,6 +109,7 @@ internal static class AppMenu
             Item(nameof(Strings.Menu_Edit), edit),
             Item(nameof(Strings.Menu_View), view),
             Item(nameof(Strings.Menu_Ai), ai),
+            Item(nameof(Strings.Menu_Window), WindowMenu(window, workspace)),
         };
         var report = Item(nameof(Strings.MenuItem_ReportIssue), () => _ = window.Launcher.LaunchUriAsync(ProjectLinks.Issues));
         // On macOS, About is in the application menu.
@@ -113,6 +117,56 @@ internal static class AppMenu
             ? [report]
             : [Item(nameof(Strings.MenuItem_About), () => AboutWindow.Show(window)), new NativeMenuItemSeparator(), report];
         menu.Add(Item(nameof(Strings.Menu_Help), help));
+        return menu;
+    }
+
+    /// <summary>
+    /// The Window menu: the tabs of every window, a window's apart from the next, the tab shown in this window checked.
+    /// Picking one shows it. The menu follows the tabs as they open, close and change.
+    /// </summary>
+    private static NativeMenu WindowMenu(DocumentWindow window, Workspace workspace)
+    {
+        var menu = new NativeMenu();
+        var shown = string.Empty;
+        void Fill()
+        {
+            var windows = workspace.Windows.Where(w => w.Tabs.Count > 0).ToList();
+            var names = windows.Select(w => DocumentTabBar.Labels(w.Tabs)).ToList();
+            var now = string.Join("\n\n", windows.Select((w, i) => string.Join("\n", names[i].Select((n, j) => $"{w.Tabs[j].GetHashCode()}|{n}|{w.Tabs[j] == window.ActiveDocument}"))));
+            if (now == shown)
+            {
+                return;
+            }
+            shown = now;
+            menu.Items.Clear();
+            for (var i = 0; i < windows.Count; i++)
+            {
+                if (i > 0)
+                {
+                    menu.Items.Add(new NativeMenuItemSeparator());
+                }
+                var owner = windows[i];
+                for (var j = 0; j < owner.Tabs.Count; j++)
+                {
+                    var tab = owner.Tabs[j];
+                    menu.Items.Add(new NativeMenuItem
+                    {
+                        Header = names[i][j],
+                        ToggleType = MenuItemToggleType.Radio,
+                        IsChecked = tab == window.ActiveDocument,
+                        Command = new RelayCommand(() =>
+                        {
+                            owner.ShowTab(tab);
+                            owner.Activate();
+                        }),
+                    });
+                }
+            }
+        }
+        Fill();
+        EventHandler changed = (_, _) => Fill();
+        workspace.DocumentsChanged += changed;
+        window.Closed += (_, _) => workspace.DocumentsChanged -= changed;
         return menu;
     }
 

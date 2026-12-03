@@ -218,6 +218,102 @@ public sealed class DocumentTabsTests : IDisposable
         CloseAll(workspace);
     }
 
+    [AvaloniaFact(DisplayName = "A tab goes back to the document it showed before and forward again, and a new document cuts off the way forward")]
+    public async Task BackAndForward()
+    {
+        var (a, b, c) = (_temp.File("a.md", "a"), _temp.File("b.md", "b"), _temp.File("c.md", "c"));
+        var workspace = NewWorkspace();
+        var window = workspace.NewWindow();
+        await window.OpenFileHereAsync(a, inNewTab: false);
+        Assert.False(window.ActiveDocument.CanGoBack);
+        await window.OpenFileHereAsync(b, inNewTab: false);
+        Assert.True(window.ActiveDocument.CanGoBack);
+
+        await window.ActiveDocument.GoAsync(forward: false);
+        Assert.Equal(Path.GetFullPath(a), window.ActiveDocument.DocumentPath);
+        Assert.False(window.ActiveDocument.CanGoBack);
+        Assert.True(window.ActiveDocument.CanGoForward);
+
+        await window.ActiveDocument.GoAsync(forward: true);
+        Assert.Equal(Path.GetFullPath(b), window.ActiveDocument.DocumentPath);
+
+        await window.ActiveDocument.GoAsync(forward: false);
+        await window.OpenFileHereAsync(c, inNewTab: false);
+        Assert.False(window.ActiveDocument.CanGoForward);
+        await window.ActiveDocument.GoAsync(forward: false);
+        Assert.Equal(Path.GetFullPath(a), window.ActiveDocument.DocumentPath);
+        Assert.Single(window.Tabs);
+        CloseAll(workspace);
+    }
+
+    [AvaloniaFact(DisplayName = "Going back saves the changes of the document left")]
+    public async Task BackSaves()
+    {
+        var (a, b) = (_temp.File("a.md", "a"), _temp.File("b.md", "b"));
+        var workspace = NewWorkspace();
+        workspace.Settings.AutoSave = false;
+        var window = workspace.NewWindow();
+        await window.OpenFileHereAsync(a, inNewTab: false);
+        await window.OpenFileHereAsync(b, inNewTab: false);
+        window.ActiveDocument.Editor.Replace(1, 0, "!");
+        Dispatcher.UIThread.RunJobs();
+
+        await window.ActiveDocument.GoAsync(forward: false);
+
+        Assert.Equal("b!", await File.ReadAllTextAsync(b));
+        Assert.Equal(Path.GetFullPath(a), window.ActiveDocument.DocumentPath);
+        CloseAll(workspace);
+    }
+
+    [AvaloniaFact(DisplayName = "Going back to a document open in another tab shows that tab")]
+    public async Task BackToOpenTab()
+    {
+        var (a, b) = (_temp.File("a.md", "a"), _temp.File("b.md", "b"));
+        var workspace = NewWorkspace();
+        var window = workspace.NewWindow();
+        await window.OpenFileHereAsync(a, inNewTab: false);
+        await window.OpenFileHereAsync(b, inNewTab: false);
+        var first = window.ActiveDocument;
+        await window.OpenFileHereAsync(a, inNewTab: true);
+        window.ShowTab(first);
+
+        await first.GoAsync(forward: false);
+
+        Assert.Same(window.Tabs[1], window.ActiveDocument);
+        Assert.Equal(Path.GetFullPath(b), first.DocumentPath);
+        Assert.Equal(2, window.Tabs.Count);
+        CloseAll(workspace);
+    }
+
+    [AvaloniaFact(DisplayName = "The Window menu lists the tabs of every window, the one shown checked, and follows them")]
+    public async Task WindowMenu()
+    {
+        var (a, b) = (_temp.File("a.md", "a"), _temp.File("b.md", "b"));
+        var workspace = NewWorkspace();
+        var window = workspace.NewWindow();
+        await workspace.OpenFileAsync(a, window);
+        var other = workspace.NewWindow();
+        await workspace.OpenFileAsync(b, other);
+        await window.OpenFileHereAsync(b, inNewTab: false);
+
+        var menu = Assert.IsType<Avalonia.Controls.NativeMenuItem>(
+            Avalonia.Controls.NativeMenu.GetMenu(window)!.Items.Last(i => i is Avalonia.Controls.NativeMenuItem { Header: "Window" })).Menu!;
+        var items = Tabs(menu);
+
+        Assert.Equal(["a.md", "b.md"], items.Select(i => i.Header));
+        Assert.Equal([true, false], items.Select(i => i.IsChecked));
+        Assert.Single(menu.Items.OfType<Avalonia.Controls.NativeMenuItemSeparator>());
+
+        items[1].Command!.Execute(null);
+        Assert.Same(other, workspace.FindWindow(Path.GetFullPath(b)));
+        other.Close();
+        Assert.Equal(["a.md"], Tabs(menu).Select(i => i.Header));
+        CloseAll(workspace);
+    }
+
+    private static List<Avalonia.Controls.NativeMenuItem> Tabs(Avalonia.Controls.NativeMenu menu) =>
+        [.. menu.Items.OfType<Avalonia.Controls.NativeMenuItem>().Where(i => i is not Avalonia.Controls.NativeMenuItemSeparator)];
+
     private Workspace NewWorkspace(IChatClient? client = null)
     {
         var workspace = new Workspace(

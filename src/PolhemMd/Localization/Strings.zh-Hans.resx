@@ -16,6 +16,9 @@
   <data name="MenuItem_CloseTab" xml:space="preserve"><value>关闭标签页</value></data>
   <data name="MenuItem_ShowNextTab" xml:space="preserve"><value>下一个标签页</value></data>
   <data name="MenuItem_ShowPreviousTab" xml:space="preserve"><value>上一个标签页</value></data>
+  <data name="MenuItem_Back" xml:space="preserve"><value>后退</value></data>
+  <data name="MenuItem_Forward" xml:space="preserve"><value>前进</value></data>
+  <data name="Menu_Window" xml:space="preserve"><value>窗口</value></data>
   <data name="Tab_Close" xml:space="preserve"><value>关闭标签页</value></data>
   <data name="Sidebar_OpenInNewTab" xml:space="preserve"><value>在新标签页中打开</value></data>
   <data name="MenuItem_Open" xml:space="preserve"><value>打开…</value></data>

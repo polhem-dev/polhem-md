@@ -281,6 +281,12 @@ internal sealed class Workspace(SettingsStore settingsStore, Task<ICredentialSto
         }
     }
 
+    /// <summary>Raised when a window or a tab opens or closes, or what a tab shows changes; the Window menus follow it.</summary>
+    public event EventHandler? DocumentsChanged;
+
+    /// <summary>Called by a window when one of its tabs opened, closed or shows something else.</summary>
+    internal void OnDocumentsChanged() => DocumentsChanged?.Invoke(this, EventArgs.Empty);
+
     /// <summary>Called by the settings window after the settings changed.</summary>
     public void OnSettingsChanged()
     {
@@ -297,7 +303,11 @@ internal sealed class Workspace(SettingsStore settingsStore, Task<ICredentialSto
         _windows.Add(window);
         _lastActive = window;
         window.Activated += (_, _) => _lastActive = window;
-        window.Closed += (_, _) => _windows.Remove(window);
+        window.Closed += (_, _) =>
+        {
+            _windows.Remove(window);
+            OnDocumentsChanged();
+        };
         // Cascade new windows a little, so one does not hide the other exactly.
         if (_windows.Count > 1 && _windows[^2] is { } previous)
         {
@@ -305,6 +315,7 @@ internal sealed class Workspace(SettingsStore settingsStore, Task<ICredentialSto
             window.Position = previous.Position + new PixelPoint(28, 28);
         }
         window.Show();
+        OnDocumentsChanged();
     }
 
     /// <summary>Compares paths as the file system does: case-insensitively on Windows and macOS.</summary>
