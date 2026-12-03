@@ -91,7 +91,7 @@ internal sealed partial class DocumentView
             CreateExportOptions,
             ExportStyle.StyleSheet(settings.EditorFont, settings.EditorFontSize, settings.Theme, Loc.Culture),
             ImageFilter(),
-            (source, token) => ExportImages.ReadAsync(source, _workspace.Http, token),
+            ReadImageAsync,
             cancellationToken);
     }
 
@@ -131,7 +131,7 @@ internal sealed partial class DocumentView
                 Interlocked.Increment(ref loading);
                 try
                 {
-                    return await ExportImages.ReadAsync(source, _workspace.Http, token) is { } image
+                    return await ReadImageAsync(source, token) is { } image
                         ? new MemoryStream(image.Data.ToArray(), writable: false)
                         : null;
                 }
