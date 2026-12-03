@@ -72,6 +72,7 @@ internal static class AppMenu
             Item(nameof(Strings.MenuItem_Export), new NativeMenu
             {
                 Item(nameof(Strings.MenuItem_ExportHtml), () => _ = window.ActiveDocument.ExportHtmlAsync()),
+                Item(nameof(Strings.MenuItem_ExportPdf), () => _ = window.ActiveDocument.ExportPdfAsync()),
             }),
             new NativeMenuItemSeparator(),
             Item(nameof(Strings.MenuItem_SignOutGitHub), () => _ = window.SignOutOfGitHubAsync()),

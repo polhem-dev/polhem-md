@@ -1,5 +1,4 @@
 using Polhem.Markdown;
-using PolhemMd.Documents;
 
 namespace PolhemMd.Export;
 
@@ -27,14 +26,6 @@ internal static class HtmlExport
     /// <see cref="RestrictHosts"/> does that for most held-back images; this covers the rest.
     /// </remarks>
     private static readonly MarkdownImageContent s_blank = new("image/gif", Convert.FromBase64String("R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"));
-
-    /// <summary>The name the save dialog suggests: the document's, with the page's extension in place of Markdown's.</summary>
-    /// <param name="displayName">The document's name: its file name, the name in its address, or "Untitled".</param>
-    public static string SuggestedFileName(string displayName)
-    {
-        var name = DocumentFile.IsMarkdownFile(displayName) ? Path.GetFileNameWithoutExtension(displayName) : displayName;
-        return $"{name}.{Extension}";
-    }
 
     /// <summary>Writes the page.</summary>
     /// <param name="markdown">The text, as the editor has it.</param>

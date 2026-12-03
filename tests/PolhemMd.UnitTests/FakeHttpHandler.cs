@@ -8,7 +8,20 @@ internal sealed class FakeHttpHandler : HttpMessageHandler
 {
     private readonly Dictionary<string, Func<HttpResponseMessage>> _answers = new(StringComparer.Ordinal);
 
-    public List<Uri> Requests { get; } = [];
+    private readonly List<Uri> _requests = [];
+
+    /// <summary>The addresses asked for so far, in order.</summary>
+    /// <remarks>Requests may come from several threads at once, as when images are read in parallel.</remarks>
+    public IReadOnlyList<Uri> Requests
+    {
+        get
+        {
+            lock (_requests)
+            {
+                return [.. _requests];
+            }
+        }
+    }
 
     /// <summary>When set, every answer waits for it, as a slow server would.</summary>
     public Task? Gate { get; set; }
@@ -34,7 +47,10 @@ internal sealed class FakeHttpHandler : HttpMessageHandler
 
     protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
     {
-        Requests.Add(request.RequestUri!);
+        lock (_requests)
+        {
+            _requests.Add(request.RequestUri!);
+        }
         if (Gate is { } gate)
         {
             await gate;
