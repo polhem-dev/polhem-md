@@ -45,7 +45,7 @@
       <img class="icon" src="../icon.png" alt="">
       <h1>閱讀與撰寫 Markdown，<br>AI 由你來選</h1>
       <p class="lead">Polhem MD 是免費、開源的 Markdown 閱讀器與編輯器，支援 macOS、Windows 與 Linux。
-        打開 <code>.md</code> 檔，可以搭配目錄閱讀，也可以一邊編輯一邊預覽，並請你自己選的 AI 模型協助寫作。</p>
+        打開 <code>.md</code> 檔，可以搭配目錄閱讀，也可以在你的電腦上或直接在 GitHub repository 裡一邊編輯一邊預覽，並請你自己選的 AI 模型協助寫作。</p>
       <div class="actions">
         <a class="button primary" href="#download">下載</a>
         <a class="button" href="https://github.com/polhem-dev/polhem-md">
@@ -77,7 +77,7 @@
           </div>
           <div class="card">
             <h3>網路上的文件</h3>
-            <p>用網址開啟文件，也能開啟 GitHub 檔案頁面或 gist。其他網站的圖片要等你選擇載入才會顯示。</p>
+            <p>用網址開啟文件，也能開啟 GitHub 檔案頁面或 gist。網址會顯示在狀態列；其他網站的圖片要等你選擇載入才會顯示。</p>
           </div>
         </div>
       </div>
@@ -93,6 +93,7 @@
             <li>邊寫邊為 Markdown 上色，文字維持在置中的欄內、行距寬鬆。</li>
             <li>格式列、尋找與取代，以及列出資料夾裡 Markdown 檔的資料夾側欄。</li>
             <li>變更可以自動儲存，也可以由你自己儲存。</li>
+            <li>分頁讓一個視窗容納多份文件；下次啟動時，會重新開啟上次的視窗與分頁。</li>
           </ul>
         </div>
         <img class="shot" src="../images/editing.zh-TW.png" width="1200" height="800" loading="lazy"
@@ -100,8 +101,25 @@
       </div>
     </section>
 
-    <section id="ai">
+        <section id="github">
       <div class="wrap feature">
+        <div class="text">
+          <h2>在 GitHub 上編輯</h2>
+          <p class="section-lead">不必 clone，就能打開 repository 裡的 Markdown 檔並提交修改。</p>
+          <ul>
+            <li>在「設定」連結 GitHub 帳號後選擇 repository，側欄就會列出該分支的 Markdown 檔。</li>
+            <li><strong>提交…</strong>會把修改 commit 到該分支；分支規定以 pull request 修改、或你沒有寫入權限時，會改送到新分支並開 pull request。</li>
+            <li>尚未提交的修改會保留，直到你提交為止。</li>
+            <li>從檔案上方的 repository 名稱切換 repository，從狀態列切換分支。</li>
+          </ul>
+        </div>
+        <img class="shot" src="../images/github.zh-TW.png" width="1200" height="800" loading="lazy"
+             alt="GitHub 面板列出 repository 的 Markdown 檔，其中一份開啟編輯，狀態列顯示「提交…」與分支">
+      </div>
+    </section>
+
+<section id="ai" class="alt">
+      <div class="wrap feature reverse">
         <div class="text">
           <h2>與 AI 一起寫</h2>
           <p class="section-lead">由你選的模型協助：用你自己的 API key，或在你電腦上執行的本機模型。
@@ -120,7 +138,7 @@
       </div>
     </section>
 
-    <section id="more" class="alt">
+    <section id="more">
       <div class="wrap">
         <h2>其他</h2>
         <p class="section-lead">在你的桌面上用起來就像原生 App。</p>
@@ -149,7 +167,7 @@
       </div>
     </section>
 
-    <section id="download">
+    <section id="download" class="alt">
       <div class="wrap">
         <h2>下載</h2>
         <p class="section-lead"><span data-version>最新</span> 版，支援 macOS、Windows 與 Linux。每個下載檔都是已包含 .NET 的單一程式，
@@ -178,7 +196,7 @@
       </div>
     </section>
 
-    <section class="alt">
+    <section>
       <div class="wrap star">
         <h2>免費且開源</h2>
         <p>Polhem MD 免費且開源。覺得好用的話，歡迎到 GitHub 按個星星，讓更多人發現它。</p>
