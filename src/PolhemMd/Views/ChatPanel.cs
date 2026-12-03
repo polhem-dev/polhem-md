@@ -32,6 +32,12 @@ internal sealed class ChatPanel : UserControl
     private static readonly string[] s_suggestions =
         [nameof(Strings.Suggest_Summarize), nameof(Strings.Suggest_Title), nameof(Strings.Suggest_Spelling)];
 
+    // In Read the chat only summarizes and discusses the document, so its suggestions ask for nothing to be changed.
+    private static readonly string[] s_readingSuggestions =
+        [nameof(Strings.Suggest_Summarize), nameof(Strings.Suggest_KeyPoints), nameof(Strings.Suggest_Takeaways)];
+
+    private bool _reading;
+
     private readonly Workspace _workspace;
     private IReadOnlyList<string> _referencePaths = [];
     private ModelSettings? _shownModel;
@@ -124,7 +130,7 @@ internal sealed class ChatPanel : UserControl
         {
             _chat.Strings = PackageTexts.Chat();
             _chat.CjkFontFamily = AppFonts.Cjk(Loc.Culture);
-            _chat.Suggestions = Texts(s_suggestions);
+            _chat.Suggestions = Texts(_reading ? s_readingSuggestions : s_suggestions);
             _context.Items = Texts(s_contextChoices);
             ShowReferences(_referencePaths);
             ShowModelTip();
@@ -162,6 +168,16 @@ internal sealed class ChatPanel : UserControl
 
     /// <summary>The user asked to hide the panel.</summary>
     public event EventHandler? HideRequested;
+
+    /// <summary>Offers the suggestions for reading the document, in Read, or for writing it, in Edit.</summary>
+    public void ShowReading(bool reading)
+    {
+        _reading = reading;
+        _chat.Suggestions = Texts(reading ? s_readingSuggestions : s_suggestions);
+    }
+
+    /// <summary>The suggestions offered while the conversation is empty; for tests.</summary>
+    internal IEnumerable<string>? Suggestions => _chat.Suggestions;
 
     /// <summary>Shows the conversation of <paramref name="host"/>. A reply in another conversation goes on meanwhile.</summary>
     public void Show(IDocumentHost host)
@@ -432,8 +448,9 @@ internal sealed class ChatPanel : UserControl
         AddContext(session, e);
         // Only what the user typed counts, not the documents sent with it, so a page cannot lead to another.
         session.WebPages.Allow(runner.Conversation.Entries.OfType<UserPromptEntry>().Select(p => p.Text).Append(e.Text));
-        // A document shown to read only takes no edits, so the model is not offered the tool that proposes them.
-        runner.Options = Options(session, SeesDocument(runner, e) && !session.Host.IsReadOnly);
+        // A document shown to read only takes no edits, and one being read in Read is only summarized and discussed, so
+        // the model is not offered the tool that proposes them then.
+        runner.Options = Options(session, SeesDocument(runner, e) && !session.Host.IsReadOnly && !session.Host.IsReading);
     }
 
     /// <summary>
@@ -452,7 +469,8 @@ internal sealed class ChatPanel : UserControl
         {
             tools.Add(session.WebPages.Function);
         }
-        return new() { Instructions = AssistantInstructions.Text, Tools = tools };
+        var instructions = session.Host.IsReading ? AssistantInstructions.Text + AssistantInstructions.ReadingText : AssistantInstructions.Text;
+        return new() { Instructions = instructions, Tools = tools };
     }
 
     /// <summary>

@@ -261,6 +261,44 @@ public sealed class ChatPanelTests : IDisposable
         window.Close();
     }
 
+    [AvaloniaFact(DisplayName = "In Read the model is offered no edits and is told to point to Edit, and offered them again in Edit")]
+    public async Task ReadOffersNoEdits()
+    {
+        var path = _temp.File("doc.md", "Some text.\n");
+        var model = new ScriptedChatClient(ScriptedChatClient.Text("One."), ScriptedChatClient.Text("Two."));
+        var workspace = NewWorkspace(model: true, client: model);
+        var window = workspace.NewWindow();
+        await window.ActiveDocument.LoadFileAsync(path);
+        await window.ChatPanel.UpdateModelAsync();
+        window.ChatPanel.ContextChoice.SelectedIndex = 1;
+        static bool OffersEdits(ChatOptions? options) =>
+            options?.Tools?.Any(t => t.Name == AssistantInstructions.ProposeEditsToolName) == true;
+
+        window.SetMode(DocumentMode.Read);
+        await window.ChatPanel.Runner!.SendAsync("Shorten it");
+        window.SetMode(DocumentMode.Edit);
+        await window.ChatPanel.Runner.SendAsync("Shorten it");
+
+        Assert.False(OffersEdits(model.Options[0]));
+        Assert.Contains(AssistantInstructions.ReadingText, model.Options[0]!.Instructions, StringComparison.Ordinal);
+        Assert.True(OffersEdits(model.Options[1]));
+        Assert.DoesNotContain(AssistantInstructions.ReadingText, model.Options[1]!.Instructions, StringComparison.Ordinal);
+        window.Close();
+    }
+
+    [AvaloniaFact(DisplayName = "The suggestions in Read ask about the document, and in Edit offer changes to it")]
+    public void SuggestionsFollowMode()
+    {
+        var workspace = NewWorkspace(model: false, client: null);
+        var window = workspace.NewWindow();
+
+        window.SetMode(DocumentMode.Read);
+        Assert.Equal(["Summarize this document", "Explain the main points", "List the conclusions and to-dos"], window.ChatPanel.Suggestions);
+        window.SetMode(DocumentMode.Edit);
+        Assert.Equal(["Summarize this document", "Suggest a clearer title", "Fix spelling and grammar"], window.ChatPanel.Suggestions);
+        window.Close();
+    }
+
     [AvaloniaFact(DisplayName = "The model reads a web page whose address the user wrote, and the call shows the address")]
     public async Task ReadsWebPage()
     {
@@ -351,6 +389,8 @@ public sealed class ChatPanelTests : IDisposable
         var workspace = new Workspace(
             new SettingsStore(Path.Combine(_temp.Path, "settings.json")),
             Task.FromResult(store ?? new InMemoryCredentialStore()));
+        // Edits are proposed only in Edit; the tests of Read switch to it themselves.
+        workspace.Settings.Mode = DocumentMode.Edit;
         if (model)
         {
             workspace.Settings.Models = [new ModelSettings { Name = "Test", BaseUrl = "http://localhost:1/v1", ModelName = "test" }];

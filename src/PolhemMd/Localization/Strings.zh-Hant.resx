@@ -133,6 +133,8 @@
   <data name="Suggest_Summarize" xml:space="preserve"><value>摘要這份文件</value></data>
   <data name="Suggest_Title" xml:space="preserve"><value>建議更清楚的標題</value></data>
   <data name="Suggest_Spelling" xml:space="preserve"><value>修正拼字和文法</value></data>
+  <data name="Suggest_KeyPoints" xml:space="preserve"><value>說明主要重點</value></data>
+  <data name="Suggest_Takeaways" xml:space="preserve"><value>列出結論和待辦事項</value></data>
   <data name="Chat_Title" xml:space="preserve"><value>AI 對話</value></data>
   <data name="Chat_ContextTip" xml:space="preserve"><value>隨訊息一起送給模型的內容</value></data>
   <data name="Chat_ModelTip" xml:space="preserve"><value>這個對話使用的模型</value></data>

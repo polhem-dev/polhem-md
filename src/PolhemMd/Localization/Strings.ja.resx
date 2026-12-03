@@ -133,6 +133,8 @@
   <data name="Suggest_Summarize" xml:space="preserve"><value>この文書を要約して</value></data>
   <data name="Suggest_Title" xml:space="preserve"><value>もっと分かりやすいタイトルを提案して</value></data>
   <data name="Suggest_Spelling" xml:space="preserve"><value>誤字と文法を直して</value></data>
+  <data name="Suggest_KeyPoints" xml:space="preserve"><value>要点を説明して</value></data>
+  <data name="Suggest_Takeaways" xml:space="preserve"><value>結論とやるべきことを挙げて</value></data>
   <data name="Chat_Title" xml:space="preserve"><value>AI チャット</value></data>
   <data name="Chat_ContextTip" xml:space="preserve"><value>メッセージと一緒にモデルへ送る内容</value></data>
   <data name="Chat_ModelTip" xml:space="preserve"><value>このチャットで使うモデル</value></data>

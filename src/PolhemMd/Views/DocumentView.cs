@@ -193,6 +193,8 @@ internal sealed partial class DocumentView : UserControl, IDocumentHost, IDispos
 
     bool IDocumentHost.IsReadOnly => _document.IsReadOnly;
 
+    bool IDocumentHost.IsReading => _window.Mode == DocumentMode.Read;
+
     IReadOnlyList<ReferenceDocument> IDocumentHost.ReferenceDocuments()
     {
         var documents = new List<ReferenceDocument>();
