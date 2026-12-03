@@ -8,6 +8,9 @@ public sealed class ExportTests : IDisposable
 {
     private static readonly byte[] s_png = [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 1, 2, 3];
 
+    /// <summary>A real image of one pixel, which the viewer can decode and draw.</summary>
+    private static readonly byte[] s_pixel = Convert.FromBase64String("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==");
+
     private readonly TempDirectory _temp = new();
 
     public void Dispose() => _temp.Dispose();
@@ -63,6 +66,65 @@ public sealed class ExportTests : IDisposable
 
         Assert.Contains(handler.Requests, u => u.Host == "tracker.test");
         Assert.Equal(2, loaded.Split("data:image/png;base64,").Length - 1);
+        window.Close();
+    }
+
+    [AvaloniaFact(DisplayName = "A PDF has the editor's text on pages, its web links clickable, its file links not, and its CJK text searchable")]
+    public async Task PdfOfALocalDocument()
+    {
+        var lines = string.Join("\n\n", Enumerable.Range(1, 60).Select(i => $"Paragraph {i}: 一人心工日。"));
+        var path = _temp.File("guide.md", $"# Guide\n\n![logo](images/logo.png)\n\nSee [the notes](notes.md) and [the site](https://example.com/).\n\n```csharp\nvar x = 1;\n```\n\n{lines}\n");
+        await File.WriteAllBytesAsync(_temp.File("images/logo.png"), s_pixel, TestContext.Current.CancellationToken);
+        var workspace = NewWorkspace();
+        workspace.Settings.Theme = ThemePreference.Dark;
+        var window = workspace.NewWindow();
+        await window.ActiveDocument.LoadFileAsync(path);
+        window.ActiveDocument.Editor.Markdown += "\nUnsaved line.\n";
+
+        var pdf = await window.ActiveDocument.WritePdfAsync(TestContext.Current.CancellationToken);
+
+        var text = System.Text.Encoding.Latin1.GetString(pdf);
+        Assert.StartsWith("%PDF-", text, StringComparison.Ordinal);
+        Assert.True(System.Text.RegularExpressions.Regex.Count(text, @"/Type /Page\b") > 1);
+        Assert.Contains("(https://example.com/)", text, StringComparison.Ordinal);
+        Assert.DoesNotContain("file:", text, StringComparison.Ordinal);
+        Assert.DoesNotContain(_temp.Path, text, StringComparison.Ordinal);
+        Assert.Contains("/Title (Guide)", text, StringComparison.Ordinal);
+        Export.PdfTextLayerTests.AssertOffsetsMatch(pdf);
+        Assert.Contains("/Subtype /Image", text, StringComparison.Ordinal);
+        // The text is written as text: the fonts map their glyphs back to the characters drawn.
+        var tables = string.Concat(Export.PdfTextLayerTests.ToUnicodeTables(pdf));
+        Assert.Contains("<0050>", tables, StringComparison.Ordinal);
+        if (OperatingSystem.IsMacOS())
+        {
+            // PingFang maps 一 to the Kangxi radical drawn the same, which the export writes back as the ideograph.
+            Assert.Contains("<4E00>", tables, StringComparison.Ordinal);
+        }
+        Assert.DoesNotMatch(@"<2F[0-9A-D][0-9A-F]>", tables);
+        // The viewer the PDF was laid out in is gone, leaving the preview the user sees.
+        Assert.Same(window.ActiveDocument.Viewer, Assert.Single(Avalonia.VisualTree.VisualExtensions.GetVisualDescendants(window.ActiveDocument).OfType<Polhem.Markdown.Avalonia.MarkdownViewer>()));
+        window.Close();
+    }
+
+    [AvaloniaFact(DisplayName = "A PDF of a web document fetches no image the preview holds back")]
+    public async Task PdfOfAWebDocument()
+    {
+        const string Address = "https://example.com/docs/guide.md";
+        var workspace = NewWorkspace();
+        var handler = new FakeHttpHandler()
+            .Text(Address, "# Guide\n\n![logo](logo.png)\n\n![pixel](https://tracker.test/pixel.png)\n", "text/markdown")
+            .Answer("https://example.com/docs/logo.png", () => Png())
+            .Answer("https://tracker.test/pixel.png", () => Png());
+        workspace.Http = handler.Client();
+        var window = workspace.NewWindow();
+        window.ActiveDocument.Viewer.ImageLoader = (_, _) => Task.FromResult<Stream?>(null);
+        await window.ActiveDocument.LoadAddressAsync(new Uri(Address));
+
+        var pdf = await window.ActiveDocument.WritePdfAsync(TestContext.Current.CancellationToken);
+
+        Assert.StartsWith("%PDF-", System.Text.Encoding.Latin1.GetString(pdf), StringComparison.Ordinal);
+        Assert.Contains(handler.Requests, u => u.AbsoluteUri == "https://example.com/docs/logo.png");
+        Assert.DoesNotContain(handler.Requests, u => u.Host == "tracker.test");
         window.Close();
     }
 

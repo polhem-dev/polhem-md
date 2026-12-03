@@ -43,7 +43,10 @@ internal static class DocumentFile
     /// Writes the text to a temporary file beside the target and moves it over the target, so a crash or a full disk
     /// never leaves the file half written.
     /// </summary>
-    public static void Write(string path, DocumentText content)
+    public static void Write(string path, DocumentText content) => Write(path, Encode(content));
+
+    /// <summary>Writes <paramref name="bytes"/> to <paramref name="path"/> the same way, through a temporary file beside it.</summary>
+    public static void Write(string path, ReadOnlySpan<byte> bytes)
     {
         var directory = Path.GetDirectoryName(path) ?? throw new ArgumentException("The path has no directory.", nameof(path));
         Directory.CreateDirectory(directory);
@@ -52,7 +55,7 @@ internal static class DocumentFile
         {
             using (var stream = new FileStream(temporary, FileMode.CreateNew, FileAccess.Write, FileShare.None))
             {
-                stream.Write(Encode(content));
+                stream.Write(bytes);
                 stream.Flush(flushToDisk: true);
             }
             File.Move(temporary, path, overwrite: true);

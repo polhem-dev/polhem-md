@@ -46,6 +46,7 @@ internal sealed partial class DocumentView : UserControl, IDocumentHost, IDispos
     private readonly Panel _previewContent;
     private readonly Control _welcome;
     private readonly Grid _panes;
+    private readonly Panel _root;
     private readonly Control _editorArea;
     private readonly Debouncer _autoSave;
     private readonly EditReview _review;
@@ -151,7 +152,8 @@ internal sealed partial class DocumentView : UserControl, IDocumentHost, IDispos
         _panes.Children.Add(paneSplitter);
         Grid.SetColumn(_preview, 2);
         _panes.Children.Add(_preview);
-        Content = new Panel { Children = { _panes, _splitButton } };
+        _root = new Panel { Children = { _panes, _splitButton } };
+        Content = _root;
 
         // The texts set in code, rather than bound, are set again in the new language.
         Loc.Follow(this, () =>

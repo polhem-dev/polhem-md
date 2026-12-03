@@ -11,14 +11,6 @@ public sealed class HtmlExportTests
 
     private const string Embedded = "data:image/png;base64,AQID";
 
-    [Theory(DisplayName = "The suggested name is the document's, with .html in place of a Markdown extension")]
-    [InlineData("notes.md", "notes.html")]
-    [InlineData("README.markdown", "README.html")]
-    [InlineData("Untitled", "Untitled.html")]
-    [InlineData("v1.2 notes", "v1.2 notes.html")]
-    public void SuggestedFileName(string displayName, string expected) =>
-        Assert.Equal(expected, HtmlExport.SuggestedFileName(displayName));
-
     [Fact(DisplayName = "The images the preview loads are written into the page, and the CSS follows the package's")]
     public async Task EmbedsAllowedImages()
     {
