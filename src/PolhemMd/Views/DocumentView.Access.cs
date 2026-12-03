@@ -66,7 +66,7 @@ internal sealed partial class DocumentView
     {
         if (await AllowFolderAsync(folder) && File.Exists(path))
         {
-            await _workspace.OpenFileAsync(path, null);
+            await _window.OpenFileHereAsync(path, inNewTab: false);
         }
     }
 

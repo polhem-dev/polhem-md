@@ -51,51 +51,65 @@ internal sealed partial class DocumentWindow
     /// <summary>Opens a file New File created, with the caret in the editor ready to write.</summary>
     private async Task OpenNewFileAsync(string path)
     {
-        await OpenFromSidebarAsync(path);
-        if (_view.DocumentPath is { } current && Workspace.PathsEqual(current, path))
+        await OpenFileHereAsync(path, inNewTab: false);
+        if (_active.DocumentPath is { } current && Workspace.PathsEqual(current, path))
         {
             // A new file is made to write in, so the editor shows beside the preview when only the preview did.
-            _view.ShowEditor();
-            _view.FocusEditor();
+            _active.ShowEditor();
+            _active.FocusEditor();
         }
     }
 
-    private async Task OpenFromSidebarAsync(string path)
+    /// <summary>
+    /// Opens a file clicked in the sidebar or linked from the document: in the tab shown, or in a new one when
+    /// <paramref name="inNewTab"/> is set. A file open in any tab of any window is shown there instead.
+    /// </summary>
+    internal async Task OpenFileHereAsync(string path, bool inNewTab)
     {
-        if (_view.DocumentPath is { } current && Workspace.PathsEqual(current, path))
+        if (_active.DocumentPath is { } current && Workspace.PathsEqual(current, path))
         {
             return;
         }
-        if (_workspace.FindWindow(path) is { } open)
-        {
-            open.Activate();
-            return;
-        }
-        // A document that has a file is saved before another takes the window; a new one with text keeps its window.
-        if (_view.DocumentPath is null && !_view.IsBlank)
-        {
-            await _workspace.OpenFileAsync(path, null);
-            return;
-        }
-        if (_view.Document.IsDirty && !await _view.SaveAsync())
+        if (_workspace.ShowOpenDocument(path))
         {
             return;
         }
-        await _view.LoadFileAsync(path);
+        // A document that has a file is saved before another takes its tab; a new one with text keeps its tab.
+        if (inNewTab || (_active.DocumentPath is null && !_active.IsBlank))
+        {
+            await OpenInNewTabAsync(path);
+            return;
+        }
+        if (_active.Document.IsDirty && !await _active.SaveAsync())
+        {
+            return;
+        }
+        await _active.LoadFileAsync(path);
     }
 
+    /// <summary>Asks about the changes of every tab that has some, as closing each tab would, before the window closes.</summary>
     private async void OnClosing(object? sender, WindowClosingEventArgs e)
     {
-        if (_closeConfirmed || !_view.HasChangesToAskAbout())
+        if (_closeConfirmed)
+        {
+            return;
+        }
+        var asking = _tabs.Where(t => t.HasChangesToAskAbout()).ToList();
+        if (asking.Count == 0)
         {
             return;
         }
         e.Cancel = true;
-        if (await _view.ConfirmCloseAsync())
+        foreach (var tab in asking)
         {
-            _closeConfirmed = true;
-            Close();
+            ShowTab(tab);
+            if (!await tab.ConfirmCloseAsync())
+            {
+                return;
+            }
         }
+        _closeConfirmed = true;
+        Close();
     }
 
     /// <summary>Opens a web address or a Markdown file dropped on the window.</summary>

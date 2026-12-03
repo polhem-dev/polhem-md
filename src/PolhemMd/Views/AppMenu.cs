@@ -24,7 +24,8 @@ internal static class AppMenu
     {
         var file = new NativeMenu
         {
-            Item(nameof(Strings.MenuItem_New), () => workspace.NewWindow(), Shortcuts.Command(Key.N)),
+            Item(nameof(Strings.MenuItem_NewTab), () => window.NewTab(), Shortcuts.Command(Key.N)),
+            Item(nameof(Strings.MenuItem_NewWindow), () => workspace.NewWindow(), Shortcuts.Command(Key.N, shift: true)),
             Item(nameof(Strings.MenuItem_Open), () => _ = window.OpenAsync(), Shortcuts.Command(Key.O)),
             Item(nameof(Strings.MenuItem_OpenFolder), () => _ = window.OpenFolderAsync(), Shortcuts.Command(Key.O, shift: true)),
             Item(nameof(Strings.MenuItem_OpenGitHubRepository), window.OpenGitHubRepository),
@@ -35,7 +36,8 @@ internal static class AppMenu
             new NativeMenuItemSeparator(),
             Item(nameof(Strings.MenuItem_SignOutGitHub), () => _ = window.SignOutOfGitHubAsync()),
             new NativeMenuItemSeparator(),
-            Item(nameof(Strings.MenuItem_CloseWindow), window.Close, Shortcuts.Command(Key.W)),
+            Item(nameof(Strings.MenuItem_CloseTab), window.CloseTab, Shortcuts.Command(Key.W)),
+            Item(nameof(Strings.MenuItem_CloseWindow), window.Close, Shortcuts.Command(Key.W, shift: true)),
         };
         if (!OperatingSystem.IsMacOS())
         {
@@ -87,6 +89,9 @@ internal static class AppMenu
             new NativeMenuItemSeparator(),
             sidebar,
             formattingBar,
+            new NativeMenuItemSeparator(),
+            Item(nameof(Strings.MenuItem_ShowNextTab), () => window.ShowNextTab(1), new KeyGesture(Key.Tab, KeyModifiers.Control)),
+            Item(nameof(Strings.MenuItem_ShowPreviousTab), () => window.ShowNextTab(-1), new KeyGesture(Key.Tab, KeyModifiers.Control | KeyModifiers.Shift)),
         };
 
         var ai = new NativeMenu

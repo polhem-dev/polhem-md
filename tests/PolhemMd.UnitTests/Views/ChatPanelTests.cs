@@ -306,7 +306,7 @@ public sealed class ChatPanelTests : IDisposable
         var path = Path.Combine(_temp.Path, "saved.md");
 
         window.ActiveDocument.Document.SaveAs(path);
-        window.ChatPanel.OnDocumentSaved(path);
+        window.ChatPanel.OnDocumentSaved(window.ActiveDocument, path);
 
         Assert.Equal(2, workspace.ChatHistory.Load(path)?.Count);
         window.Close();

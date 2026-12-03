@@ -164,7 +164,7 @@ public sealed class DocumentWindowTests : IDisposable
         var notes = Path.Combine(_temp.Path, "notes");
         var path = _temp.File(Path.Combine("notes", "hello.md"),
             "# Polhem MD\n\nA **Markdown** editor with a live preview.\n\n- Lists\n- `code`\n\n```csharp\nvar x = 1;\n```\n\n中文段落，**粗體中文**。\n\n> A quote.\n");
-        _temp.File(Path.Combine("notes", "guides", "setup.md"), "# Setup\n");
+        var setup = _temp.File(Path.Combine("notes", "guides", "setup.md"), "# Setup\n");
         var workspace = NewWorkspace();
         workspace.Settings.LastFolder = notes;
 
@@ -173,6 +173,8 @@ public sealed class DocumentWindowTests : IDisposable
             Avalonia.Application.Current!.RequestedThemeVariant = variant;
             var window = workspace.NewWindow();
             await window.ActiveDocument.LoadFileAsync(path);
+            await workspace.OpenFileAsync(setup, window);
+            window.ShowTab(window.Tabs[0]);
             for (var i = 0; i < 5; i++)
             {
                 Dispatcher.UIThread.RunJobs();

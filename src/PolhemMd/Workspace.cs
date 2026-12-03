@@ -9,12 +9,13 @@ using PolhemMd.Views;
 namespace PolhemMd;
 
 /// <summary>
-/// What the app's windows share: the settings, the credential store, and the list of open document windows, one
-/// document to a window.
+/// What the app's windows share: the settings, the credential store, and the list of open document windows, each with
+/// its documents in tabs.
 /// </summary>
 internal sealed class Workspace(SettingsStore settingsStore, Task<ICredentialStore> credentialStore)
 {
     private readonly List<DocumentWindow> _windows = [];
+    private DocumentWindow? _lastActive;
     private SettingsWindow? _settingsWindow;
 
     public AppSettings Settings { get; } = settingsStore.Load();
@@ -169,44 +170,71 @@ internal sealed class Workspace(SettingsStore settingsStore, Task<ICredentialSto
     }
 
     /// <summary>
-    /// Brings forward the window that has the file open, or opens it in <paramref name="current"/> when that window
-    /// holds only an empty, untouched document, or else in a new window.
+    /// Shows the tab that has the file open, in any window, or else opens it in a new tab of <paramref name="window"/>,
+    /// or of the window used last when none is given. A tab that holds only a new, untouched document takes the file
+    /// instead of a new tab.
     /// </summary>
-    public async Task OpenFileAsync(string path, DocumentWindow? current)
+    public async Task OpenFileAsync(string path, DocumentWindow? window)
     {
         var fullPath = Path.GetFullPath(path);
-        if (FindWindow(fullPath) is { } open)
+        if (ShowOpenDocument(fullPath))
         {
-            open.Activate();
             return;
         }
-        var target = current is { ActiveDocument.IsBlank: true } ? current : NewWindow();
-        await target.ActiveDocument.LoadFileAsync(fullPath);
+        var target = window ?? LastWindow ?? NewWindow();
+        await target.OpenInNewTabAsync(fullPath);
     }
 
     /// <summary>
-    /// Brings forward the window that shows the web document, or opens it in <paramref name="current"/> when that window
-    /// holds an empty document or another web document, which a new one may take the place of as in a browser, or else
-    /// in a new window.
+    /// Shows the tab that has the web document open, in any window, or else opens it in <paramref name="window"/>: in
+    /// the tab shown when that holds an empty document or another web document, which a new one may take the place of
+    /// as in a browser, and else in a new tab.
     /// </summary>
-    public async Task OpenAddressAsync(Uri address, DocumentWindow? current)
+    public async Task OpenAddressAsync(Uri address, DocumentWindow? window)
     {
         var file = Documents.RemoteAddress.ToFile(address);
-        if (_windows.FirstOrDefault(w => w.ActiveDocument.Document.Address == file) is { } open)
+        if (AllDocuments().FirstOrDefault(v => v.Document.Address == file) is { } open)
         {
-            open.Activate();
+            Show(open);
             return;
         }
-        var target = current is { ActiveDocument.IsBlank: true } or { ActiveDocument.Document.IsReadOnly: true } ? current : NewWindow();
-        await target.ActiveDocument.LoadAddressAsync(file);
+        var target = window ?? LastWindow ?? NewWindow();
+        var view = target.ActiveDocument is { IsBlank: true } or { Document.IsReadOnly: true } ? target.ActiveDocument : target.NewTab();
+        await view.LoadAddressAsync(file);
     }
 
-    public DocumentWindow? FindWindow(string fullPath) =>
-        _windows.FirstOrDefault(w => w.ActiveDocument.DocumentPath is { } p && PathsEqual(p, fullPath));
+    /// <summary>The window the user was in last, or <see langword="null"/> when there is none.</summary>
+    private DocumentWindow? LastWindow => _lastActive is { } last && _windows.Contains(last) ? last : _windows.LastOrDefault();
 
-    /// <summary>The window that has the GitHub file open to edit, if any.</summary>
-    public DocumentWindow? FindWindow(GitHub.GitHubFile file) =>
-        _windows.FirstOrDefault(w => w.ActiveDocument.Document.GitHub?.File == file);
+    private IEnumerable<DocumentView> AllDocuments() => _windows.SelectMany(w => w.Tabs);
+
+    /// <summary>The tab that has the file open, in any window.</summary>
+    public DocumentView? FindDocument(string fullPath) =>
+        AllDocuments().FirstOrDefault(v => v.DocumentPath is { } p && PathsEqual(p, fullPath));
+
+    /// <summary>The tab that has the GitHub file open to edit, in any window.</summary>
+    public DocumentView? FindDocument(GitHub.GitHubFile file) =>
+        AllDocuments().FirstOrDefault(v => v.Document.GitHub?.File == file);
+
+    /// <summary>The window with a tab that has the file open.</summary>
+    public DocumentWindow? FindWindow(string fullPath) => FindDocument(fullPath)?.HostWindow;
+
+    /// <summary>Shows the tab that has the file open, in any window, and returns whether there is one.</summary>
+    public bool ShowOpenDocument(string fullPath) => Show(FindDocument(fullPath));
+
+    /// <summary>Shows the tab that has the GitHub file open, in any window, and returns whether there is one.</summary>
+    public bool ShowOpenDocument(GitHub.GitHubFile file) => Show(FindDocument(file));
+
+    private static bool Show(DocumentView? view)
+    {
+        if (view is null)
+        {
+            return false;
+        }
+        view.HostWindow.ShowTab(view);
+        view.HostWindow.Activate();
+        return true;
+    }
 
     /// <summary>Shows the settings window, on <paramref name="page"/> when one is given.</summary>
     public void ShowSettings(Avalonia.Controls.Window? owner, SettingsPage? page = null)
@@ -267,6 +295,8 @@ internal sealed class Workspace(SettingsStore settingsStore, Task<ICredentialSto
     private void Track(DocumentWindow window)
     {
         _windows.Add(window);
+        _lastActive = window;
+        window.Activated += (_, _) => _lastActive = window;
         window.Closed += (_, _) => _windows.Remove(window);
         // Cascade new windows a little, so one does not hide the other exactly.
         if (_windows.Count > 1 && _windows[^2] is { } previous)

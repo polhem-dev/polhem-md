@@ -59,6 +59,9 @@ internal sealed partial class DocumentView : UserControl, IDocumentHost, IDispos
     private FileChangeWatcher? _fileWatcher;
     private bool _loadingText;
     private bool _askingAboutDiskChange;
+
+    // Whether the latest click in the preview held the command key, which opens a linked document in a new tab.
+    private bool _linkInNewTab;
     private string? _error;
 
     public DocumentView(Workspace workspace, DocumentWindow window)
@@ -84,6 +87,11 @@ internal sealed partial class DocumentView : UserControl, IDocumentHost, IDispos
         _viewerScroll = new ScrollViewer { Content = _viewerColumn, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled };
         _reader = CreateReader();
         _previewContent = new Panel { Children = { _viewerScroll, _reader } };
+        _previewContent.AddHandler(
+            Avalonia.Input.InputElement.PointerPressedEvent,
+            (_, e) => _linkInNewTab = e.KeyModifiers.HasFlag(Shortcuts.CommandModifier()),
+            Avalonia.Interactivity.RoutingStrategies.Tunnel,
+            handledEventsToo: true);
         _welcome = CreateWelcome();
         var loadingBar = CreateLoadingBar();
         DockPanel.SetDock(loadingBar, Dock.Top);
@@ -180,9 +188,9 @@ internal sealed partial class DocumentView : UserControl, IDocumentHost, IDispos
         foreach (var path in OtherIncludedFiles())
         {
             // A document open in a window is sent as the user has it there, edits not yet saved included.
-            if (_workspace.FindWindow(path) is { } open)
+            if (_workspace.FindDocument(path) is { } open)
             {
-                documents.Add(ReferenceDocument.Create(path, open.ActiveDocument.Document.Text));
+                documents.Add(ReferenceDocument.Create(path, open.Document.Text));
                 continue;
             }
             try
@@ -224,6 +232,18 @@ internal sealed partial class DocumentView : UserControl, IDocumentHost, IDispos
     }
 
     /// <summary>Puts the caret in the editor once it is laid out.</summary>
+    /// <summary>The window the tab is in.</summary>
+    internal DocumentWindow HostWindow => _window;
+
+    /// <summary>Selects the document in the sidebar, while its tab is the one shown.</summary>
+    private void HighlightInSidebar()
+    {
+        if (_window.ActiveDocument == this)
+        {
+            _window.HighlightInSidebar(_document);
+        }
+    }
+
     internal void FocusEditor() => Dispatcher.UIThread.Post(() => _editor.Focus(), DispatcherPriority.Loaded);
 
     /// <summary>Shows the editor, the preview, or both, as the window's view mode says.</summary>
@@ -269,7 +289,7 @@ internal sealed partial class DocumentView : UserControl, IDocumentHost, IDispos
     }
 
     /// <summary>Tells the window that what it shows of the document, its name, unsaved changes or status, may have changed.</summary>
-    private void ShowState() => _window.ShowDocumentState();
+    private void ShowState() => _window.ShowDocumentState(this);
 
     public void Dispose()
     {

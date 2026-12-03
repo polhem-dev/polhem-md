@@ -191,7 +191,7 @@ internal sealed partial class DocumentView
         DeleteGitHubDraft(original.File);
         _document.TakeGitHub(submitted);
         UpdateViewerBase();
-        _window.HighlightInSidebar(_document);
+        HighlightInSidebar();
         // Text typed while the change was on its way, if any, is kept as a draft of the file it now belongs to.
         KeepGitHubDraft();
     }
@@ -200,7 +200,7 @@ internal sealed partial class DocumentView
     {
         if (await MessageDialog.ShowAsync(_window, title, message, Loc.T(nameof(Strings.GitHub_OpenBackup)), Loc.T(nameof(Strings.Action_OK))) == 0)
         {
-            await _workspace.OpenFileAsync(backup, null);
+            await _workspace.OpenFileAsync(backup, _window);
         }
     }
 

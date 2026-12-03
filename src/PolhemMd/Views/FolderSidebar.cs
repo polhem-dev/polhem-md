@@ -40,6 +40,9 @@ internal sealed class FolderSidebar : UserControl, IDisposable
     private string? _highlighted;
     private bool _selectingFromCode;
     private bool _rightButtonDown;
+
+    // Whether the click that picks a file holds the command key, which opens the file in a new tab.
+    private bool _commandDown;
     private GitHubRepository? _repository;
     private string? _branch;
 
@@ -104,8 +107,16 @@ internal sealed class FolderSidebar : UserControl, IDisposable
         _tree.Resources["TreeViewItemMinHeight"] = 28.0;
         _tree.SelectionChanged += OnSelectionChanged;
         // The tree selects the item a right click lands on, but that click is for the item's menu, not for opening it.
-        _tree.AddHandler(PointerPressedEvent, (_, e) => _rightButtonDown = e.GetCurrentPoint(_tree).Properties.IsRightButtonPressed, RoutingStrategies.Tunnel, handledEventsToo: true);
-        _tree.AddHandler(PointerReleasedEvent, (_, _) => _rightButtonDown = false, RoutingStrategies.Tunnel, handledEventsToo: true);
+        _tree.AddHandler(PointerPressedEvent, (_, e) =>
+        {
+            _rightButtonDown = e.GetCurrentPoint(_tree).Properties.IsRightButtonPressed;
+            _commandDown = e.KeyModifiers.HasFlag(Shortcuts.CommandModifier());
+        }, RoutingStrategies.Tunnel, handledEventsToo: true);
+        _tree.AddHandler(PointerReleasedEvent, (_, _) =>
+        {
+            _rightButtonDown = false;
+            _commandDown = false;
+        }, RoutingStrategies.Tunnel, handledEventsToo: true);
         _tree.ContainerPrepared += OnContainerPrepared;
         _tree.ContainerClearing += (_, e) =>
         {
@@ -155,6 +166,12 @@ internal sealed class FolderSidebar : UserControl, IDisposable
 
     /// <summary>A Markdown file in the repository was picked; the argument is its path in the repository.</summary>
     public event EventHandler<string>? RepositoryFileActivated;
+
+    /// <summary>A Markdown file in the folder was picked with the command key held, or from its menu, to open in a new tab.</summary>
+    public event EventHandler<string>? FileActivatedInNewTab;
+
+    /// <summary>A Markdown file in the repository was picked to open in a new tab; the argument is its path in the repository.</summary>
+    public event EventHandler<string>? RepositoryFileActivatedInNewTab;
 
     /// <summary>Refresh was asked for while the sidebar shows a repository, whose files are read again from GitHub.</summary>
     public event EventHandler? RepositoryRefreshRequested;
@@ -334,13 +351,19 @@ internal sealed class FolderSidebar : UserControl, IDisposable
         var item = new DockPanel { Background = Brushes.Transparent };
         DockPanel.SetDock(icon, Dock.Left);
         item.Children.Add(icon);
+        if (!entry.IsDirectory)
+        {
+            var newTab = Loc.Bind(new MenuItem(), Avalonia.Controls.Primitives.HeaderedSelectingItemsControl.HeaderProperty, nameof(Strings.Sidebar_OpenInNewTab));
+            newTab.Click += (_, _) => Activate(entry, inNewTab: true);
+            item.ContextMenu = new ContextMenu { Items = { newTab } };
+        }
         // Only a file on this computer can be included in the AI chat, which reads it from disk.
         if (!entry.IsDirectory && _repository is null)
         {
             var included = IsIncluded(entry.FullPath);
             var toggle = Loc.Bind(new MenuItem(), Avalonia.Controls.Primitives.HeaderedSelectingItemsControl.HeaderProperty, included ? nameof(Strings.Sidebar_Exclude) : nameof(Strings.Sidebar_Include));
             toggle.Click += (_, _) => SetIncluded(entry.FullPath, !included);
-            item.ContextMenu = new ContextMenu { Items = { toggle } };
+            item.ContextMenu!.Items.Add(toggle);
             if (included)
             {
                 var tag = new IconGlyph(AppIcons.Sparkles, 12) { Margin = new Thickness(6, 0, 2, 0), VerticalAlignment = VerticalAlignment.Center };
@@ -459,15 +482,20 @@ internal sealed class FolderSidebar : UserControl, IDisposable
         }
         if (!_selectingFromCode && _tree.SelectedItem is FolderEntry { IsDirectory: false } entry)
         {
-            if (_repository is null)
-            {
-                FileActivated?.Invoke(this, entry.FullPath);
-            }
-            else
-            {
-                RepositoryFileActivated?.Invoke(this, entry.FullPath);
-            }
+            Activate(entry, _commandDown);
         }
+    }
+
+    private void Activate(FolderEntry entry, bool inNewTab)
+    {
+        var activated = (_repository is null, inNewTab) switch
+        {
+            (true, false) => FileActivated,
+            (true, true) => FileActivatedInNewTab,
+            (false, false) => RepositoryFileActivated,
+            (false, true) => RepositoryFileActivatedInNewTab,
+        };
+        activated?.Invoke(this, entry.FullPath);
     }
 
     private void OnItemPropertyChanged(object? sender, AvaloniaPropertyChangedEventArgs e)

@@ -11,7 +11,13 @@
   <data name="MenuItem_About" xml:space="preserve"><value>關於 Polhem MD</value></data>
   <data name="MenuItem_ReportIssue" xml:space="preserve"><value>回報問題</value></data>
   <data name="MenuItem_Settings" xml:space="preserve"><value>設定…</value></data>
-  <data name="MenuItem_New" xml:space="preserve"><value>新增</value></data>
+  <data name="MenuItem_NewTab" xml:space="preserve"><value>新增分頁</value></data>
+  <data name="MenuItem_NewWindow" xml:space="preserve"><value>新增視窗</value></data>
+  <data name="MenuItem_CloseTab" xml:space="preserve"><value>關閉分頁</value></data>
+  <data name="MenuItem_ShowNextTab" xml:space="preserve"><value>下一個分頁</value></data>
+  <data name="MenuItem_ShowPreviousTab" xml:space="preserve"><value>上一個分頁</value></data>
+  <data name="Tab_Close" xml:space="preserve"><value>關閉分頁</value></data>
+  <data name="Sidebar_OpenInNewTab" xml:space="preserve"><value>在新分頁開啟</value></data>
   <data name="MenuItem_Open" xml:space="preserve"><value>開啟…</value></data>
   <data name="MenuItem_OpenFolder" xml:space="preserve"><value>開啟資料夾…</value></data>
   <data name="MenuItem_Save" xml:space="preserve"><value>儲存</value></data>
