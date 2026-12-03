@@ -88,6 +88,30 @@ public sealed class GitHubDocumentTests : IDisposable
         window.Close();
     }
 
+    [AvaloniaFact(DisplayName = "A GitHub file's own images are read through the API, for the preview and an exported page")]
+    public async Task ReadsRepositoryImagesThroughApi()
+    {
+        using var github = Repository().File(s_file, "head1", "blob1", "# Project\n\n![x](images/x.png)\n");
+        var workspace = await SignedInWorkspaceAsync(github);
+        var images = new FakeHttpHandler().Answer("https://api.github.com/repos/o/r/contents/images/x.png?ref=main", () =>
+        {
+            var content = new ByteArrayContent([0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 0, 0, 0, 0x0D, 0x49, 0x48, 0x44, 0x52]);
+            content.Headers.ContentType = new System.Net.Http.Headers.MediaTypeHeaderValue("application/vnd.github.raw");
+            return new HttpResponseMessage(HttpStatusCode.OK) { Content = content };
+        });
+        workspace.GitHubImageHttp = images.Client();
+        var window = workspace.NewWindow();
+        await window.ListRepositoryAsync(s_repository, null);
+        await window.OpenFromRepositoryAsync("README.md");
+
+        Assert.NotNull(window.ActiveDocument.Viewer.ImageLoader);
+        var page = await window.ActiveDocument.WriteHtmlPageAsync(TestContext.Current.CancellationToken);
+
+        Assert.Contains("data:image/png;base64,", page, StringComparison.Ordinal);
+        Assert.DoesNotContain(images.Requests, u => u.Host == "raw.githubusercontent.com");
+        window.Close();
+    }
+
     [AvaloniaFact(DisplayName = "The file shown is highlighted only in the branch it belongs to, and the status bar names its branch apart while another is listed")]
     public async Task HighlightsOwnBranch()
     {
@@ -469,6 +493,8 @@ public sealed class GitHubDocumentTests : IDisposable
             Task.FromResult<ICredentialStore>(new InMemoryCredentialStore()));
         workspace.Settings.Mode = DocumentMode.Edit;
         workspace.Http = http;
+        // A GitHub file's images are read through a client of their own, which no test lets reach the web.
+        workspace.GitHubImageHttp = new FakeHttpHandler().Client();
         return workspace;
     }
 }

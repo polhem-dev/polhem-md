@@ -59,6 +59,21 @@ internal sealed class Workspace(SettingsStore settingsStore, Task<ICredentialSto
     /// <summary>Calls GitHub as the signed-in user.</summary>
     public GitHub.GitHubClient GitHubClient => new(Http, GitHubSession);
 
+    private HttpClient? _gitHubImageHttp;
+
+    /// <summary>
+    /// The client that reads a GitHub file's images, made when first needed; tests put a fake one here. It follows no
+    /// redirect itself, so <see cref="GitHub.GitHubImageReader"/> decides what goes with each one.
+    /// </summary>
+    internal HttpClient GitHubImageHttp
+    {
+        get => _gitHubImageHttp ??= new(new SocketsHttpHandler { AllowAutoRedirect = false }) { Timeout = System.Threading.Timeout.InfiniteTimeSpan };
+        set => _gitHubImageHttp = value;
+    }
+
+    /// <summary>Reads a GitHub file's images, those in its own repository as the signed-in user.</summary>
+    public GitHub.GitHubImageReader GitHubImages => new(GitHubImageHttp, GitHubSession);
+
     /// <summary>The changes of GitHub files not yet submitted, and the copies a conflict kept, beside the settings file.</summary>
     public GitHub.GitHubDraftStore GitHubDrafts { get; } = new(
         Path.Combine(Path.GetDirectoryName(settingsStore.Path) ?? ".", "GitHub Drafts"),

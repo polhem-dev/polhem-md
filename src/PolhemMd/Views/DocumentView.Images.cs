@@ -20,7 +20,7 @@ namespace PolhemMd.Views;
 /// </summary>
 internal sealed partial class DocumentView
 {
-    // Whether the preview's images are loaded here, for the images a GitHub file waits to submit.
+    // Whether the preview's images are loaded here, as a GitHub file's are.
     private bool _loadsPreviewImages;
 
     /// <summary>The time an image without a name is named by; tests set it.</summary>
@@ -280,10 +280,13 @@ internal sealed partial class DocumentView
     /// </remarks>
     private void UpdatePreviewImageLoader()
     {
-        if (_document.PendingImages.Count > 0)
+        // A GitHub file's images are read here: those waiting to be submitted from here, and those in a private
+        // repository as the signed-in user. Any other document's are given back to the viewer.
+        if (_document.GitHub is not null)
         {
+            var read = ImageReader();
             _viewer.ImageLoader = async (source, token) =>
-                await ReadImageAsync(source, token) is { } image ? new MemoryStream(image.Data.ToArray(), writable: false) : null;
+                await read(source, token) is { } image ? new MemoryStream(image.Data.ToArray(), writable: false) : null;
             _loadsPreviewImages = true;
         }
         else if (_loadsPreviewImages)
@@ -293,29 +296,37 @@ internal sealed partial class DocumentView
         }
     }
 
-    /// <summary>
-    /// Reads an image the document shows: one waiting to be submitted from here, and any other from its file or the web.
-    /// </summary>
-    private Task<MarkdownImageContent?> ReadImageAsync(Uri source, CancellationToken cancellationToken)
-    {
-        if (PendingImageAt(source) is { } pending && ImageMediaType.Of(pending.Data, null, pending.Name) is { } mediaType)
-        {
-            return Task.FromResult<MarkdownImageContent?>(new MarkdownImageContent(mediaType, pending.Data));
-        }
-        return ExportImages.ReadAsync(source, _workspace.Http, cancellationToken);
-    }
+    /// <summary>Reads an image the document shows, for an export.</summary>
+    private Task<MarkdownImageContent?> ReadImageAsync(Uri source, CancellationToken cancellationToken) =>
+        ImageReader()(source, cancellationToken);
 
-    /// <summary>The image waiting to be submitted that an address in the GitHub file names, or <see langword="null"/>.</summary>
-    private PastedImage? PendingImageAt(Uri source)
+    /// <summary>
+    /// Makes a reader of the images the document shows. For a GitHub file it reads one waiting to be submitted from
+    /// here, then one in the file's own repository as the signed-in user, and any other as the web serves it; for any
+    /// other document, as its folder or the web serves it.
+    /// </summary>
+    /// <remarks>The preview's loader runs on a background thread, so the reader holds the file, the images and the rules as they are now.</remarks>
+    private Func<Uri, CancellationToken, Task<MarkdownImageContent?>> ImageReader()
     {
         if (_document.GitHub is not { } content)
         {
-            return null;
+            var http = _workspace.Http;
+            return (source, token) => ExportImages.ReadAsync(source, http, token);
         }
-        var file = content.File.RawAddress;
-        return _document.PendingImages.FirstOrDefault(image =>
-            Uri.Compare(new Uri(file, ImageNames.RelativePath(image.Name)), source, UriComponents.SchemeAndServer | UriComponents.Path, UriFormat.Unescaped, StringComparison.Ordinal) == 0);
+        var file = content.File;
+        var pending = _document.PendingImages.ToList();
+        var reader = _workspace.GitHubImages;
+        var filter = ImageFilter();
+        return (source, token) =>
+            PendingImageAt(pending, file, source) is { } image && ImageMediaType.Of(image.Data, null, image.Name) is { } mediaType
+                ? Task.FromResult<MarkdownImageContent?>(new MarkdownImageContent(mediaType, image.Data))
+                : reader.ReadAsync(source, file, filter, token);
     }
+
+    /// <summary>The image waiting to be submitted that an address in the GitHub file names, or <see langword="null"/>.</summary>
+    private static PastedImage? PendingImageAt(List<PastedImage> pending, GitHubFile file, Uri source) =>
+        pending.FirstOrDefault(image =>
+            Uri.Compare(new Uri(file.RawAddress, ImageNames.RelativePath(image.Name)), source, UriComponents.SchemeAndServer | UriComponents.Path, UriFormat.Unescaped, StringComparison.Ordinal) == 0);
 
     /// <summary>
     /// Writes the images a GitHub file waits to submit to the images folder beside the file it is saved as, where its

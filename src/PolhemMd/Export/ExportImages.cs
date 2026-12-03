@@ -87,7 +87,7 @@ internal static class ExportImages
         }
     }
 
-    private static async Task<byte[]?> ReadLimitedAsync(Stream stream, CancellationToken cancellationToken)
+    internal static async Task<byte[]?> ReadLimitedAsync(Stream stream, CancellationToken cancellationToken)
     {
         await using var owned = stream;
         using var buffer = new MemoryStream();
@@ -104,7 +104,7 @@ internal static class ExportImages
         return buffer.ToArray();
     }
 
-    private static MarkdownImageContent? Content(byte[] bytes, string? declared, string path)
+    internal static MarkdownImageContent? Content(byte[] bytes, string? declared, string path)
     {
         if (ImageMediaType.Of(bytes, declared, path) is not { } mediaType)
         {
