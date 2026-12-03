@@ -56,6 +56,11 @@
 - 從「檢視」選單打開**格式列**，可以加粗體、標題、清單、連結、表格等。
 - 編輯器裡的**尋找與取代**，可區分大小寫、全字相符與規則運算式。
 - **資料夾側欄**列出資料夾裡的 Markdown 檔，「新增檔案」可直接在其中建立。變更會自動儲存；關閉自動儲存時用 Cmd+S。
+
+## 在 GitHub 上編輯
+
+![GitHub 面板列出 repository 的 Markdown 檔，其中一個開啟編輯，上方有「提交…」，狀態列顯示分支](docs/images/github.zh-TW.png)
+
 - 從左側圖示列的 GitHub 圖示（本機檔案圖示旁）**開啟 GitHub repository**。先在「設定 > 連線」連線 GitHub 帳號，
   那裡也會列出 Polhem MD GitHub App 安裝在哪些帳號。接著在 GitHub 面板挑一個 repository，側欄就會列出預設分支的
   Markdown 檔，點選即可開啟編輯。點檔案上方的 repository 名稱可換 repository，點狀態列的分支可換分支。下次開啟時

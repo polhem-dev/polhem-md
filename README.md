@@ -63,6 +63,11 @@ What changed in each version is in the [changelog](CHANGELOG.md).
 - **Find and replace** in the editor, with match case, whole word and regular expressions.
 - The **folder sidebar** lists a folder's Markdown files; New File creates one there. Changes save on their own, or with
   Cmd+S when auto save is off.
+
+## Edit on GitHub
+
+![A repository's Markdown files in the GitHub panel, one of them open to edit, with Submit… and the branch in the status bar](docs/images/github.png)
+
 - **Open a GitHub repository** from the GitHub icon in the activity bar on the left, beside the icon of the files on
   this computer. Connect your GitHub account in Settings > Connections, where you also see which accounts Polhem MD's
   GitHub App is installed on. Then pick a repository in the GitHub panel, and the sidebar lists the Markdown files of
