@@ -345,10 +345,13 @@ internal sealed partial class DocumentView
         _viewer.ImageRequestFilter = ImageFilter();
         // A GitHub file's images are read here, so that those in a private repository are read as the signed-in user;
         // any other document's are given back to the viewer.
-        if (_document.GitHub is not null)
+        if (_document.GitHub is { } content)
         {
+            // The loader runs on a background thread, so it holds the file and the rules as they are now.
+            var reader = _workspace.GitHubImages;
+            var filter = ImageFilter();
             _viewer.ImageLoader = async (source, token) =>
-                await ReadImageAsync(source, token) is { } image ? new MemoryStream(image.Data.ToArray(), writable: false) : null;
+                await reader.ReadAsync(source, content.File, filter, token) is { } image ? new MemoryStream(image.Data.ToArray(), writable: false) : null;
             _loadsGitHubImages = true;
         }
         else if (_loadsGitHubImages)

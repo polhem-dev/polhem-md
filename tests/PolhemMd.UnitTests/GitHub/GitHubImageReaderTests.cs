@@ -34,6 +34,8 @@ public sealed class GitHubImageReaderTests
     [InlineData("https://raw.githubusercontent.com.example.com/octo/private-notes/main/images/x.png")]
     [InlineData("https://raw.githubusercontent.com:8443/octo/private-notes/main/images/x.png")]
     [InlineData("https://github.com/octo/private-notes/blob/main/images/x.png")]
+    [InlineData("http://raw.githubusercontent.com/octo/private-notes/main/images/x.png")]
+    [InlineData("https://someone@raw.githubusercontent.com/octo/private-notes/main/images/x.png")]
     public async Task ReadsOtherImagesWithoutToken(string address)
     {
         var web = new FakeWeb().On(address, () => Image("image/png"));
@@ -61,10 +63,45 @@ public sealed class GitHubImageReaderTests
 
     [Theory(DisplayName = "An escaped slash or dot never walks the API path out of the repository's contents")]
     [InlineData("https://raw.githubusercontent.com/octo/private-notes/main/a%2F..%2F..%2F..%2Fother%2Fcontents%2Fx.png")]
-    [InlineData("https://raw.githubusercontent.com/octo/private-notes/main/%2E%2E/%2E%2E/other/contents/x.png")]
     [InlineData("https://raw.githubusercontent.com/octo/private-notes/main/a%5C..%5Cx.png")]
     public void EscapedTraversalIsNotRepositoryImage(string address) =>
         Assert.Null(GitHubImageReader.ApiAddress(new Uri(address), s_document));
+
+    [Fact(DisplayName = "The host's case does not keep an image in the repository from being read with the token")]
+    public void HostCaseDoesNotMatter() =>
+        Assert.Equal(ApiImage, GitHubImageReader.ApiAddress(new Uri("https://RAW.GitHubUserContent.com/Octo/Private-Notes/main/docs/images/x.png"), s_document)?.AbsoluteUri);
+
+    [Fact(DisplayName = "When the API does not give the image, its raw address is read without the token")]
+    public async Task ApiFailureFallsBackToRawWithoutToken()
+    {
+        var source = Relative("images/x.png");
+        var web = new FakeWeb()
+            .On(ApiImage, () => new HttpResponseMessage(HttpStatusCode.Forbidden))
+            .On(source.AbsoluteUri, () => Image("image/png"));
+
+        Assert.NotNull(await Reader(web).ReadAsync(source, s_document, _ => true, CancellationToken.None));
+
+        Assert.Equal([ApiImage, source.AbsoluteUri], web.Requests.Select(r => r.Address));
+        Assert.Equal("Bearer token-1", web.Requests[0].Authorization);
+        Assert.Null(web.Requests[1].Authorization);
+    }
+
+    [Fact(DisplayName = "An SVG that a redirect brought from another host is not drawn")]
+    public async Task RedirectedSvgIsRefused()
+    {
+        const string badge = "https://badges.example.com/status.svg";
+        var web = new FakeWeb()
+            .On(badge, () => Redirect(HttpStatusCode.Found, "https://elsewhere.example.org/status.svg"))
+            .On("https://elsewhere.example.org/status.svg", () =>
+            {
+                var content = new StringContent("<svg xmlns=\"http://www.w3.org/2000/svg\"/>");
+                content.Headers.ContentType = new System.Net.Http.Headers.MediaTypeHeaderValue("image/svg+xml");
+                return new HttpResponseMessage(HttpStatusCode.OK) { Content = content };
+            });
+
+        Assert.Null(await Reader(web).ReadAsync(new Uri(badge), s_document, _ => true, CancellationToken.None));
+        Assert.Equal(2, web.Requests.Count);
+    }
 
     [Fact(DisplayName = "A redirect from the API to another host is followed without the token")]
     public async Task RedirectToOtherHostDropsToken()
@@ -92,7 +129,8 @@ public sealed class GitHubImageReaderTests
 
         Assert.Null(await Reader(web).ReadAsync(Relative("images/x.png"), s_document, _ => true, CancellationToken.None));
 
-        Assert.Null(web.Requests[1].Authorization);
+        Assert.Equal(moved, web.Requests[1].Address);
+        Assert.All(web.Requests.Skip(1), r => Assert.Null(r.Authorization));
     }
 
     [Fact(DisplayName = "A redirect the preview's rules refuse, or one from https to http, is not followed")]

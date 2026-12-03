@@ -45,42 +45,14 @@ internal sealed class GitHubImageReader(HttpClient http, GitHubSession session)
         timeout.CancelAfter(ExportImages.Timeout);
         try
         {
-            var address = source;
-            string? token = null;
-            if (ApiAddress(source, document) is { } api && await TokenAsync(timeout.Token) is { } signedIn)
+            if (ApiAddress(source, document) is { } api && await TokenAsync(timeout.Token) is { } token
+                && await FetchAsync(api, token, source, mayRequest, timeout.Token) is { } image)
             {
-                address = api;
-                token = signedIn;
+                return image;
             }
-            for (var redirects = 0; ; redirects++)
-            {
-                using var request = Request(address, token);
-                using var response = await http.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, timeout.Token);
-                if (IsRedirect(response.StatusCode))
-                {
-                    if (redirects == MaxRedirects || response.Headers.Location is not { } location)
-                    {
-                        return null;
-                    }
-                    var target = location.IsAbsoluteUri ? location : new Uri(address, location);
-                    if (!IsWeb(target) || (address.Scheme == Uri.UriSchemeHttps && target.Scheme != Uri.UriSchemeHttps) || !mayRequest(target))
-                    {
-                        return null;
-                    }
-                    address = target;
-                    // IMPORTANT: the token never goes with a redirect, not even to GitHub's own hosts.
-                    token = null;
-                    continue;
-                }
-                if (!response.IsSuccessStatusCode || response.Content.Headers.ContentLength > ExportImages.MaxBytes)
-                {
-                    return null;
-                }
-                var bytes = await ExportImages.ReadLimitedAsync(await response.Content.ReadAsStreamAsync(timeout.Token), timeout.Token);
-                // The API declares its raw media type, not the image's, so the image's own bytes decide.
-                var declared = token is null ? response.Content.Headers.ContentType?.MediaType : null;
-                return bytes is null ? null : ExportImages.Content(bytes, declared, source.AbsolutePath);
-            }
+            // Signed out, or the API refused or moved the image, as it does for a repository renamed or one the app may
+            // not read: the image is read as anyone may read it, which a public one allows.
+            return await FetchAsync(source, null, source, mayRequest, timeout.Token);
         }
         catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
         {
@@ -89,6 +61,46 @@ internal sealed class GitHubImageReader(HttpClient http, GitHubSession session)
         catch (HttpRequestException)
         {
             return null;
+        }
+    }
+
+    /// <summary>Requests <paramref name="address"/>, with <paramref name="token"/> on the first request only, following redirects.</summary>
+    private async Task<MarkdownImageContent?> FetchAsync(Uri address, string? token, Uri source, Func<Uri, bool> mayRequest, CancellationToken cancellationToken)
+    {
+        var first = address;
+        for (var redirects = 0; ; redirects++)
+        {
+            using var request = Request(address, token);
+            using var response = await http.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, cancellationToken);
+            if (IsRedirect(response.StatusCode))
+            {
+                if (redirects == MaxRedirects || response.Headers.Location is not { } location)
+                {
+                    return null;
+                }
+                var target = location.IsAbsoluteUri ? location : new Uri(address, location);
+                if (!IsWeb(target) || (address.Scheme == Uri.UriSchemeHttps && target.Scheme != Uri.UriSchemeHttps) || !mayRequest(target))
+                {
+                    return null;
+                }
+                address = target;
+                // IMPORTANT: the token never goes with a redirect, not even to GitHub's own hosts.
+                token = null;
+                continue;
+            }
+            if (!response.IsSuccessStatusCode || response.Content.Headers.ContentLength > ExportImages.MaxBytes)
+            {
+                return null;
+            }
+            var bytes = await ExportImages.ReadLimitedAsync(await response.Content.ReadAsStreamAsync(cancellationToken), cancellationToken);
+            // The API declares its raw media type, not the image's, so the image's own bytes decide.
+            var declared = token is null ? response.Content.Headers.ContentType?.MediaType : null;
+            var image = bytes is null ? null : ExportImages.Content(bytes, declared, source.AbsolutePath);
+            // The viewer draws an SVG only from hosts it trusts, by the address the text names; one that a redirect
+            // brought from another host is not drawn, as the viewer's own loader would not draw it.
+            return image is { MediaType: "image/svg+xml" } && !string.Equals(address.Host, first.Host, StringComparison.OrdinalIgnoreCase)
+                ? null
+                : image;
         }
     }
 
