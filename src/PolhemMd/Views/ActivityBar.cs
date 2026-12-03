@@ -19,17 +19,14 @@ internal sealed class ActivityBar : UserControl
     private readonly StackPanel _items = new() { Spacing = AppTheme.Space1, Margin = new Thickness(0, AppTheme.Space2) };
     private readonly Dictionary<string, IconToggleButton> _buttons = new(StringComparer.Ordinal);
 
-    /// <param name="bottom">What stays at the bottom of the strip, such as the settings button, or <see langword="null"/>.</param>
-    public ActivityBar(Control? bottom)
+    /// <param name="bottom">What stays at the bottom of the strip, such as the settings button.</param>
+    public ActivityBar(Control bottom)
     {
         Width = BarWidth;
         var root = new DockPanel();
-        if (bottom is not null)
-        {
-            bottom.HorizontalAlignment = HorizontalAlignment.Center;
-            DockPanel.SetDock(bottom, Dock.Bottom);
-            root.Children.Add(bottom);
-        }
+        bottom.HorizontalAlignment = HorizontalAlignment.Center;
+        DockPanel.SetDock(bottom, Dock.Bottom);
+        root.Children.Add(bottom);
         root.Children.Add(_items);
         Content = new Border { BorderThickness = new Thickness(0, 0, 1, 0), Child = root };
         AppTheme.Bind((Border)Content, Border.BorderBrushProperty, AppTheme.Divider);
