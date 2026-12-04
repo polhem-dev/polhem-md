@@ -68,7 +68,8 @@ What changed in each version is in the [changelog](CHANGELOG.md).
 - **File > Export > HTML…** saves the document as one web page with its images inside, in the preview's font, size,
   column and theme. Images held back from other sites are left out, and links to files on your computer become text.
 - **File > Export > PDF…** saves the document as a PDF that looks as Read does, on light A4 or Letter paper, with
-  text that can be searched and copied and web links that can be clicked.
+  text that can be searched and copied. Web links can be clicked, and links within the document go to the page of their
+  heading. Code blocks and tables wrap to the paper, and pages end between lines and blocks.
 - **Paste or drop an image** into the editor, and it is saved in the `images` folder beside the document and linked
   where the caret is. A screenshot is named by the date and time, an image file keeps its name, and neither replaces a
   file already there; a new document is saved first. In a GitHub file the image waits with your changes, shows in the
@@ -96,6 +97,8 @@ What changed in each version is in the [changelog](CHANGELOG.md).
   Cmd+S) commits your changes to its branch; when the branch takes changes through pull requests, or you cannot write
   to the repository, they go to a new branch, in your fork if needed, with a pull request. Changes not yet submitted
   are kept until you submit them. A GitHub file opened by its address stays read only.
+- The repository's own images show in the preview and in exports, a private repository's too: they are read with your
+  GitHub account, which is never sent to any other site.
 
 ## Write with AI
 
