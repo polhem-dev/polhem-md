@@ -96,6 +96,27 @@ public sealed class GitHubSignInTests : IDisposable
         Assert.Equal("r2", GitHubToken.Deserialize(store.Get(GitHubApp.CredentialAccount))!.RefreshToken);
     }
 
+    [Fact(DisplayName = "A caller that stops waiting during a refresh does not lose the new refresh token")]
+    public async Task SessionRefreshOutlivesCancellation()
+    {
+        var store = new InMemoryCredentialStore();
+        store.Set(GitHubApp.CredentialAccount, new GitHubToken("old", _time.GetUtcNow().AddMinutes(2), "r1", _time.GetUtcNow().AddDays(1)).Serialize());
+        using var github = new HeldRefresh("""{"access_token":"new","expires_in":28800,"refresh_token":"r2","refresh_token_expires_in":15724800}""");
+        using var session = new GitHubSession(Task.FromResult<ICredentialStore>(store), new GitHubSignIn(new HttpClient(github), _time), _time);
+        using var caller = new CancellationTokenSource();
+
+        var access = session.AccessTokenAsync(caller.Token);
+        await github.Received.WaitAsync(TestContext.Current.CancellationToken);
+        await caller.CancelAsync();
+        github.Answer();
+        await access.WaitAsync(TestContext.Current.CancellationToken);
+
+        var kept = GitHubToken.Deserialize(store.Get(GitHubApp.CredentialAccount))!;
+        Assert.Equal("new", kept.AccessToken);
+        Assert.Equal("r2", kept.RefreshToken);
+        Assert.Equal("new", await session.AccessTokenAsync(TestContext.Current.CancellationToken));
+    }
+
     [Fact(DisplayName = "The session keeps a token that does not need a refresh, and asks GitHub nothing")]
     public async Task SessionKeepsToken()
     {
@@ -139,5 +160,25 @@ public sealed class GitHubSignInTests : IDisposable
         await session.SignOutAsync();
         Assert.False(await session.IsSignedInAsync());
         Assert.Null(store.Get(GitHubApp.CredentialAccount));
+    }
+
+    /// <summary>
+    /// Holds a refresh until the test answers it, honoring the request's cancellation as a real connection would.
+    /// </summary>
+    private sealed class HeldRefresh(string json) : HttpMessageHandler
+    {
+        private readonly TaskCompletionSource _received = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        private readonly TaskCompletionSource _answer = new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+        public Task Received => _received.Task;
+
+        public void Answer() => _answer.SetResult();
+
+        protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+        {
+            _received.SetResult();
+            await _answer.Task.WaitAsync(cancellationToken);
+            return new HttpResponseMessage(System.Net.HttpStatusCode.OK) { Content = new StringContent(json, System.Text.Encoding.UTF8, "application/json") };
+        }
     }
 }
