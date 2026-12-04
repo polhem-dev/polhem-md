@@ -2,6 +2,18 @@
 
 **English** | [繁體中文](CHANGELOG.zh-TW.md)
 
+## [0.3.0] - 2026-12-04
+
+- **Export to HTML and PDF.** File > Export > HTML… saves the document as one web page with its images inside, in the
+  preview's font, size, column and theme. File > Export > PDF… saves it as a PDF that looks as Read does, on light A4
+  or Letter paper by your region, with text that can be searched and copied. In the PDF, web links can be clicked,
+  links within the document go to the page of their heading, code blocks and tables wrap to the paper, and pages end
+  between lines and blocks. Images held back from other sites are left out of both.
+- **Paste or drop an image** into the editor, and it is saved in the `images` folder beside the document and linked
+  where the caret is. In a GitHub file the image waits with your changes and is committed with them when you submit.
+- A private repository's own images show in the preview and in exports of its files, read with your GitHub account.
+- GitHub no longer signs you out when a request is cancelled while the app renews its access.
+
 ## [0.2.0] - 2026-12-03
 
 - **Edit Markdown files on GitHub.** Connect your GitHub account in Settings > Connections, then pick a repository from
