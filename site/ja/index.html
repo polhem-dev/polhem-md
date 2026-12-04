@@ -24,6 +24,7 @@
       <nav>
         <a href="#read">読む</a>
         <a href="#write">書く</a>
+        <a href="#export">書き出し</a>
         <a href="#ai">AI</a>
         <a href="#download">ダウンロード</a>
         <a href="https://github.com/polhem-dev/polhem-md">GitHub</a>
@@ -45,7 +46,7 @@
       <img class="icon" src="../icon.png" alt="">
       <h1>Markdown を読む、書く。<br>AI は自分で選ぶ</h1>
       <p class="lead">Polhem MD は macOS、Windows、Linux で使える無料・オープンソースの Markdown リーダー＆エディタです。
-        <code>.md</code> ファイルを目次付きで読み、手元のファイルでも GitHub リポジトリのファイルでも、ライブプレビューを見ながら編集し、自分で選んだ AI モデルに執筆を手伝ってもらえます。</p>
+        <code>.md</code> ファイルを目次付きで読み、手元のファイルでも GitHub リポジトリのファイルでも、ライブプレビューを見ながら編集し、自分で選んだ AI モデルに執筆を手伝ってもらえます。PDF や Web ページへの書き出しもできます。</p>
       <div class="actions">
         <a class="button primary" href="#download">ダウンロード</a>
         <a class="button" href="https://github.com/polhem-dev/polhem-md">
@@ -104,7 +105,32 @@
       </div>
     </section>
 
-        <section id="github">
+    <section id="export">
+      <div class="wrap">
+        <h2>書き出し</h2>
+        <p class="section-lead">文書を PDF や Web ページとして保存し、印刷したり共有したり残したりできます。</p>
+        <div class="grid">
+          <div class="card">
+            <h3>読んだままの PDF</h3>
+            <p>閲覧モードと同じ見た目で、文字は検索やコピーができ、リンクはクリックでき、コードと表は紙の幅で折り返します。</p>
+          </div>
+          <div class="card">
+            <h3>1 つの Web ページに</h3>
+            <p>画像を埋め込んだ 1 つの HTML ファイルに、プレビューと同じフォントとテーマで書き出します。単体で開いたり渡したりできます。</p>
+          </div>
+          <div class="card">
+            <h3>画像もいっしょに</h3>
+            <p>フォルダー、Web、プライベートな GitHub リポジトリの画像も書き込みます。読み込みを止めた画像は含めません。</p>
+          </div>
+          <div class="card">
+            <h3>印刷向き</h3>
+            <p>地域に合わせて A4 か Letter、どのテーマでも明るい色で、改ページは行やブロックの間に入ります。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+        <section id="github" class="alt">
       <div class="wrap feature">
         <div class="text">
           <h2>GitHub で編集</h2>
@@ -122,7 +148,7 @@
       </div>
     </section>
 
-<section id="ai" class="alt">
+<section id="ai">
       <div class="wrap feature reverse">
         <div class="text">
           <h2>AI と書く</h2>
@@ -142,7 +168,7 @@
       </div>
     </section>
 
-    <section id="more">
+    <section id="more" class="alt">
       <div class="wrap">
         <h2>そのほか</h2>
         <p class="section-lead">デスクトップになじむように作られています。</p>
@@ -171,7 +197,7 @@
       </div>
     </section>
 
-    <section id="download" class="alt">
+    <section id="download">
       <div class="wrap">
         <h2>ダウンロード</h2>
         <p class="section-lead">バージョン <span data-version>最新版</span>、macOS、Windows、Linux 用。どのダウンロードも .NET を含む単一のプログラムなので、
@@ -200,7 +226,7 @@
       </div>
     </section>
 
-    <section>
+    <section class="alt">
       <div class="wrap star">
         <h2>無料でオープンソース</h2>
         <p>Polhem MD は無料でオープンソースです。役に立ったら、GitHub でスターを付けてもらえると、ほかの人にも見つけてもらいやすくなります。</p>
