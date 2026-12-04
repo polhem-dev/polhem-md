@@ -18,19 +18,8 @@ public sealed class PolhemMdApp : Application
 
     public override void Initialize()
     {
-        Name = "Polhem MD";
-        Styles.Add(AppTheme.CreateFluentTheme());
-        Styles.Add(new ChatTheme());
-        Resources.MergedDictionaries.Add(AppTheme.CreateResources());
-        Styles.Add(new Style(x => x.Is<Window>())
-        {
-            Setters =
-            {
-                new Setter(TemplatedControl.FontSizeProperty, AppTheme.FontSize),
-                new Setter(Window.IconProperty, new WindowIcon(AppTheme.AppIcon)),
-            },
-        });
-        // Only the desktop app reads the user's settings and keyring; the tests' headless app does not. macOS builds its
+        AddTheme(this);
+        // Only the desktop app reads the user's settings and keyring; the tests' app is another class. macOS builds its
         // application menu while the app starts up, and a menu set later leaves Avalonia's own in place, with its
         // "About Avalonia" item.
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime)
@@ -40,6 +29,23 @@ public sealed class PolhemMdApp : Application
             Loc.SetCulture(Loc.Resolve(_workspace.Settings.Language));
             NativeMenu.SetMenu(this, AppMenu.CreateApplicationMenu(_workspace));
         }
+    }
+
+    /// <summary>Gives <paramref name="app"/> the app's name, styles and resources, as the tests' app takes them too.</summary>
+    internal static void AddTheme(Application app)
+    {
+        app.Name = "Polhem MD";
+        app.Styles.Add(AppTheme.CreateFluentTheme());
+        app.Styles.Add(new ChatTheme());
+        app.Resources.MergedDictionaries.Add(AppTheme.CreateResources());
+        app.Styles.Add(new Style(x => x.Is<Window>())
+        {
+            Setters =
+            {
+                new Setter(TemplatedControl.FontSizeProperty, AppTheme.FontSize),
+                new Setter(Window.IconProperty, new WindowIcon(AppTheme.AppIcon)),
+            },
+        });
     }
 
     public override void OnFrameworkInitializationCompleted()
