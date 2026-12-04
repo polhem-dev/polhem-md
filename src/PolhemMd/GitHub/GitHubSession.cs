@@ -54,7 +54,12 @@ internal sealed class GitHubSession(Task<ICredentialStore> store, GitHubSignIn s
             {
                 try
                 {
-                    var refreshed = await signIn.RefreshAsync(token.RefreshToken!, cancellationToken);
+                    // IMPORTANT: the caller's cancellation does not reach the refresh. Once GitHub has the request it may
+                    // have taken back the old refresh token, so stopping before the new one is kept would sign the user
+                    // out. The refresh ends on its own within `GitHubHttp.Timeout`, and the lock keeps a second caller from
+                    // refreshing with the old token meanwhile. An answer lost to that timeout or to a dropped connection
+                    // still loses the new token; nothing on this side can recover it.
+                    var refreshed = await signIn.RefreshAsync(token.RefreshToken!, CancellationToken.None);
                     // IMPORTANT: GitHub takes the old refresh token back as soon as it gives a new one, so the new one is
                     // kept before it is used. If the store refuses, the token still works for this run.
                     _token = refreshed;
