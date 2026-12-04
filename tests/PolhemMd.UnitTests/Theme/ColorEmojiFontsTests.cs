@@ -35,4 +35,37 @@ public sealed class ColorEmojiFontsTests
         Assert.All(emoji, run => Assert.Equal(FontSimulations.None, run.GlyphRun.GlyphTypeface.FontSimulations));
         window.Close();
     }
+
+    [AvaloniaFact(DisplayName = "The collection gives only the colour emoji families, by name, and lists none of its own")]
+    public void OnlyEmojiFamilies()
+    {
+        using var fonts = new ColorEmojiFonts();
+
+        Assert.Equal(new Uri("fonts:emoji"), fonts.Key);
+        Assert.Empty(fonts);
+        var count = fonts.Count;
+        Assert.Equal(0, count);
+        Assert.Throws<ArgumentOutOfRangeException>(() => fonts[0]);
+        Assert.Equal(ColorEmojiFonts.Families.Length, ColorEmojiFonts.Fallbacks.Count());
+        Assert.All(ColorEmojiFonts.Fallbacks, f => Assert.StartsWith("fonts:emoji#", f.FontFamily.ToString(), StringComparison.Ordinal));
+        Assert.False(fonts.TryGetNearestMatch("Inter", FontStyle.Normal, FontWeight.Bold, FontStretch.Normal, out _));
+        Assert.False(fonts.TryMatchCharacter('中', FontStyle.Normal, FontWeight.Bold, FontStretch.Normal, null, null, out _));
+        Assert.False(fonts.TryMatchCharacter(0x1F600, FontStyle.Normal, FontWeight.Bold, FontStretch.Normal, "Inter", null, out _));
+        Assert.False(fonts.TryGetFamilyTypefaces("Apple Color Emoji", out _));
+    }
+
+    [AvaloniaFact(DisplayName = "An emoji is matched to an installed colour emoji font in its own weight, and nothing is made bold")]
+    public void MatchesInOwnWeight()
+    {
+        var installed = SkiaSharp.SKFontManager.Default.GetFontFamilies();
+        Assert.SkipUnless(ColorEmojiFonts.Families.Any(installed.Contains), "No colour emoji font is installed.");
+        using var fonts = new ColorEmojiFonts();
+
+        Assert.True(fonts.TryMatchCharacter(0x1F600, FontStyle.Normal, FontWeight.Bold, FontStretch.Normal, null, null, out var typeface));
+        Assert.StartsWith("fonts:emoji#", typeface.FontFamily.ToString(), StringComparison.Ordinal);
+        var name = ColorEmojiFonts.Families.First(installed.Contains);
+        Assert.True(fonts.TryGetNearestMatch(name, FontStyle.Normal, FontWeight.Bold, FontStretch.Normal, out var glyphTypeface));
+        Assert.Equal(FontSimulations.None, glyphTypeface.FontSimulations);
+        Assert.False(fonts.TryCreateSyntheticGlyphTypeface(glyphTypeface, FontStyle.Normal, FontWeight.Bold, FontStretch.Normal, out _));
+    }
 }

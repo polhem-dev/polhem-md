@@ -49,13 +49,13 @@ internal sealed class ColorEmojiFonts : IFontCollection
     public bool TryGetNearestMatch(string familyName, FontStyle style, FontWeight weight, FontStretch stretch, [NotNullWhen(true)] out GlyphTypeface? glyphTypeface) =>
         TryGetGlyphTypeface(familyName, style, weight, stretch, out glyphTypeface);
 
-    public bool TryMatchCharacter(int codepoint, FontStyle style, FontWeight weight, FontStretch stretch, string? familyName, CultureInfo? culture, out Typeface typeface)
+    public bool TryMatchCharacter(int codepoint, FontStyle fontStyle, FontWeight fontWeight, FontStretch fontStretch, string? familyName, CultureInfo? culture, out Typeface typeface)
     {
         foreach (var name in familyName is null ? Families : [familyName])
         {
-            if (TryGetGlyphTypeface(name, style, weight, stretch, out var glyphTypeface) && glyphTypeface.CharacterToGlyphMap.ContainsGlyph(codepoint))
+            if (TryGetGlyphTypeface(name, fontStyle, fontWeight, fontStretch, out var glyphTypeface) && glyphTypeface.CharacterToGlyphMap.ContainsGlyph(codepoint))
             {
-                typeface = new Typeface(Family(name), style, weight, stretch);
+                typeface = new Typeface(Family(name), fontStyle, fontWeight, fontStretch);
                 return true;
             }
         }
