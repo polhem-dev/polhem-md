@@ -15,5 +15,7 @@ public static class TestAppBuilder
     public static AppBuilder BuildAvaloniaApp() =>
         AppBuilder.Configure<PolhemMdApp>()
             .UseSkia()
-            .UseHeadless(new AvaloniaHeadlessPlatformOptions { UseHeadlessDrawing = false });
+            .UseHeadless(new AvaloniaHeadlessPlatformOptions { UseHeadlessDrawing = false })
+            .With(new Avalonia.Media.FontManagerOptions { FontFallbacks = [.. PolhemMd.Theme.ColorEmojiFonts.Fallbacks] })
+            .AfterSetup(_ => Avalonia.Media.FontManager.Current.AddFontCollection(new PolhemMd.Theme.ColorEmojiFonts()));
 }
