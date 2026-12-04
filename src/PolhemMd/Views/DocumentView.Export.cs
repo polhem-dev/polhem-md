@@ -1,9 +1,5 @@
 using System.Globalization;
-using Avalonia.Controls;
-using Avalonia.Controls.Documents;
-using Avalonia.Input;
 using Avalonia.Platform.Storage;
-using Avalonia.Styling;
 using Polhem.Markdown;
 using Polhem.Markdown.Avalonia;
 using PolhemMd.Documents;
@@ -32,8 +28,8 @@ internal sealed partial class DocumentView
         MimeTypes = ["application/pdf"],
     };
 
-    /// <summary>How long a PDF waits at most for the document's images to load and be laid out.</summary>
-    private static readonly TimeSpan s_pdfLayoutTimeout = TimeSpan.FromSeconds(30);
+    /// <summary>The extension of an exported PDF.</summary>
+    private const string PdfExtension = "pdf";
 
     /// <summary>
     /// Asks where to save, and writes the document there as one HTML page with its images in it. The text is the
@@ -50,7 +46,7 @@ internal sealed partial class DocumentView
     /// the editor's, unsaved changes included; the document itself does not change.
     /// </summary>
     public Task ExportPdfAsync() =>
-        ExportAsync(nameof(Strings.Picker_ExportPdf), PdfExport.Extension, PdfFiles, () => WritePdfAsync(CancellationToken.None));
+        ExportAsync(nameof(Strings.Picker_ExportPdf), PdfExtension, PdfFiles, () => WritePdfAsync(CancellationToken.None));
 
     /// <summary>Asks where to save, and writes what <paramref name="write"/> makes there, telling the user if it fails.</summary>
     private async Task ExportAsync(string title, string extension, FilePickerFileType type, Func<Task<byte[]>> write)
@@ -111,82 +107,30 @@ internal sealed partial class DocumentView
     /// light colors on paper of the user's region.
     /// </summary>
     /// <remarks>
-    /// A viewer of its own lays the document out at the page's width, out of sight in this view, so the preview the
-    /// user sees does not change. It loads the images the preview would, and no others.
+    /// <see cref="MarkdownPdf"/> lays the document out in a viewer of its own, out of sight, so the preview the user
+    /// sees does not change. It loads the images the preview would, and no others.
     /// </remarks>
     internal async Task<byte[]> WritePdfAsync(CancellationToken cancellationToken)
     {
         var settings = _workspace.Settings;
-        var paper = PdfPaper.For(RegionInfo.CurrentRegion);
-        var loading = 0;
-        var viewer = new MarkdownViewer
+        var allowsImage = ImageFilter();
+        var options = new MarkdownPdfOptions
         {
-            CjkFontFamily = AppFonts.Cjk(Loc.Culture),
+            Paper = PdfPaper.For(RegionInfo.CurrentRegion),
+            // The package titles the PDF with its first heading; a document with none is named as its tab is.
+            Title = _viewer.Headings.Count > 0 ? null : _document.DisplayName,
+            FontFamily = AppFonts.Document(settings.EditorFont, Loc.Culture),
+            FontSize = settings.EditorFontSize,
             CodeFontFamily = AppFonts.Code,
-            Width = PdfExport.ColumnWidth(paper),
-            Options = CreateViewerOptions(),
-            ImageRequestFilter = ImageFilter(),
+            CjkFontFamily = AppFonts.Cjk(Loc.Culture),
+            MarkdownOptions = CreateViewerOptions(),
             ImageLoader = async (source, token) =>
-            {
-                Interlocked.Increment(ref loading);
-                try
-                {
-                    return await ReadImageAsync(source, token) is { } image
-                        ? new MemoryStream(image.Data.ToArray(), writable: false)
-                        : null;
-                }
-                finally
-                {
-                    Interlocked.Decrement(ref loading);
-                }
-            },
+                allowsImage(source) && await ReadImageAsync(source, token) is { } image
+                    ? new MemoryStream(image.Data.ToArray(), writable: false)
+                    : null,
         };
-        TextElement.SetFontFamily(viewer, AppFonts.Document(settings.EditorFont, Loc.Culture));
-        TextElement.SetFontSize(viewer, settings.EditorFontSize);
-        var paperColors = new ThemeVariantScope { RequestedThemeVariant = ThemeVariant.Light, Child = viewer };
-        // The text color is inherited from the window, in the window's theme, so it is looked up again in the light one.
-        AppTheme.Bind(paperColors, TextElement.ForegroundProperty, "SystemControlForegroundBaseHighBrush");
-        // NOTE: the viewer has to be in the window to be styled and laid out. A canvas of no size keeps it out of sight.
-        var host = new Canvas { Width = 0, Height = 0, ClipToBounds = true, IsHitTestVisible = false, Children = { paperColors } };
-        var focused = TopLevel.GetTopLevel(this)?.FocusManager?.GetFocusedElement();
-        _root.Children.Add(host);
-        try
-        {
-            viewer.Markdown = _editor.Markdown ?? string.Empty;
-            await SettleAsync(viewer, () => Volatile.Read(ref loading), cancellationToken);
-            var title = viewer.Headings.Count > 0 ? viewer.Headings[0].Text : _document.DisplayName;
-            return await PdfExport.WriteAsync(viewer, paper, title, settings.EditorFontSize);
-        }
-        finally
-        {
-            _root.Children.Remove(host);
-            // Following a link inside the document, as finding the links does, moves the focus to its heading.
-            (focused as InputElement)?.Focus();
-        }
-    }
-
-    /// <summary>
-    /// Waits until the viewer has loaded its images and its height has stopped changing, or until
-    /// <see cref="s_pdfLayoutTimeout"/> has passed.
-    /// </summary>
-    private static async Task SettleAsync(MarkdownViewer viewer, Func<int> loading, CancellationToken cancellationToken)
-    {
-        var deadline = DateTime.UtcNow + s_pdfLayoutTimeout;
-        var height = -1.0;
-        var steady = 0;
-        while (steady < 4 && DateTime.UtcNow < deadline)
-        {
-            await Task.Delay(50, cancellationToken);
-            viewer.UpdateLayout();
-            if (loading() == 0 && Math.Abs(viewer.Bounds.Height - height) < 0.5)
-            {
-                steady++;
-            }
-            else
-            {
-                steady = 0;
-            }
-            height = viewer.Bounds.Height;
-        }
+        using var output = new MemoryStream();
+        await MarkdownPdf.WriteAsync(_editor.Markdown ?? string.Empty, output, options, cancellationToken);
+        return output.ToArray();
     }
 }

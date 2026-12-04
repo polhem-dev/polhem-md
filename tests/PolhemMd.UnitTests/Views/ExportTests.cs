@@ -81,6 +81,7 @@ public sealed class ExportTests : IDisposable
         await window.ActiveDocument.LoadFileAsync(path);
         window.ActiveDocument.Editor.Markdown += "\nUnsaved line.\n";
 
+        SetMainWindow(window);
         var pdf = await window.ActiveDocument.WritePdfAsync(TestContext.Current.CancellationToken);
 
         var text = System.Text.Encoding.Latin1.GetString(pdf);
@@ -90,10 +91,10 @@ public sealed class ExportTests : IDisposable
         Assert.DoesNotContain("file:", text, StringComparison.Ordinal);
         Assert.DoesNotContain(_temp.Path, text, StringComparison.Ordinal);
         Assert.Contains("/Title (Guide)", text, StringComparison.Ordinal);
-        Export.PdfTextLayerTests.AssertOffsetsMatch(pdf);
+        PdfFile.AssertOffsetsMatch(pdf);
         Assert.Contains("/Subtype /Image", text, StringComparison.Ordinal);
         // The text is written as text: the fonts map their glyphs back to the characters drawn.
-        var targets = Export.PdfTextLayerTests.Targets(Export.PdfTextLayerTests.ToUnicodeTables(pdf)).ToList();
+        var targets = PdfFile.Targets(PdfFile.ToUnicodeTables(pdf)).ToList();
         Assert.Contains("0050", targets);
         if (OperatingSystem.IsMacOS())
         {
@@ -120,12 +121,24 @@ public sealed class ExportTests : IDisposable
         window.ActiveDocument.Viewer.ImageLoader = (_, _) => Task.FromResult<Stream?>(null);
         await window.ActiveDocument.LoadAddressAsync(new Uri(Address));
 
+        SetMainWindow(window);
         var pdf = await window.ActiveDocument.WritePdfAsync(TestContext.Current.CancellationToken);
 
         Assert.StartsWith("%PDF-", System.Text.Encoding.Latin1.GetString(pdf), StringComparison.Ordinal);
         Assert.Contains(handler.Requests, u => u.AbsoluteUri == "https://example.com/docs/logo.png");
         Assert.DoesNotContain(handler.Requests, u => u.Host == "tracker.test");
         window.Close();
+    }
+
+    /// <summary>Names <paramref name="window"/> as the one <see cref="Polhem.Markdown.Avalonia.MarkdownPdf"/> lays its text out in.</summary>
+    /// <remarks>
+    /// NOTE: the tests' desktop lifetime is never started, and from Avalonia 12.2 a lifetime lists no window until it
+    /// starts, so the package falls back to the main window. The app's started lifetime lists its windows.
+    /// </remarks>
+    private static void SetMainWindow(Avalonia.Controls.Window window)
+    {
+        var desktop = Assert.IsType<Avalonia.Controls.ApplicationLifetimes.IClassicDesktopStyleApplicationLifetime>(Avalonia.Application.Current?.ApplicationLifetime, exactMatch: false);
+        desktop.MainWindow = window;
     }
 
     private static HttpResponseMessage Png()

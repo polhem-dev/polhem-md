@@ -6,7 +6,7 @@ namespace PolhemMd.Export;
 /// Writes a document as one standalone HTML page, with its images in it, so the file can be opened or passed on alone.
 /// </summary>
 /// <remarks>
-/// The page comes from <see cref="MarkdownHtml.ToPage"/>, under the preview's options. An image is written into the page
+/// The page comes from <see cref="MarkdownHtml.ToPageAsync"/>, under the preview's options. An image is written into the page
 /// only when the preview loads it too. One the preview holds back never becomes a link, which would tell its site the
 /// page is being read once it is opened; nor does a file on this computer, whose link names the user's folders.
 /// </remarks>
@@ -14,9 +14,6 @@ internal static class HtmlExport
 {
     /// <summary>The extension of an exported page.</summary>
     public const string Extension = "html";
-
-    /// <summary>How many images are read at once.</summary>
-    private const int ParallelReads = 4;
 
     /// <summary>
     /// A transparent image of one pixel, written in place of an image that may be neither embedded nor linked to.
@@ -44,8 +41,8 @@ internal static class HtmlExport
         Func<Uri, CancellationToken, Task<MarkdownImageContent?>> readImage,
         CancellationToken cancellationToken)
     {
-        // The package passes every image source that its options let through as it writes the HTML, so a first pass
-        // collects them. It cannot wait for a download, so the images are read in between.
+        // The held-back images are told apart by host only once their sources are known, so a first pass collects the
+        // sources that the options let through, reading nothing.
         var sources = new HashSet<Uri>();
         MarkdownHtml.ToFragment(markdown, createOptions(), new MarkdownHtmlOptions
         {
@@ -57,31 +54,17 @@ internal static class HtmlExport
         });
 
         var allowed = sources.Where(allowsImage).ToList();
-        var contents = new Dictionary<Uri, MarkdownImageContent>();
-        await Parallel.ForEachAsync(
-            allowed,
-            new ParallelOptions { MaxDegreeOfParallelism = ParallelReads, CancellationToken = cancellationToken },
-            async (source, token) =>
-            {
-                if (await readImage(source, token) is { } content)
-                {
-                    lock (contents)
-                    {
-                        contents[source] = content;
-                    }
-                }
-            });
-
         var options = createOptions();
         if (allowed.Count < sources.Count)
         {
             RestrictHosts(options, allowed);
         }
-        return MarkdownHtml.ToPage(markdown, options, new MarkdownHtmlOptions
-        {
-            StyleSheet = styleSheet,
-            ImageContent = source => contents.TryGetValue(source, out var content) ? content : Fallback(source, allowsImage),
-        });
+        return await MarkdownHtml.ToPageAsync(
+            markdown,
+            async (source, token) => allowsImage(source) && await readImage(source, token) is { } content ? content : Fallback(source, allowsImage),
+            options,
+            new MarkdownHtmlOptions { StyleSheet = styleSheet },
+            cancellationToken);
     }
 
     /// <summary>
