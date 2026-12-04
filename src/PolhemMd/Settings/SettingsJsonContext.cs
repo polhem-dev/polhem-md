@@ -7,4 +7,5 @@ namespace PolhemMd.Settings;
     PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase,
     UseStringEnumConverter = true)]
 [JsonSerializable(typeof(AppSettings))]
+[JsonSerializable(typeof(RecentDocument))]
 internal sealed partial class SettingsJsonContext : JsonSerializerContext;

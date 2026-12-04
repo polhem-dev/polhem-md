@@ -76,6 +76,9 @@ internal sealed class AppSettings : IJsonOnDeserialized
     /// <summary>The windows open when the app last quit, with their tabs, which the next run opens again.</summary>
     public List<SavedWindow> OpenWindows { get; set; } = [];
 
+    /// <summary>The documents opened lately, the latest first, which File > Open Recent lists.</summary>
+    public List<RecentDocument> RecentDocuments { get; set; } = [];
+
     /// <summary>The model the default applies to: <see cref="DefaultModelId"/> when usable, or else the first usable one.</summary>
     [JsonIgnore]
     public ModelSettings? DefaultModel =>

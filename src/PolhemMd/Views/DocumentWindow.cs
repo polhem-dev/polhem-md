@@ -208,10 +208,24 @@ internal sealed partial class DocumentWindow : Window, IDisposable
             _chatPanel.ShowHints();
         }
         ShowDocumentState(view);
+        RememberRecent(view);
     }
 
     /// <summary>Called by a tab once its document has a file, or another after Save As.</summary>
-    internal void OnDocumentSaved(DocumentView view, string path) => _chatPanel.OnDocumentSaved(view, path);
+    internal void OnDocumentSaved(DocumentView view, string path)
+    {
+        _chatPanel.OnDocumentSaved(view, path);
+        RememberRecent(view);
+    }
+
+    /// <summary>Puts the tab's document at the top of File > Open Recent, unless it is a tab of the last run opening again.</summary>
+    private void RememberRecent(DocumentView view)
+    {
+        if (!_restoring)
+        {
+            _workspace.RememberRecent(view.Document, view.Document.GitHub?.File is { } file && IsOnDefaultBranch(file));
+        }
+    }
 
     /// <summary>Undoes in the text box that has the caret, or else in the document.</summary>
     public void Undo()

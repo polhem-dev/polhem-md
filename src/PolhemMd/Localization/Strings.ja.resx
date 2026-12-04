@@ -246,6 +246,8 @@
   <data name="Welcome_StartTyping" xml:space="preserve"><value>またはエディタに入力して、新しい文書を書き始めます。</value></data>
   <data name="Welcome_Star" xml:space="preserve"><value>Polhem MD は無料のオープンソースです。気に入ったら GitHub でスターを付けて、ほかの人にも届くよう応援してください。</value></data>
   <data name="MenuItem_OpenUrl" xml:space="preserve"><value>URL を開く…</value></data>
+  <data name="MenuItem_OpenRecent" xml:space="preserve"><value>最近使った項目を開く</value></data>
+  <data name="MenuItem_ClearRecent" xml:space="preserve"><value>メニューを消去</value></data>
   <data name="Url_Title" xml:space="preserve"><value>Web から Markdown 文書を開く</value></data>
   <data name="Url_Hint" xml:space="preserve"><value>Markdown ファイルのアドレスを入力します。GitHub や GitLab のファイルページ、gist なら、そのファイルを開きます。</value></data>
   <data name="Url_Open" xml:space="preserve"><value>開く</value></data>

@@ -5,8 +5,8 @@ using System.Text;
 namespace PolhemMd.Folders;
 
 /// <summary>
-/// Remembers a folder on macOS as a security-scoped bookmark, which finds the folder again after it is moved or renamed,
-/// and which lets a sandboxed app read the folder again in a later run.
+/// Remembers a folder or a file on macOS as a security-scoped bookmark, which finds it again after it is moved or
+/// renamed, and which lets a sandboxed app read it again in a later run.
 /// </summary>
 /// <remarks>Other systems have no bookmarks: <see cref="Create"/> returns <see langword="null"/> there.</remarks>
 internal static partial class FolderBookmarks
@@ -22,7 +22,7 @@ internal static partial class FolderBookmarks
     private static readonly Dictionary<string, IntPtr> s_accessed = [];
     private static readonly Lock s_lock = new();
 
-    /// <summary>Makes a bookmark of the folder, or returns <see langword="null"/> where the system cannot.</summary>
+    /// <summary>Makes a bookmark of the folder or file, or returns <see langword="null"/> where the system cannot.</summary>
     public static string? Create(string folder)
     {
         if (!OperatingSystem.IsMacOS())
@@ -122,7 +122,7 @@ internal static partial class FolderBookmarks
     private static IntPtr CreateUrl(string path)
     {
         var bytes = Encoding.UTF8.GetBytes(path);
-        return CFURLCreateFromFileSystemRepresentation(IntPtr.Zero, bytes, bytes.Length, 1);
+        return CFURLCreateFromFileSystemRepresentation(IntPtr.Zero, bytes, bytes.Length, Directory.Exists(path) ? (byte)1 : (byte)0);
     }
 
     [SupportedOSPlatform("macos")]

@@ -14,21 +14,8 @@ internal sealed partial class DocumentWindow
         var saved = new SavedWindow { Mode = _mode };
         foreach (var tab in _tabs)
         {
-            var document = tab.Document;
             var savedTab = new SavedTab { SplitPreview = tab.SplitPreview };
-            if (document.GitHub is { } gitHub)
-            {
-                savedTab.GitHubFile = gitHub.File;
-            }
-            else if (document.Path is { } path)
-            {
-                savedTab.Path = path;
-            }
-            else if (document.Address is { } address)
-            {
-                savedTab.Address = address;
-            }
-            else
+            if (!savedTab.TrySetPlace(tab.Document))
             {
                 continue;
             }
@@ -46,6 +33,23 @@ internal sealed partial class DocumentWindow
     /// read, such as a file since deleted or a web page while offline, is left out without a message.
     /// </summary>
     internal async Task RestoreAsync(SavedWindow saved)
+    {
+        // The documents were opened in an earlier run, and are in the recent list as they were then.
+        _restoring = true;
+        try
+        {
+            await RestoreTabsAsync(saved);
+        }
+        finally
+        {
+            _restoring = false;
+        }
+    }
+
+    // Set while the saved tabs open again, which File > Open Recent does not list as opened anew.
+    private bool _restoring;
+
+    private async Task RestoreTabsAsync(SavedWindow saved)
     {
         DocumentView? shown = null;
         for (var i = 0; i < saved.Tabs.Count; i++)
