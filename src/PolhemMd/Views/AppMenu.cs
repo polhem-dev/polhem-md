@@ -66,6 +66,7 @@ internal static class AppMenu
             Item(nameof(Strings.MenuItem_OpenFolder), () => _ = window.OpenFolderAsync(), Shortcuts.Command(Key.O, shift: true)),
             Item(nameof(Strings.MenuItem_OpenGitHubRepository), window.OpenGitHubRepository),
             Item(nameof(Strings.MenuItem_OpenUrl), () => _ = window.OpenAddressAsync(), Shortcuts.Command(Key.L)),
+            RecentMenu(window, workspace),
             new NativeMenuItemSeparator(),
             Item(nameof(Strings.MenuItem_Save), () => _ = window.ActiveDocument.SaveAsync(), Shortcuts.Command(Key.S)),
             Item(nameof(Strings.MenuItem_SaveAs), () => _ = window.ActiveDocument.SaveAsAsync(), Shortcuts.Command(Key.S, shift: true)),
@@ -210,6 +211,44 @@ internal static class AppMenu
         workspace.DocumentsChanged += changed;
         window.Closed += (_, _) => workspace.DocumentsChanged -= changed;
         return menu;
+    }
+
+    /// <summary>
+    /// File > Open Recent: the documents opened lately, the latest first, and Clear Menu below them; disabled while
+    /// there are none. Picking one opens it in this window. The menu follows the list as documents open in any window.
+    /// </summary>
+    internal static NativeMenuItem RecentMenu(DocumentWindow window, Workspace workspace)
+    {
+        var menu = new NativeMenu();
+        var item = Item(nameof(Strings.MenuItem_OpenRecent), menu);
+        var clear = Item(nameof(Strings.MenuItem_ClearRecent), workspace.ClearRecent);
+        void Fill()
+        {
+            var recent = workspace.Settings.RecentDocuments.ToList();
+            var labels = RecentDocumentList.Labels(recent);
+            menu.Items.Clear();
+            for (var i = 0; i < recent.Count; i++)
+            {
+                var document = recent[i];
+                menu.Items.Add(new NativeMenuItem
+                {
+                    Header = labels[i],
+                    ToolTip = RecentDocumentList.FullName(document),
+                    Command = new RelayCommand(() => _ = workspace.OpenRecentAsync(document, window)),
+                });
+            }
+            if (recent.Count > 0)
+            {
+                menu.Items.Add(new NativeMenuItemSeparator());
+            }
+            menu.Items.Add(clear);
+            item.IsEnabled = recent.Count > 0;
+        }
+        Fill();
+        EventHandler changed = (_, _) => Fill();
+        workspace.RecentDocumentsChanged += changed;
+        window.Closed += (_, _) => workspace.RecentDocumentsChanged -= changed;
+        return item;
     }
 
     /// <summary>

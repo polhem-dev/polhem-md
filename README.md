@@ -52,6 +52,9 @@ What changed in each version is in the [changelog](CHANGELOG.md).
   file page, or a gist, opens its file. Its address shows in the status bar; click it to open it in your browser. It
   is shown to read; Save As keeps a copy to edit. Images from the document's own site load at once; those from other
   sites wait until you choose to load them, so they cannot tell other sites that you read it.
+- **File > Open Recent** lists the last ten documents you opened or saved under a new name, the latest first: files on
+  this computer, GitHub files and web documents, however you opened them. It is the same in every window, kept
+  between runs, and Clear Menu at its bottom empties it. A file deleted since is said so and taken off the list.
 
 ## Write
 
