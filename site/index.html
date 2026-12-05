@@ -80,8 +80,8 @@
           </div>
           <div class="card">
             <h3>From the web</h3>
-            <p>Open a document by its address, or a GitHub file page or gist. Its address shows in the status bar,
-              and images from other sites wait until you load them.</p>
+            <p>Open a document by its address, or a GitHub file page or gist; a repository's page opens it as the
+              workspace. The address shows in the status bar, and images from other sites wait until you load them.</p>
           </div>
         </div>
       </div>
@@ -95,17 +95,21 @@
           <ul>
             <li>Switch between Read and Edit with a keystroke, and show the preview beside the editor or not, tab by tab.</li>
             <li>Markdown is colored as you write, in a centred column with room between the lines.</li>
-            <li>A formatting bar, find and replace, and a folder sidebar that lists a folder's Markdown files.</li>
+            <li>A formatting bar, and find and replace.</li>
+            <li>Each window works in a <strong>workspace</strong>: a folder on your computer or a GitHub repository, opened
+              from the File menu, the welcome page or by dropping it on the window. The explorer lists its Markdown files,
+              and files from elsewhere still open in tabs of their own.</li>
+            <li>Search the workspace's files or the open tabs, changes not yet saved included.</li>
             <li>Changes save on their own, or when you save, as you prefer.</li>
             <li>Export a document as one web page, with its images inside, in the preview's font and theme.</li>
             <li>Export a document as a PDF that looks as Read does, with text you can search and copy and links you can click.</li>
             <li>Paste or drop an image into the editor, and it is saved beside the document and linked where you are.</li>
-            <li>Tabs keep several documents in one window, and the windows and tabs open again the next time the app
-              starts.</li>
+            <li>Tabs keep several documents in one window, and each window opens again with its workspace and tabs the
+              next time the app starts.</li>
           </ul>
         </div>
         <img class="shot" src="images/editing.png" width="1200" height="800" loading="lazy"
-             alt="Editing beside the live preview, with the folder sidebar and the formatting bar">
+             alt="Editing beside the live preview, with a folder's files in the explorer and the formatting bar">
       </div>
     </section>
 
@@ -140,17 +144,18 @@
           <h2>Edit on GitHub</h2>
           <p class="section-lead">Open a repository's Markdown files and commit your changes, with nothing to clone.</p>
           <ul>
-            <li>Connect your GitHub account in Settings, then pick a repository: the sidebar lists the Markdown files of its
-              branch.</li>
+            <li>Open a repository as the window's workspace with File &gt; Open GitHub Repository…, or from the welcome
+              page. The first time, connect your GitHub account right there with the code GitHub shows.</li>
+            <li>The explorer lists the Markdown files of its branch. Switch branches under the repository's name or in the
+              status bar: tabs without changes follow, and changes not yet submitted stay on their branch.</li>
             <li><strong>Submit…</strong> commits your changes to the branch. When the branch takes changes through pull
               requests, or you cannot write to it, they go to a new branch with a pull request.</li>
             <li>Changes not yet submitted are kept until you submit them.</li>
-            <li>Switch repositories from the name above the files, and branches from the status bar.</li>
             <li>The repository's own images show in the preview and in exports, even in a private repository.</li>
           </ul>
         </div>
         <img class="shot" src="images/github.png" width="1200" height="800" loading="lazy"
-             alt="A repository's Markdown files in the explorer, one of them open to edit, with Submit… and the branch in the status bar">
+             alt="A GitHub repository open as the workspace: its Markdown files in the explorer under the branch picker, one of them open to edit, and the repository and branch in the status bar">
       </div>
     </section>
 
@@ -202,7 +207,7 @@
           </div>
         </div>
         <img class="shot more-shot" src="images/welcome.png" width="1200" height="800" loading="lazy"
-             alt="The welcome a new window shows before a document is opened">
+             alt="The welcome page of a new window, with Open Folder…, Open GitHub Repository…, Open File… and the recent workspaces">
         <p class="more-link">Every feature and the keyboard shortcuts are described in the
           <a href="https://github.com/polhem-dev/polhem-md#readme">README</a>.</p>
       </div>
