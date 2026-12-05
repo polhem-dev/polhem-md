@@ -36,7 +36,7 @@ internal sealed partial class DocumentWindow
 
     /// <summary>Switches the repository listed to <paramref name="branch"/>, as its item in the branch menu does; for tests.</summary>
     internal Task SwitchBranchAsync(string branch) =>
-        _gitHubPanel.ShownRepository is { } repository ? ListRepositoryAsync(repository, branch) : Task.CompletedTask;
+        _sidebar.Repository is { } repository ? ListRepositoryAsync(repository, branch) : Task.CompletedTask;
 
     /// <summary>Whether the toolbar offers to submit the changes to GitHub; for tests.</summary>
     internal bool ShowsGitHubSubmit => _gitHubSubmit.IsVisible;
@@ -76,7 +76,7 @@ internal sealed partial class DocumentWindow
             {
                 _ = Launcher.LaunchUriAsync(file.WebAddress);
             }
-            else if (_gitHubPanel.ShownRepository is { } repository)
+            else if (_sidebar.Repository is { } repository)
             {
                 _ = Launcher.LaunchUriAsync(new Uri(GitHubApp.Web, repository.FullName));
             }
@@ -106,15 +106,15 @@ internal sealed partial class DocumentWindow
     }
 
     /// <summary>
-    /// Shows the repository listed in the GitHub panel, or the one of the document's GitHub file, with the branch listed to
+    /// Shows the repository open as the workspace, or the one of the document's GitHub file, with the branch listed to
     /// switch from; and Submit once a GitHub file changed. The document's branch is named apart only when it is not the
     /// one listed.
     /// </summary>
     private void UpdateGitHubControls()
     {
         var file = CurrentGitHubFile;
-        var listed = _gitHubPanel.ShownRepository;
-        var branch = listed is null ? null : _gitHubPanel.Tree.Branch;
+        var listed = _sidebar.Repository;
+        var branch = listed is null ? null : _sidebar.Branch;
         _gitHubPlace.IsVisible = file is not null || listed is not null;
         _gitHubBranch.IsVisible = branch is not null;
         _gitHubBranchText.Text = branch;
@@ -137,8 +137,8 @@ internal sealed partial class DocumentWindow
     /// <summary>The branch menu's items: the branches of the repository listed, the one listed checked.</summary>
     private List<MenuItem> BranchMenuItems()
     {
-        var tree = _gitHubPanel.Tree;
-        if (_gitHubPanel.ShownRepository is not { } repository)
+        var tree = _sidebar;
+        if (tree.Repository is not { } repository)
         {
             return [];
         }

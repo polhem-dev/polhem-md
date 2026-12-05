@@ -131,10 +131,17 @@ internal sealed partial class DocumentWindow
                 return false;
             }
         }
+        RemoveTab(view);
+        return true;
+    }
+
+    /// <summary>Closes the tab without asking about its changes, which the caller did. The last tab leaves a new, empty document.</summary>
+    private void RemoveTab(DocumentView view)
+    {
         var index = _tabs.IndexOf(view);
         if (index < 0)
         {
-            return true;
+            return;
         }
         if (_tabs.Count == 1)
         {
@@ -149,7 +156,6 @@ internal sealed partial class DocumentWindow
             _active = _tabs[Math.Min(index, _tabs.Count - 1)];
         }
         ShowTab(_active);
-        return true;
     }
 
     /// <summary>

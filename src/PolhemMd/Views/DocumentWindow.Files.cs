@@ -29,11 +29,7 @@ internal sealed partial class DocumentWindow
         var folders = await StorageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions { Title = Loc.T(nameof(Strings.Picker_OpenFolder)) });
         if (folders is [var folder, ..] && folder.TryGetLocalPath() is { } path)
         {
-            _sidebar.ShowFolder(path);
-            // Opened from the search panel, the folder is searched there.
-            ShowPanel(_panel == PanelSearch ? PanelSearch : PanelFiles);
-            _appSession.RememberFolder(path);
-            _appSession.SaveSettings();
+            await OpenFolderWorkspaceAsync(path);
         }
     }
 

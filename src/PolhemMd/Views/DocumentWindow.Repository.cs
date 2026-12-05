@@ -2,19 +2,34 @@ using PolhemMd.Documents;
 using PolhemMd.GitHub;
 using PolhemMd.Localization;
 using PolhemMd.Settings;
+using PolhemMd.Workspaces;
 
 namespace PolhemMd.Views;
 
 /// <summary>
-/// A GitHub repository in the sidebar, opened as a folder is: its Markdown files listed by branch, each opening to edit
-/// and submit. The GitHub panel lists the repositories the app is installed on to pick from.
+/// A GitHub repository as the window's workspace, opened as a folder is: its Markdown files listed by branch, each
+/// opening to edit and submit. A dialog lists the repositories the app is installed on to pick from.
 /// </summary>
 internal sealed partial class DocumentWindow
 {
-    /// <summary>Shows the GitHub panel, where the user picks a repository to open.</summary>
-    public void OpenGitHubRepository() => ShowPanel(PanelGitHub);
+    /// <summary>Asks which repository to open, and opens it as the window's workspace at its default branch.</summary>
+    public async Task OpenGitHubRepositoryAsync()
+    {
+        var repository = await GitHubRepositoryDialog.ShowAsync(
+            this,
+            _appSession.GitHubSession,
+            () => _appSession.GitHubClient,
+            () => _appSession.ShowSettings(this, SettingsPage.Connections));
+        if (repository is not null)
+        {
+            await ListRepositoryAsync(repository, null);
+        }
+    }
 
-    /// <summary>Lists the Markdown files of a branch of the repository, its default branch when none is given, in the sidebar.</summary>
+    /// <summary>
+    /// Lists the Markdown files of a branch of the repository, its default branch when none is given, in the explorer. A
+    /// workspace other than the repository is replaced, its tabs closed first; nothing changes when that is cancelled.
+    /// </summary>
     internal async Task ListRepositoryAsync(GitHubRepository repository, string? branch)
     {
         var client = _appSession.GitHubClient;
@@ -42,14 +57,19 @@ internal sealed partial class DocumentWindow
             await GitHubFailureDialog.ShowAsync(this, _appSession, ex, new GitHubFile(repository.Owner, repository.Name, branch ?? repository.DefaultBranch ?? "main", string.Empty), nameof(Strings.GitHub_ListFailed));
             return;
         }
-        _gitHubPanel.ShowRepository(shown, branch, branches, GitHubTree.Build(files.Paths), files.Truncated);
+        if (!new RepositoryWorkspace(shown, branch).IsSamePlace(Workspace) && !await CloseWorkspaceTabsAsync())
+        {
+            return;
+        }
+        _sidebar.ShowRepository(shown, branch, branches, GitHubTree.Build(files.Paths), files.Truncated);
         _appSession.Settings.LastGitHubRepository = shown.FullName;
         _appSession.Settings.LastGitHubBranch = branch;
         _appSession.SaveSettings();
         HighlightInSidebar(_active.Document);
-        if (_panel != PanelGitHub || !_showSidebar)
+        UpdateTitle();
+        if (_panel != PanelFiles || !_showSidebar)
         {
-            ShowPanel(PanelGitHub);
+            ShowPanel(PanelFiles);
         }
     }
 
@@ -60,7 +80,7 @@ internal sealed partial class DocumentWindow
     /// </summary>
     internal async Task OpenFromRepositoryAsync(string path, bool preview)
     {
-        if (_gitHubPanel.Tree.Repository is not { } repository || _gitHubPanel.Tree.Branch is not { } branch)
+        if (_sidebar.Repository is not { } repository || _sidebar.Branch is not { } branch)
         {
             return;
         }
@@ -89,27 +109,17 @@ internal sealed partial class DocumentWindow
         return failure;
     }
 
-    /// <summary>Whether the GitHub file is on the default branch of its repository, as far as the GitHub panel knows it.</summary>
+    /// <summary>Whether the GitHub file is on the default branch of its repository, as far as the workspace knows it.</summary>
     private bool IsOnDefaultBranch(GitHubFile file) =>
-        _gitHubPanel.Tree.Repository is { DefaultBranch: { } branch } repository
+        _sidebar.Repository is { DefaultBranch: { } branch } repository
             && string.Equals(repository.Owner, file.Owner, StringComparison.OrdinalIgnoreCase)
             && string.Equals(repository.Name, file.Repository, StringComparison.OrdinalIgnoreCase)
             && string.Equals(branch, file.Branch, StringComparison.Ordinal);
 
     /// <summary>
-    /// Selects the document in the sidebar that lists it: a file on this computer among the folder's files, a GitHub file
-    /// among the files of the repository and branch shown.
+    /// Selects the document in the explorer when it is one of the workspace's files: a file on this computer under the
+    /// folder, or a GitHub file of the repository and branch shown.
     /// </summary>
-    internal void HighlightInSidebar(MarkdownDocument document)
-    {
-        _sidebar.Highlight(document.Path);
-        var tree = _gitHubPanel.Tree;
-        _gitHubPanel.Tree.Highlight(
-            document.GitHub?.File is { } file
-                && tree.Repository is { } repository
-                && string.Equals(repository.FullName, file.FullName, StringComparison.OrdinalIgnoreCase)
-                && tree.Branch == file.Branch
-                ? file.Path
-                : null);
-    }
+    internal void HighlightInSidebar(MarkdownDocument document) =>
+        _sidebar.Highlight(Workspace?.Contains(document) == true ? document.GitHub?.File.Path ?? document.Path : null);
 }

@@ -1,0 +1,129 @@
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Controls.Documents;
+using Avalonia.Layout;
+using Avalonia.Media;
+using PolhemMd.Localization;
+using PolhemMd.Theme;
+using PolhemMd.Workspaces;
+
+namespace PolhemMd.Views;
+
+/// <summary>
+/// The window's workspace, a folder or a GitHub repository shown in the explorer (polhem-dev/polhem-md#135): opening one
+/// in place of another, closing it, and naming it in the status bar and the window's title.
+/// </summary>
+internal sealed partial class DocumentWindow
+{
+    private Button _folderPlace = null!;
+    private TextBlock _folderPlaceText = null!;
+
+    /// <summary>The workspace the explorer shows, or <see langword="null"/> while the window has none.</summary>
+    internal Workspace? Workspace => _sidebar.Workspace;
+
+    /// <summary>What the status bar says of the folder open as the workspace; for tests.</summary>
+    internal string? FolderPlaceText => _folderPlace.IsVisible ? _folderPlaceText.Text : null;
+
+    /// <summary>
+    /// Opens the folder as the window's workspace. Another workspace open before is replaced, its tabs closed first; the
+    /// same folder is only shown again.
+    /// </summary>
+    /// <returns>Whether the folder is the workspace now, which it is not when closing a tab of the one before was cancelled.</returns>
+    internal async Task<bool> OpenFolderWorkspaceAsync(string folder)
+    {
+        var workspace = new FolderWorkspace(Path.GetFullPath(folder));
+        if (!workspace.IsSamePlace(Workspace))
+        {
+            if (!await CloseWorkspaceTabsAsync())
+            {
+                return false;
+            }
+            _sidebar.ShowFolder(folder);
+            _appSession.RememberFolder(folder);
+            _appSession.SaveSettings();
+        }
+        // Opened from the search panel, the folder is searched there.
+        ShowPanel(_panel == PanelSearch ? PanelSearch : PanelFiles);
+        return true;
+    }
+
+    /// <summary>
+    /// Closes the window's workspace: its tabs close, asking about their changes first as closing each would, and the
+    /// explorer offers to open another. The tabs of documents from elsewhere stay.
+    /// </summary>
+    /// <returns>Whether the workspace closed, which it did not when closing a tab was cancelled.</returns>
+    public async Task<bool> CloseWorkspaceAsync()
+    {
+        if (Workspace is null)
+        {
+            return true;
+        }
+        if (!await CloseWorkspaceTabsAsync())
+        {
+            return false;
+        }
+        _sidebar.Close();
+        UpdateTitle();
+        return true;
+    }
+
+    /// <summary>
+    /// Closes the tabs of the workspace's files, first asking about the changes of every one that has some; when any of
+    /// those is cancelled, no tab closes.
+    /// </summary>
+    private async Task<bool> CloseWorkspaceTabsAsync()
+    {
+        if (Workspace is not { } workspace)
+        {
+            return true;
+        }
+        var inside = _tabs.Where(t => workspace.Contains(t.Document)).ToList();
+        foreach (var tab in inside.Where(t => t.HasChangesToAskAbout()))
+        {
+            ShowTab(tab);
+            if (!await tab.ConfirmCloseAsync())
+            {
+                return false;
+            }
+        }
+        foreach (var tab in inside)
+        {
+            RemoveTab(tab);
+        }
+        return true;
+    }
+
+    /// <summary>Creates the status bar's name of the folder open as the workspace, which shows it in the file manager when clicked.</summary>
+    private void CreateFolderPlace()
+    {
+        _folderPlaceText = AppTheme.Secondary(new TextBlock { FontSize = 11, VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis, MaxWidth = 240 });
+        var glyph = AppTheme.Bind(new IconGlyph(AppIcons.Folder, 12) { VerticalAlignment = VerticalAlignment.Center }, TextElement.ForegroundProperty, AppTheme.SecondaryText);
+        _folderPlace = new Button
+        {
+            IsVisible = false,
+            Background = Brushes.Transparent,
+            BorderThickness = new Thickness(0),
+            Padding = new Thickness(AppTheme.Space1, 0),
+            Margin = new Thickness(-AppTheme.Space1, 0, AppTheme.Space3, 0),
+            VerticalAlignment = VerticalAlignment.Stretch,
+            VerticalContentAlignment = VerticalAlignment.Center,
+            Content = new StackPanel { Orientation = Orientation.Horizontal, Spacing = AppTheme.Space1, Children = { glyph, _folderPlaceText } },
+        };
+        _folderPlace.Click += (_, _) =>
+        {
+            if (Workspace is FolderWorkspace { Folder: var folder } && Directory.Exists(folder))
+            {
+                _ = Launcher.LaunchUriAsync(new Uri(folder));
+            }
+        };
+    }
+
+    /// <summary>Shows the folder open as the workspace in the status bar, with its full path as its tip.</summary>
+    private void UpdateFolderPlace()
+    {
+        var folder = Workspace as FolderWorkspace;
+        _folderPlace.IsVisible = folder is not null;
+        _folderPlaceText.Text = folder?.Name;
+        ToolTip.SetTip(_folderPlace, folder is null ? null : Loc.F(nameof(Strings.Workspace_ShowFolder), folder.Folder));
+    }
+}

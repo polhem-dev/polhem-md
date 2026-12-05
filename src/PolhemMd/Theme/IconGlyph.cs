@@ -11,11 +11,13 @@ namespace PolhemMd.Theme;
 /// </summary>
 internal sealed class IconGlyph : Viewbox
 {
+    private readonly Avalonia.Controls.Shapes.Path _path;
+
     public IconGlyph(Geometry icon, double size = 16)
     {
         Width = size;
         Height = size;
-        var path = new Avalonia.Controls.Shapes.Path
+        var path = _path = new Avalonia.Controls.Shapes.Path
         {
             Data = icon,
             StrokeThickness = 2,
@@ -24,5 +26,12 @@ internal sealed class IconGlyph : Viewbox
         };
         path[!Shape.StrokeProperty] = path[!TextElement.ForegroundProperty];
         Child = new Canvas { Width = 24, Height = 24, Children = { path } };
+    }
+
+    /// <summary>The icon drawn, which may change, as a header's does with what it heads.</summary>
+    public Geometry Icon
+    {
+        get => _path.Data!;
+        set => _path.Data = value;
     }
 }

@@ -18,14 +18,11 @@ internal sealed partial class DocumentWindow
 {
     private const double SidebarDefaultWidth = 240;
 
-    /// <summary>The key of the panel of the files on this computer.</summary>
+    /// <summary>The key of the explorer, the panel of the window's workspace.</summary>
     internal const string PanelFiles = "files";
 
     /// <summary>The key of the panel that searches the open folder.</summary>
     internal const string PanelSearch = "search";
-
-    /// <summary>The key of the GitHub panel.</summary>
-    internal const string PanelGitHub = "github";
 
     /// <summary>The narrowest a pinned sidebar is remembered at, so a floating one is never too narrow to read.</summary>
     private const double SidebarMinWidth = 160;
@@ -52,9 +49,6 @@ internal sealed partial class DocumentWindow
     /// <summary>The key of the panel the sidebar shows.</summary>
     internal string Panel => _panel;
 
-    /// <summary>The GitHub panel; for tests.</summary>
-    internal GitHubPanel GitHubPanel => _gitHubPanel;
-
     /// <summary>The activity bar; for tests.</summary>
     internal ActivityBar ActivityBar => _activityBar;
 
@@ -76,16 +70,7 @@ internal sealed partial class DocumentWindow
     internal void ShowPanel(string key)
     {
         _panel = key;
-        _panelHost.Content = key switch
-        {
-            PanelGitHub => _gitHubPanel,
-            PanelSearch => _searchPanel,
-            _ => _sidebar,
-        };
-        if (key == PanelGitHub)
-        {
-            _ = _gitHubPanel.ActivateAsync();
-        }
+        _panelHost.Content = key == PanelSearch ? _searchPanel : _sidebar;
         if (_showSidebar)
         {
             ApplySidebar();

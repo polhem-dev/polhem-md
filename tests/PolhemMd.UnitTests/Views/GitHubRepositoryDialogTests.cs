@@ -1,0 +1,110 @@
+using System.Net;
+using Avalonia.Controls;
+using Avalonia.Headless.XUnit;
+using Avalonia.Threading;
+using PolhemMd.Credentials;
+using PolhemMd.GitHub;
+using PolhemMd.Localization;
+using PolhemMd.UnitTests.GitHub;
+using PolhemMd.Views;
+
+namespace PolhemMd.UnitTests.Views;
+
+public sealed class GitHubRepositoryDialogTests : IDisposable
+{
+    private const string Installations = "GET user/installations?per_page=100&page=1";
+    private const string Repositories = "GET user/installations/1/repositories?per_page=100&page=1";
+
+    private readonly FakeGitHub _github = new();
+    private readonly InMemoryCredentialStore _store = new();
+    private GitHubSession? _session;
+    private GitHubRepositoryDialog? _dialog;
+
+    public void Dispose()
+    {
+        _dialog?.Close();
+        _session?.Dispose();
+        _github.Dispose();
+    }
+
+    [AvaloniaFact(DisplayName = "Not connected, the dialog points to the settings to connect GitHub, and closes to show them")]
+    public async Task PointsToSettings()
+    {
+        var dialog = Dialog();
+
+        await UntilAsync(() => dialog.ShowsNotConnected);
+        Dialogs.Click(Dialogs.All<Button>(dialog).Single(b => b.Content as string == Loc.T(nameof(Strings.GitHub_ConnectInSettings))));
+
+        Assert.True(dialog.SettingsRequested);
+        Assert.Null(dialog.Result);
+    }
+
+    [AvaloniaFact(DisplayName = "Connected, the dialog lists the installed repositories, filters them by name, and opens the one picked")]
+    public async Task PicksRepository()
+    {
+        _github.On(Installations, """{"installations":[{"id":1}]}""")
+            .On(Repositories, """{"repositories":[{"name":"b","owner":{"login":"o"}},{"name":"a","owner":{"login":"o"},"default_branch":"main"}]}""");
+        await SignInAsync();
+        var dialog = Dialog();
+
+        await UntilAsync(() => dialog.Repositories.Any());
+        Assert.False(dialog.ShowsNotConnected);
+        Assert.Equal(["o/a", "o/b"], dialog.Repositories.Select(r => r.FullName));
+
+        dialog.Filter("B");
+        Assert.Equal(["o/b"], dialog.Repositories.Select(r => r.FullName));
+        dialog.Pick(0);
+
+        Assert.Equal("o/b", dialog.Result?.FullName);
+    }
+
+    [AvaloniaFact(DisplayName = "The dialog says when the app is installed on no repository, or why the list could not be read")]
+    public async Task ListStates()
+    {
+        _github.On(Installations, HttpStatusCode.InternalServerError, """{"message":"Server Error"}""")
+            .On(Installations, """{"installations":[]}""");
+        await SignInAsync();
+        var dialog = Dialog();
+
+        await UntilAsync(() => dialog.Message == "Server Error");
+
+        Dialogs.Click(Dialogs.All<Button>(dialog).Single(b => ToolTip.GetTip(b) as string == Loc.T(nameof(Strings.Sidebar_Refresh))));
+        await UntilAsync(() => dialog.Message == Loc.T(nameof(Strings.GitHub_RepositoryNone)));
+    }
+
+    private static async Task UntilAsync(Func<bool> condition)
+    {
+        for (var i = 0; i < 400 && !condition(); i++)
+        {
+            Dispatcher.UIThread.RunJobs();
+            await Task.Delay(5);
+        }
+        Assert.True(condition());
+    }
+
+    private async Task SignInAsync()
+    {
+        Session();
+        await _session!.SignedInAsync(new GitHubToken("t", null, null, null));
+    }
+
+    private GitHubSession Session()
+    {
+        if (_session is null)
+        {
+            var http = new HttpClient(_github, disposeHandler: false);
+            _session = new GitHubSession(Task.FromResult<ICredentialStore>(_store), new GitHubSignIn(http, TimeProvider.System, (_, _) => Task.CompletedTask), TimeProvider.System);
+        }
+        return _session;
+    }
+
+    private GitHubRepositoryDialog Dialog()
+    {
+        var session = Session();
+        var http = new HttpClient(_github, disposeHandler: false);
+        _dialog = new GitHubRepositoryDialog(session, () => new GitHubClient(http, session));
+        _dialog.Show();
+        Dispatcher.UIThread.RunJobs();
+        return _dialog;
+    }
+}

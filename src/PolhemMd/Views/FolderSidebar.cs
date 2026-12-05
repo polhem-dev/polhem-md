@@ -18,12 +18,13 @@ using PolhemMd.Theme;
 namespace PolhemMd.Views;
 
 /// <summary>
-/// The Markdown files under a folder, read again whenever something in the folder changes; or those of a branch of a
-/// GitHub repository, read again when asked.
+/// The explorer of a window's workspace: the Markdown files under a folder, read again whenever something in the folder
+/// changes; or those of a branch of a GitHub repository, read again when asked.
 /// </summary>
 internal sealed class FolderSidebar : UserControl, IDisposable
 {
     private readonly TextBlock _title;
+    private readonly IconGlyph _kind;
     private readonly Control _header;
     private readonly StackPanel _actions;
     private readonly TextBox _newFileName;
@@ -32,7 +33,6 @@ internal sealed class FolderSidebar : UserControl, IDisposable
     private readonly TreeView _tree;
     private readonly Panel _empty;
     private readonly IconButton _newFile;
-    private readonly ContentControl _titleHost;
     private readonly TextBlock _truncated;
     private readonly HashSet<string> _expanded = new(StringComparer.Ordinal);
     private readonly List<string> _included = [];
@@ -60,15 +60,23 @@ internal sealed class FolderSidebar : UserControl, IDisposable
         _newFile.Click += (_, _) => BeginNewFile();
         var refresh = new IconButton(AppIcons.RefreshCw, nameof(Strings.Sidebar_Refresh));
         refresh.Click += (_, _) => RequestRefresh();
-        var collapse = new IconButton(AppIcons.ChevronsDownUp, nameof(Strings.Sidebar_Collapse));
+        var collapse = Loc.Bind(new MenuItem { Icon = new IconGlyph(AppIcons.ChevronsDownUp, 14) }, HeaderedSelectingItemsControl.HeaderProperty, nameof(Strings.Sidebar_Collapse));
         collapse.Click += (_, _) => CollapseAll();
-        // The actions show while the pointer is over the sidebar, so the header is only the folder's name otherwise.
-        _actions = new StackPanel { Orientation = Orientation.Horizontal, Opacity = 0, Children = { _newFile, refresh, collapse } };
+        var close = Loc.Bind(new MenuItem { Icon = new IconGlyph(AppIcons.X, 14) }, HeaderedSelectingItemsControl.HeaderProperty, nameof(Strings.Workspace_Close));
+        close.Click += (_, _) => CloseWorkspaceRequested?.Invoke(this, EventArgs.Empty);
+        var more = new IconButton(AppIcons.Ellipsis, nameof(Strings.Sidebar_More))
+        {
+            Flyout = new MenuFlyout { Placement = PlacementMode.BottomEdgeAlignedRight, Items = { collapse, new Separator(), close } },
+        };
+        // The actions show while the pointer is over the sidebar, so the header is only the workspace's name otherwise.
+        _actions = new StackPanel { Orientation = Orientation.Horizontal, Opacity = 0, Children = { _newFile, refresh, more } };
         var header = new DockPanel { Margin = new Thickness(AppTheme.Space3, AppTheme.Space1, AppTheme.Space1, AppTheme.Space1), Height = 32 };
         DockPanel.SetDock(_actions, Dock.Right);
         header.Children.Add(_actions);
-        _titleHost = new ContentControl { Content = _title, VerticalAlignment = VerticalAlignment.Center };
-        header.Children.Add(_titleHost);
+        _kind = AppTheme.Bind(new IconGlyph(AppIcons.Folder, 13) { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, AppTheme.Space1 + 2, 0) }, TextElement.ForegroundProperty, AppTheme.SecondaryText);
+        DockPanel.SetDock(_kind, Dock.Left);
+        header.Children.Add(_kind);
+        header.Children.Add(_title);
         _header = header;
         PropertyChanged += (_, e) =>
         {
@@ -140,10 +148,12 @@ internal sealed class FolderSidebar : UserControl, IDisposable
             }
         };
 
-        // The empty sidebar's one action keeps its words, so it is clear what to do first.
-        var openButton = Loc.Bind(new Button { HorizontalAlignment = HorizontalAlignment.Center }, ContentProperty, nameof(Strings.MenuItem_OpenFolder));
+        // The empty explorer's actions keep their words, so it is clear what to do first.
+        var openButton = Loc.Bind(new Button { HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Center }, ContentProperty, nameof(Strings.MenuItem_OpenFolder));
         openButton.Classes.Add("accent");
         openButton.Click += (_, _) => OpenFolderRequested?.Invoke(this, EventArgs.Empty);
+        var openRepository = Loc.Bind(new Button { HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Center }, ContentProperty, nameof(Strings.MenuItem_OpenGitHubRepository));
+        openRepository.Click += (_, _) => OpenRepositoryRequested?.Invoke(this, EventArgs.Empty);
         var emptyIcon = AppTheme.Bind(new IconGlyph(AppIcons.FolderOpen, 32) { HorizontalAlignment = HorizontalAlignment.Center }, TextElement.ForegroundProperty, AppTheme.SecondaryText);
         _empty = new StackPanel
         {
@@ -153,13 +163,14 @@ internal sealed class FolderSidebar : UserControl, IDisposable
             Children =
             {
                 emptyIcon,
-                Loc.Bind(new TextBlock { FontWeight = FontWeight.SemiBold, HorizontalAlignment = HorizontalAlignment.Center }, TextBlock.TextProperty, nameof(Strings.Sidebar_NoFolder)),
+                Loc.Bind(new TextBlock { FontWeight = FontWeight.SemiBold, HorizontalAlignment = HorizontalAlignment.Center }, TextBlock.TextProperty, nameof(Strings.Sidebar_NoWorkspace)),
                 Loc.Bind(
                     AppTheme.Secondary(new TextBlock { FontSize = 12, TextWrapping = TextWrapping.Wrap, TextAlignment = TextAlignment.Center }),
                     TextBlock.TextProperty,
-                    nameof(Strings.Sidebar_NoFolderText)),
+                    nameof(Strings.Sidebar_NoWorkspaceText)),
                 new Border { Height = AppTheme.Space1 },
                 openButton,
+                openRepository,
             },
         };
 
@@ -213,6 +224,12 @@ internal sealed class FolderSidebar : UserControl, IDisposable
 
     public event EventHandler? OpenFolderRequested;
 
+    /// <summary>The empty explorer's Open GitHub Repository was clicked.</summary>
+    public event EventHandler? OpenRepositoryRequested;
+
+    /// <summary>Close Workspace was picked in the header's menu.</summary>
+    public event EventHandler? CloseWorkspaceRequested;
+
     /// <summary>New File created a file, to be opened for writing in it.</summary>
     public event EventHandler<string>? FileCreated;
 
@@ -236,11 +253,11 @@ internal sealed class FolderSidebar : UserControl, IDisposable
     /// <summary>The branches of <see cref="Repository"/>, to switch to.</summary>
     public IReadOnlyList<string> Branches { get; private set; } = [];
 
-    /// <summary>
-    /// What the header shows in place of the folder's name while a repository is listed, such as the GitHub panel's
-    /// repository picker; the repository's full name when <see langword="null"/>.
-    /// </summary>
-    public Control? RepositoryTitle { get; set; }
+    /// <summary>The workspace the explorer shows, or <see langword="null"/> when it shows none.</summary>
+    public Workspaces.Workspace? Workspace =>
+        _folder is { } folder ? new Workspaces.FolderWorkspace(folder)
+        : _repository is { } repository && _branch is { } branch ? new Workspaces.RepositoryWorkspace(repository, branch)
+        : null;
 
     /// <summary>The files the user included in the AI chat, in the order they were included.</summary>
     public IReadOnlyList<string> IncludedFiles => _included;
@@ -273,6 +290,7 @@ internal sealed class FolderSidebar : UserControl, IDisposable
         _folder = Path.GetFullPath(folder);
         _expanded.Clear();
         _title.Text = Path.GetFileName(Path.TrimEndingDirectorySeparator(_folder));
+        _kind.Icon = AppIcons.Folder;
         ToolTip.SetTip(_title, _folder);
         Refresh();
         _watcher = FileChangeWatcher.ForFolder(_folder, () => Dispatcher.Post(Refresh));
@@ -299,6 +317,7 @@ internal sealed class FolderSidebar : UserControl, IDisposable
         _folder = null;
         SetRepositoryMode(repository, branch, branches.Contains(branch, StringComparer.Ordinal) ? branches : [branch, .. branches], truncated);
         _title.Text = repository.FullName;
+        _kind.Icon = AppIcons.GitHub;
         ToolTip.SetTip(_title, repository.FullName);
         _tree.ItemsSource = entries;
         _tree.IsVisible = true;
@@ -309,11 +328,34 @@ internal sealed class FolderSidebar : UserControl, IDisposable
         FolderChanged?.Invoke(this, EventArgs.Empty);
     }
 
+    /// <summary>Shows no workspace any more: the explorer offers to open one.</summary>
+    public void Close()
+    {
+        _watcher?.Dispose();
+        _watcher = null;
+        ClearIncluded();
+        SetRepositoryMode(null, null, [], false);
+        _folder = null;
+        _highlighted = null;
+        _expanded.Clear();
+        _tree.ItemsSource = null;
+        ShowEmpty();
+        FolderChanged?.Invoke(this, EventArgs.Empty);
+    }
+
     /// <summary>Selects the file in the list, when it is there, without opening it again.</summary>
     public void Highlight(string? path)
     {
         _highlighted = path;
-        if (path is null || _tree.ItemsSource is not IReadOnlyList<FolderEntry> entries)
+        if (path is null)
+        {
+            // A document from outside the workspace selects nothing.
+            _selectingFromCode = true;
+            _tree.SelectedItem = null;
+            _selectingFromCode = false;
+            return;
+        }
+        if (_tree.ItemsSource is not IReadOnlyList<FolderEntry> entries)
         {
             return;
         }
@@ -571,7 +613,6 @@ internal sealed class FolderSidebar : UserControl, IDisposable
         _newFile.IsVisible = repository is null;
         _truncated.IsVisible = truncated;
         Branches = branches;
-        _titleHost.Content = repository is not null && RepositoryTitle is { } title ? title : _title;
         EndNewFile();
     }
 
