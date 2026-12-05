@@ -384,4 +384,13 @@
   <data name="Update_UpToDate" xml:space="preserve"><value>Polhem MD は最新です</value></data>
   <data name="Update_UpToDateDetail" xml:space="preserve"><value>バージョン {0} が最新です。</value></data>
   <data name="Update_Failed" xml:space="preserve"><value>アップデートを確認できませんでした</value></data>
+  <data name="Activity_Search" xml:space="preserve"><value>検索</value></data>
+  <data name="MenuItem_FindInFolder" xml:space="preserve"><value>フォルダー内を検索…</value></data>
+  <data name="Search_Field" xml:space="preserve"><value>フォルダー内を検索</value></data>
+  <data name="Search_NoFolderText" xml:space="preserve"><value>フォルダーを開くと、その中の Markdown ファイルを検索できます。</value></data>
+  <data name="Search_NoResults" xml:space="preserve"><value>一致する結果はありません</value></data>
+  <data name="Search_SummaryOne" xml:space="preserve"><value>1 件のファイルに 1 件一致</value></data>
+  <data name="Search_SummaryOneFile" xml:space="preserve"><value>1 件のファイルに {0} 件一致</value></data>
+  <data name="Search_Summary" xml:space="preserve"><value>{1} 件のファイルに {0} 件一致</value></data>
+  <data name="Search_Cut" xml:space="preserve"><value>最初の {0} 件だけを表示しています。残りを見るには、より具体的な語句で検索してください。</value></data>
 </root>

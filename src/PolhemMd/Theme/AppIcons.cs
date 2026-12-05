@@ -83,4 +83,10 @@ internal static class AppIcons
 
     /// <summary>Lucide "globe": a document opened from a web address.</summary>
     public static Geometry Globe { get; } = StreamGeometry.Parse("M22 12a10 10 0 1 1-20 0a10 10 0 1 1 20 0 M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20 M2 12h20");
+
+    /// <summary>Lucide "search": finding text in the open folder.</summary>
+    public static Geometry Search { get; } = StreamGeometry.Parse("M3 11a8 8 0 1 0 16 0a8 8 0 1 0 -16 0z M21 21l-4.34-4.34");
+
+    /// <summary>Lucide "case-sensitive": whether a search matches case.</summary>
+    public static Geometry CaseSensitive { get; } = StreamGeometry.Parse("M3 15l4-8 4 8 M4 13h6 M15 12a3 3 0 1 0 6 0a3 3 0 1 0 -6 0z M21 9v6");
 }

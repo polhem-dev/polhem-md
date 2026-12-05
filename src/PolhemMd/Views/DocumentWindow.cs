@@ -59,6 +59,7 @@ internal sealed partial class DocumentWindow : Window, IDisposable
         _sidebar.FileActivatedInNewTab += (sender, path) => _ = OpenFileHereAsync(path, preview: false);
         _sidebar.FileCreated += (sender, path) => _ = OpenNewFileAsync(path);
         _sidebar.OpenFolderRequested += (_, _) => _ = OpenFolderAsync();
+        _searchPanel = CreateSearchPanel();
         _gitHubPanel = new GitHubPanel(workspace.GitHubSession, () => workspace.GitHubClient, workspace.Settings);
         var tree = _gitHubPanel.Tree;
         tree.RepositoryFileActivated += (sender, path) => _ = OpenFromRepositoryAsync(path, preview: true);
@@ -94,6 +95,7 @@ internal sealed partial class DocumentWindow : Window, IDisposable
         _panelHost.Content = _sidebar;
         _activityBar = OnPanelBackground(new ActivityBar(SettingsButton()), Avalonia.Controls.Primitives.TemplatedControl.BackgroundProperty);
         _activityBar.Add(PanelFiles, AppIcons.Folder, nameof(Strings.Activity_Files));
+        _activityBar.Add(PanelSearch, AppIcons.Search, nameof(Strings.Activity_Search), FindInFolderGesture);
         _activityBar.Add(PanelGitHub, AppIcons.GitHub, nameof(Strings.Activity_GitHub));
         _activityBar.Picked += (_, key) => PickPanel(key);
         Control sidebarColumn = _panelHost;
@@ -433,6 +435,7 @@ internal sealed partial class DocumentWindow : Window, IDisposable
             tab.Dispose();
         }
         _sidebar.Dispose();
+        _searchPanel.Dispose();
         _gitHubPanel.Dispose();
     }
 

@@ -30,7 +30,8 @@ internal sealed partial class DocumentWindow
         if (folders is [var folder, ..] && folder.TryGetLocalPath() is { } path)
         {
             _sidebar.ShowFolder(path);
-            ShowPanel(PanelFiles);
+            // Opened from the search panel, the folder is searched there.
+            ShowPanel(_panel == PanelSearch ? PanelSearch : PanelFiles);
             _workspace.RememberFolder(path);
             _workspace.SaveSettings();
         }

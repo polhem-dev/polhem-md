@@ -21,6 +21,9 @@ internal sealed partial class DocumentWindow
     /// <summary>The key of the panel of the files on this computer.</summary>
     internal const string PanelFiles = "files";
 
+    /// <summary>The key of the panel that searches the open folder.</summary>
+    internal const string PanelSearch = "search";
+
     /// <summary>The key of the GitHub panel.</summary>
     internal const string PanelGitHub = "github";
 
@@ -73,7 +76,12 @@ internal sealed partial class DocumentWindow
     internal void ShowPanel(string key)
     {
         _panel = key;
-        _panelHost.Content = key == PanelGitHub ? _gitHubPanel : _sidebar;
+        _panelHost.Content = key switch
+        {
+            PanelGitHub => _gitHubPanel,
+            PanelSearch => _searchPanel,
+            _ => _sidebar,
+        };
         if (key == PanelGitHub)
         {
             _ = _gitHubPanel.ActivateAsync();

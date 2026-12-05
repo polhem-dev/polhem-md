@@ -1,0 +1,164 @@
+using Avalonia.Headless.XUnit;
+using Avalonia.Threading;
+using PolhemMd.Credentials;
+using PolhemMd.Settings;
+using PolhemMd.Views;
+
+namespace PolhemMd.UnitTests.Views;
+
+public sealed class FolderSearchPanelTests : IDisposable
+{
+    private readonly TempDirectory _temp = new();
+
+    public void Dispose() => _temp.Dispose();
+
+    [AvaloniaFact(DisplayName = "Find in Folder shows the search panel, which offers to open a folder while none is open")]
+    public void ShowsPanelWithoutFolder()
+    {
+        var workspace = NewWorkspace();
+        var window = workspace.NewWindow();
+
+        window.FindInFolder();
+
+        Assert.Equal(DocumentWindow.PanelSearch, window.Panel);
+        Assert.Equal(DocumentWindow.PanelSearch, window.ActivityBar.Marked);
+        Assert.True(window.SearchPanel.ShowsNoFolder);
+        CloseAll(workspace);
+    }
+
+    [AvaloniaFact(DisplayName = "A search lists the files with matches and counts them, and says when there are none")]
+    public async Task ListsResults()
+    {
+        _temp.File(Path.Combine("docs", "guide.md"), "Install it\nthen install more");
+        _temp.File("README.md", "# Install");
+        _temp.File("other.md", "nothing");
+        var (workspace, window) = WithFolder();
+
+        await SearchAsync(window, "install");
+
+        Assert.Equal(["guide.md", "README.md"], window.SearchPanel.Results.Select(r => Path.GetFileName(r.FullPath)));
+        Assert.Equal("3 matches in 2 files", window.SearchPanel.Status);
+
+        window.SearchPanel.MatchCase = true;
+        await window.SearchPanel.Running;
+        Assert.Equal("1 match in 1 file", window.SearchPanel.Status);
+
+        await SearchAsync(window, "absent");
+        Assert.Empty(window.SearchPanel.Results);
+        Assert.Equal("No results", window.SearchPanel.Status);
+        CloseAll(workspace);
+    }
+
+    [AvaloniaFact(DisplayName = "A file open with changes not saved is searched as its tab holds it")]
+    public async Task SearchesUnsavedText()
+    {
+        var path = _temp.File("a.md", "old words");
+        var (workspace, window) = WithFolder();
+        workspace.Settings.AutoSave = false;
+        await window.OpenFileHereAsync(path, preview: false);
+        window.ActiveDocument.Editor.Markdown = "new words";
+        Dispatcher.UIThread.RunJobs();
+
+        await SearchAsync(window, "new");
+
+        Assert.Equal("new words", Assert.Single(Assert.Single(window.SearchPanel.Results).Matches).LineText);
+        window.ActiveDocument.Editor.Markdown = "old words";
+        CloseAll(workspace);
+    }
+
+    [AvaloniaFact(DisplayName = "In Edit a match chosen opens its file in the preview tab with the match selected")]
+    public async Task OpensMatchInEdit()
+    {
+        _temp.File("a.md", "first\nsecond target here\ntarget again");
+        var (workspace, window) = WithFolder();
+        await SearchAsync(window, "TARGET");
+        var file = Assert.Single(window.SearchPanel.Results);
+
+        window.SearchPanel.Choose(file, file.Matches[1]);
+        await WaitForAsync(() => window.ActiveDocument.DocumentPath is not null);
+        Dispatcher.UIThread.RunJobs();
+
+        var view = window.ActiveDocument;
+        Assert.True(view.IsPreview);
+        Assert.Equal(file.Matches[1].Offset, view.Editor.SelectionStart);
+        Assert.Equal("target", view.Editor.SelectedText);
+        Assert.Equal("TARGET", window.SearchPanel.Query);
+        CloseAll(workspace);
+    }
+
+    [AvaloniaFact(DisplayName = "In Read a match chosen is the preview's current find match")]
+    public async Task OpensMatchInRead()
+    {
+        _temp.File("a.md", "One apple.\n\nTwo apple and apple.");
+        var (workspace, window) = WithFolder();
+        window.SetMode(DocumentMode.Read);
+        await SearchAsync(window, "apple");
+        var file = Assert.Single(window.SearchPanel.Results);
+
+        window.SearchPanel.Choose(file, file.Matches[2]);
+        await WaitForAsync(() => window.ActiveDocument.DocumentPath is not null);
+        Dispatcher.UIThread.RunJobs();
+
+        Assert.Equal((3, 3), window.ActiveDocument.PreviewFind);
+        CloseAll(workspace);
+    }
+
+    [AvaloniaFact(DisplayName = "The search runs again when the folder's files change")]
+    public async Task RunsAgainOnFolderChange()
+    {
+        _temp.File("a.md", "word");
+        var (workspace, window) = WithFolder();
+        await SearchAsync(window, "word");
+        Assert.Single(window.SearchPanel.Results);
+
+        _temp.File("b.md", "word");
+        window.Sidebar.Refresh();
+        await window.SearchPanel.Running;
+
+        Assert.Equal(2, window.SearchPanel.Results.Count);
+        CloseAll(workspace);
+    }
+
+    private (Workspace Workspace, DocumentWindow Window) WithFolder()
+    {
+        var workspace = NewWorkspace();
+        var window = workspace.NewWindow();
+        window.ShowFolder(_temp.Path);
+        window.ShowPanel(DocumentWindow.PanelSearch);
+        return (workspace, window);
+    }
+
+    private static async Task SearchAsync(DocumentWindow window, string query)
+    {
+        window.SearchPanel.FocusField(query);
+        window.SearchPanel.Search();
+        await window.SearchPanel.Running;
+    }
+
+    private static async Task WaitForAsync(Func<bool> condition)
+    {
+        for (var i = 0; i < 100 && !condition(); i++)
+        {
+            Dispatcher.UIThread.RunJobs();
+            await Task.Delay(10);
+        }
+        Assert.True(condition());
+    }
+
+    private Workspace NewWorkspace()
+    {
+        var workspace = new Workspace(
+            new SettingsStore(Path.Combine(_temp.Path, ".settings", "settings.json")),
+            Task.FromResult<ICredentialStore>(new InMemoryCredentialStore()));
+        workspace.Settings.Mode = DocumentMode.Edit;
+        return workspace;
+    }
+
+    private static void CloseAll(Workspace workspace)
+    {
+        foreach (var window in workspace.Windows.ToList())
+        {
+            window.Close();
+        }
+    }
+}
