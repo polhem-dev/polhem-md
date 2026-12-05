@@ -78,7 +78,7 @@
           </div>
           <div class="card">
             <h3>网络上的文档</h3>
-            <p>用网址打开文档，也能打开 GitHub 文件页面或 gist。网址会显示在状态栏；其他网站的图片要等你选择加载才会显示。</p>
+            <p>用网址打开文档，也能打开 GitHub 文件页面或 gist；仓库的页面则会作为工作区打开。网址会显示在状态栏；其他网站的图片要等你选择加载才会显示。</p>
           </div>
         </div>
       </div>
@@ -92,16 +92,18 @@
           <ul>
             <li>一个按键就能在“阅读”与“编辑”之间切换，每个标签页可各自决定是否在编辑器旁显示预览。</li>
             <li>边写边为 Markdown 着色，文字保持在居中的栏内，行距宽松。</li>
-            <li>格式栏、查找与替换，以及列出文件夹中 Markdown 文件的文件夹侧栏。</li>
+            <li>格式栏，以及查找与替换。</li>
+            <li>每个窗口打开一个<strong>工作区</strong>：本地文件夹或 GitHub 仓库，可从“文件”菜单、欢迎页打开，或直接拖到窗口上。资源管理器列出其中的 Markdown 文件，工作区以外的文件照样能打开，在各自的标签页中。</li>
+            <li>在工作区的文件或已打开的标签页中搜索，尚未保存的修改也包括在内。</li>
             <li>更改可以自动保存，也可以由你自己保存。</li>
             <li>把文档导出为一个网页，图片也包含在内，字体与主题和预览相同。</li>
             <li>把文档导出为和阅读模式一样的 PDF，文字可以搜索、复制，链接可以点击。</li>
             <li>把图片粘贴或拖进编辑器，就会保存到文档旁，并在光标处插入链接。</li>
-            <li>标签页让一个窗口容纳多篇文档；下次启动时，会重新打开上次的窗口与标签页。</li>
+            <li>标签页让一个窗口容纳多篇文档；下次启动时，每个窗口会带着它的工作区与标签页重新打开。</li>
           </ul>
         </div>
         <img class="shot" src="../images/editing.png" width="1200" height="800" loading="lazy"
-             alt="一边编辑一边预览，搭配文件夹侧栏与格式栏">
+             alt="一边编辑一边预览，资源管理器列出文件夹中的文件，上方是格式栏">
       </div>
     </section>
 
@@ -136,15 +138,15 @@
           <h2>在 GitHub 上编辑</h2>
           <p class="section-lead">无需 clone，就能打开仓库里的 Markdown 文件并提交修改。</p>
           <ul>
-            <li>在“设置”中连接 GitHub 账号后选择仓库，侧栏就会列出该分支的 Markdown 文件。</li>
+            <li>通过“文件 &gt; 打开 GitHub 仓库…”或从欢迎页，把仓库作为窗口的工作区打开。第一次使用时直接在那里连接 GitHub 账号，输入 GitHub 显示的代码即可。</li>
+            <li>资源管理器列出该分支的 Markdown 文件。从仓库名称下方或状态栏切换分支：没有修改的标签页随之切换，尚未提交的修改留在原分支。</li>
             <li><strong>提交…</strong>会把修改 commit 到该分支；分支要求通过 pull request 修改、或你没有写入权限时，会改为提交到新分支并创建 pull request。</li>
             <li>尚未提交的修改会保留，直到你提交为止。</li>
-            <li>从文件上方的仓库名称切换仓库，从状态栏切换分支。</li>
             <li>仓库自己的图片会显示在预览与导出中，私有仓库也一样。</li>
           </ul>
         </div>
         <img class="shot" src="../images/github.png" width="1200" height="800" loading="lazy"
-             alt="文件资源管理器列出仓库的 Markdown 文件，其中一篇打开编辑，状态栏显示“提交…”与分支">
+             alt="GitHub 仓库作为工作区打开：资源管理器在分支选择器下列出它的 Markdown 文件，其中一篇打开编辑，状态栏显示仓库与分支">
       </div>
     </section>
 
@@ -192,7 +194,7 @@
           </div>
         </div>
         <img class="shot more-shot" src="../images/welcome.png" width="1200" height="800" loading="lazy"
-             alt="新窗口在打开文档前显示的欢迎画面">
+             alt="新窗口的欢迎页，有“打开文件夹…”、“打开 GitHub 仓库…”、“打开文件…”与最近的工作区">
         <p class="more-link">完整功能与快捷键请见
           <a href="https://github.com/polhem-dev/polhem-md#readme">README</a>（英文）。</p>
       </div>

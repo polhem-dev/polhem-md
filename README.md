@@ -70,7 +70,7 @@ Settings > General turns the daily check off. A new version is installed the sam
 
 ## Write
 
-![Editing beside the live preview, with the folder sidebar and the formatting bar](docs/images/editing.png)
+![Editing beside the live preview, with a folder's files in the explorer and the formatting bar](docs/images/editing.png)
 
 - **Edit** shows the editor, and the preview beside it in step as you type and scroll. The button at the top right of
   each tab, or Option+Cmd+P (Ctrl+Alt+P), shows or hides that tab's preview; a new tab follows your last choice.
@@ -79,14 +79,14 @@ Settings > General turns the daily check off. A new version is installed the sam
 - A **formatting bar** for bold, headings, lists, links, tables and more, from the View menu.
 - **Find and replace** in the editor, with match case, whole word and regular expressions.
 - A window works in one **workspace**: a folder on this computer or a GitHub repository, opened with File > Open
-  Folder… or Open GitHub Repository…, from the welcome page, or by dropping a folder on the window. The explorer in the
+  Folder… or Open GitHub Repository…, from the welcome page, or by dropping a folder, or a repository's `github.com` address, on the window. The explorer in the
   sidebar lists its Markdown files, and the window's title and the status bar name it; New File creates one there.
   Opening another workspace closes the tabs of the one before, first asking about changes not yet saved, and File >
   Close Workspace closes it. Files from elsewhere still open, in tabs of their own. A new window starts without a
   workspace. Changes save on their own, or with Cmd+S when auto save is off.
 - **Search** from the search icon in the activity bar, or Edit > Find in Folder… (Cmd+Shift+F): it finds a text in the
-  workspace's files or in the open tabs, as you choose, including changes not yet saved. A GitHub repository's open
-  tabs are searched. Results are grouped by file, with
+  workspace's files or in the open tabs, as you choose, including changes not yet saved. A GitHub workspace searches
+  its open tabs. Results are grouped by file, with
   the line of each match; choosing one opens the file and goes to the match, in Read as well as in Edit.
 - **File > Export > HTML…** saves the document as one web page with its images inside, in the preview's font, size,
   column and theme. Images held back from other sites are left out, and links to files on your computer become text.
@@ -110,7 +110,7 @@ Settings > General turns the daily check off. A new version is installed the sam
 
 ## Edit on GitHub
 
-![A repository's Markdown files in the explorer, one of them open to edit, with Submit… and the branch in the status bar](docs/images/github.png)
+![A GitHub repository open as the workspace: its Markdown files in the explorer under the branch picker, one of them open to edit, and the repository and branch in the status bar](docs/images/github.png)
 
 - **Open a GitHub repository** as the window's workspace with File > Open GitHub Repository…, or from the explorer while
   the window has none. The first time, connect your GitHub account right there, with the code GitHub shows; Settings >
@@ -169,7 +169,7 @@ Service on Linux), not in the settings file. On Linux without a keyring service,
 - Light and dark themes, or the system's.
 - A choice of document font (sans-serif, serif or monospaced) and size.
 
-![The welcome a new window shows before a document is opened](docs/images/welcome.png)
+![The welcome page of a new window, with Open Folder…, Open GitHub Repository…, Open File… and the recent workspaces](docs/images/welcome.png)
 
 ## Keyboard shortcuts
 
@@ -182,12 +182,12 @@ Service on Linux), not in the settings file. On Linux without a keyring service,
 | First to eighth tab / last tab | Cmd+1 to Cmd+8 / Cmd+9 | Ctrl+1 to Ctrl+8 / Ctrl+9 |
 | Back / forward in the tab | Cmd+[ / Cmd+] | Ctrl+[ / Ctrl+] |
 | Open a file / a folder | Cmd+O / Cmd+Shift+O | Ctrl+O / Ctrl+Shift+O |
-| Open a URL | Cmd+L | Ctrl+L |
+| Open a web address | Cmd+L | Ctrl+L |
 | Save / Save As | Cmd+S / Cmd+Shift+S | Ctrl+S / Ctrl+Shift+S |
 | Preview beside the editor | Option+Cmd+P | Ctrl+Alt+P |
 | Show or hide the sidebar | Cmd+Shift+L | Ctrl+Shift+L |
 | Find / Replace | Cmd+F / Option+Cmd+F | Ctrl+F / Ctrl+H |
-| Find in the folder | Cmd+Shift+F | Ctrl+Shift+F |
+| Find in the workspace or the open tabs | Cmd+Shift+F | Ctrl+Shift+F |
 | Undo / Redo | Cmd+Z / Cmd+Shift+Z | Ctrl+Z / Ctrl+Shift+Z |
 | Edit with AI | Cmd+J | Ctrl+J |
 | Show or hide the AI chat | Cmd+Shift+J | Ctrl+Shift+J |
