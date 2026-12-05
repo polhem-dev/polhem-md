@@ -58,7 +58,7 @@ internal sealed class DocumentTabBar : UserControl
     public void Show(IReadOnlyList<DocumentView> tabs, DocumentView active)
     {
         var names = Labels(tabs);
-        var shown = string.Join("\n", tabs.Select((t, i) => $"{t.GetHashCode()}|{names[i]}|{t.ShowsUnsavedChanges}|{t.IsPreview}|{t == active}|{Loc.Culture.Name}"));
+        var shown = string.Join("\n", tabs.Select((t, i) => $"{t.GetHashCode()}|{names[i]}|{t.Document.Title}|{t.ShowsUnsavedChanges}|{t.IsPreview}|{t == active}|{Loc.Culture.Name}"));
         if (shown == _shown)
         {
             return;
@@ -78,12 +78,12 @@ internal sealed class DocumentTabBar : UserControl
     }
 
     /// <summary>
-    /// The tabs' names: the document's front matter title or else its name, and for documents of the same name the folder
-    /// too.
+    /// The tabs' names: the document's file name, and for documents of the same name the folder too. A front matter title
+    /// is often too long for a tab, so it shows in the tab's tooltip instead.
     /// </summary>
     internal static List<string> Labels(IReadOnlyList<DocumentView> tabs)
     {
-        var plain = tabs.Select(t => t.Document.Name).ToList();
+        var plain = tabs.Select(t => t.Document.DisplayName).ToList();
         var names = new List<string>(plain.Count);
         for (var i = 0; i < tabs.Count; i++)
         {
@@ -102,6 +102,13 @@ internal sealed class DocumentTabBar : UserControl
             return Path.GetFileName(Path.GetDirectoryName(path));
         }
         return document.GitHub?.File is { } file ? file.Name : null;
+    }
+
+    /// <summary>The tab's tooltip: the document's front matter title, when it has one, above where the document is.</summary>
+    internal static string? Tip(Documents.MarkdownDocument document)
+    {
+        var place = document.Path ?? document.GitHub?.File.WebAddress.ToString() ?? document.Address?.ToString();
+        return document.Title is { } title ? (place is null ? title : title + "\n" + place) : place;
     }
 
     private Border Tab(DocumentView view, string name, bool active)
@@ -150,7 +157,7 @@ internal sealed class DocumentTabBar : UserControl
         {
             AppTheme.Bind(tab, Border.BackgroundProperty, DocumentBackground);
         }
-        ToolTip.SetTip(tab, view.Document.Path ?? view.Document.GitHub?.File.WebAddress.ToString() ?? view.Document.Address?.ToString());
+        ToolTip.SetTip(tab, Tip(view.Document));
         tab.PointerPressed += (_, e) =>
         {
             var point = e.GetCurrentPoint(tab).Properties;
