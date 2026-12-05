@@ -132,7 +132,7 @@ internal sealed partial class FolderSearchPanel : UserControl, IDisposable
             Children =
             {
                 AppTheme.Bind(new IconGlyph(AppIcons.Search, 32) { HorizontalAlignment = HorizontalAlignment.Center }, TextElement.ForegroundProperty, AppTheme.SecondaryText),
-                Loc.Bind(new TextBlock { FontWeight = FontWeight.SemiBold, HorizontalAlignment = HorizontalAlignment.Center }, TextBlock.TextProperty, nameof(Strings.Sidebar_NoFolder)),
+                Loc.Bind(new TextBlock { FontWeight = FontWeight.SemiBold, HorizontalAlignment = HorizontalAlignment.Center }, TextBlock.TextProperty, nameof(Strings.Sidebar_NoWorkspace)),
                 Loc.Bind(
                     AppTheme.Secondary(new TextBlock { FontSize = 12, TextWrapping = TextWrapping.Wrap, TextAlignment = TextAlignment.Center }),
                     TextBlock.TextProperty,

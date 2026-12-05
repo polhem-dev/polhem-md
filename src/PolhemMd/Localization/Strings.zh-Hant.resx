@@ -192,8 +192,6 @@
   <data name="Sidebar_Refresh" xml:space="preserve"><value>重新整理</value></data>
   <data name="Sidebar_Collapse" xml:space="preserve"><value>收合資料夾</value></data>
   <data name="Sidebar_NewFilePlaceholder" xml:space="preserve"><value>新檔案的名稱</value></data>
-  <data name="Sidebar_NoFolder" xml:space="preserve"><value>尚未開啟資料夾</value></data>
-  <data name="Sidebar_NoFolderText" xml:space="preserve"><value>開啟資料夾後，這裡會列出其中的 Markdown 檔案。</value></data>
   <data name="Sidebar_Include" xml:space="preserve"><value>加入 AI 對話</value></data>
   <data name="Sidebar_Exclude" xml:space="preserve"><value>從 AI 對話移除</value></data>
   <data name="Sidebar_IncludedTip" xml:space="preserve"><value>會隨 AI 對話的每則訊息一起送出</value></data>
@@ -333,8 +331,6 @@
   <data name="GitHub_RepositoryInstall" xml:space="preserve"><value>安裝到其他帳號或 Repository…</value></data>
   <data name="GitHub_RepositoryLoading" xml:space="preserve"><value>正在載入 repository…</value></data>
   <data name="GitHub_RepositoryNone" xml:space="preserve"><value>Polhem MD 還沒有安裝到任何 repository。請到「設定 › 連線」安裝，再重新整理清單。</value></data>
-  <data name="Activity_Files" xml:space="preserve"><value>本機檔案</value></data>
-  <data name="Activity_GitHub" xml:space="preserve"><value>GitHub</value></data>
   <data name="Page_Connections" xml:space="preserve"><value>連線</value></data>
   <data name="Connections_GitHubHint" xml:space="preserve"><value>連線 GitHub 帳號後，可以在 GitHub 面板開啟並編修 repository 裡的 Markdown 檔。Polhem MD 不會看到你的密碼。</value></data>
   <data name="GitHub_Connect" xml:space="preserve"><value>連線 GitHub…</value></data>
@@ -350,8 +346,6 @@
   <data name="GitHub_NotConnected" xml:space="preserve"><value>尚未連線 GitHub</value></data>
   <data name="GitHub_NotConnectedHint" xml:space="preserve"><value>在設定中連線 GitHub 後，就能瀏覽並編修 repository 裡的 Markdown 檔。</value></data>
   <data name="GitHub_ConnectInSettings" xml:space="preserve"><value>在設定中連線…</value></data>
-  <data name="GitHub_PickRepository" xml:space="preserve"><value>選擇 Repository</value></data>
-  <data name="GitHub_Repositories" xml:space="preserve"><value>可以開啟的 repository</value></data>
   <data name="GitHub_Filter" xml:space="preserve"><value>篩選</value></data>
   <data name="GitHub_ManageRepositories" xml:space="preserve"><value>管理可存取的 Repository…</value></data>
   <data name="GitHub_SwitchBranch" xml:space="preserve"><value>切換分支</value></data>
@@ -393,4 +387,11 @@
   <data name="Search_SummaryOneFile" xml:space="preserve"><value>1 個檔案中有 {0} 筆符合</value></data>
   <data name="Search_Summary" xml:space="preserve"><value>{1} 個檔案中有 {0} 筆符合</value></data>
   <data name="Search_Cut" xml:space="preserve"><value>只顯示前 {0} 筆符合。搜尋更明確的文字以查看其餘結果。</value></data>
+  <data name="Activity_Explorer" xml:space="preserve"><value>檔案總管</value></data>
+  <data name="Sidebar_NoWorkspace" xml:space="preserve"><value>尚未開啟工作區</value></data>
+  <data name="Sidebar_NoWorkspaceText" xml:space="preserve"><value>開啟資料夾或 GitHub repository 後，這裡會列出其中的 Markdown 檔案。</value></data>
+  <data name="Sidebar_More" xml:space="preserve"><value>更多動作</value></data>
+  <data name="Workspace_Close" xml:space="preserve"><value>關閉工作區</value></data>
+  <data name="Workspace_ShowFolder" xml:space="preserve"><value>在檔案管理員中顯示 {0}</value></data>
+  <data name="Repository_Title" xml:space="preserve"><value>開啟 GitHub Repository</value></data>
 </root>

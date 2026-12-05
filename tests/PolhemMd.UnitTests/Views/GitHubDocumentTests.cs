@@ -51,13 +51,33 @@ public sealed class GitHubDocumentTests : IDisposable
 
         await window.ListRepositoryAsync(new GitHubRepository("o", "r", null), null);
 
-        Assert.Equal(s_repository, window.GitHubPanel.Tree.Repository);
-        Assert.Equal("main", window.GitHubPanel.Tree.Branch);
+        Assert.Equal(s_repository, window.Sidebar.Repository);
+        Assert.Equal("main", window.Sidebar.Branch);
         Assert.Null(window.Sidebar.Folder);
         Assert.True(window.ShowsSidebar);
         Assert.Equal("o/r", window.GitHubPlaceText);
         Assert.Equal("main", window.GitHubBranchText);
         Assert.Equal(["draft", "main"], window.GitHubBranchChoices);
+        window.Close();
+    }
+
+    [AvaloniaFact(DisplayName = "A repository opened in place of a folder closes the folder's tabs, keeps a file from elsewhere, and names the repository and branch in the title")]
+    public async Task RepositoryReplacesFolder()
+    {
+        using var github = Repository();
+        var appSession = await SignedInAppSessionAsync(github);
+        var window = appSession.NewWindow();
+        var (inside, outside) = (_temp.File("notes/a.md", "a"), _temp.File("b.md", "b"));
+        await window.OpenFolderWorkspaceAsync(Path.Combine(_temp.Path, "notes"));
+        await window.OpenFileHereAsync(inside, preview: false);
+        await window.OpenFileHereAsync(outside, preview: false);
+
+        await window.ListRepositoryAsync(s_repository, null);
+
+        Assert.Equal([Path.GetFullPath(outside)], window.Tabs.Select(t => t.DocumentPath));
+        Assert.Null(window.Sidebar.Folder);
+        Assert.Null(window.FolderPlaceText);
+        Assert.Contains("b.md — o/r (main)", window.Title, StringComparison.Ordinal);
         window.Close();
     }
 
@@ -122,16 +142,16 @@ public sealed class GitHubDocumentTests : IDisposable
         var window = appSession.NewWindow();
         await window.ListRepositoryAsync(s_repository, null);
         await window.OpenFromRepositoryAsync("README.md", preview: true);
-        Assert.Equal("README.md", window.GitHubPanel.Tree.SelectedPath);
+        Assert.Equal("README.md", window.Sidebar.SelectedPath);
         Assert.Equal("o/r", window.GitHubPlaceText);
 
         await window.SwitchBranchAsync("draft");
-        Assert.Null(window.GitHubPanel.Tree.SelectedPath);
+        Assert.Null(window.Sidebar.SelectedPath);
         Assert.Equal("draft", window.GitHubBranchText);
         Assert.Equal("o/r · main", window.GitHubPlaceText);
 
         await window.SwitchBranchAsync("main");
-        Assert.Equal("README.md", window.GitHubPanel.Tree.SelectedPath);
+        Assert.Equal("README.md", window.Sidebar.SelectedPath);
         Assert.Equal("o/r", window.GitHubPlaceText);
         window.Close();
     }
@@ -279,11 +299,11 @@ public sealed class GitHubDocumentTests : IDisposable
         await Dialogs.ClickAsync(window, dialog, Loc.T(nameof(Strings.Action_Cancel)));
         await listing;
 
-        Assert.Null(window.GitHubPanel.Tree.Repository);
+        Assert.Null(window.Sidebar.Repository);
         window.Close();
     }
 
-    [AvaloniaFact(DisplayName = "Open GitHub Repository in the File menu shows the GitHub panel, where a repository picked opens in the sidebar")]
+    [AvaloniaFact(DisplayName = "Open GitHub Repository in the File menu asks which repository to open, and opens it as the workspace in the explorer")]
     public async Task MenuOpensRepository()
     {
         using var github = Repository()
@@ -294,27 +314,28 @@ public sealed class GitHubDocumentTests : IDisposable
         window.Show();
 
         Item(window, nameof(Strings.MenuItem_OpenGitHubRepository)).Command!.Execute(null);
-        Assert.Equal(DocumentWindow.PanelGitHub, window.Panel);
-        Assert.Equal(DocumentWindow.PanelGitHub, window.ActivityBar.Marked);
-        await UntilAsync(() => window.GitHubPanel.Repositories.Any());
-        window.GitHubPanel.Pick(0);
-        await UntilAsync(() => window.GitHubPanel.ShowsTree);
+        var dialog = (GitHubRepositoryDialog)await Dialogs.NextAsync(window);
+        await UntilAsync(() => dialog.Repositories.Any());
+        dialog.Pick(0);
+        await UntilAsync(() => window.Sidebar.Repository is not null);
 
-        Assert.Equal("o/r", window.GitHubPanel.Tree.Repository?.FullName);
+        Assert.Equal("o/r", window.Sidebar.Repository?.FullName);
+        Assert.Equal(DocumentWindow.PanelFiles, window.Panel);
+        Assert.Equal(DocumentWindow.PanelFiles, window.ActivityBar.Marked);
         window.Close();
     }
 
-    [AvaloniaFact(DisplayName = "The activity bar switches the sidebar between its panels, and picking the panel shown hides the sidebar")]
+    [AvaloniaFact(DisplayName = "The activity bar switches the sidebar between the explorer and search, and picking the panel shown hides the sidebar")]
     public void ActivityBar()
     {
         var appSession = NewAppSession(new FakeHttpHandler().Client());
         var window = appSession.NewWindow();
         window.Show();
 
-        window.ActivityBar.Pick(DocumentWindow.PanelGitHub);
+        window.ActivityBar.Pick(DocumentWindow.PanelSearch);
         Assert.True(window.ShowsSidebar);
-        Assert.Equal(DocumentWindow.PanelGitHub, window.Panel);
-        Assert.Equal(DocumentWindow.PanelGitHub, window.ActivityBar.Marked);
+        Assert.Equal(DocumentWindow.PanelSearch, window.Panel);
+        Assert.Equal(DocumentWindow.PanelSearch, window.ActivityBar.Marked);
 
         window.ActivityBar.Pick(DocumentWindow.PanelFiles);
         Assert.True(window.ShowsSidebar);

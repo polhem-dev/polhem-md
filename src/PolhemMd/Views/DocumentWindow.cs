@@ -35,7 +35,6 @@ internal sealed partial class DocumentWindow : Window, IDisposable
     private readonly IconButton _forwardButton;
     private readonly ActivityBar _activityBar;
     private readonly ContentControl _panelHost = new();
-    private readonly GitHubPanel _gitHubPanel;
     private readonly Dictionary<DocumentMode, IconToggleButton> _modeButtons = [];
     private readonly ChatPanel _chatPanel;
     private readonly IconToggleButton _chatButton;
@@ -59,15 +58,13 @@ internal sealed partial class DocumentWindow : Window, IDisposable
         _sidebar.FileActivatedInNewTab += (sender, path) => _ = OpenFileHereAsync(path, preview: false);
         _sidebar.FileCreated += (sender, path) => _ = OpenNewFileAsync(path);
         _sidebar.OpenFolderRequested += (_, _) => _ = OpenFolderAsync();
+        _sidebar.OpenRepositoryRequested += (_, _) => _ = OpenGitHubRepositoryAsync();
+        _sidebar.CloseWorkspaceRequested += (_, _) => _ = CloseWorkspaceAsync();
+        _sidebar.RepositoryFileActivated += (sender, path) => _ = OpenFromRepositoryAsync(path, preview: true);
+        _sidebar.RepositoryFileActivatedInNewTab += (sender, path) => _ = OpenFromRepositoryAsync(path, preview: false);
+        _sidebar.RepositoryRefreshRequested += (_, _) => _ = ListRepositoryAsync(_sidebar.Repository!, _sidebar.Branch);
+        _sidebar.FolderChanged += (_, _) => UpdateTitle();
         _searchPanel = CreateSearchPanel();
-        _gitHubPanel = new GitHubPanel(appSession.GitHubSession, () => appSession.GitHubClient, appSession.Settings);
-        var tree = _gitHubPanel.Tree;
-        tree.RepositoryFileActivated += (sender, path) => _ = OpenFromRepositoryAsync(path, preview: true);
-        tree.RepositoryFileActivatedInNewTab += (sender, path) => _ = OpenFromRepositoryAsync(path, preview: false);
-        tree.RepositoryRefreshRequested += (_, _) => _ = ListRepositoryAsync(tree.Repository!, tree.Branch);
-        _gitHubPanel.RepositoryPicked += (sender, pick) => _ = ListRepositoryAsync(pick.Repository, pick.Branch ?? pick.Repository.DefaultBranch);
-        _gitHubPanel.ConnectRequested += (_, _) => appSession.ShowSettings(this, SettingsPage.Connections);
-        _gitHubPanel.ShownChanged += (_, _) => UpdateGitHubControls();
 
         _active = new DocumentView(appSession, this);
         _tabs.Add(_active);
@@ -94,9 +91,8 @@ internal sealed partial class DocumentWindow : Window, IDisposable
         OnPanelBackground(_panelHost, Avalonia.Controls.Primitives.TemplatedControl.BackgroundProperty);
         _panelHost.Content = _sidebar;
         _activityBar = OnPanelBackground(new ActivityBar(SettingsButton()), Avalonia.Controls.Primitives.TemplatedControl.BackgroundProperty);
-        _activityBar.Add(PanelFiles, AppIcons.Folder, nameof(Strings.Activity_Files));
+        _activityBar.Add(PanelFiles, AppIcons.Folder, nameof(Strings.Activity_Explorer));
         _activityBar.Add(PanelSearch, AppIcons.Search, nameof(Strings.Activity_Search), FindInFolderGesture);
-        _activityBar.Add(PanelGitHub, AppIcons.GitHub, nameof(Strings.Activity_GitHub));
         _activityBar.Picked += (_, key) => PickPanel(key);
         Control sidebarColumn = _panelHost;
         _body = new Grid { ColumnDefinitions = new ColumnDefinitions("240,Auto,*") };
@@ -143,6 +139,7 @@ internal sealed partial class DocumentWindow : Window, IDisposable
             AppMenu.BindShortcuts(this, menu);
         }
         CreateGitHubControls();
+        CreateFolderPlace();
         CreateWebAddressControl();
         CreateUpdateControl();
         var toolbar = BuildToolbar();
@@ -410,11 +407,16 @@ internal sealed partial class DocumentWindow : Window, IDisposable
         // Changes that auto save writes in a moment are not shown as unsaved.
         var edited = _active.ShowsUnsavedChanges;
         var title = edited ? Loc.F(nameof(Strings.Document_EditedTitle), name) : name;
+        if (Workspace is { } workspace)
+        {
+            title = $"{title} — {workspace.Title}";
+        }
         Title = OperatingSystem.IsMacOS() ? title : $"{title} - Polhem MD";
         _titleText.Text = name;
         ToolTip.SetTip(_titleText, document.Path ?? document.Address?.ToString());
         _editedDot.IsVisible = edited;
         UpdateGitHubControls();
+        UpdateFolderPlace();
         UpdateWebAddress();
     }
 
@@ -436,7 +438,6 @@ internal sealed partial class DocumentWindow : Window, IDisposable
         }
         _sidebar.Dispose();
         _searchPanel.Dispose();
-        _gitHubPanel.Dispose();
     }
 
     private static T Divider<T>(T control, AvaloniaProperty property)

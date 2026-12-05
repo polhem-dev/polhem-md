@@ -41,6 +41,8 @@ internal static class AppIcons
 
     public static Geometry Check { get; } = StreamGeometry.Parse("M20 6 9 17l-5-5");
 
+    public static Geometry Ellipsis { get; } = StreamGeometry.Parse("M11 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0z M18 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0z M4 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0z");
+
     public static Geometry X { get; } = StreamGeometry.Parse("M18 6 6 18 M6 6l12 12");
 
     public static Geometry CheckCheck { get; } = StreamGeometry.Parse("M18 6 7 17l-5-5 M22 10l-7.5 7.5L13 16");

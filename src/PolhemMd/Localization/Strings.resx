@@ -192,8 +192,6 @@
   <data name="Sidebar_Refresh" xml:space="preserve"><value>Refresh</value></data>
   <data name="Sidebar_Collapse" xml:space="preserve"><value>Collapse Folders</value></data>
   <data name="Sidebar_NewFilePlaceholder" xml:space="preserve"><value>Name of the new file</value></data>
-  <data name="Sidebar_NoFolder" xml:space="preserve"><value>No folder open</value></data>
-  <data name="Sidebar_NoFolderText" xml:space="preserve"><value>Open a folder to see its Markdown files here.</value></data>
   <data name="Sidebar_Include" xml:space="preserve"><value>Include in AI Chat</value></data>
   <data name="Sidebar_Exclude" xml:space="preserve"><value>Remove from AI Chat</value></data>
   <data name="Sidebar_IncludedTip" xml:space="preserve"><value>Sent with each message in the AI chat</value></data>
@@ -333,8 +331,6 @@
   <data name="GitHub_RepositoryInstall" xml:space="preserve"><value>Install on Other Accounts or Repositories…</value></data>
   <data name="GitHub_RepositoryLoading" xml:space="preserve"><value>Loading the repositories…</value></data>
   <data name="GitHub_RepositoryNone" xml:space="preserve"><value>Polhem MD is not installed on any repository yet. Install it in Settings &gt; Connections, then refresh the list.</value></data>
-  <data name="Activity_Files" xml:space="preserve"><value>Files on This Computer</value></data>
-  <data name="Activity_GitHub" xml:space="preserve"><value>GitHub</value></data>
   <data name="Page_Connections" xml:space="preserve"><value>Connections</value></data>
   <data name="Connections_GitHubHint" xml:space="preserve"><value>Connect your GitHub account to open and edit the Markdown files of your repositories in the GitHub panel. Polhem MD never sees your password.</value></data>
   <data name="GitHub_Connect" xml:space="preserve"><value>Connect GitHub…</value></data>
@@ -350,8 +346,6 @@
   <data name="GitHub_NotConnected" xml:space="preserve"><value>Not Connected to GitHub</value></data>
   <data name="GitHub_NotConnectedHint" xml:space="preserve"><value>Connect GitHub in Settings to browse and edit the Markdown files of your repositories.</value></data>
   <data name="GitHub_ConnectInSettings" xml:space="preserve"><value>Connect in Settings…</value></data>
-  <data name="GitHub_PickRepository" xml:space="preserve"><value>Choose a Repository</value></data>
-  <data name="GitHub_Repositories" xml:space="preserve"><value>Repositories you can open</value></data>
   <data name="GitHub_Filter" xml:space="preserve"><value>Filter</value></data>
   <data name="GitHub_ManageRepositories" xml:space="preserve"><value>Manage Repositories…</value></data>
   <data name="GitHub_SwitchBranch" xml:space="preserve"><value>Switch Branch</value></data>
@@ -393,4 +387,11 @@
   <data name="Search_SummaryOneFile" xml:space="preserve"><value>{0} matches in 1 file</value></data>
   <data name="Search_Summary" xml:space="preserve"><value>{0} matches in {1} files</value></data>
   <data name="Search_Cut" xml:space="preserve"><value>Only the first {0} matches are shown. Search for something more specific to see the rest.</value></data>
+  <data name="Activity_Explorer" xml:space="preserve"><value>Explorer</value></data>
+  <data name="Sidebar_NoWorkspace" xml:space="preserve"><value>No workspace open</value></data>
+  <data name="Sidebar_NoWorkspaceText" xml:space="preserve"><value>Open a folder or a GitHub repository to see its Markdown files here.</value></data>
+  <data name="Sidebar_More" xml:space="preserve"><value>More Actions</value></data>
+  <data name="Workspace_Close" xml:space="preserve"><value>Close Workspace</value></data>
+  <data name="Workspace_ShowFolder" xml:space="preserve"><value>Show {0} in the file manager</value></data>
+  <data name="Repository_Title" xml:space="preserve"><value>Open GitHub Repository</value></data>
 </root>

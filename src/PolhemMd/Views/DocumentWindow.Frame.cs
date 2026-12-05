@@ -91,7 +91,8 @@ internal sealed partial class DocumentWindow
     }
 
     /// <summary>
-    /// The status bar: the repository and branch of a file opened from GitHub and what needs attention at the left, the
+    /// The status bar: the folder open as the workspace, or the repository and branch of a GitHub file or workspace, and
+    /// what needs attention at the left, the
     /// word and character counts at the right.
     /// </summary>
     private Border BuildStatusBar()
@@ -101,6 +102,8 @@ internal sealed partial class DocumentWindow
         statusBar.Children.Add(_update);
         DockPanel.SetDock(_counts, Dock.Right);
         statusBar.Children.Add(_counts);
+        DockPanel.SetDock(_folderPlace, Dock.Left);
+        statusBar.Children.Add(_folderPlace);
         DockPanel.SetDock(_gitHubPlace, Dock.Left);
         statusBar.Children.Add(_gitHubPlace);
         DockPanel.SetDock(_gitHubBranch, Dock.Left);

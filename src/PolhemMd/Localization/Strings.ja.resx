@@ -192,8 +192,6 @@
   <data name="Sidebar_Refresh" xml:space="preserve"><value>更新</value></data>
   <data name="Sidebar_Collapse" xml:space="preserve"><value>フォルダを折りたたむ</value></data>
   <data name="Sidebar_NewFilePlaceholder" xml:space="preserve"><value>新しいファイルの名前</value></data>
-  <data name="Sidebar_NoFolder" xml:space="preserve"><value>フォルダが開かれていません</value></data>
-  <data name="Sidebar_NoFolderText" xml:space="preserve"><value>フォルダを開くと、その中の Markdown ファイルがここに表示されます。</value></data>
   <data name="Sidebar_Include" xml:space="preserve"><value>AI チャットに含める</value></data>
   <data name="Sidebar_Exclude" xml:space="preserve"><value>AI チャットから外す</value></data>
   <data name="Sidebar_IncludedTip" xml:space="preserve"><value>AI チャットの各メッセージと一緒に送られます</value></data>
@@ -333,8 +331,6 @@
   <data name="GitHub_RepositoryInstall" xml:space="preserve"><value>ほかのアカウントやリポジトリにインストール…</value></data>
   <data name="GitHub_RepositoryLoading" xml:space="preserve"><value>リポジトリを読み込んでいます…</value></data>
   <data name="GitHub_RepositoryNone" xml:space="preserve"><value>Polhem MD はまだどのリポジトリにもインストールされていません。「設定 › 接続」でインストールしてから、一覧を更新してください。</value></data>
-  <data name="Activity_Files" xml:space="preserve"><value>このコンピュータのファイル</value></data>
-  <data name="Activity_GitHub" xml:space="preserve"><value>GitHub</value></data>
   <data name="Page_Connections" xml:space="preserve"><value>接続</value></data>
   <data name="Connections_GitHubHint" xml:space="preserve"><value>GitHub アカウントに接続すると、GitHub パネルでリポジトリの Markdown ファイルを開いて編集できます。Polhem MD がパスワードを見ることはありません。</value></data>
   <data name="GitHub_Connect" xml:space="preserve"><value>GitHub に接続…</value></data>
@@ -350,8 +346,6 @@
   <data name="GitHub_NotConnected" xml:space="preserve"><value>GitHub に接続していません</value></data>
   <data name="GitHub_NotConnectedHint" xml:space="preserve"><value>設定で GitHub に接続すると、リポジトリの Markdown ファイルを閲覧・編集できます。</value></data>
   <data name="GitHub_ConnectInSettings" xml:space="preserve"><value>設定で接続…</value></data>
-  <data name="GitHub_PickRepository" xml:space="preserve"><value>リポジトリを選択</value></data>
-  <data name="GitHub_Repositories" xml:space="preserve"><value>開けるリポジトリ</value></data>
   <data name="GitHub_Filter" xml:space="preserve"><value>絞り込み</value></data>
   <data name="GitHub_ManageRepositories" xml:space="preserve"><value>アクセスできるリポジトリを管理…</value></data>
   <data name="GitHub_SwitchBranch" xml:space="preserve"><value>ブランチを切り替え</value></data>
@@ -393,4 +387,11 @@
   <data name="Search_SummaryOneFile" xml:space="preserve"><value>1 件のファイルに {0} 件一致</value></data>
   <data name="Search_Summary" xml:space="preserve"><value>{1} 件のファイルに {0} 件一致</value></data>
   <data name="Search_Cut" xml:space="preserve"><value>最初の {0} 件だけを表示しています。残りを見るには、より具体的な語句で検索してください。</value></data>
+  <data name="Activity_Explorer" xml:space="preserve"><value>エクスプローラー</value></data>
+  <data name="Sidebar_NoWorkspace" xml:space="preserve"><value>ワークスペースが開かれていません</value></data>
+  <data name="Sidebar_NoWorkspaceText" xml:space="preserve"><value>フォルダまたは GitHub リポジトリを開くと、その中の Markdown ファイルがここに表示されます。</value></data>
+  <data name="Sidebar_More" xml:space="preserve"><value>その他の操作</value></data>
+  <data name="Workspace_Close" xml:space="preserve"><value>ワークスペースを閉じる</value></data>
+  <data name="Workspace_ShowFolder" xml:space="preserve"><value>{0} をファイルマネージャーで表示</value></data>
+  <data name="Repository_Title" xml:space="preserve"><value>GitHub リポジトリを開く</value></data>
 </root>
