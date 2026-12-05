@@ -31,6 +31,7 @@ internal static class AppMenu
         NativeMenu menu =
         [
             Item(nameof(Strings.MenuItem_About), () => AboutWindow.Show(null)),
+            Item(nameof(Strings.MenuItem_CheckForUpdates), () => _ = workspace.CheckForUpdatesNowAsync(null)),
             new NativeMenuItemSeparator(),
             Item(nameof(Strings.MenuItem_Settings), () => workspace.ShowSettings(null), Shortcuts.Command(Key.OemComma)),
         ];
@@ -155,10 +156,16 @@ internal static class AppMenu
             Item(nameof(Strings.Menu_Window), WindowMenu(window, workspace)),
         };
         var report = Item(nameof(Strings.MenuItem_ReportIssue), () => _ = window.Launcher.LaunchUriAsync(ProjectLinks.Issues));
-        // On macOS, About is in the application menu.
+        // On macOS, About and Check for Updates are in the application menu.
         NativeMenu help = OperatingSystem.IsMacOS()
             ? [report]
-            : [Item(nameof(Strings.MenuItem_About), () => AboutWindow.Show(window)), new NativeMenuItemSeparator(), report];
+            :
+            [
+                Item(nameof(Strings.MenuItem_About), () => AboutWindow.Show(window)),
+                Item(nameof(Strings.MenuItem_CheckForUpdates), () => _ = workspace.CheckForUpdatesNowAsync(window)),
+                new NativeMenuItemSeparator(),
+                report,
+            ];
         menu.Add(Item(nameof(Strings.Menu_Help), help));
         return menu;
     }

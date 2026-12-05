@@ -85,12 +85,13 @@ public sealed partial class LocTests
             new SettingsStore(Path.Combine(temp.Path, "settings.json")),
             Task.FromResult<ICredentialStore>(new InMemoryCredentialStore()));
         var menu = AppMenu.CreateApplicationMenu(workspace);
+        var own = menu.Items.Count;
         string[] added = ["Services", "Hide Polhem MD", "Hide Others", "Show All", "Quit", "Something Else"];
         foreach (var header in added)
         {
             menu.Add(new NativeMenuItem(header));
         }
-        var headers = () => menu.Items.Skip(3).OfType<NativeMenuItem>().Select(i => i.Header).ToArray();
+        var headers = () => menu.Items.Skip(own).OfType<NativeMenuItem>().Select(i => i.Header).ToArray();
         try
         {
             Assert.Equal(["Services", "Hide Polhem MD", "Hide Others", "Show All", "Quit Polhem MD", "Something Else"], headers());

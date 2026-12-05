@@ -52,6 +52,15 @@ internal sealed class AppSettings : IJsonOnDeserialized
     /// </summary>
     public bool ShowFrontMatter { get; set; }
 
+    /// <summary>Whether the app asks GitHub once a day for a newer version and says when there is one.</summary>
+    public bool CheckForUpdates { get; set; } = true;
+
+    /// <summary>When the app last learned the latest version, so it asks again only a day later.</summary>
+    public DateTimeOffset? LastUpdateCheck { get; set; }
+
+    /// <summary>The version the user chose to skip, such as <c>0.4.0</c>, which the daily check does not offer again.</summary>
+    public string? SkippedVersion { get; set; }
+
     /// <summary>The folder last opened in the sidebar, which a new window shows again.</summary>
     public string? LastFolder { get; set; }
 

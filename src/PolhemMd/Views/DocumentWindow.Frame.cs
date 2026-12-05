@@ -97,6 +97,8 @@ internal sealed partial class DocumentWindow
     private Border BuildStatusBar()
     {
         var statusBar = new DockPanel { Margin = new Thickness(AppTheme.Space3, 2), Height = 20 };
+        DockPanel.SetDock(_update, Dock.Right);
+        statusBar.Children.Add(_update);
         DockPanel.SetDock(_counts, Dock.Right);
         statusBar.Children.Add(_counts);
         DockPanel.SetDock(_gitHubPlace, Dock.Left);
