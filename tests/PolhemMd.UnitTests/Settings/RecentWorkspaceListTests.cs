@@ -21,7 +21,7 @@ public sealed class RecentWorkspaceListTests
             RecentWorkspaceList.Add(list, Folder($"/f{i}"));
         }
         Assert.Equal(RecentWorkspaceList.MaxKept, list.Count);
-        Assert.Equal($"/f{RecentWorkspaceList.MaxKept + 1}", list[0].Folder);
+        Assert.Equal(Folder($"/f{RecentWorkspaceList.MaxKept + 1}").Folder, list[0].Folder);
     }
 
     [Fact(DisplayName = "A folder is named with its parent folder, and more of its path only where two would read the same")]
