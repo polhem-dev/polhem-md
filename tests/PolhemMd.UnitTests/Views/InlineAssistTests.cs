@@ -224,11 +224,11 @@ public sealed class InlineAssistTests : IDisposable
         window.ActiveDocument.Inline.Open();
         Dispatcher.UIThread.RunJobs();
         Assert.True(window.ActiveDocument.Inline.Input.IsFocused);
-        Assert.Contains(window.ActiveDocument.Inline.CommandMatches, c => c.Name == "Polish");
-        Assert.Contains(window.ActiveDocument.Inline.CommandMatches, c => c.Name == "Newsletter");
+        Assert.Contains(window.ActiveDocument.Inline.CommandMatches(), c => c.Name == "Polish");
+        Assert.Contains(window.ActiveDocument.Inline.CommandMatches(), c => c.Name == "Newsletter");
 
         window.ActiveDocument.Inline.Input.Text = "news";
-        Assert.Equal("Newsletter", Assert.Single(window.ActiveDocument.Inline.CommandMatches).Name);
+        Assert.Equal("Newsletter", Assert.Single(window.ActiveDocument.Inline.CommandMatches()).Name);
         window.Close();
     }
 

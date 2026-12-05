@@ -59,6 +59,23 @@ internal sealed partial class DocumentWindow
     // Set while the saved tabs open again, which File > Open Recent does not list as opened anew.
     private bool _restoring;
 
+    /// <summary>Reads the tab's document again into <paramref name="view"/>, which stays blank when it cannot be.</summary>
+    private static async Task LoadSavedTabAsync(DocumentView view, SavedTab savedTab)
+    {
+        if (savedTab.GitHubFile is { } file)
+        {
+            await view.OpenGitHubFileAsync(file, quiet: true);
+        }
+        else if (savedTab.Path is { } path && File.Exists(path))
+        {
+            await view.LoadFileAsync(path);
+        }
+        else if (savedTab.Path is null && savedTab.Address is { } address)
+        {
+            await view.LoadAddressAsync(address, quiet: true);
+        }
+    }
+
     private async Task RestoreTabsAsync(SavedWindow saved)
     {
         DocumentView? shown = null;
@@ -67,21 +84,7 @@ internal sealed partial class DocumentWindow
             var savedTab = saved.Tabs[i];
             var view = _active.IsBlank ? _active : NewTab();
             view.RestoreSplitPreview(savedTab.SplitPreview);
-            if (savedTab.GitHubFile is { } file)
-            {
-                await view.OpenGitHubFileAsync(file, quiet: true);
-            }
-            else if (savedTab.Path is { } path)
-            {
-                if (File.Exists(path))
-                {
-                    await view.LoadFileAsync(path);
-                }
-            }
-            else if (savedTab.Address is { } address)
-            {
-                await view.LoadAddressAsync(address, quiet: true);
-            }
+            await LoadSavedTabAsync(view, savedTab);
             view.IsPreview = savedTab.Preview && !view.IsBlank;
             if (!view.IsBlank && i == saved.ActiveTab)
             {

@@ -25,7 +25,7 @@ public sealed class SettingsPagesTests
         var settings = new AppSettings { Models = [new ModelSettings { Name = "", BaseUrl = "ftp://x", ModelName = "llama" }] };
         var page = new ModelSettingsPage(settings);
         Assert.StartsWith("llama: ", page.Validate(), StringComparison.Ordinal);
-        Assert.Equal("llama", Assert.Single(page.Models).Name);
+        Assert.Equal("llama", Assert.Single(page.Models()).Name);
 
         settings.Models = [new ModelSettings { Name = "Local", BaseUrl = "http://localhost:11434/v1", ModelName = "" }];
         Assert.StartsWith("Local: ", new ModelSettingsPage(settings).Validate(), StringComparison.Ordinal);
@@ -33,7 +33,7 @@ public sealed class SettingsPagesTests
         settings.Models = [new ModelSettings { Name = "", BaseUrl = "http://localhost:11434/v1", ModelName = "" }];
         page = new ModelSettingsPage(settings);
         Assert.NotNull(page.Validate());
-        Assert.Equal("New model", Assert.Single(page.Models).Name);
+        Assert.Equal("New model", Assert.Single(page.Models()).Name);
 
         settings.Models = [new ModelSettings { Name = "Local", BaseUrl = "http://localhost:11434/v1", ModelName = "llama" }];
         Assert.Null(new ModelSettingsPage(settings).Validate());

@@ -126,7 +126,11 @@ internal sealed class DocumentTabBar : UserControl
     internal static string? Tip(Documents.MarkdownDocument document)
     {
         var place = document.Path ?? document.GitHub?.File.WebAddress.ToString() ?? document.Address?.ToString();
-        return document.Title is { } title ? (place is null ? title : title + "\n" + place) : place;
+        if (document.Title is not { } title)
+        {
+            return place;
+        }
+        return place is null ? title : title + "\n" + place;
     }
 
     private Border Tab(DocumentView view, string name, string? branch, bool active)
@@ -181,7 +185,12 @@ internal sealed class DocumentTabBar : UserControl
             AppTheme.Bind(tab, Border.BackgroundProperty, DocumentBackground);
         }
         var tip = Tip(view.Document);
-        ToolTip.SetTip(tab, branch is null ? tip : Loc.F(nameof(Strings.Tab_OnBranch), branch) + (tip is null ? string.Empty : "\n" + tip));
+        if (branch is not null)
+        {
+            var onBranch = Loc.F(nameof(Strings.Tab_OnBranch), branch);
+            tip = tip is null ? onBranch : onBranch + "\n" + tip;
+        }
+        ToolTip.SetTip(tab, tip);
         tab.PointerPressed += (_, e) =>
         {
             var point = e.GetCurrentPoint(tab).Properties;

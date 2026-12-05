@@ -143,8 +143,12 @@ internal sealed partial class AppSession(SettingsStore settingsStore, Task<ICred
     }
 
     /// <summary>Opens the windows open when the app last quit, and waits until their tabs are read; for tests.</summary>
-    internal Task RestoreWindowsAsync() =>
-        Task.WhenAll(Settings.OpenWindows.Where(IsWorthRestoring).ToList().Select(w => NewWindow().RestoreAsync(w)));
+    internal Task RestoreWindowsAsync()
+    {
+        // A copy, as opening the windows changes the list.
+        List<SavedWindow> saved = [.. Settings.OpenWindows.Where(IsWorthRestoring)];
+        return Task.WhenAll(saved.Select(w => NewWindow().RestoreAsync(w)));
+    }
 
     private static bool IsWorthRestoring(SavedWindow window) => window.Tabs.Count > 0 || window.Workspace is not null;
 

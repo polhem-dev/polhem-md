@@ -92,7 +92,7 @@ internal sealed class EditReview
     public event EventHandler<IReadOnlyList<(int Start, int Length)>>? Applied;
 
     /// <summary>The edits waiting for the user, in document order.</summary>
-    internal IReadOnlyList<LocatedEdit> Pending => [.. _proposals.Select(p => p.Edit)];
+    internal IReadOnlyList<LocatedEdit> Pending() => [.. _proposals.Select(p => p.Edit)];
 
     /// <summary>
     /// Shows the edits. Any still waiting from an earlier proposal that overlap them are dropped, as the new ones

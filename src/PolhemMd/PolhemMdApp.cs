@@ -61,7 +61,7 @@ public sealed class PolhemMdApp : Application
             _appSession.StartUpdateChecks();
             if (TryGetFeature(typeof(IActivatableLifetime)) is IActivatableLifetime activatable)
             {
-                activatable.Activated += (_, e) => _ = _appSession.OnActivatedAsync(e);
+                activatable.Activated += (sender, e) => _ = _appSession.OnActivatedAsync(e);
             }
         }
         base.OnFrameworkInitializationCompleted();

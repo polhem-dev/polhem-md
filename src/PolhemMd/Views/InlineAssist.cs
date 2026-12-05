@@ -111,7 +111,7 @@ internal sealed class InlineAssist
     /// <summary>The card and the canvas it floats on, for tests of where it goes.</summary>
     internal (Control Card, Control Overlay) Layout => (_card, _overlay);
 
-    internal IReadOnlyList<AssistCommand> CommandMatches => [.. _commandList.Items.OfType<CommandItem>().Select(i => i.Command)];
+    internal IReadOnlyList<AssistCommand> CommandMatches() => [.. _commandList.Items.OfType<CommandItem>().Select(i => i.Command)];
 
     /// <summary>
     /// Opens the card for the selection, or for the paragraph at the caret. Returns whether there was text to work on;

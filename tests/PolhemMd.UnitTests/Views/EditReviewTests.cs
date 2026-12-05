@@ -61,7 +61,7 @@ public sealed class EditReviewTests
         review.Reject(0);
 
         Assert.Equal(Text, editor.Markdown);
-        Assert.Equal("two", Assert.Single(review.Pending).Original);
+        Assert.Equal("two", Assert.Single(review.Pending()).Original);
     }
 
     [AvaloniaFact(DisplayName = "An edit whose text the user changed afterwards is not applied")]

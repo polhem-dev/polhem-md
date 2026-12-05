@@ -49,7 +49,7 @@ internal static class RemoteAddress
         if (host == "gitlab.com" && blob > 1 && segments[blob - 1] == "-")
         {
             segments[blob] = "raw";
-            return new UriBuilder(address) { Path = "/" + string.Join('/', segments), Query = string.Empty, Fragment = string.Empty }.Uri;
+            return new UriBuilder(address) { Path = '/' + string.Join('/', segments), Query = string.Empty, Fragment = string.Empty }.Uri;
         }
         // gist.github.com/{owner}/{id} is served, its first file, at gist.githubusercontent.com/{owner}/{id}/raw.
         if (host == "gist.github.com" && segments.Length == 2)
@@ -77,7 +77,7 @@ internal static class RemoteAddress
         if (host == "gitlab.com" && raw > 1 && segments[raw - 1] == "-")
         {
             segments[raw] = "blob";
-            return new UriBuilder(file) { Path = "/" + string.Join('/', segments), Query = string.Empty, Fragment = string.Empty }.Uri;
+            return new UriBuilder(file) { Path = '/' + string.Join('/', segments), Query = string.Empty, Fragment = string.Empty }.Uri;
         }
         // gist.githubusercontent.com/{owner}/{id}/raw/... is shown at gist.github.com/{owner}/{id}.
         if (host == "gist.githubusercontent.com" && segments.Length >= 3 && segments[2] == "raw")

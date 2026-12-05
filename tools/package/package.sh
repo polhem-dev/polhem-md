@@ -37,7 +37,7 @@ case "$rid" in
     cp "$work/publish/"*.dylib "$app/Contents/MacOS/"
     cp "$root/src/PolhemMd/Assets/AppIcon.icns" "$app/Contents/Resources/AppIcon.icns"
     sed "s/@VERSION@/$version/g" "$root/tools/package/Info.plist" > "$app/Contents/Info.plist"
-    if [ -n "${MACOS_SIGNING_IDENTITY:-}" ]; then
+    if [[ -n "${MACOS_SIGNING_IDENTITY:-}" ]]; then
       # The libraries are signed before the app, whose signature covers them. The hardened runtime that notarization
       # requires lets .NET compile code at run time only with the entitlements in entitlements.plist.
       for library in "$app/Contents/MacOS/"*.dylib; do
@@ -51,12 +51,12 @@ case "$rid" in
       # accepts once the user opens the app the first time.
       codesign --force --deep --sign - "$app"
     fi
-    if [ -n "${NOTARY_KEY_ID:-}" ]; then
+    if [[ -n "${NOTARY_KEY_ID:-}" ]]; then
       ditto -c -k --keepParent "$app" "$work/notarize.zip"
       result=$(xcrun notarytool submit "$work/notarize.zip" --key "$NOTARY_KEY_FILE" --key-id "$NOTARY_KEY_ID" \
         --issuer "$NOTARY_ISSUER_ID" --wait --output-format json)
       echo "$result"
-      if [ "$(echo "$result" | sed -n 's/.*"status" *: *"\([^"]*\)".*/\1/p')" != "Accepted" ]; then
+      if [[ "$(echo "$result" | sed -n 's/.*"status" *: *"\([^"]*\)".*/\1/p')" != "Accepted" ]]; then
         id=$(echo "$result" | sed -n 's/.*"id" *: *"\([^"]*\)".*/\1/p')
         xcrun notarytool log "$id" --key "$NOTARY_KEY_FILE" --key-id "$NOTARY_KEY_ID" --issuer "$NOTARY_ISSUER_ID" || true
         echo "Notarization was not accepted." >&2

@@ -91,7 +91,7 @@ internal sealed class ModelSettingsPage : UserControl
     public event EventHandler? Edited;
 
     /// <summary>The models as they stand on the page, by ID and name.</summary>
-    public IReadOnlyList<(string Id, string Name)> Models =>
+    public IReadOnlyList<(string Id, string Name)> Models() =>
         [.. _drafts.Where(d => !d.IsBlank).Select(d => (d.Id, d.DisplayName))];
 
     /// <summary>Reads the stored API keys. Returns a message when the store could not read one.</summary>

@@ -195,7 +195,7 @@ internal sealed partial class FolderSearchPanel : UserControl, IDisposable
     }
 
     /// <summary>The files with matches the panel lists, in its order; for tests.</summary>
-    internal IReadOnlyList<FolderSearchFile> Results => [.. _groups.Select(g => g.File)];
+    internal IReadOnlyList<FolderSearchFile> Results() => [.. _groups.Select(g => g.File)];
 
     /// <summary>What the panel says under the field, or <see langword="null"/> when it says nothing; for tests.</summary>
     internal string? Status => _status.IsVisible ? _status.Text : null;

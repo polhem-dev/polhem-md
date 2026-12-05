@@ -70,7 +70,7 @@ internal sealed partial class DocumentWindow : Window, IDisposable
         _sidebar.RepositoryFileActivatedInNewTab += (sender, path) => _ = OpenFromRepositoryAsync(path, preview: false);
         _sidebar.RepositoryRefreshRequested += (_, _) => _ = ListRepositoryAsync(_sidebar.Repository!, _sidebar.Branch);
         _sidebar.FolderChanged += (_, _) => OnWorkspaceShown();
-        _sidebar.BranchPicked += (_, branch) => _ = SwitchBranchAsync(branch);
+        _sidebar.BranchPicked += (sender, branch) => _ = SwitchBranchAsync(branch);
         _searchPanel = CreateSearchPanel();
 
         _active = new DocumentView(appSession, this);
@@ -78,7 +78,7 @@ internal sealed partial class DocumentWindow : Window, IDisposable
         _documents.Children.Add(_active);
         _tabBar.TabPicked += (_, view) => ShowTab(view);
         _tabBar.TabKept += (_, view) => view.IsPreview = false;
-        _tabBar.TabCloseRequested += (_, view) => _ = CloseTabAsync(view);
+        _tabBar.TabCloseRequested += (sender, view) => _ = CloseTabAsync(view);
         var documentArea = new DockPanel();
         DockPanel.SetDock(_tabBar, Dock.Top);
         documentArea.Children.Add(_tabBar);

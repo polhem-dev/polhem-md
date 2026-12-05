@@ -113,11 +113,8 @@ internal sealed partial class DocumentWindow
         });
         AddHandler(DragDrop.DropEvent, (_, e) =>
         {
-            if (OpenDropped(e.DataTransfer) is { } opening)
-            {
-                e.Handled = true;
-                _ = opening;
-            }
+            // The task opening what was dropped runs on; only whether there was anything to open matters here.
+            e.Handled = OpenDropped(e.DataTransfer) is not null;
         });
     }
 

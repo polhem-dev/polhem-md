@@ -42,11 +42,11 @@ internal sealed partial class WebPageTool
     /// <summary>The <c>http</c> and <c>https</c> addresses written in a text, without the punctuation around them.</summary>
     public static IEnumerable<Uri> Addresses(string text)
     {
-        foreach (Match match in AddressPattern().Matches(text))
+        foreach (var value in AddressPattern().Matches(text).Select(m => m.Value))
         {
-            var candidate = match.Value.TrimEnd('.', ',', ';', ':', '!', '?', '\'', '"', ')', ']', '}', '>', '*', '_', '`');
+            var candidate = value.TrimEnd('.', ',', ';', ':', '!', '?', '\'', '"', ')', ']', '}', '>', '*', '_', '`');
             // A closing parenthesis belongs to the address when the address opened one, as Wikipedia's often do.
-            if (match.Value.Length > candidate.Length && match.Value[candidate.Length] == ')'
+            if (value.Length > candidate.Length && value[candidate.Length] == ')'
                 && candidate.Count(c => c == '(') > candidate.Count(c => c == ')'))
             {
                 candidate += ")";

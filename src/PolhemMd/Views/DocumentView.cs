@@ -324,7 +324,12 @@ internal sealed partial class DocumentView : UserControl, IDocumentHost, IDispos
         _panes.Children[1].IsVisible = !read && _splitPreview;
         _splitButton.IsVisible = !read;
         _splitButton.IsChecked = _splitPreview;
-        MakeRoomForSplitButton(read ? null : showPreview ? _preview : _editorArea);
+        Control? under = null;
+        if (!read)
+        {
+            under = showPreview ? _preview : _editorArea;
+        }
+        MakeRoomForSplitButton(under);
     }
 
     /// <summary>

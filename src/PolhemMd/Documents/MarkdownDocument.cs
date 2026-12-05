@@ -58,9 +58,17 @@ internal sealed class MarkdownDocument
     public bool IsMissingOnDisk { get; private set; }
 
     /// <summary>The file name, or "Untitled" in the interface language for a document that was never saved.</summary>
-    public string DisplayName => Path is not null ? System.IO.Path.GetFileName(Path)
-        : Address is not null ? RemoteAddress.DisplayName(Address)
-        : Localization.Loc.T(nameof(Localization.Strings.Document_Untitled));
+    public string DisplayName
+    {
+        get
+        {
+            if (Path is not null)
+            {
+                return System.IO.Path.GetFileName(Path);
+            }
+            return Address is not null ? RemoteAddress.DisplayName(Address) : Localization.Loc.T(nameof(Localization.Strings.Document_Untitled));
+        }
+    }
 
     /// <summary>
     /// The <c>title</c> of the text's front matter as the user has it now, or <see langword="null"/> when it has none.
