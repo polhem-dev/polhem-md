@@ -11,7 +11,8 @@
 
 A free, open-source Markdown reader and editor for macOS, Windows and Linux. Open a `.md` file to read it with a table of
 contents, or edit it beside a live preview, on your computer or straight from a GitHub repository, and ask an AI model
-you choose to help with the writing: your own API key, or a model running on your computer.
+you choose to help with the writing: your own API key, a model running on your computer, or on a Mac with Apple
+Intelligence, the model built into macOS.
 
 **[Download](#download)** the latest release for macOS, Windows or Linux.
 
