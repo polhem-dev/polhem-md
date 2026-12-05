@@ -86,6 +86,29 @@ public sealed class FolderSearchPanelTests : IDisposable
         CloseAll(workspace);
     }
 
+    [AvaloniaFact(DisplayName = "In Edit a match far down a file just opened shows near the top, with the lines ahead of it, however long the lines above wrap")]
+    public async Task ScrollsMatchIntoView()
+    {
+        var paragraph = string.Join(' ', Enumerable.Repeat("A long line that wraps in the editor several times over.", 12));
+        var lines = Enumerable.Repeat(paragraph, 120).Append("the target line").Append(paragraph);
+        _temp.File("a.md", string.Join('\n', lines));
+        var (workspace, window) = WithFolder();
+        await SearchAsync(window, "target");
+        var file = Assert.Single(window.SearchPanel.Results);
+
+        window.SearchPanel.Choose(file, file.Matches[0]);
+        await WaitForAsync(() => window.ActiveDocument.DocumentPath is not null);
+        Dispatcher.UIThread.RunJobs();
+
+        // The top of the view is within the lines just ahead of the match: the two asked for, and part of the one before
+        // them, as laying out the lines in view moves them by a few pixels.
+        var match = file.Matches[0];
+        var threeLinesAhead = match.Offset - match.Column - (3 * (paragraph.Length + 1));
+        Assert.InRange(window.ActiveDocument.Editor.FirstVisibleSourceOffset, threeLinesAhead, match.Offset);
+        Assert.Equal("target", window.ActiveDocument.Editor.SelectedText);
+        CloseAll(workspace);
+    }
+
     [AvaloniaFact(DisplayName = "In Read a match chosen is the preview's current find match")]
     public async Task OpensMatchInRead()
     {

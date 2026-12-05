@@ -63,6 +63,16 @@ public sealed class FolderSearchTests : IDisposable
         Assert.Equal(11, start);
     }
 
+    [Fact(DisplayName = "An excerpt counts a CJK character ahead of the match as two columns, so the match stays in a narrow row")]
+    public void ExcerptsCountWideCharacters()
+    {
+        var line = "兩個前端各提供一個元件，例如 ChatView 元件";
+        var (text, start) = FolderSearch.FindAll(line, "ChatView", matchCase: false)[0].Excerpt(before: 6);
+
+        Assert.Equal("…例如 ChatView 元件", text);
+        Assert.Equal(4, start);
+    }
+
     [Fact(DisplayName = "A match is found again in a changed text at its place, else on its line or the next with one")]
     public void FindsNearestMatch()
     {
