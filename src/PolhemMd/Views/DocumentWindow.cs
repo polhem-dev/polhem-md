@@ -384,6 +384,7 @@ internal sealed partial class DocumentWindow : Window, IDisposable
     internal void ShowDocumentState(DocumentView view)
     {
         _tabBar.Show(_tabs, _active, Workspace);
+        _searchPanel.OnTabsChanged();
         if (view == _active)
         {
             ShowDocumentState();

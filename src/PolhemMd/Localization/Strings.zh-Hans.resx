@@ -381,7 +381,6 @@
   <data name="Activity_Search" xml:space="preserve"><value>搜索</value></data>
   <data name="MenuItem_FindInFolder" xml:space="preserve"><value>在文件夹中查找…</value></data>
   <data name="Search_Field" xml:space="preserve"><value>搜索文件夹</value></data>
-  <data name="Search_NoFolderText" xml:space="preserve"><value>打开文件夹即可搜索其中的 Markdown 文件。</value></data>
   <data name="Search_NoResults" xml:space="preserve"><value>没有结果</value></data>
   <data name="Search_SummaryOne" xml:space="preserve"><value>1 个文件中有 1 处匹配</value></data>
   <data name="Search_SummaryOneFile" xml:space="preserve"><value>1 个文件中有 {0} 处匹配</value></data>
@@ -397,4 +396,11 @@
   <data name="Branch_Filter" xml:space="preserve"><value>筛选分支</value></data>
   <data name="Branch_Closed" xml:space="preserve"><value>已关闭 {0} 上没有的文件：{1}</value></data>
   <data name="Tab_OnBranch" xml:space="preserve"><value>位于分支 {0}</value></data>
+  <data name="Search_Scope" xml:space="preserve"><value>搜索范围</value></data>
+  <data name="Search_OpenTabs" xml:space="preserve"><value>已打开的标签页 ({0})</value></data>
+  <data name="Search_ScopeWorkspace" xml:space="preserve"><value>工作区：{0}</value></data>
+  <data name="Search_NoWorkspaceHint" xml:space="preserve"><value>打开文件夹或仓库即可搜索其全部内容。</value></data>
+  <data name="Search_RepositoryHint" xml:space="preserve"><value>尚不支持搜索整个仓库，因此搜索已打开的标签页。</value></data>
+  <data name="Search_WithUnsaved" xml:space="preserve"><value>{0} · 含未保存的修改</value></data>
+  <data name="Search_Draft" xml:space="preserve"><value>草稿</value></data>
 </root>

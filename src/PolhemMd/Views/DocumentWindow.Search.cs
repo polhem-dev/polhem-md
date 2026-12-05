@@ -1,9 +1,14 @@
 using Avalonia.Input;
 using PolhemMd.Settings;
+using PolhemMd.Theme;
+using PolhemMd.Workspaces;
 
 namespace PolhemMd.Views;
 
-/// <summary>The panel that searches the open folder, and opening the matches it finds (polhem-dev/polhem-md#121).</summary>
+/// <summary>
+/// The panel that searches the folder open as the workspace or the open tabs, and opening the matches it finds
+/// (polhem-dev/polhem-md#121, polhem-dev/polhem-md#137).
+/// </summary>
 internal sealed partial class DocumentWindow
 {
     private readonly FolderSearchPanel _searchPanel;
@@ -27,16 +32,66 @@ internal sealed partial class DocumentWindow
 
     private FolderSearchPanel CreateSearchPanel()
     {
-        var panel = new FolderSearchPanel(_appSession.UnsavedTexts);
-        panel.OpenFolderRequested += (_, _) => _ = OpenFolderAsync();
+        var panel = new FolderSearchPanel(_appSession.UnsavedTexts, SearchedTabs);
         panel.MatchChosen += (_, hit) => _ = OpenSearchMatchAsync(hit);
-        _sidebar.FolderChanged += (_, _) => panel.SetFolder(_sidebar.Folder, _sidebar.Entries);
+        _sidebar.FolderChanged += (_, _) => panel.SetWorkspace(Workspace, _sidebar.Entries);
         return panel;
     }
 
-    /// <summary>Opens the file of a match the way a click in the sidebar does, in the preview tab, and goes to the match.</summary>
+    /// <summary>The window's tabs as the search panel searches them, each with where its document is from.</summary>
+    private List<SearchedTab> SearchedTabs()
+    {
+        var workspace = Workspace;
+        var names = DocumentTabBar.Labels(_tabs);
+        return [.. _tabs.Select((view, i) =>
+        {
+            var document = view.Document;
+            Avalonia.Media.Geometry icon;
+            string? detail;
+            if (document.GitHub?.File is { } file)
+            {
+                var otherBranch = DocumentTabBar.OtherBranch(document, workspace) is not null;
+                var inWorkspace = workspace is RepositoryWorkspace repository && repository.IsRepository(file);
+                icon = otherBranch ? AppIcons.GitBranch : AppIcons.GitHub;
+                detail = inWorkspace ? file.Branch : $"{file.FullName} · {file.Branch}";
+            }
+            else if (document.Address is { } address)
+            {
+                icon = AppIcons.Globe;
+                detail = address.Host;
+            }
+            else
+            {
+                icon = AppIcons.FileText;
+                detail = document.Path is { } path ? Path.GetFileName(Path.GetDirectoryName(path)) : null;
+            }
+            return new SearchedTab(
+                view,
+                "tab:" + System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(view).ToString(System.Globalization.CultureInfo.InvariantCulture),
+                names[i],
+                icon,
+                detail,
+                document.GitHub is not null && document.IsDirty,
+                DocumentTabBar.Tip(document),
+                document.Text);
+        })];
+    }
+
+    /// <summary>
+    /// Goes to a match: in its tab when the open tabs were searched, and else in its file, opened the way a click in the
+    /// explorer does, in the preview tab.
+    /// </summary>
     internal async Task OpenSearchMatchAsync(FolderSearchHit hit)
     {
+        if (hit.Tab is { } tab)
+        {
+            if (_tabs.Contains(tab))
+            {
+                ShowTab(tab);
+                tab.ShowSearchMatch(hit);
+            }
+            return;
+        }
         await OpenFileHereAsync(hit.Path, preview: true);
         if (_appSession.FindDocument(hit.Path) is { } view)
         {

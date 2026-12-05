@@ -58,6 +58,9 @@ public sealed class GitHubDocumentTests : IDisposable
         Assert.Equal("o/r", window.GitHubPlaceText);
         Assert.Equal("main", window.GitHubBranchText);
         Assert.Equal(["draft", "main"], window.GitHubBranchChoices);
+        // Searching all of a repository is not part of this version: its open tabs are searched.
+        Assert.Equal(SearchScope.OpenTabs, window.SearchPanel.Scope);
+        Assert.Equal(Loc.T(nameof(Strings.Search_RepositoryHint)), window.SearchPanel.Hint);
         window.Close();
     }
 

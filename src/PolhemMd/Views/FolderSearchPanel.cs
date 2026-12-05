@@ -16,8 +16,9 @@ using PolhemMd.Theme;
 namespace PolhemMd.Views;
 
 /// <summary>
-/// The sidebar panel that finds a text in the Markdown files of the open folder (polhem-dev/polhem-md#121). Each search
-/// reads the files again; the results are grouped by file, and choosing a match opens it.
+/// The sidebar panel that finds a text in the Markdown files of the folder open as the workspace
+/// (polhem-dev/polhem-md#121), or in the window's open tabs (polhem-dev/polhem-md#137). Each search reads the files
+/// again; the results are grouped by file, and choosing a match opens it.
 /// </summary>
 internal sealed partial class FolderSearchPanel : UserControl, IDisposable
 {
@@ -25,18 +26,30 @@ internal sealed partial class FolderSearchPanel : UserControl, IDisposable
     private static readonly TimeSpan s_typingPause = TimeSpan.FromMilliseconds(300);
 
     private readonly Func<IReadOnlyDictionary<string, string>> _openTexts;
+    private readonly Func<IReadOnlyList<SearchedTab>> _tabs;
+    private readonly Button _scopeButton;
+    private readonly IconGlyph _scopeIcon;
+    private readonly TextBlock _scopeText;
+    private readonly IconGlyph _scopeChevron;
+    private readonly MenuFlyout _scopeMenu;
+    private readonly TextBlock _hint;
+    private readonly DispatcherTimer _tabsChanged;
     private readonly TextBox _field;
     private readonly IconToggleButton _matchCase;
     private readonly TextBlock _status;
     private readonly TreeView _tree;
     private readonly Control _results;
-    private readonly Control _noFolder;
     private readonly DispatcherTimer _typing;
     private readonly ObservableCollection<ResultGroup> _groups = [];
     private readonly HashSet<string> _collapsed = new(StringComparer.Ordinal);
     private CancellationTokenSource? _cancel;
     private string? _folder;
     private IReadOnlyList<FolderEntry>? _entries;
+    private Workspaces.Workspace? _workspace;
+    private SearchScope _scope = SearchScope.Workspace;
+
+    // The tabs the search running searches, by key, for the results to show where each is from.
+    private IReadOnlyDictionary<string, SearchedTab>? _runTabs;
     private bool _reachedLimit;
     private bool _searching;
 
@@ -46,9 +59,11 @@ internal sealed partial class FolderSearchPanel : UserControl, IDisposable
     /// <param name="openTexts">
     /// The texts of the open files with changes not yet saved, by full path, which a search reads instead of the files.
     /// </param>
-    public FolderSearchPanel(Func<IReadOnlyDictionary<string, string>> openTexts)
+    /// <param name="tabs">The window's tabs as they are now, searched in <see cref="SearchScope.OpenTabs"/>.</param>
+    public FolderSearchPanel(Func<IReadOnlyDictionary<string, string>> openTexts, Func<IReadOnlyList<SearchedTab>> tabs)
     {
         _openTexts = openTexts;
+        _tabs = tabs;
         var title = Loc.Bind(
             AppTheme.Secondary(new TextBlock { FontSize = 11, FontWeight = FontWeight.SemiBold, VerticalAlignment = VerticalAlignment.Center }),
             TextBlock.TextProperty,
@@ -71,6 +86,36 @@ internal sealed partial class FolderSearchPanel : UserControl, IDisposable
         _field.KeyDown += OnFieldKeyDown;
         _typing = new DispatcherTimer { Interval = s_typingPause };
         _typing.Tick += (_, _) => Search();
+
+        _tabsChanged = new DispatcherTimer { Interval = s_typingPause };
+        _tabsChanged.Tick += (_, _) =>
+        {
+            _tabsChanged.Stop();
+            Run(replaceAtEnd: true);
+        };
+
+        // The line under the field names what is searched, and is the menu that changes it.
+        _scopeIcon = AppTheme.Bind(new IconGlyph(AppIcons.Folder, 12) { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, AppTheme.Space1 + 2, 0) }, TextElement.ForegroundProperty, AppTheme.SecondaryText);
+        _scopeText = AppTheme.Secondary(new TextBlock { FontSize = 11, VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis });
+        _scopeChevron = AppTheme.Bind(new IconGlyph(AppIcons.ChevronDown, 11) { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(AppTheme.Space1, 0, 0, 0) }, TextElement.ForegroundProperty, AppTheme.SecondaryText);
+        var scopeContent = new DockPanel();
+        DockPanel.SetDock(_scopeIcon, Dock.Left);
+        scopeContent.Children.Add(_scopeIcon);
+        DockPanel.SetDock(_scopeChevron, Dock.Right);
+        scopeContent.Children.Add(_scopeChevron);
+        scopeContent.Children.Add(_scopeText);
+        _scopeMenu = new MenuFlyout { Placement = PlacementMode.BottomEdgeAlignedLeft };
+        _scopeButton = new Button
+        {
+            HorizontalAlignment = HorizontalAlignment.Left,
+            Background = Brushes.Transparent,
+            BorderThickness = new Thickness(0),
+            Padding = new Thickness(AppTheme.Space1, 2),
+            Margin = new Thickness(-AppTheme.Space1, AppTheme.Space1, 0, 0),
+            Content = scopeContent,
+        };
+        Loc.Bind(_scopeButton, Avalonia.Automation.AutomationProperties.NameProperty, nameof(Strings.Search_Scope));
+        _hint = AppTheme.Secondary(new TextBlock { FontSize = 11, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(AppTheme.Space3, AppTheme.Space2, AppTheme.Space3, AppTheme.Space3), IsVisible = false });
 
         _status = AppTheme.Secondary(new TextBlock { FontSize = 11, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(AppTheme.Space1, AppTheme.Space2, AppTheme.Space1, 0), IsVisible = false });
 
@@ -114,48 +159,30 @@ internal sealed partial class FolderSearchPanel : UserControl, IDisposable
             }
         };
 
-        var fieldArea = new StackPanel { Margin = new Thickness(AppTheme.Space2, 0), Children = { _field, _status } };
+        var fieldArea = new StackPanel { Margin = new Thickness(AppTheme.Space2, 0), Children = { _field, _scopeButton, _status } };
         var results = new DockPanel();
         DockPanel.SetDock(fieldArea, Dock.Top);
         results.Children.Add(fieldArea);
+        DockPanel.SetDock(_hint, Dock.Bottom);
+        results.Children.Add(_hint);
         results.Children.Add(_tree);
         _results = results;
-
-        var openButton = Loc.Bind(new Button { HorizontalAlignment = HorizontalAlignment.Center }, ContentProperty, nameof(Strings.MenuItem_OpenFolder));
-        openButton.Classes.Add("accent");
-        openButton.Click += (_, _) => OpenFolderRequested?.Invoke(this, EventArgs.Empty);
-        _noFolder = new StackPanel
-        {
-            Spacing = AppTheme.Space2,
-            Margin = new Thickness(AppTheme.Space4, 0),
-            VerticalAlignment = VerticalAlignment.Center,
-            Children =
-            {
-                AppTheme.Bind(new IconGlyph(AppIcons.Search, 32) { HorizontalAlignment = HorizontalAlignment.Center }, TextElement.ForegroundProperty, AppTheme.SecondaryText),
-                Loc.Bind(new TextBlock { FontWeight = FontWeight.SemiBold, HorizontalAlignment = HorizontalAlignment.Center }, TextBlock.TextProperty, nameof(Strings.Sidebar_NoWorkspace)),
-                Loc.Bind(
-                    AppTheme.Secondary(new TextBlock { FontSize = 12, TextWrapping = TextWrapping.Wrap, TextAlignment = TextAlignment.Center }),
-                    TextBlock.TextProperty,
-                    nameof(Strings.Search_NoFolderText)),
-                new Border { Height = AppTheme.Space1 },
-                openButton,
-            },
-        };
 
         var root = new DockPanel();
         DockPanel.SetDock(header, Dock.Top);
         root.Children.Add(header);
-        root.Children.Add(new Panel { Children = { _results, _noFolder } });
+        root.Children.Add(_results);
         Content = root;
-        Loc.Follow(this, ShowStatus);
-        ShowFolderState();
+        Loc.Follow(this, () =>
+        {
+            ShowScope();
+            ShowStatus();
+        });
+        ShowScope();
     }
 
     /// <summary>A match was chosen, to be opened as a click in the sidebar opens a file.</summary>
     public event EventHandler<FolderSearchHit>? MatchChosen;
-
-    /// <summary>Open Folder was clicked in the panel shown without a folder.</summary>
-    public event EventHandler? OpenFolderRequested;
 
     /// <summary>The text in the field.</summary>
     public string Query => _field.Text ?? string.Empty;
@@ -173,27 +200,71 @@ internal sealed partial class FolderSearchPanel : UserControl, IDisposable
     /// <summary>What the panel says under the field, or <see langword="null"/> when it says nothing; for tests.</summary>
     internal string? Status => _status.IsVisible ? _status.Text : null;
 
-    /// <summary>Whether the panel shows that no folder is open; for tests.</summary>
-    internal bool ShowsNoFolder => _noFolder.IsVisible;
+    /// <summary>What the panel searches: the workspace while one is open and searchable, else the open tabs.</summary>
+    public SearchScope Scope =>
+        _scope == SearchScope.Workspace && _workspace is Workspaces.FolderWorkspace && _entries is not null ? SearchScope.Workspace : SearchScope.OpenTabs;
+
+    /// <summary>What the scope line says; for tests.</summary>
+    internal string? ScopeText => _scopeText.Text;
+
+    /// <summary>Whether the scope line offers a choice of scope; for tests.</summary>
+    internal bool OffersScopes => _scopeButton.Flyout is not null;
+
+    /// <summary>The line under the results that says what else could be searched, if shown; for tests.</summary>
+    internal string? Hint => _hint.IsVisible ? _hint.Text : null;
 
     /// <summary>The search running or last run, done once its results are all listed; for tests.</summary>
     internal Task Running { get; private set; } = Task.CompletedTask;
 
     /// <summary>
-    /// Sets the folder searched and its files, as the folder sidebar lists them, or none. A search with a text runs
-    /// again, keeping its results until the new ones are ready, so a saved file does not make the list jump.
+    /// Sets the workspace and, for a folder, its files as the explorer lists them. A search with a text runs again,
+    /// keeping its results until the new ones are ready, so a saved file does not make the list jump. Another workspace,
+    /// or none, puts the scope back to the workspace.
     /// </summary>
-    public void SetFolder(string? folder, IReadOnlyList<FolderEntry>? entries)
+    public void SetWorkspace(Workspaces.Workspace? workspace, IReadOnlyList<FolderEntry>? entries)
     {
-        var sameFolder = folder is not null && _folder is not null && AppSession.PathsEqual(folder, _folder);
-        if (!sameFolder)
+        var same = workspace is null ? _workspace is null : workspace.IsSamePlace(_workspace);
+        if (!same)
         {
             _collapsed.Clear();
+            _scope = SearchScope.Workspace;
         }
-        _folder = folder;
-        _entries = entries;
-        ShowFolderState();
-        Run(replaceAtEnd: sameFolder);
+        _workspace = workspace;
+        _folder = (workspace as Workspaces.FolderWorkspace)?.Folder;
+        _entries = _folder is null ? null : entries;
+        ShowScope();
+        Run(replaceAtEnd: same);
+    }
+
+    /// <summary>Picks what to search, as the scope menu does; the choice stays until the workspace changes.</summary>
+    public void SetScope(SearchScope scope)
+    {
+        if (_scope == scope)
+        {
+            return;
+        }
+        _scope = scope;
+        _collapsed.Clear();
+        ShowScope();
+        Run(replaceAtEnd: false);
+    }
+
+    /// <summary>
+    /// Called when the window's tabs, or the text of one, changed: a search of the open tabs runs again once the changes
+    /// pause.
+    /// </summary>
+    public void OnTabsChanged()
+    {
+        if (Scope != SearchScope.OpenTabs)
+        {
+            return;
+        }
+        ShowScope();
+        if (Query.Length > 0)
+        {
+            _tabsChanged.Stop();
+            _tabsChanged.Start();
+        }
     }
 
     /// <summary>Puts the caret in the field, with <paramref name="text"/> in it when given, and selects its text.</summary>
@@ -220,11 +291,15 @@ internal sealed partial class FolderSearchPanel : UserControl, IDisposable
 
     /// <summary>Chooses a match, as a click on it does; for tests.</summary>
     internal void Choose(FolderSearchFile file, FolderSearchMatch match) =>
-        MatchChosen?.Invoke(this, new FolderSearchHit(file.FullPath, match, Query, MatchCase));
+        MatchChosen?.Invoke(this, new FolderSearchHit(file.FullPath, match, Query, MatchCase)
+        {
+            Tab = _groups.FirstOrDefault(g => g.File.FullPath == file.FullPath)?.Tab?.View,
+        });
 
     public void Dispose()
     {
         _typing.Stop();
+        _tabsChanged.Stop();
         _cancel?.Cancel();
         _cancel?.Dispose();
         _cancel = null;
@@ -257,10 +332,38 @@ internal sealed partial class FolderSearchPanel : UserControl, IDisposable
         }
     }
 
-    private void ShowFolderState()
+    /// <summary>
+    /// Shows the scope line: the workspace's name, or the number of open tabs, with the menu to switch only when there
+    /// is a workspace to search; and the hint of what else could be searched.
+    /// </summary>
+    private void ShowScope()
     {
-        _results.IsVisible = _folder is not null;
-        _noFolder.IsVisible = _folder is null;
+        var scope = Scope;
+        var searchable = _workspace is Workspaces.FolderWorkspace && _entries is not null;
+        var tabsLabel = Loc.F(nameof(Strings.Search_OpenTabs), _tabs().Count);
+        _scopeText.Text = scope == SearchScope.Workspace ? _workspace!.Name : tabsLabel;
+        _scopeIcon.Icon = scope == SearchScope.Workspace ? AppIcons.Folder : AppIcons.Columns2;
+        _scopeChevron.IsVisible = searchable;
+        if (searchable)
+        {
+            var workspaceItem = new MenuItem { Header = Loc.F(nameof(Strings.Search_ScopeWorkspace), _workspace!.Name), ToggleType = MenuItemToggleType.Radio, IsChecked = scope == SearchScope.Workspace };
+            workspaceItem.Click += (_, _) => SetScope(SearchScope.Workspace);
+            var tabsItem = new MenuItem { Header = tabsLabel, ToggleType = MenuItemToggleType.Radio, IsChecked = scope == SearchScope.OpenTabs };
+            tabsItem.Click += (_, _) => SetScope(SearchScope.OpenTabs);
+            _scopeMenu.ItemsSource = new[] { workspaceItem, tabsItem };
+            _scopeButton.Flyout = _scopeMenu;
+        }
+        else
+        {
+            _scopeButton.Flyout = null;
+        }
+        _hint.Text = _workspace switch
+        {
+            null => Loc.T(nameof(Strings.Search_NoWorkspaceHint)),
+            Workspaces.RepositoryWorkspace => Loc.T(nameof(Strings.Search_RepositoryHint)),
+            _ => null,
+        };
+        _hint.IsVisible = _hint.Text is not null;
     }
 
     /// <summary>
@@ -273,7 +376,8 @@ internal sealed partial class FolderSearchPanel : UserControl, IDisposable
         _cancel?.Dispose();
         _cancel = null;
         var query = Query;
-        if (query.Length == 0 || _entries is null)
+        var scope = Scope;
+        if (query.Length == 0)
         {
             _groups.Clear();
             _reachedLimit = false;
@@ -283,10 +387,23 @@ internal sealed partial class FolderSearchPanel : UserControl, IDisposable
             return;
         }
         _cancel = new CancellationTokenSource();
-        Running = RunAsync(_entries, query, MatchCase, replaceAtEnd, _cancel.Token);
+        var token = _cancel.Token;
+        IAsyncEnumerable<FolderSearchFile> files;
+        if (scope == SearchScope.Workspace)
+        {
+            _runTabs = null;
+            files = FolderSearch.SearchAsync(_entries!, query, MatchCase, _openTexts(), token);
+        }
+        else
+        {
+            var tabs = _tabs().ToDictionary(t => t.Key, StringComparer.Ordinal);
+            _runTabs = tabs;
+            files = FolderSearch.SearchAsync(tabs.Keys.ToList(), key => tabs[key].Text, query, MatchCase, token);
+        }
+        Running = RunAsync(files, replaceAtEnd, token);
     }
 
-    private async Task RunAsync(IReadOnlyList<FolderEntry> entries, string query, bool matchCase, bool replaceAtEnd, CancellationToken cancellationToken)
+    private async Task RunAsync(IAsyncEnumerable<FolderSearchFile> files, bool replaceAtEnd, CancellationToken cancellationToken)
     {
         var found = new List<FolderSearchFile>();
         if (!replaceAtEnd)
@@ -298,7 +415,7 @@ internal sealed partial class FolderSearchPanel : UserControl, IDisposable
         ShowStatus();
         try
         {
-            await foreach (var file in FolderSearch.SearchAsync(entries, query, matchCase, _openTexts(), cancellationToken))
+            await foreach (var file in files.WithCancellation(cancellationToken))
             {
                 // A file read while a newer search started is not this search's to show.
                 cancellationToken.ThrowIfCancellationRequested();
