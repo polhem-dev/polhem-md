@@ -140,8 +140,9 @@ OpenRouter, Ollama and LM Studio; a model running on your computer needs no key.
 chats; it only cannot propose edits or read web pages.
 
 On a Mac with Apple Intelligence (macOS 26 or later on Apple Silicon), the Apple Intelligence template uses the model
-built into macOS: nothing to install, no key, and nothing leaves the computer. It is a small model that takes no tools,
-so it suits summaries and questions about a document rather than long rewrites. The template appears only on a Mac
+built into macOS: nothing to install, no key, and nothing leaves the computer. It can propose edits but not read web pages,
+and it is a small model with a short context: it suits summaries, questions and small edits to a selection rather
+than long rewrites. The template appears only on a Mac
 that can run it. On Windows and Linux, or on an older Mac, Ollama or LM Studio is the way to a model that needs no key
 and keeps everything on the computer.
 

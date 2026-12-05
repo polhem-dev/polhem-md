@@ -119,7 +119,8 @@ OpenAI 相容 Chat Completions API 的服務，並有 OpenAI、Claude、OpenRout
 本機模型不需要 key。不支援工具的模型仍可對話，只是無法提出修改或讀取網頁。
 
 在有 Apple Intelligence 的 Mac 上（Apple Silicon、macOS 26 以上），「Apple Intelligence」範本使用 macOS 內建的模型：
-不用安裝、不用 key，資料也不會離開電腦。它是不支援工具的小模型，適合摘要與詢問文件內容，不適合大幅改寫。
+不用安裝、不用 key，資料也不會離開電腦。它能提出修改，但不能讀取網頁；
+它是 context 很短的小模型，適合摘要、詢問文件內容與小範圍修改選取的文字，不適合大幅改寫。
 這個範本只在能執行它的 Mac 上出現；在 Windows、Linux 或較舊的 Mac 上，想要不用 key、資料不離開電腦的模型，可以用 Ollama 或 LM Studio。
 
 API key 存在系統的憑證庫（macOS Keychain、Windows 認證管理員、Linux 的 Secret Service），不會寫進設定檔。

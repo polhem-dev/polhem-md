@@ -43,6 +43,14 @@ internal static class AssistantInstructions
         """;
 
     /// <summary>
+    /// Added for Apple's on-device model, which is not offered the web page tool: a page would not fit in its context.
+    /// </summary>
+    public const string NoWebPagesText = """
+
+        This model cannot read web pages. When the user asks about one, say so in a sentence.
+        """;
+
+    /// <summary>
     /// Takes the place of <see cref="ToolsText"/> when the model takes no tools, so it tells the user what it cannot do
     /// rather than claiming to have done it.
     /// </summary>

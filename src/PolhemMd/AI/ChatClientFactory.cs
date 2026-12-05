@@ -22,11 +22,10 @@ internal static class ChatClientFactory
     {
         if (model.IsAppleOnDevice)
         {
-            // The on-device client does not take tools yet, so requests go without them from the start: the user can
-            // chat, without proposed edits or web pages.
+            // The on-device client returns the model's tool calls for the caller to run, as the services' clients do.
             var apple = new Polhem.AI.Apple.AppleIntelligenceChatClient();
             return apple.AsBuilder()
-                .Use(inner => new ToolFallbackChatClient(inner, toolsRefused: true))
+                .UseFunctionInvocation()
                 .Use(inner => new AppleModelChatClient(inner, apple.GetAvailability))
                 .Build();
         }

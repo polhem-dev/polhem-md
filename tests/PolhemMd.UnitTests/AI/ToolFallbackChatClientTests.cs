@@ -84,18 +84,6 @@ public sealed class ToolFallbackChatClientTests
         Assert.Same(s_tool, Assert.Single(model.Options[0]!.Tools!));
     }
 
-    [Fact(DisplayName = "A client made for a model without tools sends the first request without them")]
-    public async Task RefusedFromStart()
-    {
-        var model = new RefusingClient(null);
-        using var client = new ToolFallbackChatClient(model, toolsRefused: true);
-
-        await client.GetResponseAsync([new ChatMessage(ChatRole.User, "Hi")], WithTool(), Ct);
-
-        Assert.True(client.ToolsRefused);
-        Assert.Null(Assert.Single(model.Options)?.Tools);
-    }
-
     [Fact(DisplayName = "Without tools, the app's instructions lose the part about them rather than contradicting it")]
     public void InstructionsWithoutTools()
     {

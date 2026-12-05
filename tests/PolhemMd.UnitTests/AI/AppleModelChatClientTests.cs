@@ -71,13 +71,33 @@ public sealed class AppleModelChatClientTests
         Assert.Equal(states.Count, states.Distinct(StringComparer.Ordinal).Count());
     }
 
-    [Fact(DisplayName = "The on-device model's client turns its failures into messages")]
+    [Fact(DisplayName = "The on-device model's client runs the tools the model calls and turns its failures into messages")]
     public void FactoryTranslates()
     {
         using var client = ChatClientFactory.Create(new ModelSettings { Name = "Apple", BaseUrl = ModelSettings.AppleOnDeviceUrl, ModelName = "apple-on-device" }, null);
 
         Assert.NotNull(client.GetService<AppleModelChatClient>());
-        Assert.NotNull(client.GetService<ToolFallbackChatClient>());
+        Assert.NotNull(client.GetService<FunctionInvokingChatClient>());
+        Assert.Null(client.GetService<ToolFallbackChatClient>());
+    }
+
+    [Fact(DisplayName = "The on-device model is offered edits but not web pages, and is told it cannot read them")]
+    public async Task LeavesOutWebPages()
+    {
+        var edits = AIFunctionFactory.Create(() => "ok", AssistantInstructions.ProposeEditsToolName);
+        var pages = AIFunctionFactory.Create(() => "page", AssistantInstructions.ReadWebPageToolName);
+        var model = new ScriptedChatClient([new ChatResponseUpdate(ChatRole.Assistant, "Hi")]);
+        using var client = new AppleModelChatClient(model, () => AppleIntelligenceAvailability.Available);
+        var options = new ChatOptions { Instructions = AssistantInstructions.Text, Tools = [edits, pages] };
+
+        await client.GetStreamingResponseAsync([new ChatMessage(ChatRole.User, "Hi")], options, Ct).ToChatResponseAsync(Ct);
+
+        var sent = Assert.Single(model.Options)!;
+        Assert.Same(edits, Assert.Single(sent.Tools!));
+        Assert.EndsWith(AssistantInstructions.NoWebPagesText, sent.Instructions, StringComparison.Ordinal);
+        Assert.Equal(2, options.Tools.Count);
+        var withoutPages = new ChatOptions { Tools = [edits] };
+        Assert.Same(withoutPages, AppleModelChatClient.WithoutWebPages(withoutPages));
     }
 
     [Theory(DisplayName = "Only a system or a Mac that cannot run the model rules it out; what the user can change does not")]

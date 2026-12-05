@@ -10,9 +10,9 @@ namespace PolhemMd.AI;
 /// local model does, and sends every later request without them; the user can still chat, without proposed edits or
 /// web pages.
 /// </summary>
-internal sealed class ToolFallbackChatClient(IChatClient inner, bool toolsRefused = false) : DelegatingChatClient(inner)
+internal sealed class ToolFallbackChatClient(IChatClient inner) : DelegatingChatClient(inner)
 {
-    private volatile bool _toolsRefused = toolsRefused;
+    private volatile bool _toolsRefused;
 
     /// <summary>Whether the model refused tools, so requests go without them.</summary>
     public bool ToolsRefused => _toolsRefused;
