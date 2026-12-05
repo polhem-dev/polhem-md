@@ -53,7 +53,8 @@ Settings > General turns the daily check off. A new version is installed the sam
 - Links to other Markdown files open them in the app; images, code blocks with syntax colors, tables, task lists,
   footnotes, math and diagrams are drawn as on GitHub.
 - **Front matter**, the YAML or TOML block at the top of a Hugo, Jekyll or Docusaurus post, names the document by its
-  title in its tab, the window, File > Open Recent and an export. The block itself is hidden, as the sites that publish
+  title in the window, File > Open Recent and an export; its tab keeps the file name, and shows the title when you point
+  at it. The block itself is hidden, as the sites that publish
   such posts hide it. Turn it on in Settings > General to show it in Read, the preview and exports: the title as a
   heading, the date, author and tags on one line under it, and the other fields behind **More**.
 - Select text across paragraphs and copy it, or select all of it from the Edit menu.
