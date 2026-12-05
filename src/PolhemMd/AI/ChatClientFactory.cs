@@ -20,6 +20,15 @@ internal static class ChatClientFactory
     /// </summary>
     public static IChatClient Create(ModelSettings model, string? apiKey)
     {
+        if (model.IsAppleOnDevice)
+        {
+            // The on-device client does not take tools yet, so requests go without them from the start: the user can
+            // chat, without proposed edits or web pages.
+            return new Polhem.AI.Apple.AppleIntelligenceChatClient().AsBuilder()
+                .Use(inner => new ToolFallbackChatClient(inner, toolsRefused: true))
+                .Build();
+        }
+
         var openAi = new OpenAIClient(
             new ApiKeyCredential(string.IsNullOrWhiteSpace(apiKey) ? PlaceholderKey : apiKey),
             new OpenAIClientOptions { Endpoint = new Uri(model.BaseUrl) });

@@ -132,7 +132,7 @@ internal sealed class ModelSettingsPage : UserControl
         foreach (var draft in _drafts.Where(d => !d.IsBlank))
         {
             string? error = null;
-            if (!Uri.TryCreate(draft.BaseUrl.Trim(), UriKind.Absolute, out var uri) || !ModelSettings.IsHttp(uri))
+            if (!Uri.TryCreate(draft.BaseUrl.Trim(), UriKind.Absolute, out var uri) || !ModelSettings.IsAddress(uri))
             {
                 error = Loc.T(nameof(Strings.Model_BaseUrlError));
             }

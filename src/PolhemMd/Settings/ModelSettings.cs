@@ -20,10 +20,21 @@ internal sealed class ModelSettings
     [JsonIgnore]
     public string CredentialAccount => $"model:{Id}";
 
+    /// <summary>The address that stands for Apple's on-device model, which has no server.</summary>
+    public const string AppleOnDeviceUrl = "apple:on-device";
+
     /// <summary>Whether the model has what a request needs; the API key is optional, as local servers take none.</summary>
     [JsonIgnore]
     public bool IsComplete =>
-        !string.IsNullOrWhiteSpace(ModelName) && Uri.TryCreate(BaseUrl, UriKind.Absolute, out var uri) && IsHttp(uri);
+        !string.IsNullOrWhiteSpace(ModelName) && Uri.TryCreate(BaseUrl, UriKind.Absolute, out var uri) && IsAddress(uri);
+
+    /// <summary>Whether the model is Apple's on-device model rather than a server.</summary>
+    [JsonIgnore]
+    public bool IsAppleOnDevice => string.Equals(BaseUrl.Trim(), AppleOnDeviceUrl, StringComparison.OrdinalIgnoreCase);
 
     public static bool IsHttp(Uri uri) => uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps;
+
+    /// <summary>Whether an address can be used for a model: a server's, or the one for Apple's on-device model.</summary>
+    public static bool IsAddress(Uri uri) =>
+        IsHttp(uri) || string.Equals(uri.OriginalString, AppleOnDeviceUrl, StringComparison.OrdinalIgnoreCase);
 }
