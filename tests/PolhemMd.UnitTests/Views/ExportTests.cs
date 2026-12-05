@@ -130,6 +130,32 @@ public sealed class ExportTests : IDisposable
         window.Close();
     }
 
+    [AvaloniaFact(DisplayName = "Front matter is hidden in the preview and exports until the setting shows it, and its title names them either way")]
+    public async Task FrontMatterFollowsSetting()
+    {
+        var path = _temp.File("index.md", "---\ntitle: Hello Hugo\ntags: [blog]\n---\n\n## Body\n");
+        var workspace = NewWorkspace();
+        var window = workspace.NewWindow();
+        await window.ActiveDocument.LoadFileAsync(path);
+        SetMainWindow(window);
+
+        Assert.False(window.ActiveDocument.Viewer.Options!.ShowFrontMatter);
+        var hidden = await window.ActiveDocument.WriteHtmlPageAsync(TestContext.Current.CancellationToken);
+        Assert.DoesNotContain("class=\"pmd-front-matter", hidden, StringComparison.Ordinal);
+        Assert.Contains("<title>Hello Hugo</title>", hidden, StringComparison.Ordinal);
+        var pdf = System.Text.Encoding.Latin1.GetString(await window.ActiveDocument.WritePdfAsync(TestContext.Current.CancellationToken));
+        Assert.Contains("/Title (Hello Hugo)", pdf, StringComparison.Ordinal);
+
+        workspace.Settings.ShowFrontMatter = true;
+        workspace.OnSettingsChanged();
+
+        Assert.True(window.ActiveDocument.Viewer.Options!.ShowFrontMatter);
+        var shown = await window.ActiveDocument.WriteHtmlPageAsync(TestContext.Current.CancellationToken);
+        Assert.Contains("class=\"pmd-front-matter-title\"", shown, StringComparison.Ordinal);
+        Assert.Contains("<title>Hello Hugo</title>", shown, StringComparison.Ordinal);
+        window.Close();
+    }
+
     /// <summary>Names <paramref name="window"/> as the one <see cref="Polhem.Markdown.Avalonia.MarkdownPdf"/> lays its text out in.</summary>
     /// <remarks>
     /// NOTE: the tests' desktop lifetime is never started, and from Avalonia 12.2 a lifetime lists no window until it

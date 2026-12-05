@@ -38,6 +38,7 @@ internal sealed class SettingsWindow : Window
     private readonly Task _keysLoading;
     private readonly CheckBox _markAiText;
     private readonly CheckBox _loadRemoteImages;
+    private readonly CheckBox _showFrontMatter;
     private readonly ModelSettingsPage _models;
     private readonly CommandSettingsPage _commands;
     private readonly ConnectionSettingsPage _connections;
@@ -91,6 +92,8 @@ internal sealed class SettingsWindow : Window
         _markAiText = Loc.Bind(new CheckBox { IsChecked = settings.MarkAiText }, ContentProperty, nameof(Strings.Settings_MarkAiText));
         _loadRemoteImages = Loc.Bind(new CheckBox { IsChecked = settings.LoadRemoteImages }, ContentProperty, nameof(Strings.Settings_LoadRemoteImages));
         _loadRemoteImages.IsCheckedChanged += (_, _) => ApplyGeneral();
+        _showFrontMatter = Loc.Bind(new CheckBox { IsChecked = settings.ShowFrontMatter }, ContentProperty, nameof(Strings.Settings_ShowFrontMatter));
+        _showFrontMatter.IsCheckedChanged += (_, _) => ApplyGeneral();
         _theme.SelectionChanged += (_, _) => ApplyGeneral();
         _autoSave.IsCheckedChanged += (_, _) => ApplyGeneral();
         _markAiText.IsCheckedChanged += (_, _) => ApplyGeneral();
@@ -112,7 +115,8 @@ internal sealed class SettingsWindow : Window
                     (nameof(Strings.Settings_FontSize), _fontSize),
                     (string.Empty, _autoSave),
                     (string.Empty, _markAiText),
-                    (string.Empty, _loadRemoteImages)),
+                    (string.Empty, _loadRemoteImages),
+                    (string.Empty, _showFrontMatter)),
                 SettingsLayout.Note(nameof(Strings.Settings_AppliesAtOnce)),
             },
         };
@@ -286,6 +290,7 @@ internal sealed class SettingsWindow : Window
         settings.AutoSave = _autoSave.IsChecked == true;
         settings.MarkAiText = _markAiText.IsChecked == true;
         settings.LoadRemoteImages = _loadRemoteImages.IsChecked == true;
+        settings.ShowFrontMatter = _showFrontMatter.IsChecked == true;
         _workspace.OnSettingsChanged();
     }
 

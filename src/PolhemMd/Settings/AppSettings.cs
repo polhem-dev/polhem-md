@@ -46,6 +46,12 @@ internal sealed class AppSettings : IJsonOnDeserialized
     /// <summary>Whether a document from the web loads its images from other sites at once, without asking first.</summary>
     public bool LoadRemoteImages { get; set; }
 
+    /// <summary>
+    /// Whether Read, the preview and the exports show a document's front matter: its title, date, author, tags and other
+    /// fields. Off by default, as the sites that publish Markdown do not show it in the text either.
+    /// </summary>
+    public bool ShowFrontMatter { get; set; }
+
     /// <summary>The folder last opened in the sidebar, which a new window shows again.</summary>
     public string? LastFolder { get; set; }
 

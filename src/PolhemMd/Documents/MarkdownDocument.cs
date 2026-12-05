@@ -1,3 +1,4 @@
+using Polhem.Markdown;
 using PolhemMd.GitHub;
 
 namespace PolhemMd.Documents;
@@ -10,6 +11,8 @@ internal sealed class MarkdownDocument
 {
     private DocumentText? _pendingDiskText;
     private readonly List<PastedImage> _pendingImages = [];
+    private string? _titleSource;
+    private string? _title;
 
     private MarkdownDocument(string? path, DocumentText saved)
     {
@@ -58,6 +61,39 @@ internal sealed class MarkdownDocument
     public string DisplayName => Path is not null ? System.IO.Path.GetFileName(Path)
         : Address is not null ? RemoteAddress.DisplayName(Address)
         : Localization.Loc.T(nameof(Localization.Strings.Document_Untitled));
+
+    /// <summary>
+    /// The <c>title</c> of the text's front matter as the user has it now, or <see langword="null"/> when it has none.
+    /// </summary>
+    public string? Title
+    {
+        get
+        {
+            var text = Text;
+            if (!ReferenceEquals(text, _titleSource))
+            {
+                _title = TitleOf(text);
+                _titleSource = text;
+            }
+            return _title;
+        }
+    }
+
+    /// <summary>
+    /// The name the document goes by in its tab, the window and File > Open Recent: its front matter's title, or else
+    /// <see cref="DisplayName"/>.
+    /// </summary>
+    public string Name => Title ?? DisplayName;
+
+    /// <summary>
+    /// The <c>title</c> of the front matter of <paramref name="text"/> on one line, or <see langword="null"/> when there is
+    /// none or it is blank.
+    /// </summary>
+    public static string? TitleOf(string text) =>
+        MarkdownFrontMatter.Read(text).Title is { } title
+        && string.Join(' ', title.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries)) is { Length: > 0 } line
+            ? line
+            : null;
 
     public static MarkdownDocument CreateUntitled() => new(null, new DocumentText(string.Empty, false));
 

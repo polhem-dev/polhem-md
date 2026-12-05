@@ -31,9 +31,30 @@ internal sealed partial class Workspace
             recent.Bookmark = Folders.FolderBookmarks.Create(path);
         }
         recent.OnDefaultBranch = recent.GitHubFile is not null && onDefaultBranch;
+        recent.Title = MarkdownDocument.TitleOf(document.Saved.Text);
         RecentDocumentList.Add(Settings.RecentDocuments, recent);
         SaveSettings();
         RecentDocumentsChanged?.Invoke(this, EventArgs.Empty);
+    }
+
+    /// <summary>
+    /// Takes the front matter title of the document's text as last saved into its entry in the recent list, when it is
+    /// listed and the title changed.
+    /// </summary>
+    public void UpdateRecentTitle(MarkdownDocument document)
+    {
+        var place = new RecentDocument();
+        if (!place.TrySetPlace(document) || Settings.RecentDocuments.Find(d => d.IsSamePlace(place)) is not { } recent)
+        {
+            return;
+        }
+        var title = MarkdownDocument.TitleOf(document.Saved.Text);
+        if (!string.Equals(title, recent.Title, StringComparison.Ordinal))
+        {
+            recent.Title = title;
+            SaveSettings();
+            RecentDocumentsChanged?.Invoke(this, EventArgs.Empty);
+        }
     }
 
     /// <summary>Empties the recent list, as Clear Menu does.</summary>

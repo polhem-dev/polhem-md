@@ -216,4 +216,32 @@ public sealed class MarkdownDocumentTests : IDisposable
         document.TakeGitHub(content with { HeadOid = "head2" });
         Assert.Empty(document.PendingImages);
     }
+
+    [Theory(DisplayName = "The document is named by its YAML or TOML front matter's title, and by its file name without one")]
+    [InlineData("---\ntitle: Hello World\ndate: 2026-12-05\n---\n\nBody\n", "Hello World")]
+    [InlineData("+++\ntitle = \"Hello TOML\"\ntags = [\"a\"]\n+++\n\nBody\n", "Hello TOML")]
+    [InlineData("---\ntitle: \"  Two\\n  lines  \"\n---\n", "Two lines")]
+    [InlineData("---\ntitle: \"\"\n---\n", null)]
+    [InlineData("---\ndate: 2026-12-05\n---\n# Heading\n", null)]
+    [InlineData("# Heading\n", null)]
+    public void FrontMatterTitle(string text, string? title)
+    {
+        var document = MarkdownDocument.Load(_temp.File("post.md", text));
+
+        Assert.Equal(title, document.Title);
+        Assert.Equal(title ?? "post.md", document.Name);
+        Assert.Equal("post.md", document.DisplayName);
+    }
+
+    [Fact(DisplayName = "The title follows the text as it is edited")]
+    public void TitleFollowsEdits()
+    {
+        var document = MarkdownDocument.Load(_temp.File("post.md", "---\ntitle: Before\n---\n"));
+
+        document.Text = "---\ntitle: After\n---\n";
+        Assert.Equal("After", document.Name);
+
+        document.Text = "No front matter\n";
+        Assert.Equal("post.md", document.Name);
+    }
 }

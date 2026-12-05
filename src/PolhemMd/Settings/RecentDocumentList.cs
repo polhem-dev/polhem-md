@@ -21,9 +21,9 @@ internal static class RecentDocumentList
     public static bool Remove(List<RecentDocument> list, SavedDocument document) => list.RemoveAll(d => d.IsSamePlace(document)) > 0;
 
     /// <summary>
-    /// The names the menu shows the documents by: a file by its name, a GitHub file by its name and repository, with the
-    /// branch when it is not the default one, and a web document by its address. Where two would read the same, each
-    /// adds as much of its folder as tells them apart.
+    /// The names the menu shows the documents by: a document with a front matter title by its title, else a file by its
+    /// name, a GitHub file by its name and repository, with the branch when it is not the default one, and a web document
+    /// by its address. Where two would read the same, each adds as much of its folder as tells them apart.
     /// </summary>
     public static List<string> Labels(IReadOnlyList<RecentDocument> documents)
     {
@@ -69,11 +69,11 @@ internal static class RecentDocumentList
             exhausted = depth > folders.Length;
             var place = file.FullName + string.Concat(folders.TakeLast(Math.Min(depth, folders.Length)).Select(f => "/" + f));
             var branch = document.OnDefaultBranch ? string.Empty : $" ({file.Branch})";
-            return $"{file.Name} — {place}{branch}";
+            return $"{document.Title ?? file.Name} — {place}{branch}";
         }
         if (document.Path is { } path)
         {
-            var name = Path.GetFileName(path);
+            var name = document.Title ?? Path.GetFileName(path);
             var folders = (Path.GetDirectoryName(path) ?? string.Empty)
                 .Split(Path.DirectorySeparatorChar, StringSplitOptions.RemoveEmptyEntries);
             exhausted = depth > folders.Length;
@@ -81,6 +81,6 @@ internal static class RecentDocumentList
             return taken == 0 ? name : $"{name} — {string.Join(Path.DirectorySeparatorChar, folders.TakeLast(taken))}";
         }
         exhausted = depth > 0;
-        return document.Address?.ToString() ?? string.Empty;
+        return document.Title ?? document.Address?.ToString() ?? string.Empty;
     }
 }

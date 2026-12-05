@@ -98,6 +98,23 @@ public sealed class RecentDocumentListTests
             RecentDocumentList.Labels(list));
     }
 
+    [Fact(DisplayName = "A document with a front matter title is named by its title, with its folders when two read the same")]
+    public void LabelsByTitle()
+    {
+        var root = Path.GetTempPath();
+        List<RecentDocument> list =
+        [
+            new() { Path = Path.Combine(root, "blog", "a", "index.md"), Title = "Hello" },
+            new() { Path = Path.Combine(root, "blog", "b", "index.md"), Title = "Hello" },
+            new() { Address = new Uri("https://example.test/c.md"), Title = "Web post" },
+            new() { GitHubFile = new GitHubFile("octo", "notes", "main", "docs/d.md"), OnDefaultBranch = true, Title = "Docs" },
+        ];
+
+        Assert.Equal(
+            ["Hello — a", "Hello — b", "Web post", "Docs — octo/notes"],
+            RecentDocumentList.Labels(list));
+    }
+
     private static RecentDocument File(string path) => new() { Path = path };
 
     private static RecentDocument Web(string address) => new() { Address = new Uri(address) };

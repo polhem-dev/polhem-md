@@ -54,7 +54,7 @@ internal sealed partial class DocumentView
         var file = await _window.StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
         {
             Title = Loc.T(title),
-            SuggestedFileName = ExportFile.SuggestedName(_document.DisplayName, extension),
+            SuggestedFileName = ExportFile.SuggestedName(_document.Title, _document.DisplayName, extension),
             DefaultExtension = extension,
             FileTypeChoices = [type],
             ShowOverwritePrompt = true,
@@ -117,8 +117,9 @@ internal sealed partial class DocumentView
         var options = new MarkdownPdfOptions
         {
             Paper = PdfPaper.For(RegionInfo.CurrentRegion),
-            // The package titles the PDF with its first heading; a document with none is named as its tab is.
-            Title = _viewer.Headings.Count > 0 ? null : _document.DisplayName,
+            // The package titles the PDF with its first heading, and does not take the front matter's title, which is not
+            // one of the headings. A document with neither is named as its tab is.
+            Title = _document.Title ?? (_viewer.Headings.Count > 0 ? null : _document.DisplayName),
             FontFamily = AppFonts.Document(settings.EditorFont, Loc.Culture),
             FontSize = settings.EditorFontSize,
             CodeFontFamily = AppFonts.Code,

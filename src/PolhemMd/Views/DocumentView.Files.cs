@@ -158,6 +158,7 @@ internal sealed partial class DocumentView
         {
             _document.Save();
             SaveAiText();
+            _workspace.UpdateRecentTitle(_document);
             _error = null;
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
@@ -174,6 +175,7 @@ internal sealed partial class DocumentView
         {
             save();
             SaveAiText();
+            _workspace.UpdateRecentTitle(_document);
             _error = null;
             ShowState();
             HighlightInSidebar();
@@ -257,6 +259,7 @@ internal sealed partial class DocumentView
 
     private void ShowReloadedText()
     {
+        _workspace.UpdateRecentTitle(_document);
         var caret = _editor.CaretOffset;
         var top = _editor.FirstVisibleSourceOffset;
         _loadingText = true;
@@ -348,10 +351,13 @@ internal sealed partial class DocumentView
         _viewer.Options = CreateViewerOptions();
     }
 
-    /// <summary>The preview's options for the document: the base its links and images resolve against, and their schemes.</summary>
+    /// <summary>
+    /// The preview's options for the document: whether its front matter shows, as the settings say, and the base its links
+    /// and images resolve against, and their schemes.
+    /// </summary>
     private MarkdownOptions CreateViewerOptions()
     {
-        var options = new MarkdownOptions();
+        var options = new MarkdownOptions { ShowFrontMatter = _workspace.Settings.ShowFrontMatter };
         if (_document.Path is { } path && Path.GetDirectoryName(path) is { } directory)
         {
             options.BaseUri = FolderAddress(directory);

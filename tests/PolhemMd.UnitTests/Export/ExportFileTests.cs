@@ -10,5 +10,13 @@ public sealed class ExportFileTests
     [InlineData("Untitled", "pdf", "Untitled.pdf")]
     [InlineData("v1.2 notes", "html", "v1.2 notes.html")]
     public void SuggestedName(string displayName, string extension, string expected) =>
-        Assert.Equal(expected, ExportFile.SuggestedName(displayName, extension));
+        Assert.Equal(expected, ExportFile.SuggestedName(null, displayName, extension));
+
+    [Theory(DisplayName = "A front matter title is the suggested name, without the characters a file name may not hold")]
+    [InlineData("Hello World", "Hello World.pdf")]
+    [InlineData("Part 1/2: Setup?", "Part 1 2 Setup.pdf")]
+    [InlineData("Wait...", "Wait.pdf")]
+    [InlineData("///", "notes.pdf")]
+    public void SuggestedNameFromTitle(string title, string expected) =>
+        Assert.Equal(expected, ExportFile.SuggestedName(title, "notes.md", "pdf"));
 }

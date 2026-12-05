@@ -164,6 +164,7 @@ internal sealed partial class DocumentView : UserControl, IDocumentHost, IDispos
             _editor.ToolbarMoreLabel = Loc.T(nameof(Strings.Md_More));
             _editor.FindBarLabels = PackageTexts.FindBarLabels();
             _viewer.FindBarLabels = PackageTexts.FindBarLabels();
+            _viewer.FrontMatterMoreLabel = Loc.T(nameof(Strings.Viewer_FrontMatterMore));
         });
     }
 
@@ -325,6 +326,10 @@ internal sealed partial class DocumentView : UserControl, IDocumentHost, IDispos
     internal void OnSettingsChanged()
     {
         ApplyDocumentFont();
+        if ((_viewer.Options?.ShowFrontMatter ?? false) != _workspace.Settings.ShowFrontMatter)
+        {
+            _viewer.Options = CreateViewerOptions();
+        }
         _aiText.Show();
         if (_workspace.Settings.AutoSave)
         {

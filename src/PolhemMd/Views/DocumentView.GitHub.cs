@@ -202,6 +202,7 @@ internal sealed partial class DocumentView
     {
         DeleteGitHubDraft(original.File);
         _document.TakeGitHub(submitted);
+        _workspace.UpdateRecentTitle(_document);
         UpdateViewerBase();
         HighlightInSidebar();
         // Text typed while the change was on its way, if any, is kept as a draft of the file it now belongs to.
