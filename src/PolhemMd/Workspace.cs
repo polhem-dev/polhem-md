@@ -14,7 +14,7 @@ namespace PolhemMd;
 /// What the app's windows share: the settings, the credential store, and the list of open document windows, each with
 /// its documents in tabs.
 /// </summary>
-internal sealed class Workspace(SettingsStore settingsStore, Task<ICredentialStore> credentialStore)
+internal sealed partial class Workspace(SettingsStore settingsStore, Task<ICredentialStore> credentialStore)
 {
     private readonly List<DocumentWindow> _windows = [];
     private DocumentWindow? _lastActive;

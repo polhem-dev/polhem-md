@@ -78,21 +78,24 @@ internal sealed partial class DocumentView
     /// Reads the GitHub file and shows it to edit, with the changes kept from before. A file that cannot be read is said
     /// so in a message, unless <paramref name="quiet"/> is set.
     /// </summary>
-    internal async Task OpenGitHubFileAsync(GitHubFile file, bool quiet = false)
+    /// <returns>Why the file could not be read, or <see langword="null"/> once it shows.</returns>
+    internal async Task<GitHubFailure?> OpenGitHubFileAsync(GitHubFile file, bool quiet = false)
     {
-        if (await ReadGitHubFileAsync(file, quiet) is { } content)
+        var (content, failure) = await ReadGitHubFileAsync(file, quiet);
+        if (content is not null)
         {
             await ShowGitHubFileAsync(content);
         }
+        return failure;
     }
 
-    private async Task<GitHubFileContent?> ReadGitHubFileAsync(GitHubFile file, bool quiet = false)
+    private async Task<(GitHubFileContent? Content, GitHubFailure? Failure)> ReadGitHubFileAsync(GitHubFile file, bool quiet = false)
     {
         try
         {
             using (ShowGitHubProgress(Loc.F(nameof(Strings.Remote_Loading), file.WebAddress)))
             {
-                return await _workspace.GitHubClient.ReadFileAsync(file, CancellationToken.None);
+                return (await _workspace.GitHubClient.ReadFileAsync(file, CancellationToken.None), null);
             }
         }
         catch (GitHubException ex)
@@ -101,7 +104,7 @@ internal sealed partial class DocumentView
             {
                 await ShowGitHubFailureAsync(ex, file, nameof(Strings.GitHub_ReadFailed));
             }
-            return null;
+            return (null, ex.Failure);
         }
     }
 
@@ -185,7 +188,7 @@ internal sealed partial class DocumentView
                     return false;
                 }
                 DeleteGitHubDraft(original.File);
-                if (await ReadGitHubFileAsync(original.File) is { } content)
+                if ((await ReadGitHubFileAsync(original.File)).Content is { } content)
                 {
                     SetDocument(MarkdownDocument.FromGitHub(content));
                 }

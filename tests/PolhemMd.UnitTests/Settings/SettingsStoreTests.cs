@@ -68,6 +68,31 @@ public sealed class SettingsStoreTests : IDisposable
         Assert.Equal(("Newsletter", "Rewrite for a newsletter.", model.Id), (command.Name, command.Prompt, command.ModelId));
     }
 
+    [Fact(DisplayName = "The recent documents load back in their order, each by its file, GitHub file or address")]
+    public void RecentDocumentsRoundTrip()
+    {
+        var store = new SettingsStore(Path.Combine(_temp.Path, "settings.json"));
+        var settings = new AppSettings
+        {
+            RecentDocuments =
+            [
+                new RecentDocument { Path = "/notes/a.md", Bookmark = "Ym9va21hcms=" },
+                new RecentDocument { GitHubFile = new PolhemMd.GitHub.GitHubFile("o", "r", "next", "docs/b.md"), OnDefaultBranch = true },
+                new RecentDocument { Address = new Uri("https://example.test/c.md") },
+            ],
+        };
+
+        store.Save(settings);
+        var loaded = store.Load().RecentDocuments;
+
+        Assert.Equal(3, loaded.Count);
+        Assert.Equal(("/notes/a.md", "Ym9va21hcms="), (loaded[0].Path, loaded[0].Bookmark));
+        Assert.Equal(new PolhemMd.GitHub.GitHubFile("o", "r", "next", "docs/b.md"), loaded[1].GitHubFile);
+        Assert.True(loaded[1].OnDefaultBranch);
+        Assert.Equal(new Uri("https://example.test/c.md"), loaded[2].Address);
+        Assert.Null(loaded[2].Path);
+    }
+
     [Theory(DisplayName = "A view mode saved by an earlier version is read as Read or Edit, with or without the preview beside the editor")]
     [InlineData("PreviewOnly", "Read", true)]
     [InlineData("EditorOnly", "Edit", false)]

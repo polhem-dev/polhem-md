@@ -246,6 +246,8 @@
   <data name="Welcome_StartTyping" xml:space="preserve"><value>或直接在編輯器輸入，開始寫一份新文件。</value></data>
   <data name="Welcome_Star" xml:space="preserve"><value>Polhem MD 免費且開源。覺得好用的話，歡迎到 GitHub 按個星星，讓更多人發現它。</value></data>
   <data name="MenuItem_OpenUrl" xml:space="preserve"><value>開啟網址…</value></data>
+  <data name="MenuItem_OpenRecent" xml:space="preserve"><value>開啟最近使用的檔案</value></data>
+  <data name="MenuItem_ClearRecent" xml:space="preserve"><value>清除選單</value></data>
   <data name="Url_Title" xml:space="preserve"><value>從網路開啟 Markdown 文件</value></data>
   <data name="Url_Hint" xml:space="preserve"><value>輸入 Markdown 檔的網址。GitHub、GitLab 的檔案頁面或 gist 也可以，會開啟其中的檔案。</value></data>
   <data name="Url_Open" xml:space="preserve"><value>開啟</value></data>

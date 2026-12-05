@@ -246,6 +246,8 @@
   <data name="Welcome_StartTyping" xml:space="preserve"><value>Or start typing in the editor to write a new document.</value></data>
   <data name="Welcome_Star" xml:space="preserve"><value>Polhem MD is free and open source. If you find it useful, a star on GitHub helps others find it.</value></data>
   <data name="MenuItem_OpenUrl" xml:space="preserve"><value>Open URL…</value></data>
+  <data name="MenuItem_OpenRecent" xml:space="preserve"><value>Open Recent</value></data>
+  <data name="MenuItem_ClearRecent" xml:space="preserve"><value>Clear Menu</value></data>
   <data name="Url_Title" xml:space="preserve"><value>Open a Markdown Document from the Web</value></data>
   <data name="Url_Hint" xml:space="preserve"><value>Enter the address of a Markdown file. A GitHub or GitLab file page, or a gist, opens its file.</value></data>
   <data name="Url_Open" xml:space="preserve"><value>Open</value></data>

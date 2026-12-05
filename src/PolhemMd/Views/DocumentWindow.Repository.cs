@@ -98,6 +98,30 @@ internal sealed partial class DocumentWindow
     }
 
     /// <summary>
+    /// Opens a GitHub file from outside the sidebar, as File > Open Recent does: in the tab shown while it holds only a
+    /// new, untouched document, and else in a new tab, which closes again when the file cannot be read.
+    /// </summary>
+    /// <returns>Why the file could not be read, or <see langword="null"/> once it shows.</returns>
+    internal async Task<GitHubFailure?> OpenGitHubFileAsync(GitHubFile file)
+    {
+        var added = !_active.IsBlank;
+        var view = added ? NewTab() : _active;
+        var failure = await view.OpenGitHubFileAsync(file);
+        if (added && view.IsBlank && _tabs.Contains(view))
+        {
+            await CloseTabAsync(view);
+        }
+        return failure;
+    }
+
+    /// <summary>Whether the GitHub file is on the default branch of its repository, as far as the GitHub panel knows it.</summary>
+    private bool IsOnDefaultBranch(GitHubFile file) =>
+        _gitHubPanel.Tree.Repository is { DefaultBranch: { } branch } repository
+            && string.Equals(repository.Owner, file.Owner, StringComparison.OrdinalIgnoreCase)
+            && string.Equals(repository.Name, file.Repository, StringComparison.OrdinalIgnoreCase)
+            && string.Equals(branch, file.Branch, StringComparison.Ordinal);
+
+    /// <summary>
     /// Selects the document in the sidebar that lists it: a file on this computer among the folder's files, a GitHub file
     /// among the files of the repository and branch shown.
     /// </summary>
