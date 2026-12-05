@@ -85,7 +85,7 @@ internal abstract class SavedDocument
         }
         if (Path is { } path)
         {
-            return other.GitHubFile is null && other.Path is { } otherPath && Workspace.PathsEqual(path, otherPath);
+            return other.GitHubFile is null && other.Path is { } otherPath && AppSession.PathsEqual(path, otherPath);
         }
         return other.GitHubFile is null && other.Path is null && Address is { } address && address == other.Address;
     }

@@ -14,7 +14,7 @@ namespace PolhemMd;
 
 public sealed class PolhemMdApp : Application
 {
-    private Workspace? _workspace;
+    private AppSession? _appSession;
 
     public override void Initialize()
     {
@@ -24,10 +24,10 @@ public sealed class PolhemMdApp : Application
         // "About Avalonia" item.
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime)
         {
-            _workspace = new Workspace(SettingsStore.ForCurrentUser(), Task.Run(CredentialStores.CreateForCurrentPlatform));
+            _appSession = new AppSession(SettingsStore.ForCurrentUser(), Task.Run(CredentialStores.CreateForCurrentPlatform));
             // The language is set before any text is shown, so the first window is drawn in it.
-            Loc.SetCulture(Loc.Resolve(_workspace.Settings.Language));
-            NativeMenu.SetMenu(this, AppMenu.CreateApplicationMenu(_workspace));
+            Loc.SetCulture(Loc.Resolve(_appSession.Settings.Language));
+            NativeMenu.SetMenu(this, AppMenu.CreateApplicationMenu(_appSession));
         }
     }
 
@@ -50,18 +50,18 @@ public sealed class PolhemMdApp : Application
 
     public override void OnFrameworkInitializationCompleted()
     {
-        if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop && _workspace is not null)
+        if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop && _appSession is not null)
         {
-            _workspace.ApplyTheme();
+            _appSession.ApplyTheme();
             desktop.ShutdownMode = ShutdownMode.OnLastWindowClose;
 
-            desktop.ShutdownRequested += (_, _) => _workspace.OnQuitting();
+            desktop.ShutdownRequested += (_, _) => _appSession.OnQuitting();
 
-            _ = _workspace.StartAsync(desktop.Args ?? []);
-            _workspace.StartUpdateChecks();
+            _ = _appSession.StartAsync(desktop.Args ?? []);
+            _appSession.StartUpdateChecks();
             if (TryGetFeature(typeof(IActivatableLifetime)) is IActivatableLifetime activatable)
             {
-                activatable.Activated += (_, e) => _ = _workspace.OnActivatedAsync(e);
+                activatable.Activated += (_, e) => _ = _appSession.OnActivatedAsync(e);
             }
         }
         base.OnFrameworkInitializationCompleted();

@@ -15,15 +15,15 @@ public sealed class FolderSearchPanelTests : IDisposable
     [AvaloniaFact(DisplayName = "Find in Folder shows the search panel, which offers to open a folder while none is open")]
     public void ShowsPanelWithoutFolder()
     {
-        var workspace = NewWorkspace();
-        var window = workspace.NewWindow();
+        var appSession = NewAppSession();
+        var window = appSession.NewWindow();
 
         window.FindInFolder();
 
         Assert.Equal(DocumentWindow.PanelSearch, window.Panel);
         Assert.Equal(DocumentWindow.PanelSearch, window.ActivityBar.Marked);
         Assert.True(window.SearchPanel.ShowsNoFolder);
-        CloseAll(workspace);
+        CloseAll(appSession);
     }
 
     [AvaloniaFact(DisplayName = "A search lists the files with matches and counts them, and says when there are none")]
@@ -32,7 +32,7 @@ public sealed class FolderSearchPanelTests : IDisposable
         _temp.File(Path.Combine("docs", "guide.md"), "Install it\nthen install more");
         _temp.File("README.md", "# Install");
         _temp.File("other.md", "nothing");
-        var (workspace, window) = WithFolder();
+        var (appSession, window) = WithFolder();
 
         await SearchAsync(window, "install");
 
@@ -46,15 +46,15 @@ public sealed class FolderSearchPanelTests : IDisposable
         await SearchAsync(window, "absent");
         Assert.Empty(window.SearchPanel.Results);
         Assert.Equal("No results", window.SearchPanel.Status);
-        CloseAll(workspace);
+        CloseAll(appSession);
     }
 
     [AvaloniaFact(DisplayName = "A file open with changes not saved is searched as its tab holds it")]
     public async Task SearchesUnsavedText()
     {
         var path = _temp.File("a.md", "old words");
-        var (workspace, window) = WithFolder();
-        workspace.Settings.AutoSave = false;
+        var (appSession, window) = WithFolder();
+        appSession.Settings.AutoSave = false;
         await window.OpenFileHereAsync(path, preview: false);
         window.ActiveDocument.Editor.Markdown = "new words";
         Dispatcher.UIThread.RunJobs();
@@ -63,14 +63,14 @@ public sealed class FolderSearchPanelTests : IDisposable
 
         Assert.Equal("new words", Assert.Single(Assert.Single(window.SearchPanel.Results).Matches).LineText);
         window.ActiveDocument.Editor.Markdown = "old words";
-        CloseAll(workspace);
+        CloseAll(appSession);
     }
 
     [AvaloniaFact(DisplayName = "In Edit a match chosen opens its file in the preview tab with the match selected")]
     public async Task OpensMatchInEdit()
     {
         _temp.File("a.md", "first\nsecond target here\ntarget again");
-        var (workspace, window) = WithFolder();
+        var (appSession, window) = WithFolder();
         await SearchAsync(window, "TARGET");
         var file = Assert.Single(window.SearchPanel.Results);
 
@@ -83,7 +83,7 @@ public sealed class FolderSearchPanelTests : IDisposable
         Assert.Equal(file.Matches[1].Offset, view.Editor.SelectionStart);
         Assert.Equal("target", view.Editor.SelectedText);
         Assert.Equal("TARGET", window.SearchPanel.Query);
-        CloseAll(workspace);
+        CloseAll(appSession);
     }
 
     [AvaloniaFact(DisplayName = "In Edit a match far down a file just opened shows near the top, with the lines ahead of it, however long the lines above wrap")]
@@ -92,7 +92,7 @@ public sealed class FolderSearchPanelTests : IDisposable
         var paragraph = string.Join(' ', Enumerable.Repeat("A long line that wraps in the editor several times over.", 12));
         var lines = Enumerable.Repeat(paragraph, 120).Append("the target line").Append(paragraph);
         _temp.File("a.md", string.Join('\n', lines));
-        var (workspace, window) = WithFolder();
+        var (appSession, window) = WithFolder();
         await SearchAsync(window, "target");
         var file = Assert.Single(window.SearchPanel.Results);
 
@@ -106,14 +106,14 @@ public sealed class FolderSearchPanelTests : IDisposable
         var threeLinesAhead = match.Offset - match.Column - (3 * (paragraph.Length + 1));
         Assert.InRange(window.ActiveDocument.Editor.FirstVisibleSourceOffset, threeLinesAhead, match.Offset);
         Assert.Equal("target", window.ActiveDocument.Editor.SelectedText);
-        CloseAll(workspace);
+        CloseAll(appSession);
     }
 
     [AvaloniaFact(DisplayName = "In Read a match chosen is the preview's current find match")]
     public async Task OpensMatchInRead()
     {
         _temp.File("a.md", "One apple.\n\nTwo apple and apple.");
-        var (workspace, window) = WithFolder();
+        var (appSession, window) = WithFolder();
         window.SetMode(DocumentMode.Read);
         await SearchAsync(window, "apple");
         var file = Assert.Single(window.SearchPanel.Results);
@@ -123,7 +123,7 @@ public sealed class FolderSearchPanelTests : IDisposable
         Dispatcher.UIThread.RunJobs();
 
         Assert.Equal((3, 3), window.ActiveDocument.PreviewFind);
-        CloseAll(workspace);
+        CloseAll(appSession);
     }
 
     [AvaloniaFact(DisplayName = "In Read the match chosen is gone to again while the preview changes its height, until the user types")]
@@ -132,7 +132,7 @@ public sealed class FolderSearchPanelTests : IDisposable
         var paragraph = string.Join(' ', Enumerable.Repeat("A long paragraph that wraps in the preview.", 20));
         var paragraphs = Enumerable.Repeat(paragraph, 30).Concat(["One apple.", "Two apple.", "Three apple."]);
         _temp.File("a.md", string.Join("\n\n", paragraphs));
-        var (workspace, window) = WithFolder();
+        var (appSession, window) = WithFolder();
         window.SetMode(DocumentMode.Read);
         await SearchAsync(window, "apple");
         var file = Assert.Single(window.SearchPanel.Results);
@@ -154,14 +154,14 @@ public sealed class FolderSearchPanelTests : IDisposable
         window.Width += 200;
         Dispatcher.UIThread.RunJobs();
         Assert.Equal((3, 3), view.PreviewFind);
-        CloseAll(workspace);
+        CloseAll(appSession);
     }
 
     [AvaloniaFact(DisplayName = "In Read a match the preview does not show as text, such as one in a link's address, is scrolled to by its place")]
     public async Task ScrollsToMatchOutsideRenderedText()
     {
         _temp.File("a.md", "See [the notes](apple.md).\n\nOne apple.");
-        var (workspace, window) = WithFolder();
+        var (appSession, window) = WithFolder();
         window.SetMode(DocumentMode.Read);
         await SearchAsync(window, "apple");
         var file = Assert.Single(window.SearchPanel.Results);
@@ -172,14 +172,14 @@ public sealed class FolderSearchPanelTests : IDisposable
         Dispatcher.UIThread.RunJobs();
 
         Assert.Equal(1, window.ActiveDocument.PreviewFind.Count);
-        CloseAll(workspace);
+        CloseAll(appSession);
     }
 
     [AvaloniaFact(DisplayName = "The search runs again when the folder's files change")]
     public async Task RunsAgainOnFolderChange()
     {
         _temp.File("a.md", "word");
-        var (workspace, window) = WithFolder();
+        var (appSession, window) = WithFolder();
         await SearchAsync(window, "word");
         Assert.Single(window.SearchPanel.Results);
 
@@ -188,16 +188,16 @@ public sealed class FolderSearchPanelTests : IDisposable
         await window.SearchPanel.Running;
 
         Assert.Equal(2, window.SearchPanel.Results.Count);
-        CloseAll(workspace);
+        CloseAll(appSession);
     }
 
-    private (Workspace Workspace, DocumentWindow Window) WithFolder()
+    private (AppSession AppSession, DocumentWindow Window) WithFolder()
     {
-        var workspace = NewWorkspace();
-        var window = workspace.NewWindow();
+        var appSession = NewAppSession();
+        var window = appSession.NewWindow();
         window.ShowFolder(_temp.Path);
         window.ShowPanel(DocumentWindow.PanelSearch);
-        return (workspace, window);
+        return (appSession, window);
     }
 
     private static async Task SearchAsync(DocumentWindow window, string query)
@@ -217,18 +217,18 @@ public sealed class FolderSearchPanelTests : IDisposable
         Assert.True(condition());
     }
 
-    private Workspace NewWorkspace()
+    private AppSession NewAppSession()
     {
-        var workspace = new Workspace(
+        var appSession = new AppSession(
             new SettingsStore(Path.Combine(_temp.Path, ".settings", "settings.json")),
             Task.FromResult<ICredentialStore>(new InMemoryCredentialStore()));
-        workspace.Settings.Mode = DocumentMode.Edit;
-        return workspace;
+        appSession.Settings.Mode = DocumentMode.Edit;
+        return appSession;
     }
 
-    private static void CloseAll(Workspace workspace)
+    private static void CloseAll(AppSession appSession)
     {
-        foreach (var window in workspace.Windows.ToList())
+        foreach (var window in appSession.Windows.ToList())
         {
             window.Close();
         }

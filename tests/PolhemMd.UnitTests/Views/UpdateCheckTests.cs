@@ -28,16 +28,16 @@ public sealed class UpdateCheckTests : IDisposable
     public async Task OffersNewerVersion()
     {
         Publish("v0.4.0", "- Something new");
-        var workspace = NewWorkspace();
-        var window = workspace.NewWindow();
+        var appSession = NewAppSession();
+        var window = appSession.NewWindow();
 
-        await workspace.CheckForUpdatesIfDueAsync();
+        await appSession.CheckForUpdatesIfDueAsync();
 
         Assert.Equal("Version 0.4.0 available", window.UpdateText);
-        Assert.Equal("Version 0.4.0 available", workspace.NewWindow().UpdateText);
+        Assert.Equal("Version 0.4.0 available", appSession.NewWindow().UpdateText);
         window.ShowUpdate();
         Assert.NotNull(UpdateWindow.Open);
-        Assert.Equal(new Version(0, 4, 0), workspace.AvailableUpdate!.Version);
+        Assert.Equal(new Version(0, 4, 0), appSession.AvailableUpdate!.Version);
         window.Close();
     }
 
@@ -45,12 +45,12 @@ public sealed class UpdateCheckTests : IDisposable
     public async Task SameVersionNotOffered()
     {
         Publish("v0.3.0", "");
-        var workspace = NewWorkspace();
-        var window = workspace.NewWindow();
+        var appSession = NewAppSession();
+        var window = appSession.NewWindow();
 
-        await workspace.CheckForUpdatesIfDueAsync();
+        await appSession.CheckForUpdatesIfDueAsync();
 
-        Assert.Null(workspace.AvailableUpdate);
+        Assert.Null(appSession.AvailableUpdate);
         Assert.Null(window.UpdateText);
         window.Close();
     }
@@ -59,14 +59,14 @@ public sealed class UpdateCheckTests : IDisposable
     public async Task OnceADay()
     {
         Publish("v0.4.0", "");
-        var workspace = NewWorkspace();
+        var appSession = NewAppSession();
 
-        await workspace.CheckForUpdatesIfDueAsync();
+        await appSession.CheckForUpdatesIfDueAsync();
         _clock.Advance(TimeSpan.FromHours(23));
-        await workspace.CheckForUpdatesIfDueAsync();
+        await appSession.CheckForUpdatesIfDueAsync();
         Assert.Single(_http.Requests);
 
-        var reopened = NewWorkspace();
+        var reopened = NewAppSession();
         await reopened.CheckForUpdatesIfDueAsync();
         Assert.Single(_http.Requests);
 
@@ -79,50 +79,50 @@ public sealed class UpdateCheckTests : IDisposable
     public async Task SettingOff()
     {
         Publish("v0.4.0", "");
-        var workspace = NewWorkspace();
-        workspace.Settings.CheckForUpdates = false;
+        var appSession = NewAppSession();
+        appSession.Settings.CheckForUpdates = false;
 
-        await workspace.CheckForUpdatesIfDueAsync();
+        await appSession.CheckForUpdatesIfDueAsync();
 
         Assert.Empty(_http.Requests);
-        Assert.Null(workspace.AvailableUpdate);
+        Assert.Null(appSession.AvailableUpdate);
     }
 
     [AvaloniaFact(DisplayName = "A check that fails says nothing and is tried again at the next look")]
     public async Task FailureIsQuiet()
     {
         _http.Answer(s_latest, () => new HttpResponseMessage(HttpStatusCode.ServiceUnavailable));
-        var workspace = NewWorkspace();
+        var appSession = NewAppSession();
 
-        await workspace.CheckForUpdatesIfDueAsync();
+        await appSession.CheckForUpdatesIfDueAsync();
 
-        Assert.Null(workspace.AvailableUpdate);
-        Assert.Null(workspace.Settings.LastUpdateCheck);
+        Assert.Null(appSession.AvailableUpdate);
+        Assert.Null(appSession.Settings.LastUpdateCheck);
         Assert.Null(UpdateWindow.Open);
         Publish("v0.4.0", "");
-        await workspace.CheckForUpdatesIfDueAsync();
-        Assert.NotNull(workspace.AvailableUpdate);
+        await appSession.CheckForUpdatesIfDueAsync();
+        Assert.NotNull(appSession.AvailableUpdate);
     }
 
     [AvaloniaFact(DisplayName = "A skipped version leaves the status bar and is not offered again, but a later one is")]
     public async Task SkipVersion()
     {
         Publish("v0.4.0", "");
-        var workspace = NewWorkspace();
-        var window = workspace.NewWindow();
-        await workspace.CheckForUpdatesIfDueAsync();
+        var appSession = NewAppSession();
+        var window = appSession.NewWindow();
+        await appSession.CheckForUpdatesIfDueAsync();
 
-        workspace.SkipUpdate(workspace.AvailableUpdate!);
+        appSession.SkipUpdate(appSession.AvailableUpdate!);
 
         Assert.Null(window.UpdateText);
-        Assert.Equal("0.4.0", workspace.Settings.SkippedVersion);
+        Assert.Equal("0.4.0", appSession.Settings.SkippedVersion);
         _clock.Advance(TimeSpan.FromDays(1));
-        await workspace.CheckForUpdatesIfDueAsync();
-        Assert.Null(workspace.AvailableUpdate);
+        await appSession.CheckForUpdatesIfDueAsync();
+        Assert.Null(appSession.AvailableUpdate);
 
         Publish("v0.5.0", "");
         _clock.Advance(TimeSpan.FromDays(1));
-        await workspace.CheckForUpdatesIfDueAsync();
+        await appSession.CheckForUpdatesIfDueAsync();
         Assert.Equal("Version 0.5.0 available", window.UpdateText);
         window.Close();
     }
@@ -131,15 +131,15 @@ public sealed class UpdateCheckTests : IDisposable
     public async Task CheckNowShowsSkipped()
     {
         Publish("v0.4.0", "- Something new");
-        var workspace = NewWorkspace();
-        workspace.Settings.CheckForUpdates = false;
-        workspace.Settings.SkippedVersion = "0.4.0";
-        workspace.Settings.LastUpdateCheck = _clock.GetUtcNow();
+        var appSession = NewAppSession();
+        appSession.Settings.CheckForUpdates = false;
+        appSession.Settings.SkippedVersion = "0.4.0";
+        appSession.Settings.LastUpdateCheck = _clock.GetUtcNow();
 
-        await workspace.CheckForUpdatesNowAsync(null);
+        await appSession.CheckForUpdatesNowAsync(null);
 
         Assert.Single(_http.Requests);
-        Assert.Equal(new Version(0, 4, 0), workspace.AvailableUpdate!.Version);
+        Assert.Equal(new Version(0, 4, 0), appSession.AvailableUpdate!.Version);
         Assert.Contains("Polhem MD 0.4.0 is available", Texts(UpdateWindow.Open!));
     }
 
@@ -147,13 +147,13 @@ public sealed class UpdateCheckTests : IDisposable
     public async Task CheckNowSaysResult()
     {
         Publish("v0.3.0", "");
-        var workspace = NewWorkspace();
+        var appSession = NewAppSession();
 
-        await workspace.CheckForUpdatesNowAsync(null);
+        await appSession.CheckForUpdatesNowAsync(null);
         Assert.Contains("Polhem MD is up to date", Texts(UpdateWindow.Open!));
 
         _http.Answer(s_latest, () => new HttpResponseMessage(HttpStatusCode.Forbidden) { Content = new StringContent("""{"message":"API rate limit exceeded"}""") });
-        await workspace.CheckForUpdatesNowAsync(null);
+        await appSession.CheckForUpdatesNowAsync(null);
         var texts = Texts(UpdateWindow.Open!);
         Assert.Contains("Could not check for updates", texts);
         Assert.Contains("API rate limit exceeded", texts);
@@ -163,14 +163,14 @@ public sealed class UpdateCheckTests : IDisposable
     public async Task TurningOffDismisses()
     {
         Publish("v0.4.0", "");
-        var workspace = NewWorkspace();
-        var window = workspace.NewWindow();
-        await workspace.CheckForUpdatesIfDueAsync();
-        var settings = new SettingsWindow(workspace);
+        var appSession = NewAppSession();
+        var window = appSession.NewWindow();
+        await appSession.CheckForUpdatesIfDueAsync();
+        var settings = new SettingsWindow(appSession);
 
         settings.CheckForUpdates.IsChecked = false;
 
-        Assert.False(workspace.Settings.CheckForUpdates);
+        Assert.False(appSession.Settings.CheckForUpdates);
         Assert.Null(window.UpdateText);
         settings.Close();
         window.Close();
@@ -179,7 +179,7 @@ public sealed class UpdateCheckTests : IDisposable
     private void Publish(string tag, string notes) =>
         _http.Text(s_latest, ReleaseFeedTests.Release(tag, $"https://github.com/polhem-dev/polhem-md/releases/tag/{tag}", notes), "application/json");
 
-    private Workspace NewWorkspace() => new(new SettingsStore(Path.Combine(_temp.Path, "settings.json")), Task.FromResult<ICredentialStore>(new InMemoryCredentialStore()))
+    private AppSession NewAppSession() => new(new SettingsStore(Path.Combine(_temp.Path, "settings.json")), Task.FromResult<ICredentialStore>(new InMemoryCredentialStore()))
     {
         Http = _http.Client(),
         Clock = _clock,

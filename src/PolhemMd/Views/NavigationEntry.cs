@@ -16,7 +16,7 @@ internal sealed record NavigationEntry(string? Path, GitHubFile? GitHubFile, Uri
 {
     /// <summary>Whether this entry and <paramref name="other"/> are the same document, wherever each was scrolled to.</summary>
     public bool IsSameDocument(NavigationEntry other) =>
-        (Path is { } path ? other.Path is { } otherPath && Workspace.PathsEqual(path, otherPath) : other.Path is null)
+        (Path is { } path ? other.Path is { } otherPath && AppSession.PathsEqual(path, otherPath) : other.Path is null)
         && GitHubFile == other.GitHubFile
         && Address == other.Address;
 }

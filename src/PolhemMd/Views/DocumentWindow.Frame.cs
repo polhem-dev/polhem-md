@@ -123,7 +123,7 @@ internal sealed partial class DocumentWindow
             Margin = new Thickness(0, AppTheme.Space2),
         };
         settings.Content = new IconGlyph(AppIcons.Settings, ActivityBar.GlyphSize);
-        settings.Click += (_, _) => _workspace.ShowSettings(this);
+        settings.Click += (_, _) => _appSession.ShowSettings(this);
         return settings;
     }
 

@@ -5,7 +5,7 @@ using PolhemMd.Settings;
 
 namespace PolhemMd.UnitTests;
 
-public sealed class WorkspaceCredentialTests : IDisposable
+public sealed class AppSessionCredentialTests : IDisposable
 {
     private readonly TempDirectory _temp = new();
 
@@ -15,10 +15,10 @@ public sealed class WorkspaceCredentialTests : IDisposable
     public async Task KeyOffUiThread()
     {
         using var store = new WaitingCredentialStore();
-        var workspace = new Workspace(new SettingsStore(Path.Combine(_temp.Path, "settings.json")), Task.FromResult<ICredentialStore>(store));
+        var appSession = new AppSession(new SettingsStore(Path.Combine(_temp.Path, "settings.json")), Task.FromResult<ICredentialStore>(store));
         var model = new ModelSettings { Name = "Test", BaseUrl = "http://localhost:1/v1", ModelName = "test" };
 
-        var connecting = workspace.ConnectAsync(model);
+        var connecting = appSession.ConnectAsync(model);
         for (var i = 0; i < 50 && !store.Asked.IsSet; i++)
         {
             Dispatcher.UIThread.RunJobs();
@@ -37,15 +37,15 @@ public sealed class WorkspaceCredentialTests : IDisposable
     public async Task LatestConnectionWins()
     {
         using var store = new WaitingCredentialStore { Waits = false };
-        var workspace = new Workspace(new SettingsStore(Path.Combine(_temp.Path, "settings.json")), Task.FromResult<ICredentialStore>(store));
+        var appSession = new AppSession(new SettingsStore(Path.Combine(_temp.Path, "settings.json")), Task.FromResult<ICredentialStore>(store));
         var first = new ModelSettings { Name = "First", BaseUrl = "http://localhost:1/v1", ModelName = "a" };
         var second = new ModelSettings { Name = "Second", BaseUrl = "http://localhost:2/v1", ModelName = "b" };
-        workspace.Settings.Models = [first, second];
-        workspace.Settings.DefaultModelId = first.Id;
+        appSession.Settings.Models = [first, second];
+        appSession.Settings.DefaultModelId = first.Id;
         var firstClient = new ScriptedChatClient();
         var secondClient = new ScriptedChatClient();
-        workspace.CreateChatClient = (model, _) => model.Id == first.Id ? firstClient : secondClient;
-        var window = workspace.NewWindow();
+        appSession.CreateChatClient = (model, _) => model.Id == first.Id ? firstClient : secondClient;
+        var window = appSession.NewWindow();
         await window.ChatPanel.Connecting;
 
         store.Waits = true;
@@ -55,7 +55,7 @@ public sealed class WorkspaceCredentialTests : IDisposable
             await Task.Delay(10);
         }
         store.Waits = false;
-        workspace.Settings.DefaultModelId = second.Id;
+        appSession.Settings.DefaultModelId = second.Id;
         await window.ChatPanel.UpdateModelAsync();
         store.Answer.Set();
         await slow;

@@ -51,8 +51,8 @@ public sealed class ShortcutsTests
     public void SettingsCloses()
     {
         using var temp = new TempDirectory();
-        var workspace = new Workspace(new SettingsStore(Path.Combine(temp.Path, "settings.json")), Task.FromResult<ICredentialStore>(new InMemoryCredentialStore()));
-        var window = new SettingsWindow(workspace);
+        var appSession = new AppSession(new SettingsStore(Path.Combine(temp.Path, "settings.json")), Task.FromResult<ICredentialStore>(new InMemoryCredentialStore()));
+        var window = new SettingsWindow(appSession);
         var closed = false;
         window.Closed += (_, _) => closed = true;
         window.Show();
@@ -70,8 +70,8 @@ public sealed class ShortcutsTests
     public void SettingsClosesWithEscape(int page)
     {
         using var temp = new TempDirectory();
-        var workspace = new Workspace(new SettingsStore(Path.Combine(temp.Path, "settings.json")), Task.FromResult<ICredentialStore>(new InMemoryCredentialStore()));
-        var window = new SettingsWindow(workspace);
+        var appSession = new AppSession(new SettingsStore(Path.Combine(temp.Path, "settings.json")), Task.FromResult<ICredentialStore>(new InMemoryCredentialStore()));
+        var window = new SettingsWindow(appSession);
         var closed = 0;
         window.Closed += (_, _) => closed++;
         window.Show();

@@ -248,7 +248,7 @@ internal sealed class FolderSidebar : UserControl, IDisposable
     /// <summary>Includes a file in the AI chat, or takes it out.</summary>
     public void SetIncluded(string path, bool include)
     {
-        var index = _included.FindIndex(p => Workspace.PathsEqual(p, path));
+        var index = _included.FindIndex(p => AppSession.PathsEqual(p, path));
         if (include == index >= 0)
         {
             return;
@@ -317,7 +317,7 @@ internal sealed class FolderSidebar : UserControl, IDisposable
         {
             return;
         }
-        var chain = FindChain(entries, path, _repository is null ? Workspace.PathsEqual : string.Equals);
+        var chain = FindChain(entries, path, _repository is null ? AppSession.PathsEqual : string.Equals);
         if (chain is null)
         {
             return;
@@ -484,7 +484,7 @@ internal sealed class FolderSidebar : UserControl, IDisposable
         return _newFileError.IsVisible ? _newFileError.Text : null;
     }
 
-    private bool IsIncluded(string path) => _included.Exists(p => Workspace.PathsEqual(p, path));
+    private bool IsIncluded(string path) => _included.Exists(p => AppSession.PathsEqual(p, path));
 
     /// <summary>Selects the open document again, or nothing when it is not in the list.</summary>
     private void RestoreSelection()

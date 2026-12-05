@@ -27,7 +27,7 @@ internal sealed partial class DocumentWindow
 
     private FolderSearchPanel CreateSearchPanel()
     {
-        var panel = new FolderSearchPanel(_workspace.UnsavedTexts);
+        var panel = new FolderSearchPanel(_appSession.UnsavedTexts);
         panel.OpenFolderRequested += (_, _) => _ = OpenFolderAsync();
         panel.MatchChosen += (_, hit) => _ = OpenSearchMatchAsync(hit);
         _sidebar.FolderChanged += (_, _) => panel.SetFolder(_sidebar.Folder, _sidebar.Entries);
@@ -38,7 +38,7 @@ internal sealed partial class DocumentWindow
     internal async Task OpenSearchMatchAsync(FolderSearchHit hit)
     {
         await OpenFileHereAsync(hit.Path, preview: true);
-        if (_workspace.FindDocument(hit.Path) is { } view)
+        if (_appSession.FindDocument(hit.Path) is { } view)
         {
             view.ShowSearchMatch(hit);
         }

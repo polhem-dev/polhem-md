@@ -51,7 +51,7 @@ internal sealed class FolderAccess(AppSettings settings, Action save)
             return;
         }
         var kept = settings.AllowedFolders;
-        kept.RemoveAll(f => Workspace.PathsEqual(f.Path, path));
+        kept.RemoveAll(f => AppSession.PathsEqual(f.Path, path));
         kept.Insert(0, new AllowedFolder { Path = path, Bookmark = bookmark });
         if (kept.Count > MaxKept)
         {

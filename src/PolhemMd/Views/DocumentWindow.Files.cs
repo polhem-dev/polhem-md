@@ -20,7 +20,7 @@ internal sealed partial class DocumentWindow
         });
         foreach (var path in OneInRead(files.Select(f => f.TryGetLocalPath()).OfType<string>()))
         {
-            await _workspace.OpenFileAsync(path, this);
+            await _appSession.OpenFileAsync(path, this);
         }
     }
 
@@ -32,8 +32,8 @@ internal sealed partial class DocumentWindow
             _sidebar.ShowFolder(path);
             // Opened from the search panel, the folder is searched there.
             ShowPanel(_panel == PanelSearch ? PanelSearch : PanelFiles);
-            _workspace.RememberFolder(path);
-            _workspace.SaveSettings();
+            _appSession.RememberFolder(path);
+            _appSession.SaveSettings();
         }
     }
 
@@ -43,7 +43,7 @@ internal sealed partial class DocumentWindow
         var clipboard = Clipboard is { } board ? await Avalonia.Input.Platform.ClipboardExtensions.TryGetTextAsync(board) : null;
         if (await UrlDialog.ShowAsync(this, clipboard) is { } address)
         {
-            await _workspace.OpenAddressAsync(address, this);
+            await _appSession.OpenAddressAsync(address, this);
         }
     }
 
@@ -51,7 +51,7 @@ internal sealed partial class DocumentWindow
     private async Task OpenNewFileAsync(string path)
     {
         await OpenFileHereAsync(path, preview: false);
-        if (_active.DocumentPath is { } current && Workspace.PathsEqual(current, path))
+        if (_active.DocumentPath is { } current && AppSession.PathsEqual(current, path))
         {
             // A new file is made to write in, so the editor shows beside the preview when only the preview did.
             _active.ShowEditor();
@@ -67,13 +67,13 @@ internal sealed partial class DocumentWindow
     /// </summary>
     internal async Task OpenFileHereAsync(string path, bool preview)
     {
-        if (_workspace.FindDocument(path) is { } open)
+        if (_appSession.FindDocument(path) is { } open)
         {
             if (!preview)
             {
                 open.IsPreview = false;
             }
-            _workspace.ShowOpenDocument(path);
+            _appSession.ShowOpenDocument(path);
             return;
         }
         await OpenInTabAsync(preview, view => view.LoadFileAsync(path));
@@ -130,10 +130,10 @@ internal sealed partial class DocumentWindow
     {
         if (DroppedAddress(data) is { } address)
         {
-            return _workspace.OpenAddressAsync(address, this);
+            return _appSession.OpenAddressAsync(address, this);
         }
         var files = OneInRead(DroppedFiles(data)).ToList();
-        return files.Count == 0 ? null : Task.WhenAll(files.Select(path => _workspace.OpenFileAsync(path, this)));
+        return files.Count == 0 ? null : Task.WhenAll(files.Select(path => _appSession.OpenFileAsync(path, this)));
     }
 
     /// <summary>The files to open of several: in Read, which shows one document at a time, only the first.</summary>

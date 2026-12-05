@@ -32,7 +32,7 @@ public sealed class ConnectionSettingsPageTests : IDisposable
         _github.On("POST login/device/code", DeviceCode)
             .On("POST login/oauth/access_token", """{"access_token":"a","expires_in":28800,"refresh_token":"r","refresh_token_expires_in":15724800}""");
         Connected();
-        var (workspace, page) = Open();
+        var (appSession, page) = Open();
 
         await page.ActivateAsync();
         Assert.True(page.ShowsConnect);
@@ -40,7 +40,7 @@ public sealed class ConnectionSettingsPageTests : IDisposable
         await page.SignInAsync();
         await UntilAsync(() => page.Installations.Any());
 
-        Assert.True(await workspace.GitHubSession.IsSignedInAsync());
+        Assert.True(await appSession.GitHubSession.IsSignedInAsync());
         Assert.True(page.ShowsConnected);
         Assert.Equal(Loc.F(nameof(Strings.GitHub_Connected), "octo"), page.Account);
         Assert.Equal(
@@ -53,7 +53,7 @@ public sealed class ConnectionSettingsPageTests : IDisposable
     {
         _github.On("POST login/device/code", DeviceCode).On("POST login/oauth/access_token", """{"error":"authorization_pending"}""");
         _delay = (_, cancellationToken) => Task.Delay(Timeout.Infinite, cancellationToken);
-        var (workspace, page) = Open();
+        var (appSession, page) = Open();
 
         var signingIn = page.SignInAsync();
         await UntilAsync(() => page.Code == "ABCD-1234");
@@ -62,7 +62,7 @@ public sealed class ConnectionSettingsPageTests : IDisposable
 
         Assert.Null(page.Code);
         Assert.Null(page.Error);
-        Assert.False(await workspace.GitHubSession.IsSignedInAsync());
+        Assert.False(await appSession.GitHubSession.IsSignedInAsync());
     }
 
     [AvaloniaFact(DisplayName = "A connection the user declined says why on the card")]
@@ -81,15 +81,15 @@ public sealed class ConnectionSettingsPageTests : IDisposable
     public async Task Disconnects()
     {
         Connected();
-        var (workspace, page) = Open();
-        await workspace.GitHubSession.SignedInAsync(new GitHubToken("t", null, null, null));
+        var (appSession, page) = Open();
+        await appSession.GitHubSession.SignedInAsync(new GitHubToken("t", null, null, null));
         await UntilAsync(() => page.Installations.Any());
 
         Dialogs.Click(Dialogs.Button(_window!, Loc.T(nameof(Strings.GitHub_Disconnect))));
         var message = await Dialogs.NextAsync(_window!);
         await Dialogs.ClickAsync(_window!, message, Loc.T(nameof(Strings.Action_OK)));
 
-        Assert.False(await workspace.GitHubSession.IsSignedInAsync());
+        Assert.False(await appSession.GitHubSession.IsSignedInAsync());
         await UntilAsync(() => page.ShowsConnect);
     }
 
@@ -97,8 +97,8 @@ public sealed class ConnectionSettingsPageTests : IDisposable
     public async Task NotInstalled()
     {
         _github.On("GET user", """{"login":"octo"}""").On("GET user/installations?per_page=100&page=1", """{"installations":[]}""");
-        var (workspace, page) = Open();
-        await workspace.GitHubSession.SignedInAsync(new GitHubToken("t", null, null, null));
+        var (appSession, page) = Open();
+        await appSession.GitHubSession.SignedInAsync(new GitHubToken("t", null, null, null));
 
         await UntilAsync(() => page.Account == Loc.F(nameof(Strings.GitHub_Connected), "octo"));
         Assert.Empty(page.Installations);
@@ -108,17 +108,17 @@ public sealed class ConnectionSettingsPageTests : IDisposable
         _github.On("GET user", """{"login":"octo"}""")
             .On("GET user/installations?per_page=100&page=1", """{"installations":[{"id":2,"account":{"login":"polhem-dev","type":"Organization"},"repository_selection":"selected"},{"id":1,"account":{"login":"octo","type":"User"},"repository_selection":"all"}]}""");
 
-    private (Workspace Workspace, ConnectionSettingsPage Page) Open()
+    private (AppSession AppSession, ConnectionSettingsPage Page) Open()
     {
         var http = new HttpClient(_github, disposeHandler: false);
         var credentials = Task.FromResult<ICredentialStore>(new InMemoryCredentialStore());
-        var workspace = new Workspace(new SettingsStore(Path.Combine(_temp.Path, "settings.json")), credentials) { Http = http };
-        workspace.GitHubSession = new GitHubSession(credentials, new GitHubSignIn(http, TimeProvider.System, (wait, token) => _delay(wait, token)), TimeProvider.System);
-        _window = new SettingsWindow(workspace);
+        var appSession = new AppSession(new SettingsStore(Path.Combine(_temp.Path, "settings.json")), credentials) { Http = http };
+        appSession.GitHubSession = new GitHubSession(credentials, new GitHubSignIn(http, TimeProvider.System, (wait, token) => _delay(wait, token)), TimeProvider.System);
+        _window = new SettingsWindow(appSession);
         _window.Show();
         _window.SelectPage(SettingsPage.Connections);
         Dispatcher.UIThread.RunJobs();
-        return (workspace, _window.Connections);
+        return (appSession, _window.Connections);
     }
 
     private static async Task UntilAsync(Func<bool> condition)

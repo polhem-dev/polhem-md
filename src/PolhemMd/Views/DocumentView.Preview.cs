@@ -25,7 +25,7 @@ internal sealed partial class DocumentView
         {
             // The same column of text as beside the editor: the pane's reading width less its side padding.
             TextMaxWidth = PreviewColumn.TextMaxWidth,
-            OutlinePinned = _workspace.Settings.PinOutline,
+            OutlinePinned = _appSession.Settings.PinOutline,
             IsVisible = false,
         };
         Loc.Bind(reader, MarkdownReader.OutlineLabelProperty, nameof(Strings.Reader_Outline));
@@ -33,10 +33,10 @@ internal sealed partial class DocumentView
         Loc.Bind(reader, MarkdownReader.UnpinOutlineLabelProperty, nameof(Strings.Reader_UnpinOutline));
         reader.PropertyChanged += (_, e) =>
         {
-            if (e.Property == MarkdownReader.OutlinePinnedProperty && _workspace.Settings.PinOutline != reader.OutlinePinned)
+            if (e.Property == MarkdownReader.OutlinePinnedProperty && _appSession.Settings.PinOutline != reader.OutlinePinned)
             {
-                _workspace.Settings.PinOutline = reader.OutlinePinned;
-                _workspace.SaveSettings();
+                _appSession.Settings.PinOutline = reader.OutlinePinned;
+                _appSession.SaveSettings();
             }
         };
         return reader;

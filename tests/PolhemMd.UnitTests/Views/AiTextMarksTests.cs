@@ -17,8 +17,8 @@ public sealed class AiTextMarksTests : IDisposable
     public async Task AcceptedEditIsTinted()
     {
         var path = _temp.File("doc.md", Text);
-        var workspace = NewWorkspace();
-        var window = workspace.NewWindow();
+        var appSession = NewAppSession();
+        var window = appSession.NewWindow();
         await window.ActiveDocument.LoadFileAsync(path);
 
         window.ActiveDocument.Review.Show(EditLocator.Locate(Text, [new ProposedEdit { Original = "Beta two.", Replacement = "Beta, rewritten." }], null));
@@ -31,12 +31,12 @@ public sealed class AiTextMarksTests : IDisposable
 
         await window.ActiveDocument.SaveAsync();
         window.Close();
-        var again = workspace.NewWindow();
+        var again = appSession.NewWindow();
         await again.ActiveDocument.LoadFileAsync(path);
         Assert.Equal([(12, 6), (25, 10)], again.ActiveDocument.AiText.Ranges);
 
         // Turned off in the settings, the tint goes but the AI text is still known.
-        workspace.Settings.MarkAiText = false;
+        appSession.Settings.MarkAiText = false;
         again.OnSettingsChanged();
         Assert.DoesNotContain(again.ActiveDocument.Editor.Marks, m => m.Owner == again.ActiveDocument.AiText);
         Assert.Equal(2, again.ActiveDocument.AiText.Ranges.Count);
@@ -46,8 +46,8 @@ public sealed class AiTextMarksTests : IDisposable
     [AvaloniaFact(DisplayName = "Accept All tints the text of every edit where it ends up")]
     public async Task AcceptAll()
     {
-        var workspace = NewWorkspace();
-        var window = workspace.NewWindow();
+        var appSession = NewAppSession();
+        var window = appSession.NewWindow();
         await window.ActiveDocument.LoadFileAsync(_temp.File("doc.md", Text));
 
         window.ActiveDocument.Review.Show(EditLocator.Locate(Text, [
@@ -64,8 +64,8 @@ public sealed class AiTextMarksTests : IDisposable
     [AvaloniaFact(DisplayName = "Undoing an accepted edit takes its tint away, and redoing it brings the tint back")]
     public async Task Undo()
     {
-        var workspace = NewWorkspace();
-        var window = workspace.NewWindow();
+        var appSession = NewAppSession();
+        var window = appSession.NewWindow();
         await window.ActiveDocument.LoadFileAsync(_temp.File("doc.md", Text));
         window.ActiveDocument.Review.Show(EditLocator.Locate(Text, [new ProposedEdit { Original = "Beta two.", Replacement = "B." }], null));
         window.ActiveDocument.Review.Accept(0);
@@ -78,6 +78,6 @@ public sealed class AiTextMarksTests : IDisposable
         window.Close();
     }
 
-    private Workspace NewWorkspace() =>
+    private AppSession NewAppSession() =>
         new(new SettingsStore(Path.Combine(_temp.Path, "settings.json")), Task.FromResult<ICredentialStore>(new InMemoryCredentialStore()));
 }

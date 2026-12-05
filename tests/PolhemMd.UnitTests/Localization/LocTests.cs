@@ -81,10 +81,10 @@ public sealed partial class LocTests
     public void NamesStandardAppMenuItems()
     {
         using var temp = new TempDirectory();
-        var workspace = new Workspace(
+        var appSession = new AppSession(
             new SettingsStore(Path.Combine(temp.Path, "settings.json")),
             Task.FromResult<ICredentialStore>(new InMemoryCredentialStore()));
-        var menu = AppMenu.CreateApplicationMenu(workspace);
+        var menu = AppMenu.CreateApplicationMenu(appSession);
         var own = menu.Items.Count;
         string[] added = ["Services", "Hide Polhem MD", "Hide Others", "Show All", "Quit", "Something Else"];
         foreach (var header in added)

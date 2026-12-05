@@ -27,7 +27,7 @@ namespace PolhemMd.Views;
 /// </remarks>
 internal sealed class InlineAssist
 {
-    private readonly Workspace _workspace;
+    private readonly AppSession _appSession;
     private readonly MarkdownEditor _editor;
     private readonly Canvas _overlay;
     private readonly Func<string> _documentName;
@@ -46,9 +46,9 @@ internal sealed class InlineAssist
     private Button? _acceptButton;
     private int? _noticeOffset;
 
-    public InlineAssist(Workspace workspace, MarkdownEditor editor, Canvas overlay, Func<string> documentName)
+    public InlineAssist(AppSession appSession, MarkdownEditor editor, Canvas overlay, Func<string> documentName)
     {
-        _workspace = workspace;
+        _appSession = appSession;
         _editor = editor;
         _overlay = overlay;
         _documentName = documentName;
@@ -132,7 +132,7 @@ internal sealed class InlineAssist
             return false;
         }
         _target = _editor.AddMark(target.Start, target.Length, MarkdownRangeMarkStyle.Background, ProposalStyle.TargetBackground, this);
-        _commands = CommandLibrary.All(_workspace.Settings);
+        _commands = CommandLibrary.All(_appSession.Settings);
         _input.Text = string.Empty;
         FilterCommands();
         ShowPrompt();
@@ -194,7 +194,7 @@ internal sealed class InlineAssist
             Close();
             return;
         }
-        if (_workspace.Settings.ModelOrDefault(modelId) is not { } model)
+        if (_appSession.Settings.ModelOrDefault(modelId) is not { } model)
         {
             ShowNoModel();
             return;
@@ -223,7 +223,7 @@ internal sealed class InlineAssist
         var reply = new StringBuilder();
         try
         {
-            using var client = await _workspace.ConnectAsync(model);
+            using var client = await _appSession.ConnectAsync(model);
             var messages = InlineEdit.Request(instruction, _passage, _documentName());
             await foreach (var update in client.GetStreamingResponseAsync(messages, new ChatOptions(), running.Token))
             {
@@ -263,7 +263,7 @@ internal sealed class InlineAssist
 
     private void ShowPrompt()
     {
-        var model = _workspace.Settings.DefaultModel;
+        var model = _appSession.Settings.DefaultModel;
         _modelLabel.Text = model is null ? Loc.T(nameof(Strings.Inline_NoModel)) : model.Name;
         _body.Content = _promptPanel;
     }
@@ -348,7 +348,7 @@ internal sealed class InlineAssist
         settings.Click += (_, _) =>
         {
             Close();
-            _workspace.ShowSettings(TopLevel.GetTopLevel(_editor) as Window, SettingsPage.Models);
+            _appSession.ShowSettings(TopLevel.GetTopLevel(_editor) as Window, SettingsPage.Models);
         };
         var close = new IconButton(AppIcons.X, nameof(Strings.Action_Close));
         close.Click += (_, _) => Close();
@@ -376,7 +376,7 @@ internal sealed class InlineAssist
     private void FilterCommands()
     {
         var matches = CommandLibrary.Match(_commands, _input.Text);
-        var models = _workspace.Settings;
+        var models = _appSession.Settings;
         _commandList.ItemsSource = matches.Select(c => new CommandItem(c, c.ModelId is null ? null : models.ModelOrDefault(c.ModelId)?.Name)).ToList();
         _commandList.SelectedIndex = matches.Count > 0 ? 0 : -1;
         _commandList.IsVisible = matches.Count > 0;

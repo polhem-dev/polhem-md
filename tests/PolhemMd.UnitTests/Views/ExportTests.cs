@@ -20,10 +20,10 @@ public sealed class ExportTests : IDisposable
     {
         var path = _temp.File("guide.md", "# Guide\n\n![logo](images/logo.png)\n\nSee [the notes](notes.md) and [the site](https://example.com/).\n");
         await File.WriteAllBytesAsync(_temp.File("images/logo.png"), s_png, TestContext.Current.CancellationToken);
-        var workspace = NewWorkspace();
-        workspace.Settings.EditorFont = EditorFont.Serif;
-        workspace.Settings.Theme = ThemePreference.Dark;
-        var window = workspace.NewWindow();
+        var appSession = NewAppSession();
+        appSession.Settings.EditorFont = EditorFont.Serif;
+        appSession.Settings.Theme = ThemePreference.Dark;
+        var window = appSession.NewWindow();
         await window.ActiveDocument.LoadFileAsync(path);
         // A change not yet saved is exported too.
         window.ActiveDocument.Editor.Markdown += "\nUnsaved line.\n";
@@ -45,13 +45,13 @@ public sealed class ExportTests : IDisposable
     public async Task WebDocument()
     {
         const string Address = "https://example.com/docs/guide.md";
-        var workspace = NewWorkspace();
+        var appSession = NewAppSession();
         var handler = new FakeHttpHandler()
             .Text(Address, "# Guide\n\n![logo](logo.png)\n\n![pixel](https://tracker.test/pixel.png)\n", "text/markdown")
             .Answer("https://example.com/docs/logo.png", () => Png())
             .Answer("https://tracker.test/pixel.png", () => Png());
-        workspace.Http = handler.Client();
-        var window = workspace.NewWindow();
+        appSession.Http = handler.Client();
+        var window = appSession.NewWindow();
         window.ActiveDocument.Viewer.ImageLoader = (_, _) => Task.FromResult<Stream?>(null);
         await window.ActiveDocument.LoadAddressAsync(new Uri(Address));
 
@@ -75,9 +75,9 @@ public sealed class ExportTests : IDisposable
         var lines = string.Join("\n\n", Enumerable.Range(1, 60).Select(i => $"Paragraph {i}: 一人心工日。"));
         var path = _temp.File("guide.md", $"# Guide\n\n![logo](images/logo.png)\n\nSee [the notes](notes.md) and [the site](https://example.com/).\n\n```csharp\nvar x = 1;\n```\n\n{lines}\n");
         await File.WriteAllBytesAsync(_temp.File("images/logo.png"), s_pixel, TestContext.Current.CancellationToken);
-        var workspace = NewWorkspace();
-        workspace.Settings.Theme = ThemePreference.Dark;
-        var window = workspace.NewWindow();
+        var appSession = NewAppSession();
+        appSession.Settings.Theme = ThemePreference.Dark;
+        var window = appSession.NewWindow();
         await window.ActiveDocument.LoadFileAsync(path);
         window.ActiveDocument.Editor.Markdown += "\nUnsaved line.\n";
 
@@ -111,13 +111,13 @@ public sealed class ExportTests : IDisposable
     public async Task PdfOfAWebDocument()
     {
         const string Address = "https://example.com/docs/guide.md";
-        var workspace = NewWorkspace();
+        var appSession = NewAppSession();
         var handler = new FakeHttpHandler()
             .Text(Address, "# Guide\n\n![logo](logo.png)\n\n![pixel](https://tracker.test/pixel.png)\n", "text/markdown")
             .Answer("https://example.com/docs/logo.png", () => Png())
             .Answer("https://tracker.test/pixel.png", () => Png());
-        workspace.Http = handler.Client();
-        var window = workspace.NewWindow();
+        appSession.Http = handler.Client();
+        var window = appSession.NewWindow();
         window.ActiveDocument.Viewer.ImageLoader = (_, _) => Task.FromResult<Stream?>(null);
         await window.ActiveDocument.LoadAddressAsync(new Uri(Address));
 
@@ -134,8 +134,8 @@ public sealed class ExportTests : IDisposable
     public async Task FrontMatterFollowsSetting()
     {
         var path = _temp.File("index.md", "---\ntitle: Hello Hugo\ntags: [blog]\n---\n\n## Body\n");
-        var workspace = NewWorkspace();
-        var window = workspace.NewWindow();
+        var appSession = NewAppSession();
+        var window = appSession.NewWindow();
         await window.ActiveDocument.LoadFileAsync(path);
         SetMainWindow(window);
 
@@ -146,8 +146,8 @@ public sealed class ExportTests : IDisposable
         var pdf = System.Text.Encoding.Latin1.GetString(await window.ActiveDocument.WritePdfAsync(TestContext.Current.CancellationToken));
         Assert.Contains("/Title (Hello Hugo)", pdf, StringComparison.Ordinal);
 
-        workspace.Settings.ShowFrontMatter = true;
-        workspace.OnSettingsChanged();
+        appSession.Settings.ShowFrontMatter = true;
+        appSession.OnSettingsChanged();
 
         Assert.True(window.ActiveDocument.Viewer.Options!.ShowFrontMatter);
         var shown = await window.ActiveDocument.WriteHtmlPageAsync(TestContext.Current.CancellationToken);
@@ -174,6 +174,6 @@ public sealed class ExportTests : IDisposable
         return new HttpResponseMessage(System.Net.HttpStatusCode.OK) { Content = content };
     }
 
-    private Workspace NewWorkspace() =>
+    private AppSession NewAppSession() =>
         new(new SettingsStore(Path.Combine(_temp.Path, "settings.json")), Task.FromResult<ICredentialStore>(new InMemoryCredentialStore()));
 }

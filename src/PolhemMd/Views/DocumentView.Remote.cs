@@ -43,7 +43,7 @@ internal sealed partial class DocumentView
         _loadingBar.IsVisible = true;
         try
         {
-            text = await RemoteDocumentLoader.LoadAsync(_workspace.Http, address, CancellationToken.None);
+            text = await RemoteDocumentLoader.LoadAsync(_appSession.Http, address, CancellationToken.None);
         }
         catch (RemoteDocumentException ex)
         {
@@ -71,7 +71,7 @@ internal sealed partial class DocumentView
 
     /// <summary>Whether an image of a web document loads now: from its own site, or once the user let them all load.</summary>
     private bool AllowsImage(Uri image, Uri document) =>
-        _imagesAllowed || _workspace.Settings.LoadRemoteImages || RemoteAddress.IsSameOrigin(image, document);
+        _imagesAllowed || _appSession.Settings.LoadRemoteImages || RemoteAddress.IsSameOrigin(image, document);
 
     /// <summary>Lets the images held back load, as the bar's button does.</summary>
     internal void LoadHeldBackImages()

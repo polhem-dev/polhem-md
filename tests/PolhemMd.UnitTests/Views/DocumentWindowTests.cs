@@ -23,16 +23,16 @@ public sealed class DocumentWindowTests : IDisposable
     public async Task OpensFile()
     {
         var path = _temp.File(Path.Combine("notes", "hello.md"), "# Hello\n\nSome **bold** text.\n");
-        var workspace = NewWorkspace();
+        var appSession = NewAppSession();
 
-        var window = workspace.NewWindow();
+        var window = appSession.NewWindow();
         await window.ActiveDocument.LoadFileAsync(path);
         Dispatcher.UIThread.RunJobs();
 
         Assert.Equal(Path.GetFullPath(path), window.ActiveDocument.DocumentPath);
         Assert.Equal("# Hello\n\nSome **bold** text.\n", window.ActiveDocument.Document.Text);
         Assert.False(window.ActiveDocument.IsBlank);
-        Assert.Same(window, workspace.FindWindow(Path.GetFullPath(path)));
+        Assert.Same(window, appSession.FindWindow(Path.GetFullPath(path)));
         window.Close();
     }
 
@@ -40,13 +40,13 @@ public sealed class DocumentWindowTests : IDisposable
     public async Task DoesNotOpenTwice()
     {
         var path = _temp.File("a.md", "a");
-        var workspace = NewWorkspace();
+        var appSession = NewAppSession();
 
-        await workspace.OpenFileAsync(path, null);
-        await workspace.OpenFileAsync(path, null);
+        await appSession.OpenFileAsync(path, null);
+        await appSession.OpenFileAsync(path, null);
 
-        Assert.Single(workspace.Windows, w => w.ActiveDocument.DocumentPath == Path.GetFullPath(path));
-        foreach (var window in workspace.Windows.ToList())
+        Assert.Single(appSession.Windows, w => w.ActiveDocument.DocumentPath == Path.GetFullPath(path));
+        foreach (var window in appSession.Windows.ToList())
         {
             window.Close();
         }
@@ -62,15 +62,15 @@ public sealed class DocumentWindowTests : IDisposable
         var path = _temp.File(Path.Combine("notes", "hello.md"),
             "# Polhem MD\n\nA **Markdown** editor with a live preview.\n\n- Lists\n- `code`\n\n```csharp\nvar x = 1;\n```\n\n中文段落，**粗體中文**。\n\n> A quote.\n");
         var setup = _temp.File(Path.Combine("notes", "guides", "setup.md"), "# Setup\n");
-        var workspace = NewWorkspace();
-        workspace.Settings.LastFolder = notes;
+        var appSession = NewAppSession();
+        appSession.Settings.LastFolder = notes;
 
         foreach (var (variant, name) in new[] { (ThemeVariant.Light, "light"), (ThemeVariant.Dark, "dark") })
         {
             Avalonia.Application.Current!.RequestedThemeVariant = variant;
-            var window = workspace.NewWindow();
+            var window = appSession.NewWindow();
             await window.ActiveDocument.LoadFileAsync(path);
-            await workspace.OpenFileAsync(setup, window);
+            await appSession.OpenFileAsync(setup, window);
             window.ShowTab(window.Tabs[0]);
             for (var i = 0; i < 5; i++)
             {
@@ -89,9 +89,9 @@ public sealed class DocumentWindowTests : IDisposable
     public async Task EditedDot()
     {
         var path = _temp.File("a.md", "a");
-        var workspace = NewWorkspace();
-        workspace.Settings.AutoSave = false;
-        var window = workspace.NewWindow();
+        var appSession = NewAppSession();
+        appSession.Settings.AutoSave = false;
+        var window = appSession.NewWindow();
         await window.ActiveDocument.LoadFileAsync(path);
         Assert.False(window.ShowsEdited);
         Assert.Null(window.StatusText);
@@ -100,7 +100,7 @@ public sealed class DocumentWindowTests : IDisposable
         Dispatcher.UIThread.RunJobs();
         Assert.True(window.ShowsEdited);
 
-        workspace.Settings.AutoSave = true;
+        appSession.Settings.AutoSave = true;
         window.OnSettingsChanged();
         Assert.False(window.ShowsEdited);
         window.Close();
@@ -109,8 +109,8 @@ public sealed class DocumentWindowTests : IDisposable
     [AvaloniaFact(DisplayName = "The toolbar's toggles are icons named for screen readers, and show the view mode, sidebar and chat")]
     public void ToolbarToggles()
     {
-        var workspace = NewWorkspace();
-        var window = workspace.NewWindow();
+        var appSession = NewAppSession();
+        var window = appSession.NewWindow();
         window.SetMode(DocumentMode.Read);
 
         var toggles = window.ToolbarToggles.ToList();
@@ -123,8 +123,8 @@ public sealed class DocumentWindowTests : IDisposable
     [AvaloniaFact(DisplayName = "The settings button at the bottom of the activity bar opens the settings, on every system")]
     public void ActivityBarOpensSettings()
     {
-        var workspace = NewWorkspace();
-        var window = workspace.NewWindow();
+        var appSession = NewAppSession();
+        var window = appSession.NewWindow();
         var name = PolhemMd.Localization.Loc.T(nameof(PolhemMd.Localization.Strings.Action_Settings));
 
         Dialogs.Click(Dialogs.All<Avalonia.Controls.Button>(window.ActivityBar).Single(b => Avalonia.Automation.AutomationProperties.GetName(b) == name));
@@ -137,8 +137,8 @@ public sealed class DocumentWindowTests : IDisposable
     [AvaloniaFact(DisplayName = "An unpinned sidebar floats over the document while the pointer is at the window's left edge, and the toggle pins it")]
     public void FloatingSidebar()
     {
-        var workspace = NewWorkspace();
-        var window = workspace.NewWindow();
+        var appSession = NewAppSession();
+        var window = appSession.NewWindow();
         if (window.ShowsSidebar)
         {
             window.ToggleSidebar();
@@ -154,7 +154,7 @@ public sealed class DocumentWindowTests : IDisposable
         window.ToggleSidebar();
         Assert.True(window.ShowsSidebar);
         Assert.False(window.SidebarFloats);
-        Assert.True(workspace.Settings.ShowSidebar);
+        Assert.True(appSession.Settings.ShowSidebar);
 
         window.ToggleSidebar();
         Assert.False(window.ShowsSidebar);
@@ -165,8 +165,8 @@ public sealed class DocumentWindowTests : IDisposable
     [AvaloniaFact(DisplayName = "A floating sidebar hides a moment after the pointer moves away, or on Escape")]
     public async Task FloatingSidebarHides()
     {
-        var workspace = NewWorkspace();
-        var window = workspace.NewWindow();
+        var appSession = NewAppSession();
+        var window = appSession.NewWindow();
         window.Show();
         if (window.ShowsSidebar)
         {
@@ -200,8 +200,8 @@ public sealed class DocumentWindowTests : IDisposable
     [AvaloniaFact(DisplayName = "Pointing at the sidebar toggle floats an unpinned sidebar, but not right after the toggle unpinned it")]
     public void SidebarToggleHover()
     {
-        var workspace = NewWorkspace();
-        var window = workspace.NewWindow();
+        var appSession = NewAppSession();
+        var window = appSession.NewWindow();
         if (!window.ShowsSidebar)
         {
             window.ToggleSidebar();
@@ -227,8 +227,8 @@ public sealed class DocumentWindowTests : IDisposable
     [AvaloniaFact(DisplayName = "The View and AI menus check Read or Edit, the preview beside the editor, and whether the sidebar is pinned and the formatting bar and the chat are shown")]
     public void MenuChecks()
     {
-        var workspace = NewWorkspace();
-        var window = workspace.NewWindow();
+        var appSession = NewAppSession();
+        var window = appSession.NewWindow();
         var menu = Avalonia.Controls.NativeMenu.GetMenu(window)!;
         // The Edit menu and the Edit choice share a name; only the choice can be checked.
         Avalonia.Controls.NativeMenuItem Find(string header) =>
@@ -263,8 +263,8 @@ public sealed class DocumentWindowTests : IDisposable
     [AvaloniaFact(DisplayName = "The Help menu offers to report an issue, at the project's issues on GitHub")]
     public void ReportIssue()
     {
-        var workspace = NewWorkspace();
-        var window = workspace.NewWindow();
+        var appSession = NewAppSession();
+        var window = appSession.NewWindow();
         var menu = Avalonia.Controls.NativeMenu.GetMenu(window)!;
         var help = menu.Items.OfType<Avalonia.Controls.NativeMenuItem>().Single(i => (i.Header as string) == "Help");
 
@@ -276,15 +276,15 @@ public sealed class DocumentWindowTests : IDisposable
     [AvaloniaFact(DisplayName = "The formatting bar is hidden at first, and showing it is remembered for new windows")]
     public void FormattingBar()
     {
-        var workspace = NewWorkspace();
-        var window = workspace.NewWindow();
+        var appSession = NewAppSession();
+        var window = appSession.NewWindow();
         Assert.False(window.ActiveDocument.Editor.ShowToolbar);
 
         window.ToggleFormattingBar();
         Assert.True(window.ActiveDocument.Editor.ShowToolbar);
-        Assert.True(workspace.Settings.ShowFormattingBar);
+        Assert.True(appSession.Settings.ShowFormattingBar);
 
-        var second = workspace.NewWindow();
+        var second = appSession.NewWindow();
         Assert.True(second.ActiveDocument.Editor.ShowToolbar);
         window.Close();
         second.Close();
@@ -293,13 +293,13 @@ public sealed class DocumentWindowTests : IDisposable
     [AvaloniaFact(DisplayName = "The document's font and size follow the settings, in the editor and the preview")]
     public void DocumentFont()
     {
-        var workspace = NewWorkspace();
-        var window = workspace.NewWindow();
+        var appSession = NewAppSession();
+        var window = appSession.NewWindow();
         Assert.Equal("Inter", window.ActiveDocument.Editor.CodeFontFamily.FamilyNames[0]);
 
-        workspace.Settings.EditorFont = EditorFont.Mono;
-        workspace.Settings.EditorFontSize = 18;
-        workspace.OnSettingsChanged();
+        appSession.Settings.EditorFont = EditorFont.Mono;
+        appSession.Settings.EditorFontSize = 18;
+        appSession.OnSettingsChanged();
 
         Assert.Equal("Menlo", window.ActiveDocument.Editor.CodeFontFamily.FamilyNames[0]);
         Assert.Equal(18, Avalonia.Controls.Documents.TextElement.GetFontSize(window.ActiveDocument.Editor));
@@ -310,8 +310,8 @@ public sealed class DocumentWindowTests : IDisposable
     public async Task NewFileFocusesEditor()
     {
         _temp.File("a.md", "a");
-        var workspace = NewWorkspace(firstRun: true);
-        var window = workspace.NewWindow();
+        var appSession = NewAppSession(firstRun: true);
+        var window = appSession.NewWindow();
         window.Show();
         window.ShowFolder(_temp.Path);
 
@@ -334,8 +334,8 @@ public sealed class DocumentWindowTests : IDisposable
     public async Task EditMenuUndoRedo()
     {
         var path = _temp.File("a.md", "one");
-        var workspace = NewWorkspace();
-        var window = workspace.NewWindow();
+        var appSession = NewAppSession();
+        var window = appSession.NewWindow();
         await window.ActiveDocument.LoadFileAsync(path);
         window.ActiveDocument.Editor.Replace(3, 0, " two");
 
@@ -350,8 +350,8 @@ public sealed class DocumentWindowTests : IDisposable
     public async Task EditMenuClipboard()
     {
         var path = _temp.File("a.md", "one two");
-        var workspace = NewWorkspace();
-        var window = workspace.NewWindow();
+        var appSession = NewAppSession();
+        var window = appSession.NewWindow();
         await window.ActiveDocument.LoadFileAsync(path);
         window.ActiveDocument.Editor.Focus();
         Dispatcher.UIThread.RunJobs();
@@ -370,8 +370,8 @@ public sealed class DocumentWindowTests : IDisposable
     public async Task EditMenuCopiesPreview()
     {
         var path = _temp.File("a.md", "Hello preview\n");
-        var workspace = NewWorkspace();
-        var window = workspace.NewWindow();
+        var appSession = NewAppSession();
+        var window = appSession.NewWindow();
         window.Show();
         await window.ActiveDocument.LoadFileAsync(path);
         window.SetMode(DocumentMode.Read);
@@ -394,8 +394,8 @@ public sealed class DocumentWindowTests : IDisposable
     [AvaloniaFact(DisplayName = "The editor writes prose with line spacing in a reading column, and code in a monospaced font")]
     public void EditorProseLayout()
     {
-        var workspace = NewWorkspace();
-        var window = workspace.NewWindow();
+        var appSession = NewAppSession();
+        var window = appSession.NewWindow();
 
         Assert.True(window.ActiveDocument.Editor.LineSpacing > 1);
         Assert.True(double.IsFinite(window.ActiveDocument.Editor.TextMaxWidth));
@@ -404,16 +404,16 @@ public sealed class DocumentWindowTests : IDisposable
     }
 
     /// <summary>
-    /// A workspace whose windows show the editor beside the preview, as the tests of the editor need; or, with
+    /// An app session whose windows show the editor beside the preview, as the tests of the editor need; or, with
     /// <paramref name="firstRun"/>, one with the settings of a first run.
     /// </summary>
-    private Workspace NewWorkspace(bool firstRun = false)
+    private AppSession NewAppSession(bool firstRun = false)
     {
-        var workspace = new Workspace(new SettingsStore(Path.Combine(_temp.Path, "settings.json")), Task.FromResult<ICredentialStore>(new InMemoryCredentialStore()));
+        var appSession = new AppSession(new SettingsStore(Path.Combine(_temp.Path, "settings.json")), Task.FromResult<ICredentialStore>(new InMemoryCredentialStore()));
         if (!firstRun)
         {
-            workspace.Settings.Mode = DocumentMode.Edit;
+            appSession.Settings.Mode = DocumentMode.Edit;
         }
-        return workspace;
+        return appSession;
     }
 }

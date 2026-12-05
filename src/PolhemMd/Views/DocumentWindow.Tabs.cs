@@ -18,7 +18,7 @@ internal sealed partial class DocumentWindow
     /// <summary>Opens a tab with a new, empty document after the tab shown, and shows it.</summary>
     public DocumentView NewTab()
     {
-        var view = new DocumentView(_workspace, this);
+        var view = new DocumentView(_appSession, this);
         _tabs.Insert(_tabs.IndexOf(_active) + 1, view);
         _documents.Children.Add(view);
         ShowTab(view);

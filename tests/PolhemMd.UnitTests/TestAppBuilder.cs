@@ -21,7 +21,7 @@ public static class TestAppBuilder
 }
 
 /// <summary>
-/// The app's theme, without the workspace <see cref="PolhemMdApp"/> starts with the user's settings and keyring.
+/// The app's theme, without the app session <see cref="PolhemMdApp"/> starts with the user's settings and keyring.
 /// </summary>
 public sealed class TestApp : Application
 {

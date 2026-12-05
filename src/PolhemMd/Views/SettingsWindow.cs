@@ -26,7 +26,7 @@ internal sealed class SettingsWindow : Window
 
     private static readonly double[] s_fontSizes = [12, 13, 14, 15, 16, 17, 18, 20, 22, 24];
 
-    private readonly Workspace _workspace;
+    private readonly AppSession _appSession;
     private readonly StrongBox<bool> _filling = new();
     private readonly ComboBox _language;
     private readonly ComboBox _theme;
@@ -52,16 +52,16 @@ internal sealed class SettingsWindow : Window
     private ICredentialStore? _credentials;
     private SettingsPage _selectedPage = SettingsPage.General;
 
-    public SettingsWindow(Workspace workspace)
+    public SettingsWindow(AppSession appSession)
     {
-        _workspace = workspace;
+        _appSession = appSession;
         Loc.Bind(this, TitleProperty, nameof(Strings.Settings_Title));
         Width = 680;
         Height = 560;
         CanResize = false;
         WindowStartupLocation = WindowStartupLocation.CenterOwner;
 
-        var settings = workspace.Settings;
+        var settings = appSession.Settings;
         _language = new ComboBox { MinWidth = 160 };
         SettingsLayout.Choices(
             _language,
@@ -130,7 +130,7 @@ internal sealed class SettingsWindow : Window
         DockPanel.SetDock(modelsIntro, Dock.Top);
         models.Children.Add(modelsIntro);
         models.Children.Add(_models);
-        _connections = new ConnectionSettingsPage(workspace);
+        _connections = new ConnectionSettingsPage(appSession);
         Closed += (_, _) => _connections.Detach();
         _pages = [general, models, _commands, _connections];
 
@@ -250,7 +250,7 @@ internal sealed class SettingsWindow : Window
 
     private async Task LoadKeysAsync()
     {
-        _credentials = await _workspace.CredentialStore;
+        _credentials = await _appSession.CredentialStore;
         if (await _models.LoadKeysAsync(_credentials) is { } error)
         {
             ShowError(error);
@@ -279,8 +279,8 @@ internal sealed class SettingsWindow : Window
             return;
         }
         var language = _language.SelectedIndex == 0 ? null : Loc.Languages[_language.SelectedIndex - 1].Culture;
-        _workspace.Settings.Language = language;
-        _workspace.SaveSettings();
+        _appSession.Settings.Language = language;
+        _appSession.SaveSettings();
         Loc.SetCulture(Loc.Resolve(language));
     }
 
@@ -290,7 +290,7 @@ internal sealed class SettingsWindow : Window
         {
             return;
         }
-        var settings = _workspace.Settings;
+        var settings = _appSession.Settings;
         settings.Theme = (ThemePreference)Math.Max(0, _theme.SelectedIndex);
         settings.EditorFont = (EditorFont)Math.Max(0, _font.SelectedIndex);
         settings.EditorFontSize = s_fontSizes[Math.Max(0, _fontSize.SelectedIndex)];
@@ -301,14 +301,14 @@ internal sealed class SettingsWindow : Window
         settings.CheckForUpdates = _checkForUpdates.IsChecked == true;
         if (!settings.CheckForUpdates)
         {
-            _workspace.DismissUpdate();
+            _appSession.DismissUpdate();
         }
-        _workspace.OnSettingsChanged();
+        _appSession.OnSettingsChanged();
     }
 
     private void Save()
     {
-        var settings = _workspace.Settings;
+        var settings = _appSession.Settings;
         if (_models.Validate() is { } modelError)
         {
             SelectPage(SettingsPage.Models);
@@ -332,7 +332,7 @@ internal sealed class SettingsWindow : Window
             return;
         }
         _commands.Apply(settings);
-        _workspace.OnSettingsChanged();
+        _appSession.OnSettingsChanged();
         Close();
     }
 

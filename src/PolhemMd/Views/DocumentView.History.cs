@@ -101,8 +101,8 @@ internal sealed partial class DocumentView
 
     private DocumentView? FindOpenElsewhere(NavigationEntry entry)
     {
-        var open = entry.Path is { } path ? _workspace.FindDocument(path)
-            : entry.GitHubFile is { } file ? _workspace.FindDocument(file)
+        var open = entry.Path is { } path ? _appSession.FindDocument(path)
+            : entry.GitHubFile is { } file ? _appSession.FindDocument(file)
             : null;
         return open == this ? null : open;
     }

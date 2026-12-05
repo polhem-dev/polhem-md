@@ -185,7 +185,7 @@ internal sealed partial class FolderSearchPanel : UserControl, IDisposable
     /// </summary>
     public void SetFolder(string? folder, IReadOnlyList<FolderEntry>? entries)
     {
-        var sameFolder = folder is not null && _folder is not null && Workspace.PathsEqual(folder, _folder);
+        var sameFolder = folder is not null && _folder is not null && AppSession.PathsEqual(folder, _folder);
         if (!sameFolder)
         {
             _collapsed.Clear();

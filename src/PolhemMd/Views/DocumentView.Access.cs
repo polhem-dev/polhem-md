@@ -44,10 +44,10 @@ internal sealed partial class DocumentView
         {
             return false;
         }
-        _workspace.FolderAccess.Allow(chosen);
+        _appSession.FolderAccess.Allow(chosen);
         _viewer.ReloadHeldBackImages();
         UpdateAccessBar();
-        return _workspace.FolderAccess.CanRead(folder);
+        return _appSession.FolderAccess.CanRead(folder);
     }
 
     private async Task<string?> PickFolderToAllowAsync(string folder)
@@ -72,7 +72,7 @@ internal sealed partial class DocumentView
 
     /// <summary>Whether the file beside the document can be read now, or waits until its folder is allowed.</summary>
     private bool CanReadBeside(string path) =>
-        Path.GetDirectoryName(path) is not { } folder || _workspace.FolderAccess.CanRead(folder);
+        Path.GetDirectoryName(path) is not { } folder || _appSession.FolderAccess.CanRead(folder);
 
     /// <summary>The folders of the local images held back, which wait until the user allows them.</summary>
     private IEnumerable<string> FoldersNeeded() =>
