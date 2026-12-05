@@ -281,7 +281,7 @@ internal sealed class ModelSettingsPage : UserControl
         _appleNote.IsVisible = apple;
         // The model takes no key, so where a key would be kept says nothing about it.
         _keyNote.IsVisible = !apple;
-        _appleNote.Text = apple ? AppleModelMessages.Availability(AppleModelMessages.CurrentAvailability()) : string.Empty;
+        _appleNote.Text = apple ? AppleModelMessages.Availability(AppleModelSupport.CurrentAvailability()) : string.Empty;
     }
 
     private void StoreFields()

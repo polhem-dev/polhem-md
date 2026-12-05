@@ -80,6 +80,35 @@ public sealed class AppleModelChatClientTests
         Assert.NotNull(client.GetService<ToolFallbackChatClient>());
     }
 
+    [Theory(DisplayName = "Only a system or a Mac that cannot run the model rules it out; what the user can change does not")]
+    [InlineData(AppleIntelligenceAvailability.Available, true)]
+    [InlineData(AppleIntelligenceAvailability.AppleIntelligenceNotEnabled, true)]
+    [InlineData(AppleIntelligenceAvailability.ModelNotReady, true)]
+    [InlineData(AppleIntelligenceAvailability.Unknown, true)]
+    [InlineData(AppleIntelligenceAvailability.UnsupportedPlatform, false)]
+    [InlineData(AppleIntelligenceAvailability.DeviceNotEligible, false)]
+    public void Supported(AppleIntelligenceAvailability availability, bool supported) =>
+        Assert.Equal(supported, AppleModelSupport.IsSupported(availability));
+
+    [Fact(DisplayName = "The on-device model's template is offered only where it can run")]
+    public void Template()
+    {
+        Assert.Contains(ModelPreset.Create(appleSupported: true), p => p.BaseUrl == ModelSettings.AppleOnDeviceUrl);
+        Assert.DoesNotContain(ModelPreset.Create(appleSupported: false), p => p.BaseUrl == ModelSettings.AppleOnDeviceUrl);
+        Assert.Equal(ModelPreset.Create(false).Count + 1, ModelPreset.Create(true).Count);
+    }
+
+    [Fact(DisplayName = "The chat marks the on-device model where it cannot run, and names other models as they are")]
+    public void ChatLabel()
+    {
+        var apple = new ModelSettings { Name = "Apple Intelligence", BaseUrl = ModelSettings.AppleOnDeviceUrl, ModelName = "apple-on-device" };
+        var other = new ModelSettings { Name = "Ollama", BaseUrl = "http://localhost:11434/v1", ModelName = "llama3.2" };
+
+        Assert.Equal("Apple Intelligence", PolhemMd.Views.ChatPanel.Label(apple, appleSupported: true));
+        Assert.Equal(Loc.F(nameof(Strings.Chat_ModelNotHere), "Apple Intelligence"), PolhemMd.Views.ChatPanel.Label(apple, appleSupported: false));
+        Assert.Equal("Ollama", PolhemMd.Views.ChatPanel.Label(other, appleSupported: false));
+    }
+
     private sealed class FailingClient(Exception failure) : IChatClient
     {
         public Task<ChatResponse> GetResponseAsync(IEnumerable<ChatMessage> messages, ChatOptions? options = null, CancellationToken cancellationToken = default) =>

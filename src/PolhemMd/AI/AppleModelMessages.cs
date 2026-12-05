@@ -6,13 +6,6 @@ namespace PolhemMd.AI;
 /// <summary>What the user is told about Apple's on-device model: whether it can be used, and why a request failed.</summary>
 internal static class AppleModelMessages
 {
-    /// <summary>Asks the system whether the model can be used on this computer.</summary>
-    public static AppleIntelligenceAvailability CurrentAvailability()
-    {
-        using var client = new AppleIntelligenceChatClient();
-        return client.GetAvailability();
-    }
-
     /// <summary>Says whether the model can be used, and if not, why and what to do about it.</summary>
     public static string Availability(AppleIntelligenceAvailability availability) => Loc.T(availability switch
     {

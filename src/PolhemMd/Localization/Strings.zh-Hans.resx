@@ -122,6 +122,7 @@
   <data name="Apple_RateLimited" xml:space="preserve"><value>Apple Intelligence 目前限制了请求次数。请稍后再试。</value></data>
   <data name="Apple_Refusal" xml:space="preserve"><value>Apple Intelligence 拒绝回答这个请求。</value></data>
   <data name="Apple_Failed" xml:space="preserve"><value>Apple Intelligence 无法回答：{0}</value></data>
+  <data name="Chat_ModelNotHere" xml:space="preserve"><value>{0}（这台电脑无法使用）</value></data>
   <data name="Model_New" xml:space="preserve"><value>新模型</value></data>
   <data name="Store_Keychain" xml:space="preserve"><value>macOS 钥匙串</value></data>
   <data name="Store_CredentialManager" xml:space="preserve"><value>Windows 凭据管理器</value></data>
