@@ -40,6 +40,26 @@ public sealed class DocumentModeTests : IDisposable
         second.Close();
     }
 
+    [AvaloniaFact(DisplayName = "The preview's bars keep clear of the split button while it floats over the preview, and use the whole width otherwise")]
+    public void BarsClearOfSplitButton()
+    {
+        var appSession = NewAppSession();
+        appSession.Settings.SplitPreview = true;
+        var window = appSession.NewWindow();
+        var whole = PolhemMd.Theme.AppTheme.Space3;
+
+        window.SetMode(DocumentMode.Edit);
+        Assert.True(window.ActiveDocument.PreviewBarsRightPadding > whole + PolhemMd.Theme.IconButtonLook.Size);
+
+        window.ToggleSplitPreview();
+        Assert.Equal(whole, window.ActiveDocument.PreviewBarsRightPadding);
+
+        window.ToggleSplitPreview();
+        window.SetMode(DocumentMode.Read);
+        Assert.Equal(whole, window.ActiveDocument.PreviewBarsRightPadding);
+        window.Close();
+    }
+
     [AvaloniaFact(DisplayName = "Moving the preview into the reader and back keeps the place being read")]
     public async Task PreviewKeepsPlace()
     {
