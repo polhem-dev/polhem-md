@@ -2,6 +2,30 @@
 
 **English** | [繁體中文](CHANGELOG.zh-TW.md)
 
+## [0.4.0] - 2026-12-06
+
+- **Workspaces.** A window works in one folder or one GitHub repository, listed in a single explorer. Open one with
+  File > Open Folder… or Open GitHub Repository…, from the welcome page, from Open Recent, or by dropping a folder or a
+  repository's address on the window. Each window opens its workspace again in the next run. The GitHub panel is gone:
+  a repository opens like a folder, and the GitHub sign-in happens in the Open GitHub Repository dialog.
+- **Branches.** The explorer shows a repository's branch and switches to another. Tabs without changes follow to the
+  new branch; tabs with changes not yet submitted stay on theirs and are marked with it.
+- **Search** the workspace's folder or the window's open tabs from the search icon in the activity bar or with
+  Edit > Find in Folder… (Cmd+Shift+F, Ctrl+Shift+F elsewhere). Results are grouped by file and include changes not yet
+  saved.
+- **Apple Intelligence.** On a Mac with Apple Intelligence (macOS 26 or later on Apple Silicon), the Apple Intelligence
+  template in Settings > Models uses the model built into macOS: nothing to install, no key, and nothing leaves the
+  computer. It can propose edits; it cannot read web pages. Settings > Models also has a Claude template.
+- **Preview tab.** In Edit, a file clicked in the explorer opens in a tab whose name is in italics, and the next file
+  clicked takes its place. Editing it, or double-clicking it, keeps it.
+- **Open Recent** in the File menu lists the recent workspaces and documents; the welcome page shows the recent
+  workspaces.
+- **Front matter.** A document is named by its front matter title in the window title, Open Recent and exports, and in
+  a tab's tooltip. Settings > General can show the front matter (title, date, tags) at the top of a document.
+- **New versions.** The app checks once a day whether a new version is out and shows it in the status bar, with its
+  release notes. Check for Updates… checks at once; Settings > General turns the daily check off.
+- The bars over the preview, such as Load Images, no longer run under the split button.
+
 ## [0.3.0] - 2026-12-04
 
 - **Export to HTML and PDF.** File > Export > HTML… saves the document as one web page with its images inside, in the
