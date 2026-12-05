@@ -370,4 +370,18 @@
   <data name="Image_AddAnyway" xml:space="preserve"><value>加入</value></data>
   <data name="Image_Unnamed" xml:space="preserve"><value>這張圖片</value></data>
   <data name="Image_Checking" xml:space="preserve"><value>正在檢查 repository 的 images 資料夾裡的檔名…</value></data>
+  <data name="MenuItem_CheckForUpdates" xml:space="preserve"><value>檢查更新…</value></data>
+  <data name="Settings_CheckForUpdates" xml:space="preserve"><value>自動檢查新版本</value></data>
+  <data name="Settings_CheckForUpdatesNote" xml:space="preserve"><value>每天向 GitHub 查詢一次 Polhem MD 的最新版本，不會傳送任何關於你或你的文件的資訊。</value></data>
+  <data name="Status_UpdateAvailable" xml:space="preserve"><value>有新版本 {0}</value></data>
+  <data name="Status_UpdateTip" xml:space="preserve"><value>查看新版內容並下載</value></data>
+  <data name="Update_Title" xml:space="preserve"><value>軟體更新</value></data>
+  <data name="Update_Available" xml:space="preserve"><value>Polhem MD {0} 已推出</value></data>
+  <data name="Update_Running" xml:space="preserve"><value>你目前使用的是 {0} 版。</value></data>
+  <data name="Update_Download" xml:space="preserve"><value>下載</value></data>
+  <data name="Update_Later" xml:space="preserve"><value>稍後</value></data>
+  <data name="Update_Skip" xml:space="preserve"><value>略過此版本</value></data>
+  <data name="Update_UpToDate" xml:space="preserve"><value>Polhem MD 已是最新版本</value></data>
+  <data name="Update_UpToDateDetail" xml:space="preserve"><value>{0} 版是目前最新的版本。</value></data>
+  <data name="Update_Failed" xml:space="preserve"><value>無法檢查更新</value></data>
 </root>

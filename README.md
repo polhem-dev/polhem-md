@@ -37,6 +37,11 @@ is a single program with everything it needs, .NET included; there is nothing el
 
 What changed in each version is in the [changelog](CHANGELOG.md).
 
+The app tells you when a new version is out: once a day it asks GitHub for the latest release, and a newer version
+shows at the right of the status bar, with what changed in it and a link to download it. Nothing about you or your
+documents is sent. Check for Updates… (in the Polhem MD menu on macOS, in Help elsewhere) checks at once, and
+Settings > General turns the daily check off. A new version is installed the same way as the first.
+
 ## Read
 
 - **Read**, at the top of the window, shows the document alone, in a column of a comfortable reading width; Cmd+E

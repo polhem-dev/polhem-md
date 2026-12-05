@@ -39,6 +39,7 @@ internal sealed class SettingsWindow : Window
     private readonly CheckBox _markAiText;
     private readonly CheckBox _loadRemoteImages;
     private readonly CheckBox _showFrontMatter;
+    private readonly CheckBox _checkForUpdates;
     private readonly ModelSettingsPage _models;
     private readonly CommandSettingsPage _commands;
     private readonly ConnectionSettingsPage _connections;
@@ -94,6 +95,8 @@ internal sealed class SettingsWindow : Window
         _loadRemoteImages.IsCheckedChanged += (_, _) => ApplyGeneral();
         _showFrontMatter = Loc.Bind(new CheckBox { IsChecked = settings.ShowFrontMatter }, ContentProperty, nameof(Strings.Settings_ShowFrontMatter));
         _showFrontMatter.IsCheckedChanged += (_, _) => ApplyGeneral();
+        _checkForUpdates = Loc.Bind(new CheckBox { IsChecked = settings.CheckForUpdates }, ContentProperty, nameof(Strings.Settings_CheckForUpdates));
+        _checkForUpdates.IsCheckedChanged += (_, _) => ApplyGeneral();
         _theme.SelectionChanged += (_, _) => ApplyGeneral();
         _autoSave.IsCheckedChanged += (_, _) => ApplyGeneral();
         _markAiText.IsCheckedChanged += (_, _) => ApplyGeneral();
@@ -116,7 +119,8 @@ internal sealed class SettingsWindow : Window
                     (string.Empty, _autoSave),
                     (string.Empty, _markAiText),
                     (string.Empty, _loadRemoteImages),
-                    (string.Empty, _showFrontMatter)),
+                    (string.Empty, _showFrontMatter),
+                    (string.Empty, new StackPanel { Spacing = AppTheme.Space1, Children = { _checkForUpdates, SettingsLayout.Note(nameof(Strings.Settings_CheckForUpdatesNote)) } })),
                 SettingsLayout.Note(nameof(Strings.Settings_AppliesAtOnce)),
             },
         };
@@ -189,6 +193,9 @@ internal sealed class SettingsWindow : Window
     internal ConnectionSettingsPage Connections => _connections;
 
     internal int PageCount => _pages.Length;
+
+    /// <summary>The check box that turns the daily check for a new version on and off; for tests.</summary>
+    internal CheckBox CheckForUpdates => _checkForUpdates;
 
     /// <summary>Shows a page; Save and Cancel show only on the pages that keep drafts.</summary>
     internal void SelectPage(SettingsPage page)
@@ -291,6 +298,11 @@ internal sealed class SettingsWindow : Window
         settings.MarkAiText = _markAiText.IsChecked == true;
         settings.LoadRemoteImages = _loadRemoteImages.IsChecked == true;
         settings.ShowFrontMatter = _showFrontMatter.IsChecked == true;
+        settings.CheckForUpdates = _checkForUpdates.IsChecked == true;
+        if (!settings.CheckForUpdates)
+        {
+            _workspace.DismissUpdate();
+        }
         _workspace.OnSettingsChanged();
     }
 

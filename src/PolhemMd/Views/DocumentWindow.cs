@@ -141,6 +141,7 @@ internal sealed partial class DocumentWindow : Window, IDisposable
         }
         CreateGitHubControls();
         CreateWebAddressControl();
+        CreateUpdateControl();
         var toolbar = BuildToolbar();
         DockPanel.SetDock(toolbar, Dock.Top);
         root.Children.Add(toolbar);

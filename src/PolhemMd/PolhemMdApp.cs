@@ -58,6 +58,7 @@ public sealed class PolhemMdApp : Application
             desktop.ShutdownRequested += (_, _) => _workspace.OnQuitting();
 
             _ = _workspace.StartAsync(desktop.Args ?? []);
+            _workspace.StartUpdateChecks();
             if (TryGetFeature(typeof(IActivatableLifetime)) is IActivatableLifetime activatable)
             {
                 activatable.Activated += (_, e) => _ = _workspace.OnActivatedAsync(e);

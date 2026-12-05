@@ -370,4 +370,18 @@
   <data name="Image_AddAnyway" xml:space="preserve"><value>Add</value></data>
   <data name="Image_Unnamed" xml:space="preserve"><value>The image</value></data>
   <data name="Image_Checking" xml:space="preserve"><value>Checking the names in the repository's images folder…</value></data>
+  <data name="MenuItem_CheckForUpdates" xml:space="preserve"><value>Check for Updates…</value></data>
+  <data name="Settings_CheckForUpdates" xml:space="preserve"><value>Check for new versions automatically</value></data>
+  <data name="Settings_CheckForUpdatesNote" xml:space="preserve"><value>Once a day, asks GitHub for the latest version of Polhem MD. Nothing about you or your documents is sent.</value></data>
+  <data name="Status_UpdateAvailable" xml:space="preserve"><value>Version {0} available</value></data>
+  <data name="Status_UpdateTip" xml:space="preserve"><value>See what's new and download it</value></data>
+  <data name="Update_Title" xml:space="preserve"><value>Software Update</value></data>
+  <data name="Update_Available" xml:space="preserve"><value>Polhem MD {0} is available</value></data>
+  <data name="Update_Running" xml:space="preserve"><value>You have version {0}.</value></data>
+  <data name="Update_Download" xml:space="preserve"><value>Download</value></data>
+  <data name="Update_Later" xml:space="preserve"><value>Later</value></data>
+  <data name="Update_Skip" xml:space="preserve"><value>Skip This Version</value></data>
+  <data name="Update_UpToDate" xml:space="preserve"><value>Polhem MD is up to date</value></data>
+  <data name="Update_UpToDateDetail" xml:space="preserve"><value>Version {0} is the latest version.</value></data>
+  <data name="Update_Failed" xml:space="preserve"><value>Could not check for updates</value></data>
 </root>

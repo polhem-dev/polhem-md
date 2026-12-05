@@ -1,4 +1,3 @@
-using System.Reflection;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Documents;
@@ -14,13 +13,7 @@ internal static class AboutWindow
 {
     public static void Show(Window? owner)
     {
-        var version = typeof(AboutWindow).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion ?? "";
-        var plus = version.IndexOf('+', StringComparison.Ordinal);
-        if (plus >= 0)
-        {
-            version = version[..plus];
-        }
-
+        var version = Updates.AppVersion.Text;
         var window = new Window
         {
             Title = Loc.T(nameof(Strings.MenuItem_About)),
