@@ -126,9 +126,9 @@ What changed in each version is in the [changelog](CHANGELOG.md).
 ### Connect a model
 
 Polhem MD has no server of its own: requests go from your computer straight to the model you set up. In Settings, under
-Models, add any service with an OpenAI-compatible Chat Completions API. There are templates for OpenAI, OpenRouter,
-Ollama and LM Studio; a model running on your computer needs no key. A model that takes no tools still chats; it only
-cannot propose edits or read web pages.
+Models, add any service with an OpenAI-compatible Chat Completions API. There are templates for OpenAI, Claude,
+OpenRouter, Ollama and LM Studio; a model running on your computer needs no key. A model that takes no tools still
+chats; it only cannot propose edits or read web pages.
 
 On a Mac with Apple Intelligence (macOS 26 or later on Apple Silicon), the Apple Intelligence template uses the model
 built into macOS: nothing to install, no key, and nothing leaves the computer. It is a small model that takes no tools,

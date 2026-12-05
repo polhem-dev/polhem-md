@@ -107,7 +107,7 @@
 ### 連接模型
 
 Polhem MD 沒有自己的伺服器：請求從你的電腦直接送到你設定的模型。在設定的「模型」頁，可以加入任何提供
-OpenAI 相容 Chat Completions API 的服務，並有 OpenAI、OpenRouter、Ollama、LM Studio 的範本；在你電腦上執行的
+OpenAI 相容 Chat Completions API 的服務，並有 OpenAI、Claude、OpenRouter、Ollama、LM Studio 的範本；在你電腦上執行的
 本機模型不需要 key。不支援工具的模型仍可對話，只是無法提出修改或讀取網頁。
 
 在有 Apple Intelligence 的 Mac 上（Apple Silicon、macOS 26 以上），「Apple Intelligence」範本使用 macOS 內建的模型：
