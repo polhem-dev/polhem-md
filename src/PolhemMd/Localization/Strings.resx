@@ -381,7 +381,6 @@
   <data name="Activity_Search" xml:space="preserve"><value>Search</value></data>
   <data name="MenuItem_FindInFolder" xml:space="preserve"><value>Find in Folder…</value></data>
   <data name="Search_Field" xml:space="preserve"><value>Search the folder</value></data>
-  <data name="Search_NoFolderText" xml:space="preserve"><value>Open a folder to search its Markdown files.</value></data>
   <data name="Search_NoResults" xml:space="preserve"><value>No results</value></data>
   <data name="Search_SummaryOne" xml:space="preserve"><value>1 match in 1 file</value></data>
   <data name="Search_SummaryOneFile" xml:space="preserve"><value>{0} matches in 1 file</value></data>
@@ -397,4 +396,11 @@
   <data name="Branch_Filter" xml:space="preserve"><value>Filter branches</value></data>
   <data name="Branch_Closed" xml:space="preserve"><value>Closed the files not on {0}: {1}</value></data>
   <data name="Tab_OnBranch" xml:space="preserve"><value>On branch {0}</value></data>
+  <data name="Search_Scope" xml:space="preserve"><value>Search in</value></data>
+  <data name="Search_OpenTabs" xml:space="preserve"><value>Open tabs ({0})</value></data>
+  <data name="Search_ScopeWorkspace" xml:space="preserve"><value>Workspace: {0}</value></data>
+  <data name="Search_NoWorkspaceHint" xml:space="preserve"><value>Open a folder or a repository to search all of it.</value></data>
+  <data name="Search_RepositoryHint" xml:space="preserve"><value>Searching all of a repository is not available yet, so its open tabs are searched.</value></data>
+  <data name="Search_WithUnsaved" xml:space="preserve"><value>{0} · unsaved changes included</value></data>
+  <data name="Search_Draft" xml:space="preserve"><value>draft</value></data>
 </root>

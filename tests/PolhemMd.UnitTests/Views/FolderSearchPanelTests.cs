@@ -1,6 +1,7 @@
 using Avalonia.Headless.XUnit;
 using Avalonia.Threading;
 using PolhemMd.Credentials;
+using PolhemMd.Localization;
 using PolhemMd.Settings;
 using PolhemMd.Views;
 
@@ -12,17 +13,84 @@ public sealed class FolderSearchPanelTests : IDisposable
 
     public void Dispose() => _temp.Dispose();
 
-    [AvaloniaFact(DisplayName = "Find in Folder shows the search panel, which offers to open a folder while none is open")]
-    public void ShowsPanelWithoutFolder()
+    [AvaloniaFact(DisplayName = "Without a workspace, Find in Folder searches the open tabs, with no choice of scope and a hint to open a folder or a repository")]
+    public async Task SearchesTabsWithoutWorkspace()
     {
+        var path = _temp.File("a.md", "one word");
         var appSession = NewAppSession();
         var window = appSession.NewWindow();
+        await window.OpenFileHereAsync(path, preview: false);
 
         window.FindInFolder();
+        await SearchAsync(window, "word");
 
         Assert.Equal(DocumentWindow.PanelSearch, window.Panel);
         Assert.Equal(DocumentWindow.PanelSearch, window.ActivityBar.Marked);
-        Assert.True(window.SearchPanel.ShowsNoFolder);
+        Assert.Equal(SearchScope.OpenTabs, window.SearchPanel.Scope);
+        Assert.False(window.SearchPanel.OffersScopes);
+        Assert.Equal(Loc.F(nameof(Strings.Search_OpenTabs), 1), window.SearchPanel.ScopeText);
+        Assert.Equal(Loc.T(nameof(Strings.Search_NoWorkspaceHint)), window.SearchPanel.Hint);
+        Assert.Single(window.SearchPanel.Results);
+        Assert.Equal(Loc.F(nameof(Strings.Search_WithUnsaved), Loc.T(nameof(Strings.Search_SummaryOne))), window.SearchPanel.Status);
+        CloseAll(appSession);
+    }
+
+    [AvaloniaFact(DisplayName = "With a folder, the scope line names it and offers the open tabs, which take in a document from outside the folder and its unsaved text")]
+    public async Task SwitchesToTabs()
+    {
+        _temp.File("a.md", "word in the folder");
+        _temp.File("b.md", "word not open");
+        var outside = Path.Combine(_temp.Path, "..", Path.GetFileName(_temp.Path) + "-outside.md");
+        File.WriteAllText(outside, "nothing");
+        try
+        {
+            var (appSession, window) = WithFolder();
+            appSession.Settings.AutoSave = false;
+            await window.OpenFileHereAsync(Path.Combine(_temp.Path, "a.md"), preview: false);
+            await window.OpenFileHereAsync(outside, preview: false);
+            window.ActiveDocument.Editor.Markdown = "a word typed";
+            Dispatcher.UIThread.RunJobs();
+            await SearchAsync(window, "word");
+            Assert.Equal(SearchScope.Workspace, window.SearchPanel.Scope);
+            Assert.True(window.SearchPanel.OffersScopes);
+            Assert.Equal(Path.GetFileName(_temp.Path), window.SearchPanel.ScopeText);
+            Assert.Null(window.SearchPanel.Hint);
+            Assert.Equal(2, window.SearchPanel.Results.Count);
+
+            window.SearchPanel.SetScope(SearchScope.OpenTabs);
+            await window.SearchPanel.Running;
+
+            Assert.Equal(Loc.F(nameof(Strings.Search_OpenTabs), 2), window.SearchPanel.ScopeText);
+            Assert.Equal(["word in the folder", "a word typed"], window.SearchPanel.Results.Select(r => r.Matches[0].LineText));
+
+            // Choosing a match of a tab shows that tab.
+            window.ShowTab(window.Tabs[1]);
+            window.SearchPanel.Choose(window.SearchPanel.Results[0], window.SearchPanel.Results[0].Matches[0]);
+            await WaitForAsync(() => window.ActiveDocument == window.Tabs[0]);
+            window.Tabs[1].Editor.Markdown = "nothing";
+            CloseAll(appSession);
+        }
+        finally
+        {
+            File.Delete(outside);
+        }
+    }
+
+    [AvaloniaFact(DisplayName = "The scope chosen is kept while the workspace stays, and goes back to the workspace when another folder opens")]
+    public async Task ScopeResets()
+    {
+        _temp.File("one/a.md", "a");
+        _temp.File("two/b.md", "b");
+        var appSession = NewAppSession();
+        var window = appSession.NewWindow();
+        await window.OpenFolderWorkspaceAsync(Path.Combine(_temp.Path, "one"));
+        window.SearchPanel.SetScope(SearchScope.OpenTabs);
+
+        window.Sidebar.Refresh();
+        Assert.Equal(SearchScope.OpenTabs, window.SearchPanel.Scope);
+
+        await window.OpenFolderWorkspaceAsync(Path.Combine(_temp.Path, "two"));
+        Assert.Equal(SearchScope.Workspace, window.SearchPanel.Scope);
         CloseAll(appSession);
     }
 

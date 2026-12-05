@@ -381,7 +381,6 @@
   <data name="Activity_Search" xml:space="preserve"><value>検索</value></data>
   <data name="MenuItem_FindInFolder" xml:space="preserve"><value>フォルダー内を検索…</value></data>
   <data name="Search_Field" xml:space="preserve"><value>フォルダー内を検索</value></data>
-  <data name="Search_NoFolderText" xml:space="preserve"><value>フォルダーを開くと、その中の Markdown ファイルを検索できます。</value></data>
   <data name="Search_NoResults" xml:space="preserve"><value>一致する結果はありません</value></data>
   <data name="Search_SummaryOne" xml:space="preserve"><value>1 件のファイルに 1 件一致</value></data>
   <data name="Search_SummaryOneFile" xml:space="preserve"><value>1 件のファイルに {0} 件一致</value></data>
@@ -397,4 +396,11 @@
   <data name="Branch_Filter" xml:space="preserve"><value>ブランチを絞り込む</value></data>
   <data name="Branch_Closed" xml:space="preserve"><value>{0} にないファイルを閉じました: {1}</value></data>
   <data name="Tab_OnBranch" xml:space="preserve"><value>ブランチ {0}</value></data>
+  <data name="Search_Scope" xml:space="preserve"><value>検索対象</value></data>
+  <data name="Search_OpenTabs" xml:space="preserve"><value>開いているタブ ({0})</value></data>
+  <data name="Search_ScopeWorkspace" xml:space="preserve"><value>ワークスペース: {0}</value></data>
+  <data name="Search_NoWorkspaceHint" xml:space="preserve"><value>フォルダまたはリポジトリを開くと、その全体を検索できます。</value></data>
+  <data name="Search_RepositoryHint" xml:space="preserve"><value>リポジトリ全体の検索にはまだ対応していないため、開いているタブを検索します。</value></data>
+  <data name="Search_WithUnsaved" xml:space="preserve"><value>{0}・未保存の変更を含む</value></data>
+  <data name="Search_Draft" xml:space="preserve"><value>下書き</value></data>
 </root>

@@ -20,10 +20,19 @@ internal sealed partial class FolderSearchPanel
 {
     private void Add(FolderSearchFile file)
     {
+        if (_runTabs?.GetValueOrDefault(file.FullPath) is { } tab)
+        {
+            var tabGroup = new ResultGroup(file, tab.Detail ?? string.Empty) { Tab = tab };
+            tabGroup.Lines = [.. file.Matches.Select(m => new ResultLine(tabGroup, m))];
+            tabGroup.ShowFolder();
+            _groups.Add(tabGroup);
+            _reachedLimit |= file.ReachedLimit;
+            return;
+        }
         var name = Path.GetFileName(file.FullPath);
         var group = new ResultGroup(file, RelativeFolder(file.FullPath));
         group.Lines = [.. file.Matches.Select(m => new ResultLine(group, m))];
-        foreach (var other in _groups.Where(g => string.Equals(Path.GetFileName(g.File.FullPath), name, StringComparison.OrdinalIgnoreCase)))
+        foreach (var other in _groups.Where(g => g.Tab is null && string.Equals(Path.GetFileName(g.File.FullPath), name, StringComparison.OrdinalIgnoreCase)))
         {
             other.ShowFolder();
             group.ShowFolder();
@@ -39,7 +48,7 @@ internal sealed partial class FolderSearchPanel
     private void ShowStatus()
     {
         string? text = null;
-        if (Query.Length > 0 && _folder is not null)
+        if (Query.Length > 0)
         {
             var matches = _groups.Sum(g => g.File.Matches.Count);
             if (_reachedLimit)
@@ -58,6 +67,10 @@ internal sealed partial class FolderSearchPanel
                     (_, 1) => Loc.F(nameof(Strings.Search_SummaryOneFile), matches),
                     _ => Loc.F(nameof(Strings.Search_Summary), matches, _groups.Count),
                 };
+                if (_groups.Any(g => g.Tab is not null))
+                {
+                    text = Loc.F(nameof(Strings.Search_WithUnsaved), text);
+                }
             }
         }
         _status.Text = text;
@@ -115,7 +128,7 @@ internal sealed partial class FolderSearchPanel
     private static DockPanel CreateGroupItem(ResultGroup group)
     {
         var icon = AppTheme.Bind(
-            new IconGlyph(AppIcons.FileText, 15) { Margin = new Thickness(0, 0, 6, 0), VerticalAlignment = VerticalAlignment.Center },
+            new IconGlyph(group.Tab?.Icon ?? AppIcons.FileText, 15) { Margin = new Thickness(0, 0, 6, 0), VerticalAlignment = VerticalAlignment.Center },
             TextElement.ForegroundProperty,
             AppTheme.SecondaryText);
         var count = AppTheme.Secondary(new TextBlock
@@ -125,17 +138,19 @@ internal sealed partial class FolderSearchPanel
             Margin = new Thickness(AppTheme.Space2, 0, 0, 0),
             VerticalAlignment = VerticalAlignment.Center,
         });
-        var name = new TextBlock { Text = Path.GetFileName(group.File.FullPath), TextTrimming = TextTrimming.CharacterEllipsis, VerticalAlignment = VerticalAlignment.Center, FontWeight = FontWeight.SemiBold };
-        ToolTip.SetTip(name, group.File.FullPath);
+        var tip = group.Tab is { } tab ? tab.Tip : group.File.FullPath;
+        var name = new TextBlock { Text = group.Tab?.Name ?? Path.GetFileName(group.File.FullPath), TextTrimming = TextTrimming.CharacterEllipsis, VerticalAlignment = VerticalAlignment.Center, FontWeight = FontWeight.SemiBold };
+        ToolTip.SetTip(name, tip);
+        var detail = group.Tab is { Draft: true } ? string.Join(" · ", new[] { group.Folder, Loc.T(nameof(Strings.Search_Draft)) }.Where(t => t.Length > 0)) : group.Folder;
         var folder = AppTheme.Secondary(new TextBlock
         {
-            Text = group.Folder,
+            Text = detail,
             FontSize = 11,
             TextTrimming = TextTrimming.CharacterEllipsis,
             Margin = new Thickness(AppTheme.Space2, 0, 0, 0),
             VerticalAlignment = VerticalAlignment.Center,
         });
-        ToolTip.SetTip(folder, group.File.FullPath);
+        ToolTip.SetTip(folder, tip);
         group.FolderLabel = folder;
         var names = new DockPanel();
         DockPanel.SetDock(name, Dock.Left);
@@ -181,6 +196,9 @@ internal sealed partial class FolderSearchPanel
         private TextBlock? _folderLabel;
 
         public FolderSearchFile File { get; } = file;
+
+        /// <summary>The tab the matches are in, when the open tabs were searched.</summary>
+        public SearchedTab? Tab { get; init; }
 
         /// <summary>The file's folder relative to the open folder, empty at its top.</summary>
         public string Folder { get; } = folder;

@@ -23,11 +23,29 @@ internal static class FolderSearch
     /// <param name="matchCase">Whether case must match; otherwise it is ignored, as by the find in a document.</param>
     /// <param name="openTexts">The texts of open files with changes not yet saved, by full path.</param>
     /// <param name="cancellationToken">Stops the search.</param>
-    public static async IAsyncEnumerable<FolderSearchFile> SearchAsync(
+    public static IAsyncEnumerable<FolderSearchFile> SearchAsync(
         IReadOnlyList<FolderEntry> entries,
         string query,
         bool matchCase,
         IReadOnlyDictionary<string, string> openTexts,
+        CancellationToken cancellationToken = default) =>
+        SearchAsync(Files(entries), path => ReadText(path, openTexts), query, matchCase, cancellationToken);
+
+    /// <summary>
+    /// Finds <paramref name="query"/> in the texts <paramref name="read"/> gives for <paramref name="keys"/>, in their
+    /// order, and yields the matches of each text that has some. Where the texts come from, files or tabs, is the
+    /// caller's; the matching is the same for all.
+    /// </summary>
+    /// <param name="keys">What names each text, such as a file's full path; <see cref="FolderSearchFile.FullPath"/> carries it.</param>
+    /// <param name="read">The text of a key, called off the calling thread; <see langword="null"/> leaves the key out.</param>
+    /// <param name="query">The text to find. An empty text finds nothing.</param>
+    /// <param name="matchCase">Whether case must match.</param>
+    /// <param name="cancellationToken">Stops the search.</param>
+    public static async IAsyncEnumerable<FolderSearchFile> SearchAsync(
+        IEnumerable<string> keys,
+        Func<string, string?> read,
+        string query,
+        bool matchCase,
         [EnumeratorCancellation] CancellationToken cancellationToken = default)
     {
         if (query.Length == 0)
@@ -35,10 +53,10 @@ internal static class FolderSearch
             yield break;
         }
         var budget = MaxMatches;
-        foreach (var path in Files(entries))
+        foreach (var key in keys)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            var matches = await Task.Run(() => SearchFile(path, query, matchCase, openTexts), cancellationToken).ConfigureAwait(false);
+            var matches = await Task.Run(() => read(key) is { } text ? FindAll(text, query, matchCase) : [], cancellationToken).ConfigureAwait(false);
             cancellationToken.ThrowIfCancellationRequested();
             if (matches.Count == 0)
             {
@@ -46,11 +64,11 @@ internal static class FolderSearch
             }
             if (matches.Count >= budget)
             {
-                yield return new FolderSearchFile(path, matches.Take(budget).ToList(), true);
+                yield return new FolderSearchFile(key, matches.Take(budget).ToList(), true);
                 yield break;
             }
             budget -= matches.Count;
-            yield return new FolderSearchFile(path, matches, false);
+            yield return new FolderSearchFile(key, matches, false);
         }
     }
 
@@ -142,25 +160,20 @@ internal static class FolderSearch
         return matches.Count - 1;
     }
 
-    private static IReadOnlyList<FolderSearchMatch> SearchFile(string path, string query, bool matchCase, IReadOnlyDictionary<string, string> openTexts)
+    private static string? ReadText(string path, IReadOnlyDictionary<string, string> openTexts)
     {
-        string text;
         if (openTexts.TryGetValue(path, out var open))
         {
-            text = open;
+            return open;
         }
-        else
+        try
         {
-            try
-            {
-                text = DocumentFile.Read(path).Text;
-            }
-            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-            {
-                // A file removed or locked since the folder was listed is left out of the results.
-                return [];
-            }
+            return DocumentFile.Read(path).Text;
         }
-        return FindAll(text, query, matchCase);
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            // A file removed or locked since the folder was listed is left out of the results.
+            return null;
+        }
     }
 }
