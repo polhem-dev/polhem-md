@@ -11,4 +11,8 @@ internal sealed class SavedWindow
 
     /// <summary>The place in <see cref="Tabs"/> of the tab that was shown.</summary>
     public int ActiveTab { get; set; }
+
+    /// <summary>The folder or GitHub repository the window had open as its workspace, if any.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public SavedWorkspace? Workspace { get; set; }
 }

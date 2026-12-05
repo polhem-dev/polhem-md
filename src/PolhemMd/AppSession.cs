@@ -117,30 +117,13 @@ internal sealed partial class AppSession(SettingsStore settingsStore, Task<ICred
         }
     }
 
-    /// <summary>Opens a window with a new, empty document, showing the last folder in its sidebar.</summary>
+    /// <summary>Opens a window with a new, empty document and no workspace.</summary>
     public DocumentWindow NewWindow()
     {
         var window = new DocumentWindow(this);
         Track(window);
-        if (Settings.LastFolder is not null)
-        {
-            // NOTE: macOS asks the user before a newly installed or updated app reads a protected folder such as the
-            // Desktop, and the read waits for the answer. The folder is found and shown once the window is up, so the
-            // window does not wait behind the question.
-            Dispatcher.UIThread.Post(
-                () =>
-                {
-                    if (window.Sidebar.Folder is null && FindLastFolder() is { } folder && Directory.Exists(folder))
-                    {
-                        window.ShowFolder(folder);
-                    }
-                },
-                DispatcherPriority.ApplicationIdle);
-        }
         return window;
     }
-
-    private bool _lastFolderFound;
 
     // Set while the app quits, when the windows close one by one but all of them are to open again in the next run.
     private bool _quitting;
@@ -151,7 +134,7 @@ internal sealed partial class AppSession(SettingsStore settingsStore, Task<ICred
     /// </summary>
     public bool RestoreWindows()
     {
-        var saved = Settings.OpenWindows.Where(w => w.Tabs.Count > 0).ToList();
+        var saved = Settings.OpenWindows.Where(IsWorthRestoring).ToList();
         foreach (var window in saved)
         {
             _ = NewWindow().RestoreAsync(window);
@@ -161,7 +144,9 @@ internal sealed partial class AppSession(SettingsStore settingsStore, Task<ICred
 
     /// <summary>Opens the windows open when the app last quit, and waits until their tabs are read; for tests.</summary>
     internal Task RestoreWindowsAsync() =>
-        Task.WhenAll(Settings.OpenWindows.Where(w => w.Tabs.Count > 0).ToList().Select(w => NewWindow().RestoreAsync(w)));
+        Task.WhenAll(Settings.OpenWindows.Where(IsWorthRestoring).ToList().Select(w => NewWindow().RestoreAsync(w)));
+
+    private static bool IsWorthRestoring(SavedWindow window) => window.Tabs.Count > 0 || window.Workspace is not null;
 
     /// <summary>
     /// Keeps every window's tabs, as the app is about to quit, for the next run to open again. The windows that close
@@ -195,48 +180,53 @@ internal sealed partial class AppSession(SettingsStore settingsStore, Task<ICred
         SaveSettings();
     }
 
-    /// <summary>Keeps the folder opened in the sidebar, with its bookmark, for a new window to show again.</summary>
-    public void RememberFolder(string folder)
+    /// <summary>
+    /// Reads the folder and the repository that versions before workspaces kept for every window into the recent
+    /// workspaces, and stops keeping them that way (polhem-dev/polhem-md#138). Returns the one the first window opens:
+    /// the folder, or else the repository; <see langword="null"/> when there was neither.
+    /// </summary>
+    internal SavedWorkspace? MigrateLastWorkspace()
     {
-        Settings.LastFolder = folder;
-        Settings.LastFolderBookmark = Folders.FolderBookmarks.Create(folder);
-        _lastFolderFound = true;
+        SavedWorkspace? repository = null;
+        SavedWorkspace? folder = null;
+        if (Settings.LastGitHubRepository?.Split('/') is [var owner, var name])
+        {
+            repository = new SavedWorkspace { Owner = owner, Repository = name, Branch = Settings.LastGitHubBranch };
+            RecentWorkspaceList.Add(Settings.RecentWorkspaces, repository);
+        }
+        if (Settings.LastFolder is { } path)
+        {
+            folder = new SavedWorkspace { Folder = path, Bookmark = Settings.LastFolderBookmark };
+            RecentWorkspaceList.Add(Settings.RecentWorkspaces, folder);
+        }
+        if (repository is null && folder is null && Settings.LastGitHubRepository is null)
+        {
+            return null;
+        }
+        Settings.LastFolder = null;
+        Settings.LastFolderBookmark = null;
+        Settings.LastGitHubRepository = null;
+        Settings.LastGitHubBranch = null;
+        SaveSettings();
+        return folder ?? repository;
     }
 
     /// <summary>
-    /// The last folder, found through its bookmark once a run, where the folder is now. A folder kept before bookmarks
-    /// were, or whose bookmark no longer finds it, is looked for at its path and given a new bookmark.
+    /// Where the folder is now: found through its bookmark, which also gives a sandboxed app its access again, or at its
+    /// path. The bookmark is renewed when stale. Returns <see langword="null"/> when the folder is gone.
     /// </summary>
-    private string? FindLastFolder()
+    internal static string? FindFolder(SavedWorkspace workspace)
     {
-        if (_lastFolderFound)
-        {
-            return Settings.LastFolder;
-        }
-        _lastFolderFound = true;
-        var bookmark = Settings.LastFolderBookmark;
-        var folder = Settings.LastFolder;
-        var needsBookmark = true;
-        if (bookmark is not null && Folders.FolderBookmarks.Resolve(bookmark, out var isStale) is { } found)
+        var folder = workspace.Folder;
+        if (workspace.Bookmark is { } bookmark && Folders.FolderBookmarks.Resolve(bookmark, out var isStale) is { } found)
         {
             folder = found;
-            needsBookmark = isStale;
+            if (isStale)
+            {
+                workspace.Bookmark = Folders.FolderBookmarks.Create(found) ?? bookmark;
+            }
         }
-        if (folder is null || !Directory.Exists(folder))
-        {
-            return folder;
-        }
-        if (needsBookmark)
-        {
-            bookmark = Folders.FolderBookmarks.Create(folder) ?? bookmark;
-        }
-        if (folder != Settings.LastFolder || bookmark != Settings.LastFolderBookmark)
-        {
-            Settings.LastFolder = folder;
-            Settings.LastFolderBookmark = bookmark;
-            SaveSettings();
-        }
-        return folder;
+        return folder is not null && Directory.Exists(folder) ? folder : null;
     }
 
     /// <summary>
@@ -283,9 +273,17 @@ internal sealed partial class AppSession(SettingsStore settingsStore, Task<ICred
     public Task StartAsync(IEnumerable<string> args)
     {
         var files = args.Where(File.Exists).ToList();
+        var last = MigrateLastWorkspace();
         if (!RestoreWindows() && files.Count == 0)
         {
             NewWindow();
+        }
+        if (last is not null && _windows.FirstOrDefault() is { Workspace: null } first)
+        {
+            // NOTE: macOS asks the user before a newly installed or updated app reads a protected folder such as the
+            // Desktop, and the read waits for the answer. The folder is opened once the window is up, so the window
+            // does not wait behind the question.
+            Dispatcher.UIThread.Post(() => _ = first.OpenSavedWorkspaceAsync(last, quiet: true), DispatcherPriority.ApplicationIdle);
         }
         return OpenFromSystemAsync(files);
     }

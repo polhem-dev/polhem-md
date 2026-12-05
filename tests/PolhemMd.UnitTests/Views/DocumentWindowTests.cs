@@ -63,12 +63,12 @@ public sealed class DocumentWindowTests : IDisposable
             "# Polhem MD\n\nA **Markdown** editor with a live preview.\n\n- Lists\n- `code`\n\n```csharp\nvar x = 1;\n```\n\n中文段落，**粗體中文**。\n\n> A quote.\n");
         var setup = _temp.File(Path.Combine("notes", "guides", "setup.md"), "# Setup\n");
         var appSession = NewAppSession();
-        appSession.Settings.LastFolder = notes;
 
         foreach (var (variant, name) in new[] { (ThemeVariant.Light, "light"), (ThemeVariant.Dark, "dark") })
         {
             Avalonia.Application.Current!.RequestedThemeVariant = variant;
             var window = appSession.NewWindow();
+            await window.OpenFolderWorkspaceAsync(notes);
             await window.ActiveDocument.LoadFileAsync(path);
             await appSession.OpenFileAsync(setup, window);
             window.ShowTab(window.Tabs[0]);

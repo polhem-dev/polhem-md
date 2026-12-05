@@ -58,13 +58,15 @@ Settings > General turns the daily check off. A new version is installed the sam
   such posts hide it. Turn it on in Settings > General to show it in Read, the preview and exports: the title as a
   heading, the date, author and tags on one line under it, and the other fields behind **More**.
 - Select text across paragraphs and copy it, or select all of it from the Edit menu.
-- **Open a document from the web** with File > Open URL…, or by dropping its address on the window. A GitHub or GitLab
-  file page, or a gist, opens its file. Its address shows in the status bar; click it to open it in your browser. It
+- **Open a document from the web** with File > Open Web Address…, or by dropping its address on the window. A GitHub or
+  GitLab file page, or a gist, opens its file; a GitHub repository's own page opens the repository as the workspace. Its address shows in the status bar; click it to open it in your browser. It
   is shown to read; Save As keeps a copy to edit. Images from the document's own site load at once; those from other
   sites wait until you choose to load them, so they cannot tell other sites that you read it.
-- **File > Open Recent** lists the last ten documents you opened or saved under a new name, the latest first: files on
-  this computer, GitHub files and web documents, however you opened them. It is the same in every window, kept
-  between runs, and Clear Menu at its bottom empties it. A file deleted since is said so and taken off the list.
+- **File > Open Recent** lists the last ten workspaces you opened, then the last ten documents you opened or saved under
+  a new name, the latest first in each: files on this computer, GitHub files and web documents, however you opened them.
+  A workspace is named by its folder or repository, with its parent folder, or its owner and branch, in grey. It is the
+  same in every window, kept between runs, and Clear Menu at its bottom empties it. A file or folder gone since is said
+  so and taken off the list. The welcome page lists the latest workspaces too.
 
 ## Write
 
@@ -76,10 +78,15 @@ Settings > General turns the daily check off. A new version is installed the sam
   code in a monospaced font even when the text is in a proportional one.
 - A **formatting bar** for bold, headings, lists, links, tables and more, from the View menu.
 - **Find and replace** in the editor, with match case, whole word and regular expressions.
-- The **folder sidebar** lists a folder's Markdown files; New File creates one there. Changes save on their own, or with
-  Cmd+S when auto save is off.
-- **Search the folder** from the search icon in the activity bar, or Edit > Find in Folder… (Cmd+Shift+F): it finds a
-  text in the files the sidebar lists, including changes in open tabs not yet saved. Results are grouped by file, with
+- A window works in one **workspace**: a folder on this computer or a GitHub repository, opened with File > Open
+  Folder… or Open GitHub Repository…, from the welcome page, or by dropping a folder on the window. The explorer in the
+  sidebar lists its Markdown files, and the window's title and the status bar name it; New File creates one there.
+  Opening another workspace closes the tabs of the one before, first asking about changes not yet saved, and File >
+  Close Workspace closes it. Files from elsewhere still open, in tabs of their own. A new window starts without a
+  workspace. Changes save on their own, or with Cmd+S when auto save is off.
+- **Search** from the search icon in the activity bar, or Edit > Find in Folder… (Cmd+Shift+F): it finds a text in the
+  workspace's files or in the open tabs, as you choose, including changes not yet saved. A GitHub repository's open
+  tabs are searched. Results are grouped by file, with
   the line of each match; choosing one opens the file and goes to the match, in Read as well as in Edit.
 - **File > Export > HTML…** saves the document as one web page with its images inside, in the preview's font, size,
   column and theme. Images held back from other sites are left out, and links to files on your computer become text.
@@ -93,23 +100,25 @@ Settings > General turns the daily check off. A new version is installed the sam
 - In Edit, **tabs** keep several documents in one window. A file clicked in the sidebar or a linked document opens in
   the **preview tab**, its name in italics, and the next one clicked takes its place. Edit the text, double-click the
   file or the tab's name, and the tab is kept. Cmd-click (Ctrl-click), Open in New Tab from a file's menu in the
-  sidebar, File > Open, Open Recent and a dropped file open a tab that is kept. A file already open is shown in its tab,
+  sidebar, File > Open File…, Open Recent and a dropped file open a tab that is kept. A file already open is shown in its tab,
   in whichever window has it. Cmd+1 to Cmd+8 show a tab by its place, and Cmd+9 the last one.
-- The next time the app starts, it opens again the windows and tabs that were open when it quit: files, GitHub files and
-  web pages, each window in Read or Edit as it was. A new document never saved is not kept; it is offered to save
+- The next time the app starts, it opens again the windows and tabs that were open when it quit: each window's
+  workspace, and files, GitHub files and web pages, each window in Read or Edit as it was. A new document never saved is not kept; it is offered to save
   when it closes.
 - Each tab goes **back and forward** through the documents it showed, scrolled where you left them, with the arrows in
   the toolbar or Cmd+[ and Cmd+]. The Window menu lists the tabs of every window.
 
 ## Edit on GitHub
 
-![A repository's Markdown files in the GitHub panel, one of them open to edit, with Submit… and the branch in the status bar](docs/images/github.png)
+![A repository's Markdown files in the explorer, one of them open to edit, with Submit… and the branch in the status bar](docs/images/github.png)
 
-- **Open a GitHub repository** from the GitHub icon in the activity bar on the left, beside the icon of the files on
-  this computer. Connect your GitHub account in Settings > Connections, where you also see which accounts Polhem MD's
-  GitHub App is installed on. Then pick a repository in the GitHub panel, and the sidebar lists the Markdown files of
-  its default branch; a file opens to edit. The repository's name above its files switches to another repository, and
-  the branch in the status bar to another branch. The repository and branch you last opened come back the next time.
+- **Open a GitHub repository** as the window's workspace with File > Open GitHub Repository…, or from the explorer while
+  the window has none. The first time, connect your GitHub account right there, with the code GitHub shows; Settings >
+  Connections shows which accounts Polhem MD's GitHub App is installed on. Then pick a repository, and the explorer
+  lists the Markdown files of its default branch; a file opens to edit. The branch under the repository's name, or in
+  the status bar, switches to another branch: the tabs without changes follow it, a file the branch does not have
+  closes, and a file with changes not yet submitted stays on its branch, marked in its tab. A repository opens again at
+  the branch you last opened.
   Submit… (or
   Cmd+S) commits your changes to its branch; when the branch takes changes through pull requests, or you cannot write
   to the repository, they go to a new branch, in your fork if needed, with a pull request. Changes not yet submitted

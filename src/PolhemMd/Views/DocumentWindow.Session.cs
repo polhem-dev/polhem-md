@@ -6,12 +6,13 @@ namespace PolhemMd.Views;
 internal sealed partial class DocumentWindow
 {
     /// <summary>
-    /// The window's mode and the tabs that have a document to open again: a file, a GitHub file or a web address. A new
-    /// document never saved has none. Returns <see langword="null"/> when no tab has one.
+    /// The window's mode, its workspace, and the tabs that have a document to open again: a file, a GitHub file or a web
+    /// address. A new document never saved has none. Returns <see langword="null"/> when there is neither a workspace nor
+    /// a tab with one.
     /// </summary>
     internal SavedWindow? Save()
     {
-        var saved = new SavedWindow { Mode = _mode };
+        var saved = new SavedWindow { Mode = _mode, Workspace = SavedWorkspace.From(Workspace) };
         foreach (var tab in _tabs)
         {
             var savedTab = new SavedTab { SplitPreview = tab.SplitPreview, Preview = tab.IsPreview };
@@ -25,12 +26,17 @@ internal sealed partial class DocumentWindow
             }
             saved.Tabs.Add(savedTab);
         }
-        return saved.Tabs.Count == 0 ? null : saved;
+        if (saved.Workspace?.Folder is { } folder)
+        {
+            saved.Workspace.Bookmark = Folders.FolderBookmarks.Create(folder);
+        }
+        return saved.Tabs.Count == 0 && saved.Workspace is null ? null : saved;
     }
 
     /// <summary>
-    /// Opens the saved tabs again, in their order, and shows the one that was shown. A document that can no longer be
-    /// read, such as a file since deleted or a web page while offline, is left out without a message.
+    /// Opens the saved workspace and tabs again, the tabs in their order, and shows the one that was shown. A workspace or
+    /// document that can no longer be read, such as a file since deleted or a web page while offline, is left out
+    /// without a message.
     /// </summary>
     internal async Task RestoreAsync(SavedWindow saved)
     {
@@ -38,6 +44,10 @@ internal sealed partial class DocumentWindow
         _restoring = true;
         try
         {
+            if (saved.Workspace is { } workspace)
+            {
+                await OpenSavedWorkspaceAsync(workspace, quiet: true);
+            }
             await RestoreTabsAsync(saved);
         }
         finally

@@ -22,7 +22,7 @@ public sealed class SettingsStoreTests : IDisposable
             EditorFont = EditorFont.Serif,
             EditorFontSize = 18,
             Language = "ja-JP",
-            LastFolder = "/notes",
+            RecentWorkspaces = [new SavedWorkspace { Folder = "/notes" }, new SavedWorkspace { Owner = "o", Repository = "r", Branch = "dev" }],
             Models = [new ModelSettings { Name = "Local", BaseUrl = "http://localhost:11434/v1", ModelName = "llama3.2" }],
             Commands = [new CustomCommand { Name = "Newsletter", Prompt = "Rewrite for a newsletter." }],
             OpenWindows =
@@ -31,6 +31,7 @@ public sealed class SettingsStoreTests : IDisposable
                 {
                     Mode = DocumentMode.Edit,
                     ActiveTab = 1,
+                    Workspace = new SavedWorkspace { Owner = "o", Repository = "r", Branch = "main", OnDefaultBranch = true },
                     Tabs =
                     [
                         new SavedTab { Path = "/notes/a.md", SplitPreview = false },
@@ -54,13 +55,16 @@ public sealed class SettingsStoreTests : IDisposable
         Assert.Equal(EditorFont.Serif, loaded.EditorFont);
         Assert.Equal(18, loaded.EditorFontSize);
         Assert.Equal("ja-JP", loaded.Language);
-        Assert.Equal("/notes", loaded.LastFolder);
+        Assert.Null(loaded.LastFolder);
+        Assert.Equal(["/notes", "o/r"], loaded.RecentWorkspaces.Select(w => w.Folder ?? w.FullName));
+        Assert.Equal("dev", loaded.RecentWorkspaces[1].Branch);
         var model = Assert.Single(loaded.Models);
         Assert.Equal(settings.Models[0].Id, model.Id);
         Assert.Equal("llama3.2", model.ModelName);
         Assert.Equal(model.Id, loaded.DefaultModelId);
         var window = Assert.Single(loaded.OpenWindows);
         Assert.Equal((DocumentMode.Edit, 1), (window.Mode, window.ActiveTab));
+        Assert.Equal(("o", "r", "main", true), (window.Workspace?.Owner, window.Workspace?.Repository, window.Workspace?.Branch, window.Workspace?.OnDefaultBranch));
         Assert.Equal(("/notes/a.md", false), (window.Tabs[0].Path, window.Tabs[0].SplitPreview));
         Assert.Equal(new PolhemMd.GitHub.GitHubFile("o", "r", "main", "docs/b.md"), window.Tabs[1].GitHubFile);
         Assert.Equal(new Uri("https://example.test/c.md"), window.Tabs[2].Address);

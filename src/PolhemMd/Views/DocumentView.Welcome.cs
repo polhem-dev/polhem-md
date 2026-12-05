@@ -12,11 +12,17 @@ namespace PolhemMd.Views;
 
 /// <summary>
 /// The welcome the preview shows in place of a blank page while the view holds only a new, empty document: what the
-/// app does, and the buttons to open a file or a folder.
+/// app does, the buttons to open a workspace or a file, and the workspaces opened lately.
 /// </summary>
 internal sealed partial class DocumentView
 {
+    /// <summary>How many recent workspaces the welcome lists before More….</summary>
+    internal const int WelcomeRecentShown = 5;
+
     private TextBlock _welcomeTypingHint = null!;
+    private StackPanel _welcomeRecent = null!;
+    private StackPanel _welcomeRecentList = null!;
+    private Action? _unsubscribeRecent;
 
     /// <summary>Whether the preview shows the welcome rather than the document.</summary>
     internal bool ShowsWelcome => _welcome.IsVisible;
@@ -28,11 +34,28 @@ internal sealed partial class DocumentView
             AppTheme.Secondary(new TextBlock { FontSize = 12, HorizontalAlignment = HorizontalAlignment.Center, TextAlignment = TextAlignment.Center, TextWrapping = TextWrapping.Wrap }),
             TextBlock.TextProperty,
             nameof(Strings.Welcome_StartTyping));
-        var openFile = Loc.Bind(new Button(), ContentProperty, nameof(Strings.Welcome_OpenFile));
-        openFile.Classes.Add("accent");
-        openFile.Click += (_, _) => _ = _window.OpenAsync();
         var openFolder = Loc.Bind(new Button(), ContentProperty, nameof(Strings.Welcome_OpenFolder));
+        openFolder.Classes.Add("accent");
         openFolder.Click += (_, _) => _ = _window.OpenFolderAsync();
+        var openRepository = Loc.Bind(new Button(), ContentProperty, nameof(Strings.MenuItem_OpenGitHubRepository));
+        openRepository.Click += (_, _) => _ = _window.OpenGitHubRepositoryAsync();
+        var openFile = Loc.Bind(new Button(), ContentProperty, nameof(Strings.Welcome_OpenFile));
+        openFile.Click += (_, _) => _ = _window.OpenAsync();
+        _welcomeRecentList = new StackPanel { Spacing = 2 };
+        _welcomeRecent = new StackPanel
+        {
+            Spacing = AppTheme.Space1,
+            Margin = new Thickness(0, AppTheme.Space3, 0, 0),
+            Children =
+            {
+                Loc.Bind(AppTheme.Secondary(new TextBlock { FontSize = 12, FontWeight = FontWeight.SemiBold }), TextBlock.TextProperty, nameof(Strings.Welcome_Recent)),
+                _welcomeRecentList,
+            },
+        };
+        FillWelcomeRecent();
+        EventHandler changed = (_, _) => FillWelcomeRecent();
+        _window.AppSession.RecentDocumentsChanged += changed;
+        _unsubscribeRecent = () => _window.AppSession.RecentDocumentsChanged -= changed;
 
         var editWithAi = Shortcuts.Display(Shortcuts.Command(Key.J));
         var features = new StackPanel
@@ -67,14 +90,16 @@ internal sealed partial class DocumentView
                     TextBlock.TextProperty,
                     nameof(Strings.Welcome_Subtitle)),
                 features,
-                new StackPanel
+                new WrapPanel
                 {
                     Orientation = Orientation.Horizontal,
-                    Spacing = AppTheme.Space2,
+                    ItemSpacing = AppTheme.Space2,
+                    LineSpacing = AppTheme.Space2,
                     HorizontalAlignment = HorizontalAlignment.Center,
-                    Children = { openFile, openFolder },
+                    Children = { openFolder, openRepository, openFile },
                 },
                 _welcomeTypingHint,
+                _welcomeRecent,
                 new Border { Height = AppTheme.Space4 },
                 Loc.Bind(
                     AppTheme.Secondary(new TextBlock { FontSize = 12, HorizontalAlignment = HorizontalAlignment.Center, TextAlignment = TextAlignment.Center, TextWrapping = TextWrapping.Wrap }),
@@ -85,6 +110,65 @@ internal sealed partial class DocumentView
         };
         return new ScrollViewer { Content = content, HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled };
     }
+
+    /// <summary>
+    /// Lists the latest recent workspaces, each opening in this window when clicked, and More… for the rest; the list
+    /// hides while there are none.
+    /// </summary>
+    private void FillWelcomeRecent()
+    {
+        var workspaces = _window.AppSession.Settings.RecentWorkspaces.ToList();
+        var labels = RecentWorkspaceList.Labels(workspaces);
+        _welcomeRecentList.Children.Clear();
+        for (var i = 0; i < Math.Min(workspaces.Count, WelcomeRecentShown); i++)
+        {
+            _welcomeRecentList.Children.Add(RecentWorkspaceRow(workspaces[i], labels[i]));
+        }
+        if (workspaces.Count > WelcomeRecentShown)
+        {
+            var more = Loc.Bind(new Button { Background = Brushes.Transparent, BorderThickness = new Thickness(0), Padding = new Thickness(AppTheme.Space1, 2) }, ContentProperty, nameof(Strings.Welcome_More));
+            more.Foreground = AppTheme.AccentForeground;
+            var flyout = new MenuFlyout();
+            for (var i = WelcomeRecentShown; i < workspaces.Count; i++)
+            {
+                var workspace = workspaces[i];
+                var (name, detail) = labels[i];
+                var item = new MenuItem { Header = detail.Length == 0 ? name : $"{name} — {detail}" };
+                ToolTip.SetTip(item, RecentWorkspaceList.FullName(workspace));
+                item.Click += (_, _) => _ = _window.AppSession.OpenRecentWorkspaceAsync(workspace, _window);
+                flyout.Items.Add(item);
+            }
+            more.Flyout = flyout;
+            _welcomeRecentList.Children.Add(more);
+        }
+        _welcomeRecent.IsVisible = workspaces.Count > 0;
+    }
+
+    /// <summary>A recent workspace on the welcome: its kind's icon, its name and, greyed, what tells it apart.</summary>
+    private Button RecentWorkspaceRow(SavedWorkspace workspace, (string Name, string Detail) label)
+    {
+        var glyph = AppTheme.Bind(new IconGlyph(workspace.Folder is null ? AppIcons.GitHub : AppIcons.Folder, 14) { VerticalAlignment = VerticalAlignment.Center }, TextElement.ForegroundProperty, AppTheme.SecondaryText);
+        var name = new TextBlock { Text = label.Name, VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis };
+        var detail = AppTheme.Secondary(new TextBlock { Text = label.Detail, FontSize = 12, VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis });
+        var row = new Button
+        {
+            Background = Brushes.Transparent,
+            BorderThickness = new Thickness(0),
+            Padding = new Thickness(AppTheme.Space1, 2),
+            HorizontalAlignment = HorizontalAlignment.Stretch,
+            HorizontalContentAlignment = HorizontalAlignment.Left,
+            Content = new StackPanel { Orientation = Orientation.Horizontal, Spacing = AppTheme.Space2, Children = { glyph, name, detail } },
+        };
+        ToolTip.SetTip(row, RecentWorkspaceList.FullName(workspace));
+        row.Click += (_, _) => _ = _window.AppSession.OpenRecentWorkspaceAsync(workspace, _window);
+        return row;
+    }
+
+    /// <summary>The names the welcome lists as recent workspaces; for tests.</summary>
+    internal IReadOnlyList<string> WelcomeRecentNames =>
+        [.. _welcomeRecent.IsVisible
+            ? _welcomeRecentList.Children.OfType<Button>().Select(b => b.Content is StackPanel panel ? (panel.Children[1] as TextBlock)?.Text ?? string.Empty : "…")
+            : []];
 
     /// <summary>One of the app's features: an icon, a title and a line of text.</summary>
     /// <param name="icon">One of <see cref="AppIcons"/>.</param>

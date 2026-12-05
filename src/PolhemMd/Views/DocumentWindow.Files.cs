@@ -2,6 +2,7 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Platform.Storage;
 using PolhemMd.Documents;
+using PolhemMd.GitHub;
 using PolhemMd.Localization;
 using PolhemMd.Settings;
 
@@ -100,13 +101,15 @@ internal sealed partial class DocumentWindow
         Close();
     }
 
-    /// <summary>Opens a web address or a Markdown file dropped on the window.</summary>
+    /// <summary>Opens a web address, a Markdown file or a folder dropped on the window.</summary>
     private void AcceptDrops()
     {
         DragDrop.SetAllowDrop(this, true);
         AddHandler(DragDrop.DragOverEvent, (_, e) =>
         {
-            e.DragEffects = DroppedAddress(e.DataTransfer) is not null || DroppedFiles(e.DataTransfer).Any() ? DragDropEffects.Copy : DragDropEffects.None;
+            e.DragEffects = DroppedAddress(e.DataTransfer) is not null || DroppedFiles(e.DataTransfer).Any() || DroppedFolder(e.DataTransfer) is not null
+                ? DragDropEffects.Copy
+                : DragDropEffects.None;
         });
         AddHandler(DragDrop.DropEvent, (_, e) =>
         {
@@ -119,17 +122,24 @@ internal sealed partial class DocumentWindow
     }
 
     /// <summary>
-    /// Opens what was dropped: a web address, or else the Markdown files. Returns <see langword="null"/> when there is
-    /// neither.
+    /// Opens what was dropped: the address of a GitHub repository's page as the workspace, another web address as a
+    /// document, or else the Markdown files, or else a folder as the workspace. Returns <see langword="null"/> when there
+    /// is none of them.
     /// </summary>
     internal Task? OpenDropped(IDataTransfer data)
     {
         if (DroppedAddress(data) is { } address)
         {
-            return _appSession.OpenAddressAsync(address, this);
+            return GitHubRepository.TryParse(address, out var repository)
+                ? ListRepositoryAsync(repository, _appSession.LastBranch(repository))
+                : _appSession.OpenAddressAsync(address, this);
         }
         var files = OneInRead(DroppedFiles(data)).ToList();
-        return files.Count == 0 ? null : Task.WhenAll(files.Select(path => _appSession.OpenFileAsync(path, this)));
+        if (files.Count > 0)
+        {
+            return Task.WhenAll(files.Select(path => _appSession.OpenFileAsync(path, this)));
+        }
+        return DroppedFolder(data) is { } folder ? OpenFolderWorkspaceAsync(folder) : null;
     }
 
     /// <summary>The files to open of several: in Read, which shows one document at a time, only the first.</summary>
@@ -137,6 +147,10 @@ internal sealed partial class DocumentWindow
 
     private static Uri? DroppedAddress(IDataTransfer data) =>
         RemoteAddress.TryParse(data.TryGetText(), out var address) ? address : null;
+
+    /// <summary>The first folder dropped, if any.</summary>
+    private static string? DroppedFolder(IDataTransfer data) =>
+        (data.TryGetFiles() ?? []).OfType<IStorageFolder>().Select(f => f.TryGetLocalPath()).OfType<string>().FirstOrDefault(Directory.Exists);
 
     private static IEnumerable<string> DroppedFiles(IDataTransfer data) =>
         (data.TryGetFiles() ?? []).Select(f => f.TryGetLocalPath()).OfType<string>().Where(DocumentFile.IsMarkdownFile);

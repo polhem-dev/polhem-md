@@ -63,11 +63,13 @@ internal static class AppMenu
         {
             Item(nameof(Strings.MenuItem_NewTab), window.NewDocument, Shortcuts.Command(Key.N)),
             Item(nameof(Strings.MenuItem_NewWindow), () => appSession.NewWindow(), Shortcuts.Command(Key.N, shift: true)),
+            new NativeMenuItemSeparator(),
             Item(nameof(Strings.MenuItem_Open), () => _ = window.OpenAsync(), Shortcuts.Command(Key.O)),
+            Item(nameof(Strings.MenuItem_OpenUrl), () => _ = window.OpenAddressAsync(), Shortcuts.Command(Key.L)),
             Item(nameof(Strings.MenuItem_OpenFolder), () => _ = window.OpenFolderAsync(), Shortcuts.Command(Key.O, shift: true)),
             Item(nameof(Strings.MenuItem_OpenGitHubRepository), () => _ = window.OpenGitHubRepositoryAsync()),
-            Item(nameof(Strings.MenuItem_OpenUrl), () => _ = window.OpenAddressAsync(), Shortcuts.Command(Key.L)),
             RecentMenu(window, appSession),
+            Item(nameof(Strings.Workspace_Close), () => _ = window.CloseWorkspaceAsync()),
             new NativeMenuItemSeparator(),
             Item(nameof(Strings.MenuItem_Save), () => _ = window.ActiveDocument.SaveAsync(), Shortcuts.Command(Key.S)),
             Item(nameof(Strings.MenuItem_SaveAs), () => _ = window.ActiveDocument.SaveAsAsync(), Shortcuts.Command(Key.S, shift: true)),
@@ -76,8 +78,6 @@ internal static class AppMenu
                 Item(nameof(Strings.MenuItem_ExportHtml), () => _ = window.ActiveDocument.ExportHtmlAsync()),
                 Item(nameof(Strings.MenuItem_ExportPdf), () => _ = window.ActiveDocument.ExportPdfAsync()),
             }),
-            new NativeMenuItemSeparator(),
-            Item(nameof(Strings.MenuItem_SignOutGitHub), () => _ = window.SignOutOfGitHubAsync()),
             new NativeMenuItemSeparator(),
             Item(nameof(Strings.MenuItem_CloseTab), window.CloseTab, Shortcuts.Command(Key.W)),
             Item(nameof(Strings.MenuItem_CloseWindow), window.Close, Shortcuts.Command(Key.W, shift: true)),
@@ -222,8 +222,9 @@ internal static class AppMenu
     }
 
     /// <summary>
-    /// File > Open Recent: the documents opened lately, the latest first, and Clear Menu below them; disabled while
-    /// there are none. Picking one opens it in this window. The menu follows the list as documents open in any window.
+    /// File > Open Recent: the workspaces opened lately, then the documents, the latest first in each, and Clear Menu
+    /// below them; disabled while there are none. Picking one opens it in this window. The menu follows the lists as
+    /// workspaces and documents open in any window.
     /// </summary>
     internal static NativeMenuItem RecentMenu(DocumentWindow window, AppSession appSession)
     {
@@ -232,9 +233,26 @@ internal static class AppMenu
         var clear = Item(nameof(Strings.MenuItem_ClearRecent), appSession.ClearRecent);
         void Fill()
         {
+            var workspaces = appSession.Settings.RecentWorkspaces.ToList();
+            var workspaceLabels = RecentWorkspaceList.Labels(workspaces);
             var recent = appSession.Settings.RecentDocuments.ToList();
             var labels = RecentDocumentList.Labels(recent);
             menu.Items.Clear();
+            for (var i = 0; i < workspaces.Count; i++)
+            {
+                var workspace = workspaces[i];
+                var (name, detail) = workspaceLabels[i];
+                menu.Items.Add(new NativeMenuItem
+                {
+                    Header = detail.Length == 0 ? name : $"{name} — {detail}",
+                    ToolTip = RecentWorkspaceList.FullName(workspace),
+                    Command = new RelayCommand(() => _ = appSession.OpenRecentWorkspaceAsync(workspace, window)),
+                });
+            }
+            if (workspaces.Count > 0 && recent.Count > 0)
+            {
+                menu.Items.Add(new NativeMenuItemSeparator());
+            }
             for (var i = 0; i < recent.Count; i++)
             {
                 var document = recent[i];
@@ -245,12 +263,12 @@ internal static class AppMenu
                     Command = new RelayCommand(() => _ = appSession.OpenRecentAsync(document, window)),
                 });
             }
-            if (recent.Count > 0)
+            if (workspaces.Count + recent.Count > 0)
             {
                 menu.Items.Add(new NativeMenuItemSeparator());
             }
             menu.Items.Add(clear);
-            item.IsEnabled = recent.Count > 0;
+            item.IsEnabled = workspaces.Count + recent.Count > 0;
         }
         Fill();
         EventHandler changed = (_, _) => Fill();

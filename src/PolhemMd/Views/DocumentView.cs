@@ -364,6 +364,8 @@ internal sealed partial class DocumentView : UserControl, IDocumentHost, IDispos
 
     public void Dispose()
     {
+        _unsubscribeRecent?.Invoke();
+        _unsubscribeRecent = null;
         _fileWatcher?.Dispose();
         _fileWatcher = null;
         _autoSave.Dispose();
