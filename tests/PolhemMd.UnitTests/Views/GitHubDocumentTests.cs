@@ -132,8 +132,56 @@ public sealed class GitHubDocumentTests : IDisposable
         window.Close();
     }
 
-    [AvaloniaFact(DisplayName = "The file shown is highlighted only in the branch it belongs to, and the status bar names its branch apart while another is listed")]
-    public async Task HighlightsOwnBranch()
+    [AvaloniaFact(DisplayName = "Switching branch reads a file without changes again from the new branch, in its tab, and the explorer's picker and the status bar follow")]
+    public async Task FollowsBranch()
+    {
+        var onDraft = s_file with { Branch = "draft" };
+        using var github = Repository().File(s_file, "head1", "blob1", "# Project\n")
+            .Head("o", "r", "draft", "head9")
+            .On("GET repos/o/r/git/trees/head9?recursive=1", """{"tree":[{"path":"README.md","type":"blob"}],"truncated":false}""")
+            .File(onDraft, "head9", "blob9", "# Draft\n");
+        var appSession = await SignedInAppSessionAsync(github);
+        var window = appSession.NewWindow();
+        await window.ListRepositoryAsync(s_repository, null);
+        await window.OpenFromRepositoryAsync("README.md", preview: true);
+        Assert.Equal("README.md", window.Sidebar.SelectedPath);
+        Assert.Equal("main", window.Sidebar.BranchPickerText);
+
+        window.Sidebar.PickBranch("draft");
+        await UntilAsync(() => window.ActiveDocument.Document.GitHub?.File == onDraft);
+
+        Assert.Single(window.Tabs);
+        Assert.Equal("# Draft\n", window.ActiveDocument.Document.Text);
+        Assert.Equal("draft", window.Sidebar.BranchPickerText);
+        Assert.Equal("draft", window.GitHubBranchText);
+        Assert.Equal("o/r", window.GitHubPlaceText);
+        Assert.Equal("README.md", window.Sidebar.SelectedPath);
+        Assert.Equal([null], window.TabBranchMarks);
+        Assert.Equal(["draft", "main"], window.Sidebar.FilterBranches(string.Empty));
+        Assert.Equal(["draft"], window.Sidebar.FilterBranches("DR"));
+        window.Close();
+    }
+
+    [AvaloniaFact(DisplayName = "Switching to a branch that does not have a file closes its tab, with a note in the status bar")]
+    public async Task ClosesMissingOnBranch()
+    {
+        using var github = Repository().File(s_file, "head1", "blob1", "# Project\n")
+            .Head("o", "r", "draft", "head9")
+            .On("GET repos/o/r/git/trees/head9?recursive=1", """{"tree":[{"path":"other.md","type":"blob"}],"truncated":false}""");
+        var appSession = await SignedInAppSessionAsync(github);
+        var window = appSession.NewWindow();
+        await window.ListRepositoryAsync(s_repository, null);
+        await window.OpenFromRepositoryAsync("README.md", preview: false);
+
+        await window.SwitchBranchAsync("draft");
+
+        Assert.True(Assert.Single(window.Tabs).IsBlank);
+        Assert.Equal(Loc.F(nameof(Strings.Branch_Closed), "draft", "README.md"), window.StatusText);
+        window.Close();
+    }
+
+    [AvaloniaFact(DisplayName = "A file with changes not yet submitted stays on its branch when the workspace switches, marked with that branch")]
+    public async Task DraftStaysOnBranch()
     {
         using var github = Repository().File(s_file, "head1", "blob1", "# Project\n")
             .Head("o", "r", "draft", "head9")
@@ -141,18 +189,17 @@ public sealed class GitHubDocumentTests : IDisposable
         var appSession = await SignedInAppSessionAsync(github);
         var window = appSession.NewWindow();
         await window.ListRepositoryAsync(s_repository, null);
-        await window.OpenFromRepositoryAsync("README.md", preview: true);
-        Assert.Equal("README.md", window.Sidebar.SelectedPath);
-        Assert.Equal("o/r", window.GitHubPlaceText);
+        await window.OpenFromRepositoryAsync("README.md", preview: false);
+        window.ActiveDocument.Editor.Markdown = "# Project\n\nMore.\n";
 
         await window.SwitchBranchAsync("draft");
-        Assert.Null(window.Sidebar.SelectedPath);
-        Assert.Equal("draft", window.GitHubBranchText);
-        Assert.Equal("o/r · main", window.GitHubPlaceText);
 
-        await window.SwitchBranchAsync("main");
-        Assert.Equal("README.md", window.Sidebar.SelectedPath);
-        Assert.Equal("o/r", window.GitHubPlaceText);
+        Assert.Equal(s_file, window.ActiveDocument.Document.GitHub!.File);
+        Assert.Equal("# Project\n\nMore.\n", window.ActiveDocument.Document.Text);
+        Assert.Equal(["main"], window.TabBranchMarks);
+        Assert.Null(window.Sidebar.SelectedPath);
+        Assert.Equal("o/r · main", window.GitHubPlaceText);
+        window.ActiveDocument.Editor.Markdown = "# Project\n";
         window.Close();
     }
 
@@ -240,6 +287,9 @@ public sealed class GitHubDocumentTests : IDisposable
 
         Assert.True(await saving);
         Assert.Equal(branch, window.ActiveDocument.Document.GitHub!.File);
+        // The workspace stays on its branch; the file, now on the pull request's branch, is marked with it.
+        Assert.Equal("main", window.Sidebar.Branch);
+        Assert.Equal(["polhem-md/update-readme"], window.TabBranchMarks);
         window.Close();
     }
 

@@ -54,21 +54,29 @@ internal sealed class DocumentTabBar : UserControl
     /// <summary>The tabs' names as shown, in order; for tests.</summary>
     internal IReadOnlyList<string> Names { get; private set; } = [];
 
-    /// <summary>Shows the tabs, <paramref name="active"/> marked. Nothing is drawn again when nothing changed.</summary>
-    public void Show(IReadOnlyList<DocumentView> tabs, DocumentView active)
+    /// <summary>The branch each tab is marked with, or <see langword="null"/> for a tab not marked, in order; for tests.</summary>
+    internal IReadOnlyList<string?> BranchMarks { get; private set; } = [];
+
+    /// <summary>
+    /// Shows the tabs, <paramref name="active"/> marked; a tab of the <paramref name="workspace"/>'s repository on another
+    /// branch shows that branch. Nothing is drawn again when nothing changed.
+    /// </summary>
+    public void Show(IReadOnlyList<DocumentView> tabs, DocumentView active, Workspaces.Workspace? workspace)
     {
         var names = Labels(tabs);
-        var shown = string.Join("\n", tabs.Select((t, i) => $"{t.GetHashCode()}|{names[i]}|{t.Document.Title}|{t.ShowsUnsavedChanges}|{t.IsPreview}|{t == active}|{Loc.Culture.Name}"));
+        var marks = tabs.Select(t => OtherBranch(t.Document, workspace)).ToList();
+        var shown = string.Join("\n", tabs.Select((t, i) => $"{t.GetHashCode()}|{names[i]}|{marks[i]}|{t.Document.Title}|{t.ShowsUnsavedChanges}|{t.IsPreview}|{t == active}|{Loc.Culture.Name}"));
         if (shown == _shown)
         {
             return;
         }
         _shown = shown;
         Names = names;
+        BranchMarks = marks;
         _items.Children.Clear();
         for (var i = 0; i < tabs.Count; i++)
         {
-            var tab = Tab(tabs[i], names[i], tabs[i] == active);
+            var tab = Tab(tabs[i], names[i], marks[i], tabs[i] == active);
             _items.Children.Add(tab);
             if (tabs[i] == active)
             {
@@ -104,6 +112,16 @@ internal sealed class DocumentTabBar : UserControl
         return document.GitHub?.File is { } file ? file.Name : null;
     }
 
+    /// <summary>
+    /// The branch of a GitHub file of the workspace's repository that is not on the branch the workspace lists, or
+    /// <see langword="null"/> for any other document.
+    /// </summary>
+    internal static string? OtherBranch(Documents.MarkdownDocument document, Workspaces.Workspace? workspace) =>
+        workspace is Workspaces.RepositoryWorkspace repository && document.GitHub?.File is { } file
+            && repository.IsRepository(file) && !repository.ContainsFile(file)
+            ? file.Branch
+            : null;
+
     /// <summary>The tab's tooltip: the document's front matter title, when it has one, above where the document is.</summary>
     internal static string? Tip(Documents.MarkdownDocument document)
     {
@@ -111,7 +129,7 @@ internal sealed class DocumentTabBar : UserControl
         return document.Title is { } title ? (place is null ? title : title + "\n" + place) : place;
     }
 
-    private Border Tab(DocumentView view, string name, bool active)
+    private Border Tab(DocumentView view, string name, string? branch, bool active)
     {
         var text = new TextBlock
         {
@@ -144,6 +162,11 @@ internal sealed class DocumentTabBar : UserControl
             Spacing = 6,
             Children = { text, dot, close },
         };
+        if (branch is not null)
+        {
+            var mark = AppTheme.Bind(new IconGlyph(AppIcons.GitBranch, 12) { VerticalAlignment = VerticalAlignment.Center }, TextElement.ForegroundProperty, AppTheme.SecondaryText);
+            row.Children.Insert(0, mark);
+        }
         var tab = new Border
         {
             Padding = new Thickness(AppTheme.Space3, 0, AppTheme.Space1, 0),
@@ -157,7 +180,8 @@ internal sealed class DocumentTabBar : UserControl
         {
             AppTheme.Bind(tab, Border.BackgroundProperty, DocumentBackground);
         }
-        ToolTip.SetTip(tab, Tip(view.Document));
+        var tip = Tip(view.Document);
+        ToolTip.SetTip(tab, branch is null ? tip : Loc.F(nameof(Strings.Tab_OnBranch), branch) + (tip is null ? string.Empty : "\n" + tip));
         tab.PointerPressed += (_, e) =>
         {
             var point = e.GetCurrentPoint(tab).Properties;

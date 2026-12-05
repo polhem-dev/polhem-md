@@ -394,4 +394,7 @@
   <data name="Workspace_Close" xml:space="preserve"><value>ワークスペースを閉じる</value></data>
   <data name="Workspace_ShowFolder" xml:space="preserve"><value>{0} をファイルマネージャーで表示</value></data>
   <data name="Repository_Title" xml:space="preserve"><value>GitHub リポジトリを開く</value></data>
+  <data name="Branch_Filter" xml:space="preserve"><value>ブランチを絞り込む</value></data>
+  <data name="Branch_Closed" xml:space="preserve"><value>{0} にないファイルを閉じました: {1}</value></data>
+  <data name="Tab_OnBranch" xml:space="preserve"><value>ブランチ {0}</value></data>
 </root>

@@ -93,6 +93,14 @@ internal sealed partial class DocumentWindow
         return true;
     }
 
+    /// <summary>Called once the explorer shows another workspace, or its files changed.</summary>
+    private void OnWorkspaceShown()
+    {
+        // The tabs marked as being on another branch depend on the workspace.
+        _tabBar.Show(_tabs, _active, Workspace);
+        UpdateTitle();
+    }
+
     /// <summary>Creates the status bar's name of the folder open as the workspace, which shows it in the file manager when clicked.</summary>
     private void CreateFolderPlace()
     {

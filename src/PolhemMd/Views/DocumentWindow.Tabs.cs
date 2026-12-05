@@ -12,6 +12,9 @@ internal sealed partial class DocumentWindow
     /// <summary>The tabs' names as the tab bar shows them; for tests.</summary>
     internal IReadOnlyList<string> TabNames => _tabBar.Names;
 
+    /// <summary>The branch each tab is marked with, as the tab bar shows it; for tests.</summary>
+    internal IReadOnlyList<string?> TabBranchMarks => _tabBar.BranchMarks;
+
     /// <summary>Whether the tab bar shows, which it does in Edit only; for tests.</summary>
     internal bool ShowsTabBar => _tabBar.IsVisible;
 

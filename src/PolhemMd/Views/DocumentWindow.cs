@@ -44,6 +44,9 @@ internal sealed partial class DocumentWindow : Window, IDisposable
     private bool _showChat;
     private bool _closeConfirmed;
 
+    /// <summary>A note about something the window did, such as the tabs a branch switch closed, until another document shows.</summary>
+    private string? _note;
+
     public DocumentWindow(AppSession appSession)
     {
         _appSession = appSession;
@@ -63,7 +66,8 @@ internal sealed partial class DocumentWindow : Window, IDisposable
         _sidebar.RepositoryFileActivated += (sender, path) => _ = OpenFromRepositoryAsync(path, preview: true);
         _sidebar.RepositoryFileActivatedInNewTab += (sender, path) => _ = OpenFromRepositoryAsync(path, preview: false);
         _sidebar.RepositoryRefreshRequested += (_, _) => _ = ListRepositoryAsync(_sidebar.Repository!, _sidebar.Branch);
-        _sidebar.FolderChanged += (_, _) => UpdateTitle();
+        _sidebar.FolderChanged += (_, _) => OnWorkspaceShown();
+        _sidebar.BranchPicked += (_, branch) => _ = SwitchBranchAsync(branch);
         _searchPanel = CreateSearchPanel();
 
         _active = new DocumentView(appSession, this);
@@ -202,6 +206,7 @@ internal sealed partial class DocumentWindow : Window, IDisposable
     /// <summary>Called by a tab once it shows another document.</summary>
     internal void OnDocumentShown(DocumentView view)
     {
+        _note = null;
         if (view == _active)
         {
             HighlightInSidebar(view.Document);
@@ -378,7 +383,7 @@ internal sealed partial class DocumentWindow : Window, IDisposable
     /// </summary>
     internal void ShowDocumentState(DocumentView view)
     {
-        _tabBar.Show(_tabs, _active);
+        _tabBar.Show(_tabs, _active, Workspace);
         if (view == _active)
         {
             ShowDocumentState();
@@ -425,7 +430,8 @@ internal sealed partial class DocumentWindow : Window, IDisposable
     {
         var document = _active.Document;
         _status.Text = _active.Error
-            ?? (document.IsMissingOnDisk ? Loc.T(nameof(Strings.Status_Missing)) : null);
+            ?? (document.IsMissingOnDisk ? Loc.T(nameof(Strings.Status_Missing)) : null)
+            ?? _note;
         var text = document.Text;
         _counts.Text = Loc.F(nameof(Strings.Status_Counts), TextStatistics.CountWords(text), text.Length);
     }

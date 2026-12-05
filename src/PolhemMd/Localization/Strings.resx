@@ -394,4 +394,7 @@
   <data name="Workspace_Close" xml:space="preserve"><value>Close Workspace</value></data>
   <data name="Workspace_ShowFolder" xml:space="preserve"><value>Show {0} in the file manager</value></data>
   <data name="Repository_Title" xml:space="preserve"><value>Open GitHub Repository</value></data>
+  <data name="Branch_Filter" xml:space="preserve"><value>Filter branches</value></data>
+  <data name="Branch_Closed" xml:space="preserve"><value>Closed the files not on {0}: {1}</value></data>
+  <data name="Tab_OnBranch" xml:space="preserve"><value>On branch {0}</value></data>
 </root>
