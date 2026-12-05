@@ -63,6 +63,33 @@ public sealed class FolderSearchTests : IDisposable
         Assert.Equal(11, start);
     }
 
+    [Theory(DisplayName = "An excerpt counts the wide characters of East Asian scripts as two columns, and others as one")]
+    [InlineData('\u1100', 1)]
+    [InlineData('中', 1)]
+    [InlineData('한', 1)]
+    [InlineData('\uF900', 1)]
+    [InlineData('\uFE30', 1)]
+    [InlineData('Ａ', 1)]
+    [InlineData('\uFFE0', 1)]
+    [InlineData('a', 2)]
+    public void ExcerptColumns(char ahead, int kept)
+    {
+        var line = new string(ahead, 5) + "needle";
+        var (text, _) = FolderSearch.FindAll(line, "needle", matchCase: false)[0].Excerpt(before: 2);
+
+        Assert.Equal("…" + new string(ahead, kept) + "needle", text);
+    }
+
+    [Fact(DisplayName = "An excerpt counts a CJK character ahead of the match as two columns, so the match stays in a narrow row")]
+    public void ExcerptsCountWideCharacters()
+    {
+        var line = "兩個前端各提供一個元件，例如 ChatView 元件";
+        var (text, start) = FolderSearch.FindAll(line, "ChatView", matchCase: false)[0].Excerpt(before: 6);
+
+        Assert.Equal("…例如 ChatView 元件", text);
+        Assert.Equal(4, start);
+    }
+
     [Fact(DisplayName = "A match is found again in a changed text at its place, else on its line or the next with one")]
     public void FindsNearestMatch()
     {
