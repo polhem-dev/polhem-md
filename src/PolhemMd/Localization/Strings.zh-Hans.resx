@@ -110,6 +110,19 @@
   <data name="Model_BaseUrlError" xml:space="preserve"><value>请输入完整的 http 或 https 地址，例如 https://api.openai.com/v1。</value></data>
   <data name="Model_NameError" xml:space="preserve"><value>请输入要使用的模型名称。</value></data>
   <data name="Model_Default" xml:space="preserve"><value>{0}（默认）</value></data>
+  <data name="Apple_Ready" xml:space="preserve"><value>Apple Intelligence 可以使用。模型在这台 Mac 上运行：不需要密钥，内容也不会离开电脑。</value></data>
+  <data name="Apple_UnsupportedPlatform" xml:space="preserve"><value>Apple Intelligence 需要 macOS 26 或更高版本，且是 Apple 芯片的 Mac。</value></data>
+  <data name="Apple_DeviceNotEligible" xml:space="preserve"><value>这台 Mac 不支持 Apple Intelligence。</value></data>
+  <data name="Apple_NotEnabled" xml:space="preserve"><value>Apple Intelligence 尚未开启。请在“系统设置”的“Apple 智能与 Siri”中开启。</value></data>
+  <data name="Apple_ModelNotReady" xml:space="preserve"><value>Apple Intelligence 的模型还没准备好，例如仍在下载。请稍后再试。</value></data>
+  <data name="Apple_Unavailable" xml:space="preserve"><value>目前无法使用 Apple Intelligence。</value></data>
+  <data name="Apple_ContextExceeded" xml:space="preserve"><value>内容太长，Apple Intelligence 只能处理较短的文字。请改为发送选中的范围而不是整个文档，或开始新对话。</value></data>
+  <data name="Apple_Guardrail" xml:space="preserve"><value>Apple Intelligence 的安全检查拦截了这个请求或它的回复。</value></data>
+  <data name="Apple_UnsupportedLanguage" xml:space="preserve"><value>Apple Intelligence 不支持这个请求的语言。</value></data>
+  <data name="Apple_RateLimited" xml:space="preserve"><value>Apple Intelligence 目前限制了请求次数。请稍后再试。</value></data>
+  <data name="Apple_Refusal" xml:space="preserve"><value>Apple Intelligence 拒绝回答这个请求。</value></data>
+  <data name="Apple_Failed" xml:space="preserve"><value>Apple Intelligence 无法回答：{0}</value></data>
+  <data name="Chat_ModelNotHere" xml:space="preserve"><value>{0}（这台电脑无法使用）</value></data>
   <data name="Model_New" xml:space="preserve"><value>新模型</value></data>
   <data name="Store_Keychain" xml:space="preserve"><value>macOS 钥匙串</value></data>
   <data name="Store_CredentialManager" xml:space="preserve"><value>Windows 凭据管理器</value></data>

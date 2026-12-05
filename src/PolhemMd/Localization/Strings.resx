@@ -110,6 +110,19 @@
   <data name="Model_BaseUrlError" xml:space="preserve"><value>Enter the base URL as a full http or https address, such as https://api.openai.com/v1.</value></data>
   <data name="Model_NameError" xml:space="preserve"><value>Enter the name of the model to use.</value></data>
   <data name="Model_Default" xml:space="preserve"><value>{0} (default)</value></data>
+  <data name="Apple_Ready" xml:space="preserve"><value>Apple Intelligence is ready. The model runs on this Mac: no key is needed, and nothing leaves the computer.</value></data>
+  <data name="Apple_UnsupportedPlatform" xml:space="preserve"><value>Apple Intelligence needs macOS 26 or later on a Mac with Apple silicon.</value></data>
+  <data name="Apple_DeviceNotEligible" xml:space="preserve"><value>This Mac does not support Apple Intelligence.</value></data>
+  <data name="Apple_NotEnabled" xml:space="preserve"><value>Apple Intelligence is turned off. Turn it on in System Settings, under Apple Intelligence &amp; Siri.</value></data>
+  <data name="Apple_ModelNotReady" xml:space="preserve"><value>The Apple Intelligence model is not ready yet, for example while it downloads. Try again in a while.</value></data>
+  <data name="Apple_Unavailable" xml:space="preserve"><value>Apple Intelligence cannot be used right now.</value></data>
+  <data name="Apple_ContextExceeded" xml:space="preserve"><value>This is too long for Apple Intelligence, which takes only a short text. Send a selection instead of the whole document, or start a new chat.</value></data>
+  <data name="Apple_Guardrail" xml:space="preserve"><value>Apple Intelligence’s safety checks blocked this request or its reply.</value></data>
+  <data name="Apple_UnsupportedLanguage" xml:space="preserve"><value>Apple Intelligence does not support the language of this request.</value></data>
+  <data name="Apple_RateLimited" xml:space="preserve"><value>Apple Intelligence is limiting requests right now. Try again in a moment.</value></data>
+  <data name="Apple_Refusal" xml:space="preserve"><value>Apple Intelligence declined to answer this request.</value></data>
+  <data name="Apple_Failed" xml:space="preserve"><value>Apple Intelligence could not answer: {0}</value></data>
+  <data name="Chat_ModelNotHere" xml:space="preserve"><value>{0} (not available on this computer)</value></data>
   <data name="Model_New" xml:space="preserve"><value>New model</value></data>
   <data name="Store_Keychain" xml:space="preserve"><value>the macOS Keychain</value></data>
   <data name="Store_CredentialManager" xml:space="preserve"><value>the Windows Credential Manager</value></data>

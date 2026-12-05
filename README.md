@@ -132,7 +132,9 @@ chats; it only cannot propose edits or read web pages.
 
 On a Mac with Apple Intelligence (macOS 26 or later on Apple Silicon), the Apple Intelligence template uses the model
 built into macOS: nothing to install, no key, and nothing leaves the computer. It is a small model that takes no tools,
-so it suits summaries and questions about a document rather than long rewrites.
+so it suits summaries and questions about a document rather than long rewrites. The template appears only on a Mac
+that can run it. On Windows and Linux, or on an older Mac, Ollama or LM Studio is the way to a model that needs no key
+and keeps everything on the computer.
 
 API keys are kept in the system's credential store (the macOS Keychain, the Windows Credential Manager, or the Secret
 Service on Linux), not in the settings file. On Linux without a keyring service, a key lasts for the session only.
