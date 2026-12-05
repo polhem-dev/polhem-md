@@ -394,4 +394,7 @@
   <data name="Workspace_Close" xml:space="preserve"><value>关闭工作区</value></data>
   <data name="Workspace_ShowFolder" xml:space="preserve"><value>在文件管理器中显示 {0}</value></data>
   <data name="Repository_Title" xml:space="preserve"><value>打开 GitHub 仓库</value></data>
+  <data name="Branch_Filter" xml:space="preserve"><value>筛选分支</value></data>
+  <data name="Branch_Closed" xml:space="preserve"><value>已关闭 {0} 上没有的文件：{1}</value></data>
+  <data name="Tab_OnBranch" xml:space="preserve"><value>位于分支 {0}</value></data>
 </root>

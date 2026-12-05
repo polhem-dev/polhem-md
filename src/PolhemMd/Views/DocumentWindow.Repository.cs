@@ -57,11 +57,20 @@ internal sealed partial class DocumentWindow
             await GitHubFailureDialog.ShowAsync(this, _appSession, ex, new GitHubFile(repository.Owner, repository.Name, branch ?? repository.DefaultBranch ?? "main", string.Empty), nameof(Strings.GitHub_ListFailed));
             return;
         }
-        if (!new RepositoryWorkspace(shown, branch).IsSamePlace(Workspace) && !await CloseWorkspaceTabsAsync())
+        var before = Workspace as RepositoryWorkspace;
+        if (!new RepositoryWorkspace(shown, branch).IsSamePlace(Workspace))
         {
-            return;
+            before = null;
+            if (!await CloseWorkspaceTabsAsync())
+            {
+                return;
+            }
         }
         _sidebar.ShowRepository(shown, branch, branches, GitHubTree.Build(files.Paths), files.Truncated);
+        if (before is not null && before.Branch != branch)
+        {
+            await FollowBranchAsync(before, branch, files.Paths);
+        }
         _appSession.Settings.LastGitHubRepository = shown.FullName;
         _appSession.Settings.LastGitHubBranch = branch;
         _appSession.SaveSettings();
@@ -71,6 +80,32 @@ internal sealed partial class DocumentWindow
         {
             ShowPanel(PanelFiles);
         }
+    }
+
+    /// <summary>
+    /// Moves the tabs of the branch switched from to <paramref name="branch"/>: a file without changes is read again from
+    /// the new branch, or closes when the branch does not have it, with one note in the status bar. A file with changes
+    /// not yet submitted stays on its branch, outside the workspace, where it can still be submitted.
+    /// </summary>
+    private async Task FollowBranchAsync(RepositoryWorkspace before, string branch, IReadOnlyList<string> paths)
+    {
+        var present = paths.ToHashSet(StringComparer.Ordinal);
+        var closed = new List<string>();
+        foreach (var tab in _tabs.Where(t => before.Contains(t.Document) && !t.Document.IsDirty).ToList())
+        {
+            var file = tab.Document.GitHub!.File;
+            if (present.Contains(file.Path))
+            {
+                await tab.OpenGitHubFileAsync(file with { Branch = branch }, quiet: true);
+            }
+            else
+            {
+                closed.Add(file.Name);
+                RemoveTab(tab);
+            }
+        }
+        _note = closed.Count == 0 ? null : Loc.F(nameof(Strings.Branch_Closed), branch, string.Join(", ", closed));
+        UpdateStatus();
     }
 
     /// <summary>
