@@ -143,6 +143,13 @@ internal sealed class ChatPanel : UserControl
             _context.Items = Texts(s_contextChoices);
             ShowReferences(_referencePaths);
             ShowModelTip();
+            // A model this computer cannot run is marked in the interface language.
+            var model = _workspace.Settings.ModelOrDefault(_chosenModelId);
+            ListModels(model);
+            if (model is not null)
+            {
+                _modelName.Text = Label(model);
+            }
         });
         _ = UpdateModelAsync();
     }
@@ -328,7 +335,7 @@ internal sealed class ChatPanel : UserControl
         }
         if (model is not null)
         {
-            _modelName.Text = model.Name;
+            _modelName.Text = Label(model);
             _shownModel = model;
             ShowModelTip();
         }
@@ -371,13 +378,22 @@ internal sealed class ChatPanel : UserControl
     {
         var usable = _workspace.Settings.Models.Where(m => m.IsComplete).ToList();
         _listingModels = true;
-        _modelChoice.Items = [.. usable.Select(m => m.Name)];
+        _modelChoice.Items = [.. usable.Select(Label)];
         _modelChoice.SelectedIndex = current is null ? -1 : usable.IndexOf(current);
         _listingModels = false;
         // With one model there is nothing to choose, so its name is shown as text.
         _modelChoice.IsVisible = usable.Count > 1;
         _modelName.IsVisible = usable.Count == 1;
     }
+
+    /// <summary>
+    /// A model's name as the chat shows it. Apple's on-device model, set up on another Mac or before a change of
+    /// computer, is marked where it cannot run, rather than failing only once a prompt is sent.
+    /// </summary>
+    internal static string Label(ModelSettings model) => Label(model, AppleModelSupport.SupportedHere);
+
+    internal static string Label(ModelSettings model, bool appleSupported) =>
+        model.IsAppleOnDevice && !appleSupported ? Loc.F(nameof(Strings.Chat_ModelNotHere), model.Name) : model.Name;
 
     private void OnModelChosen()
     {
