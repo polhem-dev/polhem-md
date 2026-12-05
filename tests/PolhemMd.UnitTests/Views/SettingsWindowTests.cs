@@ -19,15 +19,15 @@ public sealed class SettingsWindowTests : IDisposable
     public void GeneralAppliesAtOnce()
     {
         var path = Path.Combine(_temp.Path, "settings.json");
-        var workspace = new Workspace(new SettingsStore(path), Task.FromResult<ICredentialStore>(new InMemoryCredentialStore()));
-        var window = new SettingsWindow(workspace);
+        var appSession = new AppSession(new SettingsStore(path), Task.FromResult<ICredentialStore>(new InMemoryCredentialStore()));
+        var window = new SettingsWindow(appSession);
         window.Show();
         Dispatcher.UIThread.RunJobs();
 
         var markAiText = window.GetVisualDescendants().OfType<CheckBox>().Single(c => (c.Content as string)?.StartsWith("Show text written by AI", StringComparison.Ordinal) == true);
         markAiText.IsChecked = false;
 
-        Assert.False(workspace.Settings.MarkAiText);
+        Assert.False(appSession.Settings.MarkAiText);
         Assert.False(new SettingsStore(path).Load().MarkAiText);
         window.Close();
     }
@@ -35,10 +35,10 @@ public sealed class SettingsWindowTests : IDisposable
     [AvaloniaFact(DisplayName = "Save and Cancel show only on the pages that keep drafts")]
     public void FooterOnDraftPages()
     {
-        var workspace = new Workspace(
+        var appSession = new AppSession(
             new SettingsStore(Path.Combine(_temp.Path, "settings.json")),
             Task.FromResult<ICredentialStore>(new InMemoryCredentialStore()));
-        var window = new SettingsWindow(workspace);
+        var window = new SettingsWindow(appSession);
         window.Show();
         Dispatcher.UIThread.RunJobs();
         bool SaveShown() => window.GetVisualDescendants().OfType<Button>().Any(b => b.Content as string == "Save" && b.IsEffectivelyVisible);
@@ -58,12 +58,12 @@ public sealed class SettingsWindowTests : IDisposable
     [AvaloniaFact(DisplayName = "Save turns on only once a model or a command was changed")]
     public async Task SaveAfterEdit()
     {
-        var workspace = new Workspace(
+        var appSession = new AppSession(
             new SettingsStore(Path.Combine(_temp.Path, "settings.json")),
             Task.FromResult<ICredentialStore>(new InMemoryCredentialStore()));
-        workspace.Settings.Models.Add(new ModelSettings { Name = "Local", BaseUrl = "http://localhost:11434/v1", ModelName = "llama" });
-        workspace.Settings.Commands.Add(new CustomCommand { Name = "Polish", Prompt = "Polish it." });
-        var window = new SettingsWindow(workspace);
+        appSession.Settings.Models.Add(new ModelSettings { Name = "Local", BaseUrl = "http://localhost:11434/v1", ModelName = "llama" });
+        appSession.Settings.Commands.Add(new CustomCommand { Name = "Polish", Prompt = "Polish it." });
+        var window = new SettingsWindow(appSession);
         window.Show();
         // Save also waits for the stored keys, which are read on the thread pool.
         await window.KeysLoaded;

@@ -18,7 +18,7 @@ namespace PolhemMd.Views;
 /// </summary>
 internal sealed partial class DocumentWindow : Window, IDisposable
 {
-    private readonly Workspace _workspace;
+    private readonly AppSession _appSession;
     private readonly List<DocumentView> _tabs = [];
     private readonly Panel _documents = new();
     private readonly DocumentTabBar _tabBar = new();
@@ -45,9 +45,9 @@ internal sealed partial class DocumentWindow : Window, IDisposable
     private bool _showChat;
     private bool _closeConfirmed;
 
-    public DocumentWindow(Workspace workspace)
+    public DocumentWindow(AppSession appSession)
     {
-        _workspace = workspace;
+        _appSession = appSession;
         Width = 1200;
         Height = 800;
         MinWidth = 480;
@@ -60,16 +60,16 @@ internal sealed partial class DocumentWindow : Window, IDisposable
         _sidebar.FileCreated += (sender, path) => _ = OpenNewFileAsync(path);
         _sidebar.OpenFolderRequested += (_, _) => _ = OpenFolderAsync();
         _searchPanel = CreateSearchPanel();
-        _gitHubPanel = new GitHubPanel(workspace.GitHubSession, () => workspace.GitHubClient, workspace.Settings);
+        _gitHubPanel = new GitHubPanel(appSession.GitHubSession, () => appSession.GitHubClient, appSession.Settings);
         var tree = _gitHubPanel.Tree;
         tree.RepositoryFileActivated += (sender, path) => _ = OpenFromRepositoryAsync(path, preview: true);
         tree.RepositoryFileActivatedInNewTab += (sender, path) => _ = OpenFromRepositoryAsync(path, preview: false);
         tree.RepositoryRefreshRequested += (_, _) => _ = ListRepositoryAsync(tree.Repository!, tree.Branch);
         _gitHubPanel.RepositoryPicked += (sender, pick) => _ = ListRepositoryAsync(pick.Repository, pick.Branch ?? pick.Repository.DefaultBranch);
-        _gitHubPanel.ConnectRequested += (_, _) => workspace.ShowSettings(this, SettingsPage.Connections);
+        _gitHubPanel.ConnectRequested += (_, _) => appSession.ShowSettings(this, SettingsPage.Connections);
         _gitHubPanel.ShownChanged += (_, _) => UpdateGitHubControls();
 
-        _active = new DocumentView(workspace, this);
+        _active = new DocumentView(appSession, this);
         _tabs.Add(_active);
         _documents.Children.Add(_active);
         _tabBar.TabPicked += (_, view) => ShowTab(view);
@@ -79,7 +79,7 @@ internal sealed partial class DocumentWindow : Window, IDisposable
         DockPanel.SetDock(_tabBar, Dock.Top);
         documentArea.Children.Add(_tabBar);
         documentArea.Children.Add(_documents);
-        _chatPanel = OnPanelBackground(new ChatPanel(workspace, _active), Avalonia.Controls.Primitives.TemplatedControl.BackgroundProperty);
+        _chatPanel = OnPanelBackground(new ChatPanel(appSession, _active), Avalonia.Controls.Primitives.TemplatedControl.BackgroundProperty);
         _sidebar.IncludedChanged += (_, _) => _chatPanel.ShowReferences(_active.OtherIncludedFiles());
         _chatPanel.HideRequested += (_, _) => ToggleChat();
 
@@ -133,7 +133,7 @@ internal sealed partial class DocumentWindow : Window, IDisposable
         _counts = AppTheme.Secondary(new TextBlock { FontSize = 11, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(AppTheme.Space3, 0, 0, 0) });
 
         var root = new DockPanel();
-        var menu = AppMenu.CreateWindowMenu(this, workspace);
+        var menu = AppMenu.CreateWindowMenu(this, appSession);
         NativeMenu.SetMenu(this, menu);
         if (!OperatingSystem.IsMacOS())
         {
@@ -156,9 +156,9 @@ internal sealed partial class DocumentWindow : Window, IDisposable
         root.Children.Add(_body);
         Content = root;
 
-        _showSidebar = workspace.Settings.ShowSidebar;
-        _showChat = workspace.Settings.ShowChat;
-        SetMode(workspace.Settings.Mode);
+        _showSidebar = appSession.Settings.ShowSidebar;
+        _showChat = appSession.Settings.ShowChat;
+        SetMode(appSession.Settings.Mode);
         BindTabKeys();
         ApplySidebar();
         ApplyChat();
@@ -227,7 +227,7 @@ internal sealed partial class DocumentWindow : Window, IDisposable
     {
         if (!_restoring)
         {
-            _workspace.RememberRecent(view.Document, view.Document.GitHub?.File is { } file && IsOnDefaultBranch(file));
+            _appSession.RememberRecent(view.Document, view.Document.GitHub?.File is { } file && IsOnDefaultBranch(file));
         }
     }
 
@@ -291,8 +291,8 @@ internal sealed partial class DocumentWindow : Window, IDisposable
     {
         _showChat = !_showChat;
         ApplyChat();
-        _workspace.Settings.ShowChat = _showChat;
-        _workspace.SaveSettings();
+        _appSession.Settings.ShowChat = _showChat;
+        _appSession.SaveSettings();
         if (_showChat)
         {
             _chatPanel.FocusPrompt();
@@ -324,10 +324,10 @@ internal sealed partial class DocumentWindow : Window, IDisposable
             button.IsChecked = buttonMode == mode;
         }
         ViewChanged?.Invoke(this, EventArgs.Empty);
-        if (remember && _workspace.Settings.Mode != mode)
+        if (remember && _appSession.Settings.Mode != mode)
         {
-            _workspace.Settings.Mode = mode;
-            _workspace.SaveSettings();
+            _appSession.Settings.Mode = mode;
+            _appSession.SaveSettings();
         }
     }
 
@@ -359,8 +359,8 @@ internal sealed partial class DocumentWindow : Window, IDisposable
         {
             tab.Editor.ShowToolbar = show;
         }
-        _workspace.Settings.ShowFormattingBar = show;
-        _workspace.SaveSettings();
+        _appSession.Settings.ShowFormattingBar = show;
+        _appSession.SaveSettings();
         ViewChanged?.Invoke(this, EventArgs.Empty);
     }
 
@@ -386,7 +386,7 @@ internal sealed partial class DocumentWindow : Window, IDisposable
         {
             ShowDocumentState();
         }
-        _workspace.OnDocumentsChanged();
+        _appSession.OnDocumentsChanged();
     }
 
     private void ShowDocumentState()

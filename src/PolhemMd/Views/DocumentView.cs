@@ -35,7 +35,7 @@ internal sealed partial class DocumentView : UserControl, IDocumentHost, IDispos
     /// <summary>The editor's line height, as a multiple of the font's: the package's suggestion for prose.</summary>
     private const double ProseLineSpacing = 1.25;
 
-    private readonly Workspace _workspace;
+    private readonly AppSession _appSession;
     private readonly DocumentWindow _window;
     private readonly MarkdownEditor _editor;
     private readonly MarkdownViewer _viewer;
@@ -65,9 +65,9 @@ internal sealed partial class DocumentView : UserControl, IDocumentHost, IDispos
     private bool _linkInNewTab;
     private string? _error;
 
-    public DocumentView(Workspace workspace, DocumentWindow window)
+    public DocumentView(AppSession appSession, DocumentWindow window)
     {
-        _workspace = workspace;
+        _appSession = appSession;
         _window = window;
 
         // NOTE: the debouncer and the file watchers report on timer threads, so they post to the dispatcher this view
@@ -76,7 +76,7 @@ internal sealed partial class DocumentView : UserControl, IDocumentHost, IDispos
         _autoSave = new Debouncer(s_autoSaveDelay, () => Dispatcher.Post(AutoSaveNow));
 
         // The Edit menu's Find and Replace take the find keys, so the editor leaves them to it.
-        _editor = new MarkdownEditor { WordWrap = true, ShowToolbar = workspace.Settings.ShowFormattingBar, HandleFindShortcuts = false, LineSpacing = ProseLineSpacing, TextMaxWidth = PreviewColumn.TextMaxWidth };
+        _editor = new MarkdownEditor { WordWrap = true, ShowToolbar = appSession.Settings.ShowFormattingBar, HandleFindShortcuts = false, LineSpacing = ProseLineSpacing, TextMaxWidth = PreviewColumn.TextMaxWidth };
         // The toolbar's undo and redo are disabled until there is a step to take, and the theme fills a disabled button
         // with gray; the other toolbar buttons have no fill, so neither do these.
         _editor.Resources["ButtonBackgroundDisabled"] = Brushes.Transparent;
@@ -119,8 +119,8 @@ internal sealed partial class DocumentView : UserControl, IDocumentHost, IDispos
 
         var overlay = new Canvas();
         _review = new EditReview(_editor, overlay);
-        _inline = new InlineAssist(workspace, _editor, overlay, () => _document.DisplayName);
-        _aiText = new AiTextMarks(_editor, () => _workspace.Settings.MarkAiText);
+        _inline = new InlineAssist(appSession, _editor, overlay, () => _document.DisplayName);
+        _aiText = new AiTextMarks(_editor, () => _appSession.Settings.MarkAiText);
         _review.Applied += (_, ranges) =>
         {
             foreach (var (start, length) in ranges)
@@ -138,7 +138,7 @@ internal sealed partial class DocumentView : UserControl, IDocumentHost, IDispos
         editorArea.Children.Add(new Panel { Children = { _editor, overlay } });
         _editorArea = editorArea;
 
-        _splitPreview = workspace.Settings.SplitPreview;
+        _splitPreview = appSession.Settings.SplitPreview;
         // The tab's own choice of the preview beside the editor, at the top right of what the tab shows.
         _splitButton = new IconToggleButton(AppIcons.Columns2, nameof(Strings.View_SplitPreview), DocumentWindow.SplitPreviewGesture)
         {
@@ -226,7 +226,7 @@ internal sealed partial class DocumentView : UserControl, IDocumentHost, IDispos
         foreach (var path in OtherIncludedFiles())
         {
             // A document open in a window is sent as the user has it there, edits not yet saved included.
-            if (_workspace.FindDocument(path) is { } open)
+            if (_appSession.FindDocument(path) is { } open)
             {
                 documents.Add(ReferenceDocument.Create(path, open.Document.Text));
                 continue;
@@ -245,7 +245,7 @@ internal sealed partial class DocumentView : UserControl, IDocumentHost, IDispos
 
     /// <summary>The files included in the chat from the sidebar, other than this document.</summary>
     internal List<string> OtherIncludedFiles() =>
-        [.. _window.Sidebar.IncludedFiles.Where(p => _document.Path is not { } own || !Workspace.PathsEqual(p, own))];
+        [.. _window.Sidebar.IncludedFiles.Where(p => _document.Path is not { } own || !AppSession.PathsEqual(p, own))];
 
     void IDocumentHost.ShowProposedEdits(EditPlan plan)
     {
@@ -300,8 +300,8 @@ internal sealed partial class DocumentView : UserControl, IDocumentHost, IDispos
     public void ToggleSplitPreview()
     {
         _splitPreview = !_splitPreview;
-        _workspace.Settings.SplitPreview = _splitPreview;
-        _workspace.SaveSettings();
+        _appSession.Settings.SplitPreview = _splitPreview;
+        _appSession.SaveSettings();
         ApplyMode(_window.Mode);
         _window.OnSplitPreviewChanged();
     }
@@ -329,7 +329,7 @@ internal sealed partial class DocumentView : UserControl, IDocumentHost, IDispos
     /// <summary>Draws the document in the font and size the user chose, in the editor and the preview alike.</summary>
     private void ApplyDocumentFont()
     {
-        var settings = _workspace.Settings;
+        var settings = _appSession.Settings;
         var family = AppFonts.Document(settings.EditorFont, Loc.Culture);
         _viewer.CjkFontFamily = AppFonts.Cjk(Loc.Culture);
         _editor.CodeFontFamily = family;
@@ -344,12 +344,12 @@ internal sealed partial class DocumentView : UserControl, IDocumentHost, IDispos
     internal void OnSettingsChanged()
     {
         ApplyDocumentFont();
-        if ((_viewer.Options?.ShowFrontMatter ?? false) != _workspace.Settings.ShowFrontMatter)
+        if ((_viewer.Options?.ShowFrontMatter ?? false) != _appSession.Settings.ShowFrontMatter)
         {
             _viewer.Options = CreateViewerOptions();
         }
         _aiText.Show();
-        if (_workspace.Settings.AutoSave)
+        if (_appSession.Settings.AutoSave)
         {
             ScheduleAutoSave();
         }

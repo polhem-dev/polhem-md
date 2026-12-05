@@ -41,12 +41,12 @@ public sealed class InlineAssistTests : IDisposable
     [AvaloniaFact(DisplayName = "A command with a model of its own runs on that model")]
     public async Task CommandModel()
     {
-        var (window, workspace) = await OpenAsync(new ScriptedChatClient(ScriptedChatClient.Text("x")));
+        var (window, appSession) = await OpenAsync(new ScriptedChatClient(ScriptedChatClient.Text("x")));
         var second = new ModelSettings { Name = "Second", BaseUrl = "http://localhost:2/v1", ModelName = "b" };
-        workspace.Settings.Models.Add(second);
+        appSession.Settings.Models.Add(second);
         var used = new List<string>();
-        var create = workspace.CreateChatClient;
-        workspace.CreateChatClient = (model, key) =>
+        var create = appSession.CreateChatClient;
+        appSession.CreateChatClient = (model, key) =>
         {
             used.Add(model.Name);
             return create(model, key);
@@ -217,8 +217,8 @@ public sealed class InlineAssistTests : IDisposable
     [AvaloniaFact(DisplayName = "The command list offers the built-in commands and the user's own, filtered by what is typed")]
     public async Task CommandList()
     {
-        var (window, workspace) = await OpenAsync(new ScriptedChatClient(ScriptedChatClient.Text("x")));
-        workspace.Settings.Commands = [new CustomCommand { Name = "Newsletter", Prompt = "Rewrite for a newsletter." }];
+        var (window, appSession) = await OpenAsync(new ScriptedChatClient(ScriptedChatClient.Text("x")));
+        appSession.Settings.Commands = [new CustomCommand { Name = "Newsletter", Prompt = "Rewrite for a newsletter." }];
         window.ActiveDocument.Editor.CaretOffset = 15;
 
         window.ActiveDocument.Inline.Open();
@@ -235,10 +235,10 @@ public sealed class InlineAssistTests : IDisposable
     [AvaloniaFact(DisplayName = "Without a model the card says to connect one and the document stays as it was")]
     public async Task NoModel()
     {
-        var workspace = new Workspace(
+        var appSession = new AppSession(
             new SettingsStore(Path.Combine(_temp.Path, "settings.json")),
             Task.FromResult<ICredentialStore>(new InMemoryCredentialStore()));
-        var window = workspace.NewWindow();
+        var window = appSession.NewWindow();
         await window.ActiveDocument.LoadFileAsync(_temp.File("doc.md", Text));
         window.ActiveDocument.Editor.CaretOffset = 15;
 
@@ -251,19 +251,19 @@ public sealed class InlineAssistTests : IDisposable
         window.Close();
     }
 
-    private async Task<(DocumentWindow Window, Workspace Workspace)> OpenAsync(IChatClient client)
+    private async Task<(DocumentWindow Window, AppSession AppSession)> OpenAsync(IChatClient client)
     {
-        var workspace = new Workspace(
+        var appSession = new AppSession(
             new SettingsStore(Path.Combine(_temp.Path, "settings.json")),
             Task.FromResult<ICredentialStore>(new InMemoryCredentialStore()));
-        workspace.Settings.Models = [new ModelSettings { Name = "Test", BaseUrl = "http://localhost:1/v1", ModelName = "test" }];
-        workspace.CreateChatClient = (_, _) => client;
+        appSession.Settings.Models = [new ModelSettings { Name = "Test", BaseUrl = "http://localhost:1/v1", ModelName = "test" }];
+        appSession.CreateChatClient = (_, _) => client;
         // The editor shows beside the preview, as it must for a rewrite.
-        workspace.Settings.Mode = DocumentMode.Edit;
-        var window = workspace.NewWindow();
+        appSession.Settings.Mode = DocumentMode.Edit;
+        var window = appSession.NewWindow();
         await window.ActiveDocument.LoadFileAsync(_temp.File("doc.md", Text));
         // The chat panel connects its model as the window opens; that finishes before a test replaces the client.
         await window.ChatPanel.Connecting;
-        return (window, workspace);
+        return (window, appSession);
     }
 }

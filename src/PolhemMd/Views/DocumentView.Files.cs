@@ -56,7 +56,7 @@ internal sealed partial class DocumentView
     /// <summary>Saves the document as the file at <paramref name="path"/>, which the user chose.</summary>
     internal async Task<bool> SaveAsAsync(string path)
     {
-        if (_workspace.FindDocument(Path.GetFullPath(path)) is { } other && other != this)
+        if (_appSession.FindDocument(Path.GetFullPath(path)) is { } other && other != this)
         {
             await MessageDialog.ShowAsync(_window, Loc.T(nameof(Strings.Dialog_FileOpenTitle)), Loc.F(nameof(Strings.Dialog_FileOpenMessage), Path.GetFileName(path)), Loc.T(nameof(Strings.Action_OK)));
             return false;
@@ -96,7 +96,7 @@ internal sealed partial class DocumentView
         _loadingText = true;
         _editor.Markdown = document.Text;
         _loadingText = false;
-        _aiText.Reset(document.Text, document.Path is { } path ? _workspace.AiText.Load(path, document.Text) : []);
+        _aiText.Reset(document.Text, document.Path is { } path ? _appSession.AiText.Load(path, document.Text) : []);
         // The viewer's options and image filter are set before its text, so the text's images are asked for under them.
         UpdateViewerBase();
         _viewer.Markdown = document.Text;
@@ -123,7 +123,7 @@ internal sealed partial class DocumentView
         UpdateWelcome();
     }
 
-    private bool CanAutoSave => _workspace.Settings.AutoSave && _document.Path is not null && !_document.IsMissingOnDisk;
+    private bool CanAutoSave => _appSession.Settings.AutoSave && _document.Path is not null && !_document.IsMissingOnDisk;
 
     private void ScheduleAutoSave()
     {
@@ -160,7 +160,7 @@ internal sealed partial class DocumentView
         {
             _document.Save();
             SaveAiText();
-            _workspace.UpdateRecentTitle(_document);
+            _appSession.UpdateRecentTitle(_document);
             _error = null;
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
@@ -177,7 +177,7 @@ internal sealed partial class DocumentView
         {
             save();
             SaveAiText();
-            _workspace.UpdateRecentTitle(_document);
+            _appSession.UpdateRecentTitle(_document);
             _error = null;
             ShowState();
             HighlightInSidebar();
@@ -199,7 +199,7 @@ internal sealed partial class DocumentView
         }
         try
         {
-            _workspace.AiText.Save(path, _document.Text, _aiText.Ranges);
+            _appSession.AiText.Save(path, _document.Text, _aiText.Ranges);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
@@ -261,7 +261,7 @@ internal sealed partial class DocumentView
 
     private void ShowReloadedText()
     {
-        _workspace.UpdateRecentTitle(_document);
+        _appSession.UpdateRecentTitle(_document);
         var caret = _editor.CaretOffset;
         var top = _editor.FirstVisibleSourceOffset;
         _loadingText = true;
@@ -319,7 +319,7 @@ internal sealed partial class DocumentView
         }
         else if (RemoteAddress.IsMarkdown(uri))
         {
-            opening = _workspace.OpenAddressAsync(uri, _window, preview: !_linkInNewTab);
+            opening = _appSession.OpenAddressAsync(uri, _window, preview: !_linkInNewTab);
             return true;
         }
         opening = Task.CompletedTask;
@@ -359,7 +359,7 @@ internal sealed partial class DocumentView
     /// </summary>
     private MarkdownOptions CreateViewerOptions()
     {
-        var options = new MarkdownOptions { ShowFrontMatter = _workspace.Settings.ShowFrontMatter };
+        var options = new MarkdownOptions { ShowFrontMatter = _appSession.Settings.ShowFrontMatter };
         if (_document.Path is { } path && Path.GetDirectoryName(path) is { } directory)
         {
             options.BaseUri = FolderAddress(directory);

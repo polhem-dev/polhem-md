@@ -198,10 +198,10 @@ public sealed class PasteImageTests : IDisposable
     public async Task NotIntoWebDocument()
     {
         var handler = new FakeHttpHandler().Text("https://example.com/guide.md", "# Guide\n");
-        var workspace = NewWorkspace();
-        workspace.Http = handler.Client();
-        var window = workspace.NewWindow();
-        await workspace.OpenAddressAsync(new Uri("https://example.com/guide.md"), window);
+        var appSession = NewAppSession();
+        appSession.Http = handler.Client();
+        var window = appSession.NewWindow();
+        await appSession.OpenAddressAsync(new Uri("https://example.com/guide.md"), window);
 
         await window.ActiveDocument.AddImagesAsync([(null, s_png)]);
 
@@ -220,17 +220,17 @@ public sealed class PasteImageTests : IDisposable
 
     private async Task<PolhemMd.Views.DocumentWindow> OpenAsync(string path)
     {
-        var window = NewWorkspace().NewWindow();
+        var window = NewAppSession().NewWindow();
         window.Show();
         await window.ActiveDocument.LoadFileAsync(path);
         window.ActiveDocument.ImageTime = () => s_time;
         return window;
     }
 
-    private Workspace NewWorkspace()
+    private AppSession NewAppSession()
     {
-        var workspace = new Workspace(new SettingsStore(Path.Combine(_temp.Path, "settings.json")), Task.FromResult<ICredentialStore>(new InMemoryCredentialStore()));
-        workspace.Settings.Mode = DocumentMode.Edit;
-        return workspace;
+        var appSession = new AppSession(new SettingsStore(Path.Combine(_temp.Path, "settings.json")), Task.FromResult<ICredentialStore>(new InMemoryCredentialStore()));
+        appSession.Settings.Mode = DocumentMode.Edit;
+        return appSession;
     }
 }

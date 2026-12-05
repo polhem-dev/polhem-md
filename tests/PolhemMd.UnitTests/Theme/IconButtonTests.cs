@@ -32,10 +32,10 @@ public sealed class IconButtonTests : IDisposable
     [AvaloniaFact(DisplayName = "Every icon button in the settings has a name and a tooltip")]
     public void SettingsButtonsAreNamed()
     {
-        var workspace = new Workspace(
+        var appSession = new AppSession(
             new SettingsStore(Path.Combine(_temp.Path, "settings.json")),
             Task.FromResult<ICredentialStore>(new InMemoryCredentialStore()));
-        var window = new SettingsWindow(workspace);
+        var window = new SettingsWindow(appSession);
         window.Show();
         var buttons = new List<Button>();
         for (var i = 0; i < window.PageCount; i++)

@@ -135,8 +135,8 @@ internal sealed partial class DocumentWindow
         }
         _showSidebar = pin;
         ApplySidebar();
-        _workspace.Settings.ShowSidebar = _showSidebar;
-        _workspace.SaveSettings();
+        _appSession.Settings.ShowSidebar = _showSidebar;
+        _appSession.SaveSettings();
     }
 
     private void ApplySidebar()

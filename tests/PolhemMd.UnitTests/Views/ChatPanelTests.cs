@@ -22,8 +22,8 @@ public sealed class ChatPanelTests : IDisposable
     [AvaloniaFact(DisplayName = "Without a model the chat shows how to connect one, and the window still edits")]
     public async Task NoModel()
     {
-        var workspace = NewWorkspace(model: false, client: null);
-        var window = workspace.NewWindow();
+        var appSession = NewAppSession(model: false, client: null);
+        var window = appSession.NewWindow();
         await window.ChatPanel.UpdateModelAsync();
 
         Assert.False(window.ChatPanel.HasModel);
@@ -36,8 +36,8 @@ public sealed class ChatPanelTests : IDisposable
     public async Task NothingWhileConnecting()
     {
         using var store = new WaitingCredentialStore();
-        var workspace = NewWorkspace(model: true, client: new ScriptedChatClient(), store);
-        var window = workspace.NewWindow();
+        var appSession = NewAppSession(model: true, client: new ScriptedChatClient(), store);
+        var window = appSession.NewWindow();
         Dispatcher.UIThread.RunJobs();
 
         Assert.False(window.ChatPanel.ShowsConversation);
@@ -65,8 +65,8 @@ public sealed class ChatPanelTests : IDisposable
         var model = new ScriptedChatClient(
             ScriptedChatClient.Call(AssistantInstructions.ProposeEditsToolName, arguments),
             ScriptedChatClient.Text("I proposed a shorter sentence."));
-        var workspace = NewWorkspace(model: true, client: model);
-        var window = workspace.NewWindow();
+        var appSession = NewAppSession(model: true, client: model);
+        var window = appSession.NewWindow();
         await window.ActiveDocument.LoadFileAsync(path);
         await window.ChatPanel.UpdateModelAsync();
 
@@ -90,8 +90,8 @@ public sealed class ChatPanelTests : IDisposable
     public async Task NewDocumentNewConversation()
     {
         var model = new ScriptedChatClient(ScriptedChatClient.Text("Hello."));
-        var workspace = NewWorkspace(model: true, client: model);
-        var window = workspace.NewWindow();
+        var appSession = NewAppSession(model: true, client: model);
+        var window = appSession.NewWindow();
         await window.ChatPanel.UpdateModelAsync();
         await window.ChatPanel.Runner!.SendAsync("Hi");
         Assert.NotEmpty(window.ChatPanel.Runner.Conversation.Entries);
@@ -105,16 +105,16 @@ public sealed class ChatPanelTests : IDisposable
     [AvaloniaFact(DisplayName = "The chat can switch to another model and keeps the conversation, and offers the commands")]
     public async Task SwitchModel()
     {
-        var workspace = NewWorkspace(model: true, client: null);
+        var appSession = NewAppSession(model: true, client: null);
         var second = new ModelSettings { Name = "Second", BaseUrl = "http://localhost:2/v1", ModelName = "b" };
-        workspace.Settings.Models.Add(second);
+        appSession.Settings.Models.Add(second);
         var used = new List<string>();
-        workspace.CreateChatClient = (model, _) =>
+        appSession.CreateChatClient = (model, _) =>
         {
             used.Add(model.Name);
             return new ScriptedChatClient(ScriptedChatClient.Text($"Hello from {model.Name}."));
         };
-        var window = workspace.NewWindow();
+        var window = appSession.NewWindow();
         await window.ChatPanel.UpdateModelAsync();
         await window.ChatPanel.Runner!.SendAsync("Hi");
 
@@ -131,22 +131,22 @@ public sealed class ChatPanelTests : IDisposable
     [AvaloniaFact(DisplayName = "A chat follows the default model until a model is chosen for it")]
     public async Task FollowsDefault()
     {
-        var workspace = NewWorkspace(model: true, client: null);
+        var appSession = NewAppSession(model: true, client: null);
         var second = new ModelSettings { Name = "Second", BaseUrl = "http://localhost:2/v1", ModelName = "b" };
-        workspace.Settings.Models.Add(second);
-        workspace.CreateChatClient = (_, _) => new ScriptedChatClient(ScriptedChatClient.Text("x"));
-        var window = workspace.NewWindow();
+        appSession.Settings.Models.Add(second);
+        appSession.CreateChatClient = (_, _) => new ScriptedChatClient(ScriptedChatClient.Text("x"));
+        var window = appSession.NewWindow();
         await window.ChatPanel.UpdateModelAsync();
-        Assert.Equal(workspace.Settings.Models[0].Id, window.ChatPanel.ModelId);
+        Assert.Equal(appSession.Settings.Models[0].Id, window.ChatPanel.ModelId);
 
-        workspace.Settings.DefaultModelId = second.Id;
+        appSession.Settings.DefaultModelId = second.Id;
         await window.ChatPanel.UpdateModelAsync();
         Assert.Equal(second.Id, window.ChatPanel.ModelId);
 
-        await window.ChatPanel.UseModelAsync(workspace.Settings.Models[0].Id);
-        workspace.Settings.DefaultModelId = second.Id;
+        await window.ChatPanel.UseModelAsync(appSession.Settings.Models[0].Id);
+        appSession.Settings.DefaultModelId = second.Id;
         await window.ChatPanel.UpdateModelAsync();
-        Assert.Equal(workspace.Settings.Models[0].Id, window.ChatPanel.ModelId);
+        Assert.Equal(appSession.Settings.Models[0].Id, window.ChatPanel.ModelId);
         window.Close();
     }
 
@@ -155,8 +155,8 @@ public sealed class ChatPanelTests : IDisposable
     {
         var first = _temp.File("first.md", "first");
         var second = _temp.File("second.md", "second");
-        var workspace = NewWorkspace(model: true, client: new ScriptedChatClient(ScriptedChatClient.Text("Hello.")));
-        var window = workspace.NewWindow();
+        var appSession = NewAppSession(model: true, client: new ScriptedChatClient(ScriptedChatClient.Text("Hello.")));
+        var window = appSession.NewWindow();
         await window.ActiveDocument.LoadFileAsync(first);
         await window.ChatPanel.UpdateModelAsync();
         await window.ChatPanel.Runner!.SendAsync("Hi");
@@ -172,14 +172,14 @@ public sealed class ChatPanelTests : IDisposable
         window.Close();
 
         // A new window, as after the app restarts, shows it too.
-        var again = workspace.NewWindow();
+        var again = appSession.NewWindow();
         await again.ActiveDocument.LoadFileAsync(first);
         await again.ChatPanel.UpdateModelAsync();
         Assert.Equal(2, again.ChatPanel.Runner!.Conversation.History.Count);
 
         again.ChatPanel.NewChat();
         Assert.Empty(again.ChatPanel.Runner.Conversation.History);
-        Assert.Null(workspace.ChatHistory.Load(first));
+        Assert.Null(appSession.ChatHistory.Load(first));
         again.Close();
     }
 
@@ -190,14 +190,14 @@ public sealed class ChatPanelTests : IDisposable
         var other = _temp.File("other.md", "other text on disk");
         var openElsewhere = _temp.File("open.md", "saved text");
         var model = new ScriptedChatClient(ScriptedChatClient.Text("OK."));
-        var workspace = NewWorkspace(model: true, client: model);
-        var window = workspace.NewWindow();
+        var appSession = NewAppSession(model: true, client: model);
+        var window = appSession.NewWindow();
         await window.ActiveDocument.LoadFileAsync(current);
         await window.ChatPanel.UpdateModelAsync();
-        var otherWindow = workspace.NewWindow();
+        var otherWindow = appSession.NewWindow();
         await otherWindow.ActiveDocument.LoadFileAsync(openElsewhere);
         otherWindow.ActiveDocument.Editor.Markdown = "unsaved text";
-        workspace.Settings.AutoSave = false;
+        appSession.Settings.AutoSave = false;
 
         window.Sidebar.SetIncluded(other, true);
         window.Sidebar.SetIncluded(openElsewhere, true);
@@ -222,8 +222,8 @@ public sealed class ChatPanelTests : IDisposable
     {
         var path = _temp.File("doc.md", "first draft\n");
         var model = new ScriptedChatClient(ScriptedChatClient.Text("OK."));
-        var workspace = NewWorkspace(model: true, client: model);
-        var window = workspace.NewWindow();
+        var appSession = NewAppSession(model: true, client: model);
+        var window = appSession.NewWindow();
         await window.ActiveDocument.LoadFileAsync(path);
         await window.ChatPanel.UpdateModelAsync();
 
@@ -243,8 +243,8 @@ public sealed class ChatPanelTests : IDisposable
     {
         var path = _temp.File("doc.md", "Some text.\n");
         var model = new ScriptedChatClient(ScriptedChatClient.Text("One."), ScriptedChatClient.Text("Two."), ScriptedChatClient.Text("Three."));
-        var workspace = NewWorkspace(model: true, client: model);
-        var window = workspace.NewWindow();
+        var appSession = NewAppSession(model: true, client: model);
+        var window = appSession.NewWindow();
         await window.ActiveDocument.LoadFileAsync(path);
         await window.ChatPanel.UpdateModelAsync();
         static bool OffersEdits(ChatOptions? options) =>
@@ -268,8 +268,8 @@ public sealed class ChatPanelTests : IDisposable
     {
         var path = _temp.File("doc.md", "Some text.\n");
         var model = new ScriptedChatClient(ScriptedChatClient.Text("One."), ScriptedChatClient.Text("Two."));
-        var workspace = NewWorkspace(model: true, client: model);
-        var window = workspace.NewWindow();
+        var appSession = NewAppSession(model: true, client: model);
+        var window = appSession.NewWindow();
         await window.ActiveDocument.LoadFileAsync(path);
         await window.ChatPanel.UpdateModelAsync();
         window.ChatPanel.ContextChoice.SelectedIndex = 1;
@@ -294,9 +294,9 @@ public sealed class ChatPanelTests : IDisposable
         const string page = "https://example.test/notes.md";
         var path = _temp.File("doc.md", "Some text.\n");
         var model = new ScriptedChatClient(ScriptedChatClient.Text("One."), ScriptedChatClient.Text("Two."));
-        var workspace = NewWorkspace(model: true, client: model);
-        workspace.Http = new FakeHttpHandler().Text(page, "# Notes\n").Client();
-        var window = workspace.NewWindow();
+        var appSession = NewAppSession(model: true, client: model);
+        appSession.Http = new FakeHttpHandler().Text(page, "# Notes\n").Client();
+        var window = appSession.NewWindow();
         await window.ActiveDocument.LoadFileAsync(path);
         await window.ChatPanel.UpdateModelAsync();
         window.ChatPanel.ContextChoice.SelectedIndex = 1;
@@ -305,7 +305,7 @@ public sealed class ChatPanelTests : IDisposable
             Loc.SetCulture(CultureInfo.GetCultureInfo("zh-TW"));
             window.SetMode(DocumentMode.Read);
             await window.ChatPanel.Runner!.SendAsync("Shorten it");
-            await workspace.OpenAddressAsync(new Uri(page), window);
+            await appSession.OpenAddressAsync(new Uri(page), window);
             window.ChatPanel.ContextChoice.SelectedIndex = 1;
             await window.ChatPanel.Runner!.SendAsync("Shorten it");
         }
@@ -322,8 +322,8 @@ public sealed class ChatPanelTests : IDisposable
     [AvaloniaFact(DisplayName = "The suggestions and the empty conversation's text in Read ask about the document, and in Edit offer changes to it")]
     public void SuggestionsFollowMode()
     {
-        var workspace = NewWorkspace(model: false, client: null);
-        var window = workspace.NewWindow();
+        var appSession = NewAppSession(model: false, client: null);
+        var window = appSession.NewWindow();
 
         window.SetMode(DocumentMode.Read);
         Assert.Equal(["Summarize this document", "Explain the main points", "List the conclusions and to-dos"], window.ChatPanel.Suggestions);
@@ -339,10 +339,10 @@ public sealed class ChatPanelTests : IDisposable
     {
         const string page = "https://example.test/notes.md";
         var model = new ScriptedChatClient(ScriptedChatClient.Text("One."), ScriptedChatClient.Text("Two."));
-        var workspace = NewWorkspace(model: true, client: model);
-        workspace.Http = new FakeHttpHandler().Text(page, "# Notes\n").Client();
-        var window = workspace.NewWindow();
-        await workspace.OpenAddressAsync(new Uri(page), window);
+        var appSession = NewAppSession(model: true, client: model);
+        appSession.Http = new FakeHttpHandler().Text(page, "# Notes\n").Client();
+        var window = appSession.NewWindow();
+        await appSession.OpenAddressAsync(new Uri(page), window);
         await window.ChatPanel.UpdateModelAsync();
         window.ChatPanel.ContextChoice.SelectedIndex = 1;
         static bool OffersEdits(ChatOptions? options) =>
@@ -369,9 +369,9 @@ public sealed class ChatPanelTests : IDisposable
             ScriptedChatClient.Text("Hello."),
             ScriptedChatClient.Call(AssistantInstructions.ReadWebPageToolName, new Dictionary<string, object?> { ["url"] = "https://example.com/post" }),
             ScriptedChatClient.Text("It is about birds."));
-        var workspace = NewWorkspace(model: true, client: model);
-        workspace.Http = new FakeHttpHandler().Text("https://example.com/post", "<p>Birds fly south.</p>", "text/html").Client();
-        var window = workspace.NewWindow();
+        var appSession = NewAppSession(model: true, client: model);
+        appSession.Http = new FakeHttpHandler().Text("https://example.com/post", "<p>Birds fly south.</p>", "text/html").Client();
+        var window = appSession.NewWindow();
         await window.ChatPanel.UpdateModelAsync();
         static bool OffersWeb(ChatOptions? options) =>
             options?.Tools?.Any(t => t.Name == AssistantInstructions.ReadWebPageToolName) == true;
@@ -400,8 +400,8 @@ public sealed class ChatPanelTests : IDisposable
     [AvaloniaFact(DisplayName = "A new document's conversation is kept once Save As gives it a file")]
     public async Task KeepsAfterSaveAs()
     {
-        var workspace = NewWorkspace(model: true, client: new ScriptedChatClient(ScriptedChatClient.Text("Hello.")));
-        var window = workspace.NewWindow();
+        var appSession = NewAppSession(model: true, client: new ScriptedChatClient(ScriptedChatClient.Text("Hello.")));
+        var window = appSession.NewWindow();
         await window.ChatPanel.UpdateModelAsync();
         await window.ChatPanel.Runner!.SendAsync("Hi");
         var path = Path.Combine(_temp.Path, "saved.md");
@@ -409,16 +409,16 @@ public sealed class ChatPanelTests : IDisposable
         window.ActiveDocument.Document.SaveAs(path);
         window.ChatPanel.OnDocumentSaved(window.ActiveDocument, path);
 
-        Assert.Equal(2, workspace.ChatHistory.Load(path)?.Count);
+        Assert.Equal(2, appSession.ChatHistory.Load(path)?.Count);
         window.Close();
     }
 
     [AvaloniaFact(DisplayName = "The chat's header has icon buttons for a new chat and for hiding the panel, which hides it")]
     public void HeaderButtons()
     {
-        var workspace = NewWorkspace(model: true, client: new ScriptedChatClient(ScriptedChatClient.Text("Hello.")));
-        workspace.Settings.ShowChat = true;
-        var window = workspace.NewWindow();
+        var appSession = NewAppSession(model: true, client: new ScriptedChatClient(ScriptedChatClient.Text("Hello.")));
+        appSession.Settings.ShowChat = true;
+        var window = appSession.NewWindow();
         Avalonia.Threading.Dispatcher.UIThread.RunJobs();
         var buttons = window.ChatPanel.GetVisualDescendants().OfType<PolhemMd.Theme.IconButton>().ToList();
         Assert.Contains(buttons, b => Avalonia.Automation.AutomationProperties.GetName(b) == "New Chat");
@@ -427,15 +427,15 @@ public sealed class ChatPanelTests : IDisposable
         hide.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Avalonia.Controls.Button.ClickEvent));
 
         Assert.False(window.ChatPanel.IsVisible);
-        Assert.False(workspace.Settings.ShowChat);
+        Assert.False(appSession.Settings.ShowChat);
         window.Close();
     }
 
     [AvaloniaFact(DisplayName = "Showing the chat puts the caret in its prompt box")]
     public void ShowingFocusesPrompt()
     {
-        var workspace = NewWorkspace(model: true, client: new ScriptedChatClient(ScriptedChatClient.Text("Hello.")));
-        var window = workspace.NewWindow();
+        var appSession = NewAppSession(model: true, client: new ScriptedChatClient(ScriptedChatClient.Text("Hello.")));
+        var window = appSession.NewWindow();
         window.Show();
         Dispatcher.UIThread.RunJobs();
 
@@ -447,22 +447,22 @@ public sealed class ChatPanelTests : IDisposable
         window.Close();
     }
 
-    private Workspace NewWorkspace(bool model, IChatClient? client, ICredentialStore? store = null)
+    private AppSession NewAppSession(bool model, IChatClient? client, ICredentialStore? store = null)
     {
-        var workspace = new Workspace(
+        var appSession = new AppSession(
             new SettingsStore(Path.Combine(_temp.Path, "settings.json")),
             Task.FromResult(store ?? new InMemoryCredentialStore()));
         // Edits are proposed only in Edit; the tests of Read switch to it themselves.
-        workspace.Settings.Mode = DocumentMode.Edit;
+        appSession.Settings.Mode = DocumentMode.Edit;
         if (model)
         {
-            workspace.Settings.Models = [new ModelSettings { Name = "Test", BaseUrl = "http://localhost:1/v1", ModelName = "test" }];
+            appSession.Settings.Models = [new ModelSettings { Name = "Test", BaseUrl = "http://localhost:1/v1", ModelName = "test" }];
         }
         if (client is not null)
         {
-            workspace.CreateChatClient = (_, _) => client.AsBuilder().UseFunctionInvocation().Build();
+            appSession.CreateChatClient = (_, _) => client.AsBuilder().UseFunctionInvocation().Build();
         }
-        return workspace;
+        return appSession;
     }
 
     /// <summary>A store whose reads wait, as the Keychain does while its prompt is open, until <see cref="Release"/>.</summary>

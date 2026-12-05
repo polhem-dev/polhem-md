@@ -17,7 +17,7 @@ internal sealed partial class DocumentWindow
     /// <summary>Lists the Markdown files of a branch of the repository, its default branch when none is given, in the sidebar.</summary>
     internal async Task ListRepositoryAsync(GitHubRepository repository, string? branch)
     {
-        var client = _workspace.GitHubClient;
+        var client = _appSession.GitHubClient;
         GitHubRepository shown;
         IReadOnlyList<string> branches;
         (IReadOnlyList<string> Paths, bool Truncated) files;
@@ -39,13 +39,13 @@ internal sealed partial class DocumentWindow
         }
         catch (GitHubException ex)
         {
-            await GitHubFailureDialog.ShowAsync(this, _workspace, ex, new GitHubFile(repository.Owner, repository.Name, branch ?? repository.DefaultBranch ?? "main", string.Empty), nameof(Strings.GitHub_ListFailed));
+            await GitHubFailureDialog.ShowAsync(this, _appSession, ex, new GitHubFile(repository.Owner, repository.Name, branch ?? repository.DefaultBranch ?? "main", string.Empty), nameof(Strings.GitHub_ListFailed));
             return;
         }
         _gitHubPanel.ShowRepository(shown, branch, branches, GitHubTree.Build(files.Paths), files.Truncated);
-        _workspace.Settings.LastGitHubRepository = shown.FullName;
-        _workspace.Settings.LastGitHubBranch = branch;
-        _workspace.SaveSettings();
+        _appSession.Settings.LastGitHubRepository = shown.FullName;
+        _appSession.Settings.LastGitHubBranch = branch;
+        _appSession.SaveSettings();
         HighlightInSidebar(_active.Document);
         if (_panel != PanelGitHub || !_showSidebar)
         {
@@ -65,13 +65,13 @@ internal sealed partial class DocumentWindow
             return;
         }
         var file = new GitHubFile(repository.Owner, repository.Name, branch, path);
-        if (_workspace.FindDocument(file) is { } open)
+        if (_appSession.FindDocument(file) is { } open)
         {
             if (!preview)
             {
                 open.IsPreview = false;
             }
-            _workspace.ShowOpenDocument(file);
+            _appSession.ShowOpenDocument(file);
             return;
         }
         await OpenInTabAsync(preview, view => view.OpenGitHubFileAsync(file));

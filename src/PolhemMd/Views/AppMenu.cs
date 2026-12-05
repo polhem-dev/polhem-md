@@ -26,14 +26,14 @@ internal static class AppMenu
     };
 
     /// <summary>The application menu that macOS shows under the app's name.</summary>
-    public static NativeMenu CreateApplicationMenu(Workspace workspace)
+    public static NativeMenu CreateApplicationMenu(AppSession appSession)
     {
         NativeMenu menu =
         [
             Item(nameof(Strings.MenuItem_About), () => AboutWindow.Show(null)),
-            Item(nameof(Strings.MenuItem_CheckForUpdates), () => _ = workspace.CheckForUpdatesNowAsync(null)),
+            Item(nameof(Strings.MenuItem_CheckForUpdates), () => _ = appSession.CheckForUpdatesNowAsync(null)),
             new NativeMenuItemSeparator(),
-            Item(nameof(Strings.MenuItem_Settings), () => workspace.ShowSettings(null), Shortcuts.Command(Key.OemComma)),
+            Item(nameof(Strings.MenuItem_Settings), () => appSession.ShowSettings(null), Shortcuts.Command(Key.OemComma)),
         ];
         // NOTE: Avalonia appends Services, Hide, Hide Others, Show All and Quit to this menu once it shows it, with
         // English headers. Their actions are internal to Avalonia, so the items are kept and only renamed here.
@@ -57,17 +57,17 @@ internal static class AppMenu
     }
 
     /// <summary>The menu bar of a document window.</summary>
-    public static NativeMenu CreateWindowMenu(DocumentWindow window, Workspace workspace)
+    public static NativeMenu CreateWindowMenu(DocumentWindow window, AppSession appSession)
     {
         var file = new NativeMenu
         {
             Item(nameof(Strings.MenuItem_NewTab), window.NewDocument, Shortcuts.Command(Key.N)),
-            Item(nameof(Strings.MenuItem_NewWindow), () => workspace.NewWindow(), Shortcuts.Command(Key.N, shift: true)),
+            Item(nameof(Strings.MenuItem_NewWindow), () => appSession.NewWindow(), Shortcuts.Command(Key.N, shift: true)),
             Item(nameof(Strings.MenuItem_Open), () => _ = window.OpenAsync(), Shortcuts.Command(Key.O)),
             Item(nameof(Strings.MenuItem_OpenFolder), () => _ = window.OpenFolderAsync(), Shortcuts.Command(Key.O, shift: true)),
             Item(nameof(Strings.MenuItem_OpenGitHubRepository), window.OpenGitHubRepository),
             Item(nameof(Strings.MenuItem_OpenUrl), () => _ = window.OpenAddressAsync(), Shortcuts.Command(Key.L)),
-            RecentMenu(window, workspace),
+            RecentMenu(window, appSession),
             new NativeMenuItemSeparator(),
             Item(nameof(Strings.MenuItem_Save), () => _ = window.ActiveDocument.SaveAsync(), Shortcuts.Command(Key.S)),
             Item(nameof(Strings.MenuItem_SaveAs), () => _ = window.ActiveDocument.SaveAsAsync(), Shortcuts.Command(Key.S, shift: true)),
@@ -85,7 +85,7 @@ internal static class AppMenu
         if (!OperatingSystem.IsMacOS())
         {
             file.Add(new NativeMenuItemSeparator());
-            file.Add(Item(nameof(Strings.MenuItem_Settings), () => workspace.ShowSettings(window), Shortcuts.Command(Key.OemComma)));
+            file.Add(Item(nameof(Strings.MenuItem_Settings), () => appSession.ShowSettings(window), Shortcuts.Command(Key.OemComma)));
         }
 
         // Undo and Redo go to the editor, or to the text box that has the caret; the clipboard commands to the control
@@ -154,7 +154,7 @@ internal static class AppMenu
             Item(nameof(Strings.Menu_Edit), edit),
             Item(nameof(Strings.Menu_View), view),
             Item(nameof(Strings.Menu_Ai), ai),
-            Item(nameof(Strings.Menu_Window), WindowMenu(window, workspace)),
+            Item(nameof(Strings.Menu_Window), WindowMenu(window, appSession)),
         };
         var report = Item(nameof(Strings.MenuItem_ReportIssue), () => _ = window.Launcher.LaunchUriAsync(ProjectLinks.Issues));
         // On macOS, About and Check for Updates are in the application menu.
@@ -163,7 +163,7 @@ internal static class AppMenu
             :
             [
                 Item(nameof(Strings.MenuItem_About), () => AboutWindow.Show(window)),
-                Item(nameof(Strings.MenuItem_CheckForUpdates), () => _ = workspace.CheckForUpdatesNowAsync(window)),
+                Item(nameof(Strings.MenuItem_CheckForUpdates), () => _ = appSession.CheckForUpdatesNowAsync(window)),
                 new NativeMenuItemSeparator(),
                 report,
             ];
@@ -175,13 +175,13 @@ internal static class AppMenu
     /// The Window menu: the tabs of every window, a window's apart from the next, the tab shown in this window checked.
     /// Picking one shows it. The menu follows the tabs as they open, close and change.
     /// </summary>
-    private static NativeMenu WindowMenu(DocumentWindow window, Workspace workspace)
+    private static NativeMenu WindowMenu(DocumentWindow window, AppSession appSession)
     {
         var menu = new NativeMenu();
         var shown = string.Empty;
         void Fill()
         {
-            var windows = workspace.Windows.Where(w => w.Tabs.Count > 0).ToList();
+            var windows = appSession.Windows.Where(w => w.Tabs.Count > 0).ToList();
             var names = windows.Select(w => DocumentTabBar.Labels(w.Tabs)).ToList();
             var now = string.Join("\n\n", windows.Select((w, i) => string.Join("\n", names[i].Select((n, j) => $"{w.Tabs[j].GetHashCode()}|{n}|{w.Tabs[j] == window.ActiveDocument}"))));
             if (now == shown)
@@ -216,8 +216,8 @@ internal static class AppMenu
         }
         Fill();
         EventHandler changed = (_, _) => Fill();
-        workspace.DocumentsChanged += changed;
-        window.Closed += (_, _) => workspace.DocumentsChanged -= changed;
+        appSession.DocumentsChanged += changed;
+        window.Closed += (_, _) => appSession.DocumentsChanged -= changed;
         return menu;
     }
 
@@ -225,14 +225,14 @@ internal static class AppMenu
     /// File > Open Recent: the documents opened lately, the latest first, and Clear Menu below them; disabled while
     /// there are none. Picking one opens it in this window. The menu follows the list as documents open in any window.
     /// </summary>
-    internal static NativeMenuItem RecentMenu(DocumentWindow window, Workspace workspace)
+    internal static NativeMenuItem RecentMenu(DocumentWindow window, AppSession appSession)
     {
         var menu = new NativeMenu();
         var item = Item(nameof(Strings.MenuItem_OpenRecent), menu);
-        var clear = Item(nameof(Strings.MenuItem_ClearRecent), workspace.ClearRecent);
+        var clear = Item(nameof(Strings.MenuItem_ClearRecent), appSession.ClearRecent);
         void Fill()
         {
-            var recent = workspace.Settings.RecentDocuments.ToList();
+            var recent = appSession.Settings.RecentDocuments.ToList();
             var labels = RecentDocumentList.Labels(recent);
             menu.Items.Clear();
             for (var i = 0; i < recent.Count; i++)
@@ -242,7 +242,7 @@ internal static class AppMenu
                 {
                     Header = labels[i],
                     ToolTip = RecentDocumentList.FullName(document),
-                    Command = new RelayCommand(() => _ = workspace.OpenRecentAsync(document, window)),
+                    Command = new RelayCommand(() => _ = appSession.OpenRecentAsync(document, window)),
                 });
             }
             if (recent.Count > 0)
@@ -254,8 +254,8 @@ internal static class AppMenu
         }
         Fill();
         EventHandler changed = (_, _) => Fill();
-        workspace.RecentDocumentsChanged += changed;
-        window.Closed += (_, _) => workspace.RecentDocumentsChanged -= changed;
+        appSession.RecentDocumentsChanged += changed;
+        window.Closed += (_, _) => appSession.RecentDocumentsChanged -= changed;
         return item;
     }
 

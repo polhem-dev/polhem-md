@@ -7,7 +7,7 @@ using PolhemMd.Views;
 namespace PolhemMd;
 
 /// <summary>Finding out whether a newer version of the app is published, once a day and when the user asks.</summary>
-internal sealed partial class Workspace
+internal sealed partial class AppSession
 {
     /// <summary>How long after learning the latest version the app asks again.</summary>
     internal static readonly TimeSpan UpdateCheckInterval = TimeSpan.FromDays(1);

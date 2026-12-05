@@ -191,7 +191,7 @@ internal sealed partial class DocumentView
             return null;
         }
         var documentFolder = Path.GetDirectoryName(_document.Path!)!;
-        if (!_workspace.FolderAccess.CanRead(documentFolder) && !await AllowFolderAsync(documentFolder))
+        if (!_appSession.FolderAccess.CanRead(documentFolder) && !await AllowFolderAsync(documentFolder))
         {
             return null;
         }
@@ -235,7 +235,7 @@ internal sealed partial class DocumentView
                 foreach (var (own, data) in images)
                 {
                     var name = ImageNames.Choose(own, ImageTime(), taken.Contains);
-                    while (await _workspace.GitHubClient.FileShaAsync(original.File with { Path = original.File.Beside(ImageNames.RelativePath(name)) }, original.HeadOid, CancellationToken.None) is not null)
+                    while (await _appSession.GitHubClient.FileShaAsync(original.File with { Path = original.File.Beside(ImageNames.RelativePath(name)) }, original.HeadOid, CancellationToken.None) is not null)
                     {
                         taken.Add(name);
                         name = ImageNames.Choose(own, ImageTime(), taken.Contains);
@@ -255,7 +255,7 @@ internal sealed partial class DocumentView
             _document.AddPendingImage(image);
             try
             {
-                _workspace.GitHubDrafts.SaveImage(original.File, image);
+                _appSession.GitHubDrafts.SaveImage(original.File, image);
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
             {
@@ -303,12 +303,12 @@ internal sealed partial class DocumentView
     {
         if (_document.GitHub is not { } content)
         {
-            var http = _workspace.Http;
+            var http = _appSession.Http;
             return (source, token) => ExportImages.ReadAsync(source, http, token);
         }
         var file = content.File;
         var pending = _document.PendingImages.ToList();
-        var reader = _workspace.GitHubImages;
+        var reader = _appSession.GitHubImages;
         var filter = ImageFilter();
         return (source, token) =>
             PendingImageAt(pending, file, source) is { } image && ImageMediaType.Of(image.Data, null, image.Name) is { } mediaType

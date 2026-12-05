@@ -8,11 +8,11 @@ namespace PolhemMd.Views;
 internal static class GitHubFailureDialog
 {
     /// <param name="owner">The window the message shows over.</param>
-    /// <param name="workspace">The workspace, whose settings open on the Connections page when GitHub wants a sign-in.</param>
+    /// <param name="appSession">The app session, whose settings open on the Connections page when GitHub wants a sign-in.</param>
     /// <param name="ex">What GitHub answered.</param>
     /// <param name="file">The file asked for, or a file of the repository asked for, which the message names.</param>
     /// <param name="titleKey">A key of <see cref="Strings"/> for the message's title.</param>
-    public static async Task ShowAsync(Window owner, Workspace workspace, GitHubException ex, GitHubFile file, string titleKey)
+    public static async Task ShowAsync(Window owner, AppSession appSession, GitHubException ex, GitHubFile file, string titleKey)
     {
         var title = Loc.T(titleKey);
         switch (ex.Failure)
@@ -20,7 +20,7 @@ internal static class GitHubFailureDialog
             case GitHubFailure.SignInNeeded:
                 if (await MessageDialog.ShowAsync(owner, title, Loc.T(nameof(Strings.GitHub_SignInAgain)), Loc.T(nameof(Strings.GitHub_Connect)), Loc.T(nameof(Strings.Action_Cancel))) == 0)
                 {
-                    workspace.ShowSettings(owner, SettingsPage.Connections);
+                    appSession.ShowSettings(owner, SettingsPage.Connections);
                 }
                 break;
 

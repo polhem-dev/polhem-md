@@ -24,7 +24,7 @@ internal static class UpdateWindow
     /// Offers the release: Download opens its page in the browser, Skip This Version stops the daily check from
     /// offering it, and Later leaves it in the status bar.
     /// </summary>
-    public static void ShowRelease(Window? owner, Workspace workspace, AppRelease release)
+    public static void ShowRelease(Window? owner, AppSession appSession, AppRelease release)
     {
         var window = NewWindow(Loc.T(nameof(Strings.Update_Title)), 520);
 
@@ -59,7 +59,7 @@ internal static class UpdateWindow
         var skip = Button(nameof(Strings.Update_Skip));
         skip.Click += (_, _) =>
         {
-            workspace.SkipUpdate(release);
+            appSession.SkipUpdate(release);
             window.Close();
         };
         var buttons = new DockPanel();
@@ -75,7 +75,7 @@ internal static class UpdateWindow
 
         window.Content = Layout(
             Loc.F(nameof(Strings.Update_Available), release.Version),
-            Loc.F(nameof(Strings.Update_Running), workspace.RunningVersion),
+            Loc.F(nameof(Strings.Update_Running), appSession.RunningVersion),
             notes,
             buttons);
         Show(window, owner);

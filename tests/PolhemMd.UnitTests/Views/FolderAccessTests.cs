@@ -27,23 +27,23 @@ public sealed class FolderAccessTests : IDisposable
     [AvaloniaFact(DisplayName = "Outside a sandbox the images beside a document load at once, without the access bar")]
     public async Task NoSandbox()
     {
-        var (workspace, window, document) = await OpenAsync(sandboxed: false);
+        var (appSession, window, document) = await OpenAsync(sandboxed: false);
 
         Assert.Empty(window.ActiveDocument.Viewer.HeldBackImages);
         Assert.False(window.ActiveDocument.ShowsAccessBar);
         Assert.True(window.ActiveDocument.TryOpenLink(new Uri(Path.Combine(Path.GetDirectoryName(document)!, "more.md")), out var opening));
         await opening;
         // A linked document opens in the tab shown.
-        Assert.Single(workspace.Windows);
+        Assert.Single(appSession.Windows);
         Assert.Single(window.Tabs);
         Assert.Equal("more.md", Path.GetFileName(window.ActiveDocument.DocumentPath));
-        CloseAll(workspace);
+        CloseAll(appSession);
     }
 
     [AvaloniaFact(DisplayName = "In a sandbox the images of a folder not allowed wait for the bar, and show once the folder is allowed")]
     public async Task ImagesWaitForFolder()
     {
-        var (workspace, window, document) = await OpenAsync(sandboxed: true);
+        var (appSession, window, document) = await OpenAsync(sandboxed: true);
         var folder = Path.GetDirectoryName(document)!;
 
         Assert.Equal([new Uri(Path.Combine(folder, "chart.png"))], window.ActiveDocument.Viewer.HeldBackImages);
@@ -63,13 +63,13 @@ public sealed class FolderAccessTests : IDisposable
         Assert.Equal(folder, asked);
         Assert.Empty(window.ActiveDocument.Viewer.HeldBackImages);
         Assert.False(window.ActiveDocument.ShowsAccessBar);
-        CloseAll(workspace);
+        CloseAll(appSession);
     }
 
     [AvaloniaFact(DisplayName = "In a sandbox a link to a file in a folder not allowed asks for the folder, then opens the file")]
     public async Task LinkAsksForFolder()
     {
-        var (workspace, window, document) = await OpenAsync(sandboxed: true);
+        var (appSession, window, document) = await OpenAsync(sandboxed: true);
         var linked = Path.Combine(Path.GetDirectoryName(document)!, "more.md");
         window.ActiveDocument.ChooseFolderToAllow = start =>
         {
@@ -80,14 +80,14 @@ public sealed class FolderAccessTests : IDisposable
         Assert.True(window.ActiveDocument.TryOpenLink(new Uri(linked), out var opening));
         await opening;
 
-        Assert.Contains(workspace.Windows, w => w.ActiveDocument.DocumentPath == Path.GetFullPath(linked));
-        CloseAll(workspace);
+        Assert.Contains(appSession.Windows, w => w.ActiveDocument.DocumentPath == Path.GetFullPath(linked));
+        CloseAll(appSession);
     }
 
     [AvaloniaFact(DisplayName = "A folder the user does not choose leaves the images waiting and the link unopened")]
     public async Task NotChosen()
     {
-        var (workspace, window, document) = await OpenAsync(sandboxed: true);
+        var (appSession, window, document) = await OpenAsync(sandboxed: true);
         window.ActiveDocument.ChooseFolderToAllow = _ => Task.FromResult<string?>(null);
 
         await window.ActiveDocument.AllowHeldBackFolderAsync();
@@ -95,8 +95,8 @@ public sealed class FolderAccessTests : IDisposable
         await opening;
 
         Assert.True(window.ActiveDocument.ShowsAccessBar);
-        Assert.Single(workspace.Windows);
-        CloseAll(workspace);
+        Assert.Single(appSession.Windows);
+        CloseAll(appSession);
     }
 
     [Fact(DisplayName = "An allowed folder whose bookmark no longer finds it is let go")]
@@ -135,19 +135,19 @@ public sealed class FolderAccessTests : IDisposable
         Assert.Single(settings.AllowedFolders, f => f.Path == Path.GetFullPath(folders[^2]));
     }
 
-    private async Task<(Workspace Workspace, DocumentWindow Window, string Document)> OpenAsync(bool sandboxed)
+    private async Task<(AppSession AppSession, DocumentWindow Window, string Document)> OpenAsync(bool sandboxed)
     {
         Assert.SkipWhen(OperatingSystem.IsWindows(), "The tests lock the folder with Unix permissions.");
         var document = _temp.File(Path.Combine("notes", "notes.md"), Text);
         _temp.File(Path.Combine("notes", "more.md"), "# More\n");
         _temp.File(Path.Combine("notes", "chart.png"), "not an image");
-        var workspace = new Workspace(new SettingsStore(Path.Combine(_temp.Path, "settings.json")), Task.FromResult<ICredentialStore>(new InMemoryCredentialStore()));
-        workspace.FolderAccess.IsSandboxed = sandboxed;
+        var appSession = new AppSession(new SettingsStore(Path.Combine(_temp.Path, "settings.json")), Task.FromResult<ICredentialStore>(new InMemoryCredentialStore()));
+        appSession.FolderAccess.IsSandboxed = sandboxed;
         if (sandboxed)
         {
             Lock(Path.GetDirectoryName(document)!);
         }
-        var window = workspace.NewWindow();
+        var window = appSession.NewWindow();
         window.Show();
         // No image is read in tests; what matters is which are asked for.
         window.ActiveDocument.Viewer.ImageLoader = (_, _) => Task.FromResult<Stream?>(null);
@@ -155,7 +155,7 @@ public sealed class FolderAccessTests : IDisposable
         Dispatcher.UIThread.RunJobs();
         window.UpdateLayout();
         Dispatcher.UIThread.RunJobs();
-        return (workspace, window, Path.GetFullPath(document));
+        return (appSession, window, Path.GetFullPath(document));
     }
 
     /// <summary>Lets the folder's files be opened by name but not listed, as the sandbox lets a folder not allowed.</summary>
@@ -177,9 +177,9 @@ public sealed class FolderAccessTests : IDisposable
         }
     }
 
-    private static void CloseAll(Workspace workspace)
+    private static void CloseAll(AppSession appSession)
     {
-        foreach (var open in workspace.Windows.ToList())
+        foreach (var open in appSession.Windows.ToList())
         {
             open.Close();
         }

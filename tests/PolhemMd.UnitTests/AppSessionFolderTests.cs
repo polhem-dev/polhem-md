@@ -5,7 +5,7 @@ using PolhemMd.Settings;
 
 namespace PolhemMd.UnitTests;
 
-public sealed class WorkspaceFolderTests : IDisposable
+public sealed class AppSessionFolderTests : IDisposable
 {
     private readonly TempDirectory _temp = new();
 
@@ -15,10 +15,10 @@ public sealed class WorkspaceFolderTests : IDisposable
     public void LastFolderAfterOpening()
     {
         _temp.File(Path.Combine("notes", "a.md"), "a");
-        var workspace = NewWorkspace();
-        workspace.Settings.LastFolder = Path.Combine(_temp.Path, "notes");
+        var appSession = NewAppSession();
+        appSession.Settings.LastFolder = Path.Combine(_temp.Path, "notes");
 
-        var window = workspace.NewWindow();
+        var window = appSession.NewWindow();
         Assert.Null(window.Sidebar.Folder);
         Dispatcher.UIThread.RunJobs();
 
@@ -31,10 +31,10 @@ public sealed class WorkspaceFolderTests : IDisposable
     {
         _temp.File(Path.Combine("notes", "a.md"), "a");
         _temp.File(Path.Combine("other", "b.md"), "b");
-        var workspace = NewWorkspace();
-        workspace.Settings.LastFolder = Path.Combine(_temp.Path, "notes");
+        var appSession = NewAppSession();
+        appSession.Settings.LastFolder = Path.Combine(_temp.Path, "notes");
 
-        var window = workspace.NewWindow();
+        var window = appSession.NewWindow();
         window.ShowFolder(Path.Combine(_temp.Path, "other"));
         Dispatcher.UIThread.RunJobs();
 
@@ -47,18 +47,18 @@ public sealed class WorkspaceFolderTests : IDisposable
     {
         Assert.SkipUnless(OperatingSystem.IsMacOS(), "Only macOS has bookmarks.");
         _temp.File(Path.Combine("notes", "a.md"), "a");
-        var first = NewWorkspace();
+        var first = NewAppSession();
         first.RememberFolder(Path.Combine(_temp.Path, "notes"));
         first.SaveSettings();
         Directory.Move(Path.Combine(_temp.Path, "notes"), Path.Combine(_temp.Path, "renamed"));
 
-        var workspace = NewWorkspace();
-        var window = workspace.NewWindow();
+        var appSession = NewAppSession();
+        var window = appSession.NewWindow();
         Dispatcher.UIThread.RunJobs();
 
         Assert.Equal("renamed", Path.GetFileName(window.Sidebar.Folder));
         Assert.True(File.Exists(Path.Combine(window.Sidebar.Folder!, "a.md")));
-        Assert.Equal(window.Sidebar.Folder, NewWorkspace().Settings.LastFolder);
+        Assert.Equal(window.Sidebar.Folder, NewAppSession().Settings.LastFolder);
         window.Close();
     }
 
@@ -67,13 +67,13 @@ public sealed class WorkspaceFolderTests : IDisposable
     {
         Assert.SkipUnless(OperatingSystem.IsMacOS(), "Only macOS has bookmarks.");
         _temp.File(Path.Combine("notes", "a.md"), "a");
-        var workspace = NewWorkspace();
-        workspace.Settings.LastFolder = Path.Combine(_temp.Path, "notes");
+        var appSession = NewAppSession();
+        appSession.Settings.LastFolder = Path.Combine(_temp.Path, "notes");
 
-        var window = workspace.NewWindow();
+        var window = appSession.NewWindow();
         Dispatcher.UIThread.RunJobs();
 
-        Assert.NotNull(NewWorkspace().Settings.LastFolderBookmark);
+        Assert.NotNull(NewAppSession().Settings.LastFolderBookmark);
         window.Close();
     }
 
@@ -81,11 +81,11 @@ public sealed class WorkspaceFolderTests : IDisposable
     public void BrokenBookmarkFallsBack()
     {
         _temp.File(Path.Combine("notes", "a.md"), "a");
-        var workspace = NewWorkspace();
-        workspace.Settings.LastFolder = Path.Combine(_temp.Path, "notes");
-        workspace.Settings.LastFolderBookmark = "not a bookmark";
+        var appSession = NewAppSession();
+        appSession.Settings.LastFolder = Path.Combine(_temp.Path, "notes");
+        appSession.Settings.LastFolderBookmark = "not a bookmark";
 
-        var window = workspace.NewWindow();
+        var window = appSession.NewWindow();
         Dispatcher.UIThread.RunJobs();
 
         Assert.Equal(Path.GetFullPath(Path.Combine(_temp.Path, "notes")), window.Sidebar.Folder);
@@ -96,10 +96,10 @@ public sealed class WorkspaceFolderTests : IDisposable
     public void RememberedFolderShown()
     {
         _temp.File(Path.Combine("notes", "a.md"), "a");
-        var workspace = NewWorkspace();
-        workspace.RememberFolder(Path.Combine(_temp.Path, "notes"));
+        var appSession = NewAppSession();
+        appSession.RememberFolder(Path.Combine(_temp.Path, "notes"));
 
-        var window = workspace.NewWindow();
+        var window = appSession.NewWindow();
         Dispatcher.UIThread.RunJobs();
 
         Assert.Equal(Path.GetFullPath(Path.Combine(_temp.Path, "notes")), window.Sidebar.Folder);
@@ -109,16 +109,16 @@ public sealed class WorkspaceFolderTests : IDisposable
     [AvaloniaFact(DisplayName = "A last folder that is gone is not shown")]
     public void MissingFolderNotShown()
     {
-        var workspace = NewWorkspace();
-        workspace.Settings.LastFolder = Path.Combine(_temp.Path, "gone");
+        var appSession = NewAppSession();
+        appSession.Settings.LastFolder = Path.Combine(_temp.Path, "gone");
 
-        var window = workspace.NewWindow();
+        var window = appSession.NewWindow();
         Dispatcher.UIThread.RunJobs();
 
         Assert.Null(window.Sidebar.Folder);
         window.Close();
     }
 
-    private Workspace NewWorkspace() =>
+    private AppSession NewAppSession() =>
         new(new SettingsStore(Path.Combine(_temp.Path, "settings.json")), Task.FromResult<ICredentialStore>(new InMemoryCredentialStore()));
 }

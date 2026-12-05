@@ -21,11 +21,11 @@ public sealed class RemoteDocumentTests : IDisposable
     [AvaloniaFact(DisplayName = "A GitHub file page opens its file read-only in Preview Only, without changing the view mode new windows take")]
     public async Task OpensReadOnly()
     {
-        var (workspace, handler) = NewWorkspace();
-        workspace.Settings.Mode = DocumentMode.Edit;
-        var window = workspace.NewWindow();
+        var (appSession, handler) = NewAppSession();
+        appSession.Settings.Mode = DocumentMode.Edit;
+        var window = appSession.NewWindow();
 
-        await workspace.OpenAddressAsync(new Uri("https://github.com/o/r/blob/main/README.md"), window);
+        await appSession.OpenAddressAsync(new Uri("https://github.com/o/r/blob/main/README.md"), window);
 
         Assert.Equal(new Uri(Raw), Assert.Single(handler.Requests));
         Assert.Equal(new Uri(Raw), window.ActiveDocument.Document.Address);
@@ -33,23 +33,23 @@ public sealed class RemoteDocumentTests : IDisposable
         Assert.True(window.ActiveDocument.Editor.IsReadOnly);
         Assert.Equal("README.md", window.ActiveDocument.Document.DisplayName);
         Assert.Equal(DocumentMode.Read, window.Mode);
-        Assert.Equal(DocumentMode.Edit, workspace.Settings.Mode);
+        Assert.Equal(DocumentMode.Edit, appSession.Settings.Mode);
         Assert.False(window.ActiveDocument.Inline.Open());
 
         // The same document is brought forward rather than read again.
-        await workspace.OpenAddressAsync(new Uri(Raw), null);
+        await appSession.OpenAddressAsync(new Uri(Raw), null);
         Assert.Single(handler.Requests);
-        Assert.Single(workspace.Windows);
+        Assert.Single(appSession.Windows);
         window.Close();
     }
 
     [AvaloniaFact(DisplayName = "While a web document downloads the preview says so, and the bar goes when it arrives")]
     public async Task LoadingBar()
     {
-        var (workspace, handler) = NewWorkspace();
+        var (appSession, handler) = NewAppSession();
         var arrive = new TaskCompletionSource();
         handler.Gate = arrive.Task;
-        var window = workspace.NewWindow();
+        var window = appSession.NewWindow();
         window.ActiveDocument.Viewer.ImageLoader = (_, _) => Task.FromResult<Stream?>(null);
 
         var opening = window.ActiveDocument.LoadAddressAsync(new Uri(Raw));
@@ -65,8 +65,8 @@ public sealed class RemoteDocumentTests : IDisposable
     [AvaloniaFact(DisplayName = "Images from other sites wait for the bar's button, and those of the document's own site load at once")]
     public async Task HoldsBackOtherSites()
     {
-        var (workspace, _) = NewWorkspace();
-        var window = workspace.NewWindow();
+        var (appSession, _) = NewAppSession();
+        var window = appSession.NewWindow();
         window.Show();
         // No image is fetched in tests; what matters is which are asked for.
         var asked = new List<Uri>();
@@ -117,9 +117,9 @@ public sealed class RemoteDocumentTests : IDisposable
     [AvaloniaFact(DisplayName = "With the setting on, images from other sites load without the bar")]
     public async Task LoadsWithSetting()
     {
-        var (workspace, _) = NewWorkspace();
-        workspace.Settings.LoadRemoteImages = true;
-        var window = workspace.NewWindow();
+        var (appSession, _) = NewAppSession();
+        appSession.Settings.LoadRemoteImages = true;
+        var window = appSession.NewWindow();
         window.Show();
         window.ActiveDocument.Viewer.ImageLoader = (_, _) => Task.FromResult<Stream?>(null);
 
@@ -134,13 +134,13 @@ public sealed class RemoteDocumentTests : IDisposable
     [AvaloniaFact(DisplayName = "An address that cannot be read leaves the window as it was")]
     public async Task Missing()
     {
-        var (workspace, _) = NewWorkspace();
-        var window = workspace.NewWindow();
+        var (appSession, _) = NewAppSession();
+        var window = appSession.NewWindow();
         window.Show();
 
         var opening = window.ActiveDocument.LoadAddressAsync(new Uri("https://example.com/missing.md"));
         Dispatcher.UIThread.RunJobs();
-        foreach (var dialog in workspace.Windows.SelectMany(w => w.OwnedWindows).ToList())
+        foreach (var dialog in appSession.Windows.SelectMany(w => w.OwnedWindows).ToList())
         {
             dialog.Close();
         }
@@ -153,11 +153,11 @@ public sealed class RemoteDocumentTests : IDisposable
     [AvaloniaFact(DisplayName = "The AI is not offered the tool that proposes edits for a document shown to read only")]
     public async Task NoEditsForReadOnly()
     {
-        var (workspace, _) = NewWorkspace();
+        var (appSession, _) = NewAppSession();
         var model = new ScriptedChatClient(ScriptedChatClient.Text("It is a README."));
-        workspace.Settings.Models = [new ModelSettings { Name = "Test", BaseUrl = "http://localhost:1/v1", ModelName = "test" }];
-        workspace.CreateChatClient = (_, _) => model;
-        var window = workspace.NewWindow();
+        appSession.Settings.Models = [new ModelSettings { Name = "Test", BaseUrl = "http://localhost:1/v1", ModelName = "test" }];
+        appSession.CreateChatClient = (_, _) => model;
+        var window = appSession.NewWindow();
         window.ActiveDocument.Viewer.ImageLoader = (_, _) => Task.FromResult<Stream?>(null);
         await window.ActiveDocument.LoadAddressAsync(new Uri(Raw));
         await window.ChatPanel.UpdateModelAsync();
@@ -172,8 +172,8 @@ public sealed class RemoteDocumentTests : IDisposable
     [AvaloniaFact(DisplayName = "A dropped address opens the document, and a drop of anything else opens nothing")]
     public async Task Drops()
     {
-        var (workspace, _) = NewWorkspace();
-        var window = workspace.NewWindow();
+        var (appSession, _) = NewAppSession();
+        var window = appSession.NewWindow();
         window.ActiveDocument.Viewer.ImageLoader = (_, _) => Task.FromResult<Stream?>(null);
         var address = new Avalonia.Input.DataTransfer();
         address.Add(Avalonia.Input.DataTransferItem.CreateText(Raw));
@@ -190,9 +190,9 @@ public sealed class RemoteDocumentTests : IDisposable
     [AvaloniaFact(DisplayName = "A link to a Markdown document on the web opens in the app, in place of a web document; other links do not")]
     public async Task Links()
     {
-        var (workspace, handler) = NewWorkspace();
+        var (appSession, handler) = NewAppSession();
         handler.Text("https://raw.githubusercontent.com/o/r/main/docs/guide.md", "# Guide\n");
-        var window = workspace.NewWindow();
+        var window = appSession.NewWindow();
         window.ActiveDocument.Viewer.ImageLoader = (_, _) => Task.FromResult<Stream?>(null);
         await window.ActiveDocument.LoadAddressAsync(new Uri(Raw));
 
@@ -201,13 +201,13 @@ public sealed class RemoteDocumentTests : IDisposable
         await web;
 
         Assert.Equal("guide.md", window.ActiveDocument.Document.DisplayName);
-        Assert.Single(workspace.Windows);
+        Assert.Single(appSession.Windows);
 
         var local = _temp.File("local.md", "# Local\n");
         Assert.True(window.ActiveDocument.TryOpenLink(new Uri(local), out var file));
         await file;
-        Assert.Contains(workspace.Windows, w => w.ActiveDocument.DocumentPath == Path.GetFullPath(local));
-        foreach (var open in workspace.Windows.ToList())
+        Assert.Contains(appSession.Windows, w => w.ActiveDocument.DocumentPath == Path.GetFullPath(local));
+        foreach (var open in appSession.Windows.ToList())
         {
             open.Close();
         }
@@ -216,11 +216,11 @@ public sealed class RemoteDocumentTests : IDisposable
     [AvaloniaFact(DisplayName = "A file's links to the files beside it are links that open Markdown in the app, and other local files are not run")]
     public async Task LocalLinks()
     {
-        var (workspace, _) = NewWorkspace();
+        var (appSession, _) = NewAppSession();
         var path = _temp.File("notes.md", "[Guide](guide.md)\n");
         var guide = _temp.File("guide.md", "# Guide\n");
         var script = _temp.File("run.command", "echo hi\n");
-        var window = workspace.NewWindow();
+        var window = appSession.NewWindow();
         await window.ActiveDocument.LoadFileAsync(path);
 
         Assert.Contains("file", window.ActiveDocument.Viewer.Options!.AllowedLinkSchemes);
@@ -228,18 +228,18 @@ public sealed class RemoteDocumentTests : IDisposable
         var run = new Polhem.Markdown.Avalonia.MarkdownLinkActivatedEventArgs(new Uri(script));
         window.ActiveDocument.Viewer.RaiseEvent(run);
         Assert.True(run.Handled);
-        Assert.Single(workspace.Windows);
+        Assert.Single(appSession.Windows);
 
         var follow = new Polhem.Markdown.Avalonia.MarkdownLinkActivatedEventArgs(new Uri(guide));
         window.ActiveDocument.Viewer.RaiseEvent(follow);
         Assert.True(follow.Handled);
-        for (var i = 0; i < 20 && workspace.Windows.All(w => w.ActiveDocument.DocumentPath != Path.GetFullPath(guide)); i++)
+        for (var i = 0; i < 20 && appSession.Windows.All(w => w.ActiveDocument.DocumentPath != Path.GetFullPath(guide)); i++)
         {
             await Task.Delay(20);
             Avalonia.Threading.Dispatcher.UIThread.RunJobs();
         }
-        Assert.Contains(workspace.Windows, w => w.ActiveDocument.DocumentPath == Path.GetFullPath(guide));
-        foreach (var open in workspace.Windows.ToList())
+        Assert.Contains(appSession.Windows, w => w.ActiveDocument.DocumentPath == Path.GetFullPath(guide));
+        foreach (var open in appSession.Windows.ToList())
         {
             open.Close();
         }
@@ -248,10 +248,10 @@ public sealed class RemoteDocumentTests : IDisposable
     [AvaloniaFact(DisplayName = "A link to a part of a file beside the document, or to a file whose name has a space, opens that file")]
     public async Task LocalLinkForms()
     {
-        var (workspace, _) = NewWorkspace();
+        var (appSession, _) = NewAppSession();
         var path = _temp.File(Path.Combine("50%25 #1", "notes.md"), "notes\n");
         var guide = _temp.File(Path.Combine("50%25 #1", "My Guide.md"), "# Guide\n");
-        var window = workspace.NewWindow();
+        var window = appSession.NewWindow();
         await window.ActiveDocument.LoadFileAsync(path);
         var folder = DocumentView.FolderAddress(Path.GetDirectoryName(Path.GetFullPath(path))!);
         Assert.Equal(folder, window.ActiveDocument.Viewer.Options!.BaseUri);
@@ -263,8 +263,8 @@ public sealed class RemoteDocumentTests : IDisposable
             Assert.True(window.ActiveDocument.TryOpenLink(target, out var opening));
             await opening;
         }
-        Assert.Contains(workspace.Windows, w => w.ActiveDocument.DocumentPath == Path.GetFullPath(guide));
-        foreach (var open in workspace.Windows.ToList())
+        Assert.Contains(appSession.Windows, w => w.ActiveDocument.DocumentPath == Path.GetFullPath(guide));
+        foreach (var open in appSession.Windows.ToList())
         {
             open.Close();
         }
@@ -273,9 +273,9 @@ public sealed class RemoteDocumentTests : IDisposable
     [AvaloniaFact(DisplayName = "A file link or image on another computer is never looked at or opened")]
     public async Task ShareLinks()
     {
-        var (workspace, _) = NewWorkspace();
+        var (appSession, _) = NewAppSession();
         var path = _temp.File("notes.md", "notes\n");
-        var window = workspace.NewWindow();
+        var window = appSession.NewWindow();
         await window.ActiveDocument.LoadFileAsync(path);
 
         var share = new Uri("file://evil.example/share/x.md");
@@ -294,7 +294,7 @@ public sealed class RemoteDocumentTests : IDisposable
         var click = new Polhem.Markdown.Avalonia.MarkdownLinkActivatedEventArgs(share);
         window.ActiveDocument.Viewer.RaiseEvent(click);
         Assert.True(click.Handled);
-        Assert.Single(workspace.Windows);
+        Assert.Single(appSession.Windows);
         window.Close();
     }
 
@@ -331,8 +331,8 @@ public sealed class RemoteDocumentTests : IDisposable
     [AvaloniaFact(DisplayName = "Open URL in the File menu takes the command key and L, which input methods leave alone, and asks for an address")]
     public async Task MenuOpensDialog()
     {
-        var (workspace, _) = NewWorkspace();
-        var window = workspace.NewWindow();
+        var (appSession, _) = NewAppSession();
+        var window = appSession.NewWindow();
         window.Show();
         var items = Flatten(Avalonia.Controls.NativeMenu.GetMenu(window)!).ToList();
         var openUrl = Assert.Single(items, i => i.Gesture == Shortcuts.Command(Avalonia.Input.Key.L));
@@ -345,7 +345,7 @@ public sealed class RemoteDocumentTests : IDisposable
         Dispatcher.UIThread.RunJobs();
         await Task.Yield();
 
-        Assert.Single(workspace.Windows);
+        Assert.Single(appSession.Windows);
         window.Close();
     }
 
@@ -368,28 +368,28 @@ public sealed class RemoteDocumentTests : IDisposable
     [AvaloniaFact(DisplayName = "The status bar shows a web document's address, a raw GitHub file's page, to open in the browser, and no address for a file")]
     public async Task ShowsWebAddress()
     {
-        var (workspace, _) = NewWorkspace();
-        workspace.Settings.Mode = DocumentMode.Edit;
-        var window = workspace.NewWindow();
+        var (appSession, _) = NewAppSession();
+        appSession.Settings.Mode = DocumentMode.Edit;
+        var window = appSession.NewWindow();
         var file = _temp.File("local.md", "# Local\n");
 
-        await workspace.OpenAddressAsync(new Uri(Raw), window);
+        await appSession.OpenAddressAsync(new Uri(Raw), window);
         Assert.Equal("https://github.com/o/r/blob/main/README.md", window.WebAddressText);
         await window.OpenWebAddressAsync();
 
-        await workspace.OpenFileAsync(file, window);
+        await appSession.OpenFileAsync(file, window);
         Assert.Null(window.WebAddressText);
         await window.OpenWebAddressAsync();
         window.Close();
     }
 
-    private (Workspace Workspace, FakeHttpHandler Handler) NewWorkspace()
+    private (AppSession AppSession, FakeHttpHandler Handler) NewAppSession()
     {
-        var workspace = new Workspace(
+        var appSession = new AppSession(
             new SettingsStore(Path.Combine(_temp.Path, "settings.json")),
             Task.FromResult<ICredentialStore>(new InMemoryCredentialStore()));
         var handler = new FakeHttpHandler().Text(Raw, Text);
-        workspace.Http = handler.Client();
-        return (workspace, handler);
+        appSession.Http = handler.Client();
+        return (appSession, handler);
     }
 }

@@ -81,7 +81,7 @@ internal sealed partial class DocumentView
     /// <summary>The HTML page of the document as the editor has it, with the settings the preview is drawn with.</summary>
     internal Task<string> WriteHtmlPageAsync(CancellationToken cancellationToken)
     {
-        var settings = _workspace.Settings;
+        var settings = _appSession.Settings;
         return HtmlExport.WritePageAsync(
             _editor.Markdown ?? string.Empty,
             CreateExportOptions,
@@ -112,7 +112,7 @@ internal sealed partial class DocumentView
     /// </remarks>
     internal async Task<byte[]> WritePdfAsync(CancellationToken cancellationToken)
     {
-        var settings = _workspace.Settings;
+        var settings = _appSession.Settings;
         var allowsImage = ImageFilter();
         var options = new MarkdownPdfOptions
         {

@@ -44,7 +44,7 @@ internal sealed class ChatPanel : UserControl
     private readonly StackPanel _readingEmpty;
     private readonly StackPanel _readOnlyEmpty;
 
-    private readonly Workspace _workspace;
+    private readonly AppSession _appSession;
     private IReadOnlyList<string> _referencePaths = [];
     private ModelSettings? _shownModel;
     private readonly Dictionary<IDocumentHost, ChatSession> _sessions = [];
@@ -63,9 +63,9 @@ internal sealed class ChatPanel : UserControl
     private readonly IconButton _newChat;
     private bool _listingModels;
 
-    public ChatPanel(Workspace workspace, IDocumentHost host)
+    public ChatPanel(AppSession appSession, IDocumentHost host)
     {
-        _workspace = workspace;
+        _appSession = appSession;
         _session = Session(host);
 
         // Like a status line under the prompt: the model, then what goes with the message, as plain text at the right
@@ -110,7 +110,7 @@ internal sealed class ChatPanel : UserControl
         // Without a model the panel's one way forward keeps its words.
         var openSettings = Loc.Bind(new Button { HorizontalAlignment = HorizontalAlignment.Center }, ContentProperty, nameof(Strings.Action_OpenSettings));
         openSettings.Classes.Add("accent");
-        openSettings.Click += (_, _) => _workspace.ShowSettings(TopLevel.GetTopLevel(this) as Window, SettingsPage.Models);
+        openSettings.Click += (_, _) => _appSession.ShowSettings(TopLevel.GetTopLevel(this) as Window, SettingsPage.Models);
         var noModel = EmptyState(AppIcons.Sparkles, nameof(Strings.Chat_ConnectTitle), nameof(Strings.Chat_ConnectText));
         noModel.Children.Add(new Border { Height = AppTheme.Space1 });
         noModel.Children.Add(openSettings);
@@ -144,7 +144,7 @@ internal sealed class ChatPanel : UserControl
             ShowReferences(_referencePaths);
             ShowModelTip();
             // A model this computer cannot run is marked in the interface language.
-            var model = _workspace.Settings.ModelOrDefault(_chosenModelId);
+            var model = _appSession.Settings.ModelOrDefault(_chosenModelId);
             ListModels(model);
             if (model is not null)
             {
@@ -236,7 +236,7 @@ internal sealed class ChatPanel : UserControl
     public void OnDocumentSaved(IDocumentHost host, string path)
     {
         var session = Session(host);
-        if (session.DocumentPath is { } current && Workspace.PathsEqual(current, path))
+        if (session.DocumentPath is { } current && AppSession.PathsEqual(current, path))
         {
             return;
         }
@@ -265,7 +265,7 @@ internal sealed class ChatPanel : UserControl
         {
             return session;
         }
-        session = new ChatSession(host, new WebPageTool(() => _workspace.Http));
+        session = new ChatSession(host, new WebPageTool(() => _appSession.Http));
         var asking = session;
         session.ProposeEdits = AIFunctionFactory.Create(
             // Awaited, so the tool's result is the text for the model rather than the dispatcher's operation object.
@@ -319,14 +319,14 @@ internal sealed class ChatPanel : UserControl
 
     private async Task ConnectModelAsync(int connection)
     {
-        var settings = _workspace.Settings;
+        var settings = _appSession.Settings;
         // A chat follows the default model until the user chooses one for it.
         var model = settings.ModelOrDefault(_chosenModelId);
         _modelId = model?.Id;
         ListModels(model);
         _chat.Commands = ChatCommands(settings);
 
-        var client = model is null ? null : await _workspace.ConnectAsync(model);
+        var client = model is null ? null : await _appSession.ConnectAsync(model);
         // The key is read off the UI thread, so an earlier connection can finish after a later one; only the latest counts.
         if (connection != _connection)
         {
@@ -376,7 +376,7 @@ internal sealed class ChatPanel : UserControl
 
     private void ListModels(ModelSettings? current)
     {
-        var usable = _workspace.Settings.Models.Where(m => m.IsComplete).ToList();
+        var usable = _appSession.Settings.Models.Where(m => m.IsComplete).ToList();
         _listingModels = true;
         _modelChoice.Items = [.. usable.Select(Label)];
         _modelChoice.SelectedIndex = current is null ? -1 : usable.IndexOf(current);
@@ -397,7 +397,7 @@ internal sealed class ChatPanel : UserControl
 
     private void OnModelChosen()
     {
-        var usable = _workspace.Settings.Models.Where(m => m.IsComplete).ToList();
+        var usable = _appSession.Settings.Models.Where(m => m.IsComplete).ToList();
         if (!_listingModels && _modelChoice.SelectedIndex >= 0 && _modelChoice.SelectedIndex < usable.Count)
         {
             _ = UseModelAsync(usable[_modelChoice.SelectedIndex].Id);
@@ -439,7 +439,7 @@ internal sealed class ChatPanel : UserControl
         };
         runner.Conversation.DescribeToolCall = DescribeToolCall;
         runner.MessageSending += (_, e) => OnMessageSending(session, runner, e);
-        if (session.DocumentPath is { } path && _workspace.ChatHistory.Load(path) is { } history)
+        if (session.DocumentPath is { } path && _appSession.ChatHistory.Load(path) is { } history)
         {
             runner.Conversation.LoadHistory(history);
         }
@@ -578,7 +578,7 @@ internal sealed class ChatPanel : UserControl
         }
         try
         {
-            _workspace.ChatHistory.Save(path, runner.Conversation.SaveHistory());
+            _appSession.ChatHistory.Save(path, runner.Conversation.SaveHistory());
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {

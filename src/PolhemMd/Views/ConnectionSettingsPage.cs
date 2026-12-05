@@ -19,7 +19,7 @@ namespace PolhemMd.Views;
 /// </summary>
 internal sealed class ConnectionSettingsPage : UserControl
 {
-    private readonly Workspace _workspace;
+    private readonly AppSession _appSession;
     private readonly Control _signedOut;
     private readonly Control _signedIn;
     private readonly Button _connect;
@@ -34,9 +34,9 @@ internal sealed class ConnectionSettingsPage : UserControl
     private CancellationTokenSource? _signingIn;
     private int _activation;
 
-    public ConnectionSettingsPage(Workspace workspace)
+    public ConnectionSettingsPage(AppSession appSession)
     {
-        _workspace = workspace;
+        _appSession = appSession;
 
         _connect = Loc.Bind(new Button { HorizontalAlignment = HorizontalAlignment.Left }, ContentProperty, nameof(Strings.GitHub_Connect));
         _connect.Classes.Add("accent");
@@ -67,7 +67,7 @@ internal sealed class ConnectionSettingsPage : UserControl
         {
             if (TopLevel.GetTopLevel(this) is Window owner)
             {
-                _ = _workspace.SignOutOfGitHubAsync(owner);
+                _ = _appSession.SignOutOfGitHubAsync(owner);
             }
         };
         var accountRow = new DockPanel();
@@ -120,7 +120,7 @@ internal sealed class ConnectionSettingsPage : UserControl
             AppTheme.Divider);
         Content = new ScrollViewer { Content = card, HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled };
 
-        _workspace.GitHubSession.Changed += OnSessionChanged;
+        _appSession.GitHubSession.Changed += OnSessionChanged;
     }
 
     /// <summary>Whether the card offers to connect GitHub; for tests.</summary>
@@ -145,7 +145,7 @@ internal sealed class ConnectionSettingsPage : UserControl
     public async Task ActivateAsync()
     {
         var activation = ++_activation;
-        var signedIn = await _workspace.GitHubSession.IsSignedInAsync();
+        var signedIn = await _appSession.GitHubSession.IsSignedInAsync();
         if (activation != _activation)
         {
             return;
@@ -161,7 +161,7 @@ internal sealed class ConnectionSettingsPage : UserControl
         _installations.ItemsSource = null;
         _installationsStatus.Text = Loc.T(nameof(Strings.GitHub_RepositoryLoading));
         _installationsStatus.IsVisible = true;
-        var client = _workspace.GitHubClient;
+        var client = _appSession.GitHubClient;
         try
         {
             var login = await client.UserLoginAsync(CancellationToken.None);
@@ -201,15 +201,15 @@ internal sealed class ConnectionSettingsPage : UserControl
         _code.IsVisible = true;
         try
         {
-            var device = await _workspace.GitHubSession.SignIn.StartAsync(cancel.Token);
+            var device = await _appSession.GitHubSession.SignIn.StartAsync(cancel.Token);
             _codeText.Text = device.UserCode;
             _openGitHub.IsEnabled = true;
             void Open(object? sender, Avalonia.Interactivity.RoutedEventArgs e) => _ = OpenGitHubAsync(device);
             _openGitHub.Click += Open;
             try
             {
-                var token = await _workspace.GitHubSession.SignIn.WaitAsync(device, cancel.Token);
-                await _workspace.GitHubSession.SignedInAsync(token);
+                var token = await _appSession.GitHubSession.SignIn.WaitAsync(device, cancel.Token);
+                await _appSession.GitHubSession.SignedInAsync(token);
             }
             finally
             {
@@ -242,7 +242,7 @@ internal sealed class ConnectionSettingsPage : UserControl
     /// <summary>Stops following the GitHub sign-in, and cancels connecting, once the settings window closes.</summary>
     public void Detach()
     {
-        _workspace.GitHubSession.Changed -= OnSessionChanged;
+        _appSession.GitHubSession.Changed -= OnSessionChanged;
         _signingIn?.Cancel();
     }
 

@@ -38,7 +38,7 @@ internal sealed partial class DocumentView
         {
             return true;
         }
-        var submitter = new GitHubSubmitter(_workspace.GitHubClient);
+        var submitter = new GitHubSubmitter(_appSession.GitHubClient);
         _submitting = true;
         // The text is not changed while it goes to GitHub, so what was submitted is what the editor shows after.
         _editor.IsReadOnly = true;
@@ -95,7 +95,7 @@ internal sealed partial class DocumentView
         {
             using (ShowGitHubProgress(Loc.F(nameof(Strings.Remote_Loading), file.WebAddress)))
             {
-                return (await _workspace.GitHubClient.ReadFileAsync(file, CancellationToken.None), null);
+                return (await _appSession.GitHubClient.ReadFileAsync(file, CancellationToken.None), null);
             }
         }
         catch (GitHubException ex)
@@ -117,9 +117,9 @@ internal sealed partial class DocumentView
         string? text = null;
         string? backup = null;
         IReadOnlyList<PastedImage> images = [];
-        if (_workspace.GitHubDrafts.Load(content.File) is { } draft)
+        if (_appSession.GitHubDrafts.Load(content.File) is { } draft)
         {
-            images = _workspace.GitHubDrafts.LoadImages(content.File);
+            images = _appSession.GitHubDrafts.LoadImages(content.File);
             if (draft.Original.BlobSha == content.BlobSha)
             {
                 text = draft.Text;
@@ -202,7 +202,7 @@ internal sealed partial class DocumentView
     {
         DeleteGitHubDraft(original.File);
         _document.TakeGitHub(submitted);
-        _workspace.UpdateRecentTitle(_document);
+        _appSession.UpdateRecentTitle(_document);
         UpdateViewerBase();
         HighlightInSidebar();
         // Text typed while the change was on its way, if any, is kept as a draft of the file it now belongs to.
@@ -213,12 +213,12 @@ internal sealed partial class DocumentView
     {
         if (await MessageDialog.ShowAsync(_window, title, message, Loc.T(nameof(Strings.GitHub_OpenBackup)), Loc.T(nameof(Strings.Action_OK))) == 0)
         {
-            await _workspace.OpenFileAsync(backup, _window);
+            await _appSession.OpenFileAsync(backup, _window);
         }
     }
 
     private Task ShowGitHubFailureAsync(GitHubException ex, GitHubFile file, string titleKey) =>
-        GitHubFailureDialog.ShowAsync(_window, _workspace, ex, file, titleKey);
+        GitHubFailureDialog.ShowAsync(_window, _appSession, ex, file, titleKey);
 
     /// <summary>Keeps the changes not yet submitted at once, rather than when auto save would, as before another file takes their place.</summary>
     internal void KeepGitHubDraftNow()
@@ -238,11 +238,11 @@ internal sealed partial class DocumentView
         {
             if (_document.IsDirty)
             {
-                _workspace.GitHubDrafts.Save(original, _document.Text);
+                _appSession.GitHubDrafts.Save(original, _document.Text);
             }
             else
             {
-                _workspace.GitHubDrafts.Delete(original.File);
+                _appSession.GitHubDrafts.Delete(original.File);
             }
             _error = null;
         }
@@ -256,7 +256,7 @@ internal sealed partial class DocumentView
     {
         try
         {
-            _workspace.GitHubDrafts.Delete(file);
+            _appSession.GitHubDrafts.Delete(file);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
@@ -268,7 +268,7 @@ internal sealed partial class DocumentView
     {
         try
         {
-            return _workspace.GitHubDrafts.Backup(file, text, images, DateTimeOffset.Now);
+            return _appSession.GitHubDrafts.Backup(file, text, images, DateTimeOffset.Now);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {

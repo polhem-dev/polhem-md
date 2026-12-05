@@ -28,11 +28,11 @@ public sealed class GitHubDocumentTests : IDisposable
     public async Task AddressIsReadOnly()
     {
         var handler = new FakeHttpHandler().Text(Raw, "# Project\n");
-        var workspace = NewWorkspace(handler.Client());
-        await workspace.GitHubSession.SignedInAsync(new GitHubToken("t", null, null, null));
-        var window = workspace.NewWindow();
+        var appSession = NewAppSession(handler.Client());
+        await appSession.GitHubSession.SignedInAsync(new GitHubToken("t", null, null, null));
+        var window = appSession.NewWindow();
 
-        await workspace.OpenAddressAsync(new Uri(Page), window);
+        await appSession.OpenAddressAsync(new Uri(Page), window);
 
         Assert.Null(window.ActiveDocument.Document.GitHub);
         Assert.True(window.ActiveDocument.Document.IsReadOnly);
@@ -46,8 +46,8 @@ public sealed class GitHubDocumentTests : IDisposable
     public async Task ListsRepository()
     {
         using var github = Repository();
-        var workspace = await SignedInWorkspaceAsync(github);
-        var window = workspace.NewWindow();
+        var appSession = await SignedInAppSessionAsync(github);
+        var window = appSession.NewWindow();
 
         await window.ListRepositoryAsync(new GitHubRepository("o", "r", null), null);
 
@@ -65,9 +65,9 @@ public sealed class GitHubDocumentTests : IDisposable
     public async Task OpensFromRepository()
     {
         using var github = Repository().File(s_file, "head1", "blob1", "# Project\n");
-        var workspace = await SignedInWorkspaceAsync(github);
-        workspace.Settings.Mode = DocumentMode.Read;
-        var window = workspace.NewWindow();
+        var appSession = await SignedInAppSessionAsync(github);
+        appSession.Settings.Mode = DocumentMode.Read;
+        var window = appSession.NewWindow();
         await window.ListRepositoryAsync(s_repository, null);
 
         await window.OpenFromRepositoryAsync("README.md", preview: true);
@@ -80,7 +80,7 @@ public sealed class GitHubDocumentTests : IDisposable
         Assert.Equal("# Project\n", window.ActiveDocument.Document.Text);
         Assert.False(window.ActiveDocument.Document.IsDirty);
         // Opening a file to edit leaves the view mode new windows take as it was.
-        Assert.Equal(DocumentMode.Read, workspace.Settings.Mode);
+        Assert.Equal(DocumentMode.Read, appSession.Settings.Mode);
         Assert.False(window.ShowsGitHubSubmit);
 
         window.ActiveDocument.Editor.Markdown = "# Project\n\nMore.\n";
@@ -92,15 +92,15 @@ public sealed class GitHubDocumentTests : IDisposable
     public async Task ReadsRepositoryImagesThroughApi()
     {
         using var github = Repository().File(s_file, "head1", "blob1", "# Project\n\n![x](images/x.png)\n");
-        var workspace = await SignedInWorkspaceAsync(github);
+        var appSession = await SignedInAppSessionAsync(github);
         var images = new FakeHttpHandler().Answer("https://api.github.com/repos/o/r/contents/images/x.png?ref=main", () =>
         {
             var content = new ByteArrayContent([0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 0, 0, 0, 0x0D, 0x49, 0x48, 0x44, 0x52]);
             content.Headers.ContentType = new System.Net.Http.Headers.MediaTypeHeaderValue("application/vnd.github.raw");
             return new HttpResponseMessage(HttpStatusCode.OK) { Content = content };
         });
-        workspace.GitHubImageHttp = images.Client();
-        var window = workspace.NewWindow();
+        appSession.GitHubImageHttp = images.Client();
+        var window = appSession.NewWindow();
         await window.ListRepositoryAsync(s_repository, null);
         await window.OpenFromRepositoryAsync("README.md", preview: true);
 
@@ -118,8 +118,8 @@ public sealed class GitHubDocumentTests : IDisposable
         using var github = Repository().File(s_file, "head1", "blob1", "# Project\n")
             .Head("o", "r", "draft", "head9")
             .On("GET repos/o/r/git/trees/head9?recursive=1", """{"tree":[{"path":"README.md","type":"blob"}],"truncated":false}""");
-        var workspace = await SignedInWorkspaceAsync(github);
-        var window = workspace.NewWindow();
+        var appSession = await SignedInAppSessionAsync(github);
+        var window = appSession.NewWindow();
         await window.ListRepositoryAsync(s_repository, null);
         await window.OpenFromRepositoryAsync("README.md", preview: true);
         Assert.Equal("README.md", window.GitHubPanel.Tree.SelectedPath);
@@ -140,9 +140,9 @@ public sealed class GitHubDocumentTests : IDisposable
     public async Task RestoresDraft()
     {
         using var github = Repository("head2").File(s_file, "head2", "blob1", "# Project\n");
-        var workspace = await SignedInWorkspaceAsync(github);
-        workspace.GitHubDrafts.Save(new GitHubFileContent(s_file, new DocumentText("# Project\n", false), "blob1", "head1"), "# Project\n\nMore.\n");
-        var window = workspace.NewWindow();
+        var appSession = await SignedInAppSessionAsync(github);
+        appSession.GitHubDrafts.Save(new GitHubFileContent(s_file, new DocumentText("# Project\n", false), "blob1", "head1"), "# Project\n\nMore.\n");
+        var window = appSession.NewWindow();
         await window.ListRepositoryAsync(s_repository, null);
 
         await window.OpenFromRepositoryAsync("README.md", preview: true);
@@ -159,8 +159,8 @@ public sealed class GitHubDocumentTests : IDisposable
     {
         var other = s_file with { Path = "docs/guide.md" };
         using var github = Repository().File(s_file, "head1", "blob1", "# Project\n").File(other, "head1", "blob2", "# Guide\n");
-        var workspace = await SignedInWorkspaceAsync(github);
-        var window = workspace.NewWindow();
+        var appSession = await SignedInAppSessionAsync(github);
+        var window = appSession.NewWindow();
         await window.ListRepositoryAsync(s_repository, null);
         await window.OpenFromRepositoryAsync("README.md", preview: true);
         window.ActiveDocument.Editor.Markdown = "# Project\n\nMore.\n";
@@ -185,7 +185,7 @@ public sealed class GitHubDocumentTests : IDisposable
             .On("GET repos/o/r/rules/branches/main", "[]")
             .Commit("head2")
             .On(FakeGitHub.ContentsKey(s_file, "head2"), """{"type":"file","sha":"blob2"}""");
-        var (workspace, window) = await OpenedAsync(github);
+        var (appSession, window) = await OpenedAsync(github);
         window.ActiveDocument.Editor.Markdown = "# Project\n\nMore.\n";
 
         var saving = window.ActiveDocument.SaveAsync();
@@ -195,7 +195,7 @@ public sealed class GitHubDocumentTests : IDisposable
         Assert.True(await saving);
         Assert.False(window.ActiveDocument.Document.IsDirty);
         Assert.Equal("head2", window.ActiveDocument.Document.GitHub!.HeadOid);
-        Assert.Null(workspace.GitHubDrafts.Load(s_file));
+        Assert.Null(appSession.GitHubDrafts.Load(s_file));
         window.Close();
     }
 
@@ -231,7 +231,7 @@ public sealed class GitHubDocumentTests : IDisposable
             .File(s_file, "head2", "blob9", "# Changed\n")
             .On("GET repos/o/r/rules/branches/main", "[]")
             .CommitError("STALE_DATA");
-        var (workspace, window) = await OpenedAsync(github);
+        var (appSession, window) = await OpenedAsync(github);
         window.ActiveDocument.Editor.Markdown = "# Project\n\nMore.\n";
 
         var saving = window.ActiveDocument.SaveAsync();
@@ -243,7 +243,7 @@ public sealed class GitHubDocumentTests : IDisposable
         Assert.False(await saving);
         Assert.Equal("# Changed\n", window.ActiveDocument.Document.Text);
         Assert.False(window.ActiveDocument.Document.IsDirty);
-        var backup = Assert.Single(Directory.GetFiles(workspace.GitHubDrafts.BackupsFolder));
+        var backup = Assert.Single(Directory.GetFiles(appSession.GitHubDrafts.BackupsFolder));
         Assert.Equal("# Project\n\nMore.\n", File.ReadAllText(backup));
         window.Close();
     }
@@ -270,8 +270,8 @@ public sealed class GitHubDocumentTests : IDisposable
     public async Task ListFails()
     {
         using var github = new FakeGitHub();
-        var workspace = await SignedInWorkspaceAsync(github);
-        var window = workspace.NewWindow();
+        var appSession = await SignedInAppSessionAsync(github);
+        var window = appSession.NewWindow();
         window.Show();
 
         var listing = window.ListRepositoryAsync(new GitHubRepository("o", "r", null), null);
@@ -289,8 +289,8 @@ public sealed class GitHubDocumentTests : IDisposable
         using var github = Repository()
             .On("GET user/installations?per_page=100&page=1", """{"installations":[{"id":1}]}""")
             .On("GET user/installations/1/repositories?per_page=100&page=1", """{"repositories":[{"name":"r","owner":{"login":"o"},"default_branch":"main"}]}""");
-        var workspace = await SignedInWorkspaceAsync(github);
-        var window = workspace.NewWindow();
+        var appSession = await SignedInAppSessionAsync(github);
+        var window = appSession.NewWindow();
         window.Show();
 
         Item(window, nameof(Strings.MenuItem_OpenGitHubRepository)).Command!.Execute(null);
@@ -307,8 +307,8 @@ public sealed class GitHubDocumentTests : IDisposable
     [AvaloniaFact(DisplayName = "The activity bar switches the sidebar between its panels, and picking the panel shown hides the sidebar")]
     public void ActivityBar()
     {
-        var workspace = NewWorkspace(new FakeHttpHandler().Client());
-        var window = workspace.NewWindow();
+        var appSession = NewAppSession(new FakeHttpHandler().Client());
+        var window = appSession.NewWindow();
         window.Show();
 
         window.ActivityBar.Pick(DocumentWindow.PanelGitHub);
@@ -330,15 +330,15 @@ public sealed class GitHubDocumentTests : IDisposable
     public async Task SignsOut()
     {
         using var github = new FakeGitHub();
-        var workspace = await SignedInWorkspaceAsync(github);
-        var window = workspace.NewWindow();
+        var appSession = await SignedInAppSessionAsync(github);
+        var window = appSession.NewWindow();
         window.Show();
 
         Item(window, nameof(Strings.MenuItem_SignOutGitHub)).Command!.Execute(null);
         var dialog = await Dialogs.NextAsync(window);
         await Dialogs.ClickAsync(window, dialog, Loc.T(nameof(Strings.Action_OK)));
 
-        Assert.False(await workspace.GitHubSession.IsSignedInAsync());
+        Assert.False(await appSession.GitHubSession.IsSignedInAsync());
         window.Close();
     }
 
@@ -346,7 +346,7 @@ public sealed class GitHubDocumentTests : IDisposable
     public async Task CloseKeepsDraft()
     {
         using var github = Repository().File(s_file, "head1", "blob1", "# Project\n");
-        var (workspace, window) = await OpenedAsync(github);
+        var (appSession, window) = await OpenedAsync(github);
         window.ActiveDocument.Editor.Markdown = "# Project\n\nMore.\n";
         var closed = false;
         window.Closed += (_, _) => closed = true;
@@ -361,17 +361,17 @@ public sealed class GitHubDocumentTests : IDisposable
         }
 
         Assert.True(closed);
-        Assert.Equal("# Project\n\nMore.\n", workspace.GitHubDrafts.Load(s_file)!.Value.Text);
+        Assert.Equal("# Project\n\nMore.\n", appSession.GitHubDrafts.Load(s_file)!.Value.Text);
     }
 
     [AvaloniaFact(DisplayName = "A GitHub address that cannot be read says to open its repository instead")]
     public async Task AddressHint()
     {
-        var workspace = NewWorkspace(new FakeHttpHandler().Client());
-        var window = workspace.NewWindow();
+        var appSession = NewAppSession(new FakeHttpHandler().Client());
+        var window = appSession.NewWindow();
         window.Show();
 
-        var opening = workspace.OpenAddressAsync(new Uri(Page), window);
+        var opening = appSession.OpenAddressAsync(new Uri(Page), window);
         var dialog = await Dialogs.NextAsync(window);
         Assert.Contains(Dialogs.All<Avalonia.Controls.TextBlock>(dialog), t => t.Text?.Contains(Loc.T(nameof(Strings.GitHub_RemoteHint)), StringComparison.Ordinal) == true);
         await Dialogs.ClickAsync(window, dialog, Loc.T(nameof(Strings.Action_OK)));
@@ -382,8 +382,8 @@ public sealed class GitHubDocumentTests : IDisposable
     [AvaloniaFact(DisplayName = "A file on this computer shows no GitHub bar")]
     public void NoBarForFiles()
     {
-        var workspace = NewWorkspace(new FakeHttpHandler().Client());
-        var window = workspace.NewWindow();
+        var appSession = NewAppSession(new FakeHttpHandler().Client());
+        var window = appSession.NewWindow();
 
         Assert.False(window.ShowsGitHubPlace);
         window.Close();
@@ -395,7 +395,7 @@ public sealed class GitHubDocumentTests : IDisposable
         var taken = s_file with { Path = "images/image-20261203-153012.png" };
         using var github = Repository().File(s_file, "head1", "blob1", "# Project\n")
             .On(FakeGitHub.ContentsKey(taken, "head1"), """{"type":"file","sha":"blob9"}""");
-        var (workspace, window) = await OpenedAsync(github);
+        var (appSession, window) = await OpenedAsync(github);
         var view = window.ActiveDocument;
         view.ImageTime = () => new DateTime(2026, 12, 3, 15, 30, 12);
         view.Editor.CaretOffset = view.Editor.Markdown!.Length;
@@ -404,7 +404,7 @@ public sealed class GitHubDocumentTests : IDisposable
 
         Assert.Equal("# Project\n![image-20261203-153012-2](images/image-20261203-153012-2.png)", view.Editor.Markdown);
         Assert.Equal(["image-20261203-153012-2.png"], view.Document.PendingImages.Select(i => i.Name));
-        Assert.Equal(["image-20261203-153012-2.png"], workspace.GitHubDrafts.LoadImages(s_file).Select(i => i.Name));
+        Assert.Equal(["image-20261203-153012-2.png"], appSession.GitHubDrafts.LoadImages(s_file).Select(i => i.Name));
         // The image is not in the repository yet, so it comes from the app, not from GitHub.
         var page = await view.WriteHtmlPageAsync(TestContext.Current.CancellationToken);
         Assert.Contains("data:image/png;base64," + Convert.ToBase64String(s_pixel), page, StringComparison.Ordinal);
@@ -435,7 +435,7 @@ public sealed class GitHubDocumentTests : IDisposable
     public async Task SavesImagesBesideFile()
     {
         using var github = Repository().File(s_file, "head1", "blob1", "# Project\n");
-        var (workspace, window) = await OpenedAsync(github);
+        var (appSession, window) = await OpenedAsync(github);
         var view = window.ActiveDocument;
         view.Editor.CaretOffset = view.Editor.Markdown!.Length;
         await view.AddImagesAsync([("shot.png", s_pixel)]);
@@ -446,7 +446,7 @@ public sealed class GitHubDocumentTests : IDisposable
 
         Assert.Equal(s_pixel, await File.ReadAllBytesAsync(Path.Combine(_temp.Path, "saved", "images", "shot.png"), TestContext.Current.CancellationToken));
         Assert.Null(view.Document.GitHub);
-        Assert.Empty(workspace.GitHubDrafts.LoadImages(s_file));
+        Assert.Empty(appSession.GitHubDrafts.LoadImages(s_file));
         window.Close();
     }
 
@@ -457,7 +457,7 @@ public sealed class GitHubDocumentTests : IDisposable
             .On("GET repos/o/r/rules/branches/main", "[]")
             .Commit("head2")
             .On(FakeGitHub.ContentsKey(s_file, "head2"), """{"type":"file","sha":"blob2"}""");
-        var (workspace, window) = await OpenedAsync(github);
+        var (appSession, window) = await OpenedAsync(github);
         var view = window.ActiveDocument;
         await view.AddImagesAsync([("kept.png", s_pixel)]);
         await view.AddImagesAsync([("dropped.png", s_pixel)]);
@@ -471,7 +471,7 @@ public sealed class GitHubDocumentTests : IDisposable
         var additions = github.Bodies("POST graphql").Single()["variables"]!["input"]!["fileChanges"]!["additions"]!.AsArray();
         Assert.Equal(["README.md", "images/kept.png"], additions.Select(a => a!["path"]!.GetValue<string>()));
         Assert.Empty(view.Document.PendingImages);
-        Assert.Empty(workspace.GitHubDrafts.LoadImages(s_file));
+        Assert.Empty(appSession.GitHubDrafts.LoadImages(s_file));
         window.Close();
     }
 
@@ -479,10 +479,10 @@ public sealed class GitHubDocumentTests : IDisposable
     public async Task RestoresDraftImages()
     {
         using var github = Repository().File(s_file, "head1", "blob1", "# Project\n");
-        var workspace = await SignedInWorkspaceAsync(github);
-        workspace.GitHubDrafts.Save(new GitHubFileContent(s_file, new DocumentText("# Project\n", false), "blob1", "head1"), "# Project\n![a](images/a.png)\n");
-        workspace.GitHubDrafts.SaveImage(s_file, new PastedImage("a.png", s_pixel));
-        var window = workspace.NewWindow();
+        var appSession = await SignedInAppSessionAsync(github);
+        appSession.GitHubDrafts.Save(new GitHubFileContent(s_file, new DocumentText("# Project\n", false), "blob1", "head1"), "# Project\n![a](images/a.png)\n");
+        appSession.GitHubDrafts.SaveImage(s_file, new PastedImage("a.png", s_pixel));
+        var window = appSession.NewWindow();
         await window.ListRepositoryAsync(s_repository, null);
 
         await window.OpenFromRepositoryAsync("README.md", preview: true);
@@ -491,14 +491,14 @@ public sealed class GitHubDocumentTests : IDisposable
         window.Close();
     }
 
-    private async Task<(Workspace, DocumentWindow)> OpenedAsync(FakeGitHub github)
+    private async Task<(AppSession, DocumentWindow)> OpenedAsync(FakeGitHub github)
     {
-        var workspace = await SignedInWorkspaceAsync(github);
-        var window = workspace.NewWindow();
+        var appSession = await SignedInAppSessionAsync(github);
+        var window = appSession.NewWindow();
         window.Show();
         await window.ListRepositoryAsync(s_repository, null);
         await window.OpenFromRepositoryAsync("README.md", preview: true);
-        return (workspace, window);
+        return (appSession, window);
     }
 
     private static async Task UntilAsync(Func<bool> condition)
@@ -523,22 +523,22 @@ public sealed class GitHubDocumentTests : IDisposable
         .Head("o", "r", "main", head)
         .On($"GET repos/o/r/git/trees/{head}?recursive=1", """{"tree":[{"path":"README.md","type":"blob"},{"path":"docs","type":"tree"},{"path":"docs/guide.md","type":"blob"},{"path":"src/a.cs","type":"blob"}],"truncated":false}""");
 
-    private async Task<Workspace> SignedInWorkspaceAsync(FakeGitHub github)
+    private async Task<AppSession> SignedInAppSessionAsync(FakeGitHub github)
     {
-        var workspace = NewWorkspace(new HttpClient(github, disposeHandler: false));
-        await workspace.GitHubSession.SignedInAsync(new GitHubToken("t", null, null, null));
-        return workspace;
+        var appSession = NewAppSession(new HttpClient(github, disposeHandler: false));
+        await appSession.GitHubSession.SignedInAsync(new GitHubToken("t", null, null, null));
+        return appSession;
     }
 
-    private Workspace NewWorkspace(HttpClient http)
+    private AppSession NewAppSession(HttpClient http)
     {
-        var workspace = new Workspace(
+        var appSession = new AppSession(
             new SettingsStore(Path.Combine(_temp.Path, "settings.json")),
             Task.FromResult<ICredentialStore>(new InMemoryCredentialStore()));
-        workspace.Settings.Mode = DocumentMode.Edit;
-        workspace.Http = http;
+        appSession.Settings.Mode = DocumentMode.Edit;
+        appSession.Http = http;
         // A GitHub file's images are read through a client of their own, which no test lets reach the web.
-        workspace.GitHubImageHttp = new FakeHttpHandler().Client();
-        return workspace;
+        appSession.GitHubImageHttp = new FakeHttpHandler().Client();
+        return appSession;
     }
 }

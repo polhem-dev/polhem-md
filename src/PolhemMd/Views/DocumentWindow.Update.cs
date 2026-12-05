@@ -20,7 +20,7 @@ internal sealed partial class DocumentWindow
     internal string? UpdateText => _update.IsVisible ? _updateText.Text : null;
 
     /// <summary>Shows the newer version, as clicking it in the status bar does; for tests.</summary>
-    internal void ShowUpdate() => _workspace.ShowAvailableUpdate(this);
+    internal void ShowUpdate() => _appSession.ShowAvailableUpdate(this);
 
     private void CreateUpdateControl()
     {
@@ -37,8 +37,8 @@ internal sealed partial class DocumentWindow
             Content = _updateText,
         };
         _update.Click += (_, _) => ShowUpdate();
-        _workspace.AvailableUpdateChanged += OnAvailableUpdateChanged;
-        Closed += (_, _) => _workspace.AvailableUpdateChanged -= OnAvailableUpdateChanged;
+        _appSession.AvailableUpdateChanged += OnAvailableUpdateChanged;
+        Closed += (_, _) => _appSession.AvailableUpdateChanged -= OnAvailableUpdateChanged;
         Loc.Follow(this, UpdateUpdateControl);
     }
 
@@ -46,7 +46,7 @@ internal sealed partial class DocumentWindow
 
     private void UpdateUpdateControl()
     {
-        var release = _workspace.AvailableUpdate;
+        var release = _appSession.AvailableUpdate;
         _update.IsVisible = release is not null;
         _updateText.Text = release is null ? null : Loc.F(nameof(Strings.Status_UpdateAvailable), release.Version);
         var tip = release is null ? null : Loc.T(nameof(Strings.Status_UpdateTip));

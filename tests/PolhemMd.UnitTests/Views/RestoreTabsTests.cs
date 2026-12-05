@@ -19,19 +19,19 @@ public sealed class RestoreTabsTests : IDisposable
     public async Task QuitAndRestore()
     {
         var (a, b) = (_temp.File("a.md", "a"), _temp.File("b.md", "b"));
-        var workspace = NewWorkspace();
-        var first = workspace.NewWindow();
+        var appSession = NewAppSession();
+        var first = appSession.NewWindow();
         first.SetMode(DocumentMode.Edit);
-        await workspace.OpenFileAsync(a, first);
+        await appSession.OpenFileAsync(a, first);
         await first.OpenFileHereAsync(b, preview: true);
         first.ToggleSplitPreview();
         first.NewTab().Editor.Markdown = "never saved";
         first.ShowTab(first.Tabs[0]);
-        var second = workspace.NewWindow();
-        await workspace.OpenAddressAsync(new Uri(Page), second);
+        var second = appSession.NewWindow();
+        await appSession.OpenAddressAsync(new Uri(Page), second);
 
-        Quit(workspace);
-        var next = NewWorkspace();
+        Quit(appSession);
+        var next = NewAppSession();
         await next.RestoreWindowsAsync();
 
         Assert.Equal(2, next.Windows.Count);
@@ -51,18 +51,18 @@ public sealed class RestoreTabsTests : IDisposable
     public async Task ClosedWindowForgotten()
     {
         var (a, b) = (_temp.File("a.md", "a"), _temp.File("b.md", "b"));
-        var workspace = NewWorkspace();
-        var first = workspace.NewWindow();
-        await workspace.OpenFileAsync(a, first);
-        var second = workspace.NewWindow();
-        await workspace.OpenFileAsync(b, second);
+        var appSession = NewAppSession();
+        var first = appSession.NewWindow();
+        await appSession.OpenFileAsync(a, first);
+        var second = appSession.NewWindow();
+        await appSession.OpenFileAsync(b, second);
 
         first.Close();
-        Assert.Equal(Path.GetFullPath(b), Assert.Single(Assert.Single(workspace.Settings.OpenWindows).Tabs).Path);
+        Assert.Equal(Path.GetFullPath(b), Assert.Single(Assert.Single(appSession.Settings.OpenWindows).Tabs).Path);
         second.Close();
-        Assert.Equal(Path.GetFullPath(b), Assert.Single(Assert.Single(workspace.Settings.OpenWindows).Tabs).Path);
+        Assert.Equal(Path.GetFullPath(b), Assert.Single(Assert.Single(appSession.Settings.OpenWindows).Tabs).Path);
 
-        var next = NewWorkspace();
+        var next = NewAppSession();
         await next.RestoreWindowsAsync();
         Assert.Equal(["b.md"], Assert.Single(next.Windows).TabNames);
         CloseAll(next);
@@ -72,8 +72,8 @@ public sealed class RestoreTabsTests : IDisposable
     public async Task UnreadableLeftOut()
     {
         var (a, gone) = (_temp.File("a.md", "a"), _temp.File("gone.md", "gone"));
-        var workspace = NewWorkspace();
-        workspace.Settings.OpenWindows =
+        var appSession = NewAppSession();
+        appSession.Settings.OpenWindows =
         [
             new SavedWindow
             {
@@ -84,47 +84,47 @@ public sealed class RestoreTabsTests : IDisposable
         ];
         File.Delete(gone);
 
-        await workspace.RestoreWindowsAsync();
+        await appSession.RestoreWindowsAsync();
 
-        var window = Assert.Single(workspace.Windows);
+        var window = Assert.Single(appSession.Windows);
         Assert.Equal(["a.md"], window.TabNames);
         Assert.Equal(Path.GetFullPath(a), window.ActiveDocument.DocumentPath);
-        CloseAll(workspace);
+        CloseAll(appSession);
     }
 
     [AvaloniaFact(DisplayName = "Nothing is opened again when no tab had a document to open")]
     public void NothingToRestore()
     {
-        var workspace = NewWorkspace();
-        var window = workspace.NewWindow();
+        var appSession = NewAppSession();
+        var window = appSession.NewWindow();
         window.ActiveDocument.Editor.Markdown = "never saved";
         Dispatcher.UIThread.RunJobs();
 
-        Quit(workspace);
+        Quit(appSession);
 
-        Assert.Empty(workspace.Settings.OpenWindows);
-        Assert.False(NewWorkspace().RestoreWindows());
+        Assert.Empty(appSession.Settings.OpenWindows);
+        Assert.False(NewAppSession().RestoreWindows());
     }
 
     /// <summary>Quits as the app does: every window's tabs are kept, and then the windows close.</summary>
-    private static void Quit(Workspace workspace)
+    private static void Quit(AppSession appSession)
     {
-        workspace.OnQuitting();
-        CloseAll(workspace);
+        appSession.OnQuitting();
+        CloseAll(appSession);
     }
 
-    private static void CloseAll(Workspace workspace)
+    private static void CloseAll(AppSession appSession)
     {
-        foreach (var window in workspace.Windows.ToList())
+        foreach (var window in appSession.Windows.ToList())
         {
             window.Close();
         }
     }
 
-    private Workspace NewWorkspace()
+    private AppSession NewAppSession()
     {
-        var workspace = new Workspace(new SettingsStore(Path.Combine(_temp.Path, "settings.json")), Task.FromResult<ICredentialStore>(new InMemoryCredentialStore()));
-        workspace.Http = new FakeHttpHandler().Text(Page, "# Notes\n").Client();
-        return workspace;
+        var appSession = new AppSession(new SettingsStore(Path.Combine(_temp.Path, "settings.json")), Task.FromResult<ICredentialStore>(new InMemoryCredentialStore()));
+        appSession.Http = new FakeHttpHandler().Text(Page, "# Notes\n").Client();
+        return appSession;
     }
 }

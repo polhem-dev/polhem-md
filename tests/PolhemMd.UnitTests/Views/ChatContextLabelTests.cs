@@ -21,14 +21,14 @@ public sealed class ChatContextLabelTests : IDisposable
     {
         var path = _temp.File("doc.md", "Some text.\n");
         var model = new ScriptedChatClient(ScriptedChatClient.Text("One."), ScriptedChatClient.Text("Two."));
-        var workspace = new Workspace(
+        var appSession = new AppSession(
             new SettingsStore(Path.Combine(_temp.Path, "settings.json")),
             Task.FromResult<ICredentialStore>(new InMemoryCredentialStore()));
-        workspace.Settings.Models = [new ModelSettings { Name = "Test", BaseUrl = "http://localhost:1/v1", ModelName = "test" }];
+        appSession.Settings.Models = [new ModelSettings { Name = "Test", BaseUrl = "http://localhost:1/v1", ModelName = "test" }];
         // Edits are proposed only in Edit.
-        workspace.Settings.Mode = DocumentMode.Edit;
-        workspace.CreateChatClient = (_, _) => model.AsBuilder().UseFunctionInvocation().Build();
-        var window = workspace.NewWindow();
+        appSession.Settings.Mode = DocumentMode.Edit;
+        appSession.CreateChatClient = (_, _) => model.AsBuilder().UseFunctionInvocation().Build();
+        var window = appSession.NewWindow();
         await window.ActiveDocument.LoadFileAsync(path);
         await window.ChatPanel.UpdateModelAsync();
         static bool OffersEdits(ChatOptions? options) =>

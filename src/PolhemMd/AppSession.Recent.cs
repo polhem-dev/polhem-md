@@ -8,7 +8,7 @@ using PolhemMd.Views;
 namespace PolhemMd;
 
 /// <summary>The documents opened lately, which File > Open Recent lists in every window and opens again.</summary>
-internal sealed partial class Workspace
+internal sealed partial class AppSession
 {
     /// <summary>Raised when the list of recent documents changes; every window's Open Recent menu follows it.</summary>
     public event EventHandler? RecentDocumentsChanged;
