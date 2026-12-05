@@ -415,7 +415,7 @@ internal sealed partial class FolderSearchPanel : UserControl, IDisposable
         ShowStatus();
         try
         {
-            await foreach (var file in files)
+            await foreach (var file in files.WithCancellation(cancellationToken))
             {
                 // A file read while a newer search started is not this search's to show.
                 cancellationToken.ThrowIfCancellationRequested();
