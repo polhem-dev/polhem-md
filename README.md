@@ -78,6 +78,9 @@ Settings > General turns the daily check off. A new version is installed the sam
 - **Find and replace** in the editor, with match case, whole word and regular expressions.
 - The **folder sidebar** lists a folder's Markdown files; New File creates one there. Changes save on their own, or with
   Cmd+S when auto save is off.
+- **Search the folder** from the search icon in the activity bar, or Edit > Find in Folder… (Cmd+Shift+F): it finds a
+  text in the files the sidebar lists, including changes in open tabs not yet saved. Results are grouped by file, with
+  the line of each match; choosing one opens the file and goes to the match, in Read as well as in Edit.
 - **File > Export > HTML…** saves the document as one web page with its images inside, in the preview's font, size,
   column and theme. Images held back from other sites are left out, and links to files on your computer become text.
 - **File > Export > PDF…** saves the document as a PDF that looks as Read does, on light A4 or Letter paper, with
@@ -175,6 +178,7 @@ Service on Linux), not in the settings file. On Linux without a keyring service,
 | Preview beside the editor | Option+Cmd+P | Ctrl+Alt+P |
 | Show or hide the sidebar | Cmd+Shift+L | Ctrl+Shift+L |
 | Find / Replace | Cmd+F / Option+Cmd+F | Ctrl+F / Ctrl+H |
+| Find in the folder | Cmd+Shift+F | Ctrl+Shift+F |
 | Undo / Redo | Cmd+Z / Cmd+Shift+Z | Ctrl+Z / Ctrl+Shift+Z |
 | Edit with AI | Cmd+J | Ctrl+J |
 | Show or hide the AI chat | Cmd+Shift+J | Ctrl+Shift+J |

@@ -384,4 +384,13 @@
   <data name="Update_UpToDate" xml:space="preserve"><value>Polhem MD 已是最新版本</value></data>
   <data name="Update_UpToDateDetail" xml:space="preserve"><value>{0} 版是当前最新的版本。</value></data>
   <data name="Update_Failed" xml:space="preserve"><value>无法检查更新</value></data>
+  <data name="Activity_Search" xml:space="preserve"><value>搜索</value></data>
+  <data name="MenuItem_FindInFolder" xml:space="preserve"><value>在文件夹中查找…</value></data>
+  <data name="Search_Field" xml:space="preserve"><value>搜索文件夹</value></data>
+  <data name="Search_NoFolderText" xml:space="preserve"><value>打开文件夹即可搜索其中的 Markdown 文件。</value></data>
+  <data name="Search_NoResults" xml:space="preserve"><value>没有结果</value></data>
+  <data name="Search_SummaryOne" xml:space="preserve"><value>1 个文件中有 1 处匹配</value></data>
+  <data name="Search_SummaryOneFile" xml:space="preserve"><value>1 个文件中有 {0} 处匹配</value></data>
+  <data name="Search_Summary" xml:space="preserve"><value>{1} 个文件中有 {0} 处匹配</value></data>
+  <data name="Search_Cut" xml:space="preserve"><value>只显示前 {0} 处匹配。搜索更具体的文字以查看其余结果。</value></data>
 </root>

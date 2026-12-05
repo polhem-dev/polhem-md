@@ -384,4 +384,13 @@
   <data name="Update_UpToDate" xml:space="preserve"><value>Polhem MD is up to date</value></data>
   <data name="Update_UpToDateDetail" xml:space="preserve"><value>Version {0} is the latest version.</value></data>
   <data name="Update_Failed" xml:space="preserve"><value>Could not check for updates</value></data>
+  <data name="Activity_Search" xml:space="preserve"><value>Search</value></data>
+  <data name="MenuItem_FindInFolder" xml:space="preserve"><value>Find in Folder…</value></data>
+  <data name="Search_Field" xml:space="preserve"><value>Search the folder</value></data>
+  <data name="Search_NoFolderText" xml:space="preserve"><value>Open a folder to search its Markdown files.</value></data>
+  <data name="Search_NoResults" xml:space="preserve"><value>No results</value></data>
+  <data name="Search_SummaryOne" xml:space="preserve"><value>1 match in 1 file</value></data>
+  <data name="Search_SummaryOneFile" xml:space="preserve"><value>{0} matches in 1 file</value></data>
+  <data name="Search_Summary" xml:space="preserve"><value>{0} matches in {1} files</value></data>
+  <data name="Search_Cut" xml:space="preserve"><value>Only the first {0} matches are shown. Search for something more specific to see the rest.</value></data>
 </root>

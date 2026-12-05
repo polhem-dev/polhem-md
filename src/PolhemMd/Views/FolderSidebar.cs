@@ -221,6 +221,12 @@ internal sealed class FolderSidebar : UserControl, IDisposable
 
     public string? Folder => _folder;
 
+    /// <summary>The folder's files as listed, or <see langword="null"/> when no folder is shown.</summary>
+    public IReadOnlyList<FolderEntry>? Entries => _folder is null ? null : _tree.ItemsSource as IReadOnlyList<FolderEntry>;
+
+    /// <summary>The folder shown, or its files, changed: another folder, a repository, or files added, removed or saved.</summary>
+    public event EventHandler? FolderChanged;
+
     /// <summary>The GitHub repository shown, or <see langword="null"/> when the sidebar shows a folder or nothing.</summary>
     public GitHubRepository? Repository => _repository;
 
@@ -300,6 +306,7 @@ internal sealed class FolderSidebar : UserControl, IDisposable
         _header.IsVisible = true;
         // The highlighted file may belong to another branch, so the window highlights it again for this one.
         _highlighted = null;
+        FolderChanged?.Invoke(this, EventArgs.Empty);
     }
 
     /// <summary>Selects the file in the list, when it is there, without opening it again.</summary>
@@ -347,6 +354,7 @@ internal sealed class FolderSidebar : UserControl, IDisposable
         {
             _tree.ItemsSource = null;
             ShowEmpty();
+            FolderChanged?.Invoke(this, EventArgs.Empty);
             return;
         }
         _tree.ItemsSource = FolderScanner.Scan(_folder);
@@ -354,6 +362,7 @@ internal sealed class FolderSidebar : UserControl, IDisposable
         _empty.IsVisible = false;
         _header.IsVisible = true;
         Highlight(_highlighted);
+        FolderChanged?.Invoke(this, EventArgs.Empty);
     }
 
     private DockPanel CreateItem(FolderEntry entry, INameScope _)

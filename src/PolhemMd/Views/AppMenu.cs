@@ -102,6 +102,7 @@ internal static class AppMenu
             new NativeMenuItemSeparator(),
             Item(nameof(Strings.MenuItem_Find), window.Find, Shortcuts.Command(Key.F)),
             Item(nameof(Strings.MenuItem_Replace), window.Replace, Shortcuts.Replace),
+            Item(nameof(Strings.MenuItem_FindInFolder), window.FindInFolder, DocumentWindow.FindInFolderGesture),
         };
 
         // Read and Edit are marked as a pair of choices, which Cmd+E, bound by the window, switches between; what the

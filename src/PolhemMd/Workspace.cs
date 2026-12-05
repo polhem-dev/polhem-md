@@ -325,6 +325,20 @@ internal sealed partial class Workspace(SettingsStore settingsStore, Task<ICrede
 
     private IEnumerable<DocumentView> AllDocuments() => _windows.SelectMany(w => w.Tabs);
 
+    /// <summary>The texts of the files open in any window with changes not yet saved, by full path.</summary>
+    public IReadOnlyDictionary<string, string> UnsavedTexts()
+    {
+        var texts = new Dictionary<string, string>(OperatingSystem.IsLinux() ? StringComparer.Ordinal : StringComparer.OrdinalIgnoreCase);
+        foreach (var view in AllDocuments())
+        {
+            if (view.DocumentPath is { } path && view.Document.IsDirty)
+            {
+                texts[Path.GetFullPath(path)] = view.Document.Text;
+            }
+        }
+        return texts;
+    }
+
     /// <summary>The tab that has the file open, in any window.</summary>
     public DocumentView? FindDocument(string fullPath) =>
         AllDocuments().FirstOrDefault(v => v.DocumentPath is { } p && PathsEqual(p, fullPath));
