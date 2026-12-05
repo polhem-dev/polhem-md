@@ -1,4 +1,5 @@
 using Avalonia.Controls;
+using PolhemMd.AI;
 using PolhemMd.Credentials;
 using PolhemMd.Settings;
 using PolhemMd.Theme;
@@ -23,6 +24,7 @@ internal sealed class ModelSettingsPage : UserControl
     private readonly TextBox _modelName;
     private readonly CheckBox _isDefault;
     private readonly TextBlock _keyNote;
+    private readonly TextBlock _appleNote;
     private readonly Control _form;
     private readonly TextBlock _empty;
     private readonly System.Runtime.CompilerServices.StrongBox<bool> _filling = new();
@@ -52,6 +54,7 @@ internal sealed class ModelSettingsPage : UserControl
         _modelName = Loc.Bind(new TextBox(), TextBox.PlaceholderTextProperty, nameof(Strings.Model_ModelPlaceholder));
         _isDefault = Loc.Bind(new CheckBox(), ContentProperty, nameof(Strings.Model_UseByDefault));
         _keyNote = AppTheme.Secondary(new TextBlock { TextWrapping = Avalonia.Media.TextWrapping.Wrap, FontSize = 12 });
+        _appleNote = AppTheme.Secondary(new TextBlock { TextWrapping = Avalonia.Media.TextWrapping.Wrap, FontSize = 12, IsVisible = false });
         foreach (var box in new[] { _name, _baseUrl, _apiKey, _modelName })
         {
             box.TextChanged += (_, _) => StoreFields();
@@ -62,6 +65,7 @@ internal sealed class ModelSettingsPage : UserControl
             (nameof(Strings.Label_Template), _preset),
             (nameof(Strings.Label_Name), _name),
             (nameof(Strings.Label_BaseUrl), _baseUrl),
+            (string.Empty, _appleNote),
             (nameof(Strings.Label_ApiKey), _apiKey),
             (string.Empty, _keyNote),
             (nameof(Strings.Label_Model), _modelName),
@@ -76,6 +80,7 @@ internal sealed class ModelSettingsPage : UserControl
         {
             ShowKeyState();
             RefreshList(Selected);
+            ShowAppleState();
         });
     }
 
@@ -263,6 +268,20 @@ internal sealed class ModelSettingsPage : UserControl
         _isDefault.IsChecked = draft.Id == _defaultId;
         _isDefault.IsEnabled = _drafts.Count > 1;
         _updating = false;
+        ShowAppleState();
+    }
+
+    /// <summary>
+    /// For Apple's on-device model, says whether it can be used on this computer, and if not, what to do: it has no
+    /// key or server to get wrong, so this is what can stand in its way.
+    /// </summary>
+    private void ShowAppleState()
+    {
+        var apple = Selected is { } draft && new ModelSettings { BaseUrl = draft.BaseUrl }.IsAppleOnDevice;
+        _appleNote.IsVisible = apple;
+        // The model takes no key, so where a key would be kept says nothing about it.
+        _keyNote.IsVisible = !apple;
+        _appleNote.Text = apple ? AppleModelMessages.Availability(AppleModelMessages.CurrentAvailability()) : string.Empty;
     }
 
     private void StoreFields()
@@ -281,6 +300,7 @@ internal sealed class ModelSettingsPage : UserControl
         draft.BaseUrl = _baseUrl.Text ?? string.Empty;
         draft.Key = _apiKey.Text ?? string.Empty;
         draft.ModelName = _modelName.Text ?? string.Empty;
+        ShowAppleState();
         var defaultChanged = false;
         if (_isDefault.IsChecked == true && _defaultId != draft.Id)
         {

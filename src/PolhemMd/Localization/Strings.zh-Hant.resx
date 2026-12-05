@@ -110,6 +110,18 @@
   <data name="Model_BaseUrlError" xml:space="preserve"><value>請輸入完整的 http 或 https 網址，例如 https://api.openai.com/v1。</value></data>
   <data name="Model_NameError" xml:space="preserve"><value>請輸入要使用的模型名稱。</value></data>
   <data name="Model_Default" xml:space="preserve"><value>{0}（預設）</value></data>
+  <data name="Apple_Ready" xml:space="preserve"><value>Apple Intelligence 可以使用。模型在這台 Mac 上執行：不需要金鑰，內容也不會離開電腦。</value></data>
+  <data name="Apple_UnsupportedPlatform" xml:space="preserve"><value>Apple Intelligence 需要 macOS 26 以上，且是 Apple 晶片的 Mac。</value></data>
+  <data name="Apple_DeviceNotEligible" xml:space="preserve"><value>這台 Mac 不支援 Apple Intelligence。</value></data>
+  <data name="Apple_NotEnabled" xml:space="preserve"><value>Apple Intelligence 尚未開啟。請到「系統設定」的「Apple Intelligence 與 Siri」開啟。</value></data>
+  <data name="Apple_ModelNotReady" xml:space="preserve"><value>Apple Intelligence 的模型還沒準備好，例如還在下載。請稍後再試。</value></data>
+  <data name="Apple_Unavailable" xml:space="preserve"><value>目前無法使用 Apple Intelligence。</value></data>
+  <data name="Apple_ContextExceeded" xml:space="preserve"><value>內容太長，Apple Intelligence 只能處理短的文字。請改送選取的範圍而不是整份文件，或開始新對話。</value></data>
+  <data name="Apple_Guardrail" xml:space="preserve"><value>Apple Intelligence 的安全檢查擋下了這個要求或它的回覆。</value></data>
+  <data name="Apple_UnsupportedLanguage" xml:space="preserve"><value>Apple Intelligence 不支援這個要求的語言。</value></data>
+  <data name="Apple_RateLimited" xml:space="preserve"><value>Apple Intelligence 目前限制了要求的次數。請稍後再試。</value></data>
+  <data name="Apple_Refusal" xml:space="preserve"><value>Apple Intelligence 拒絕回答這個要求。</value></data>
+  <data name="Apple_Failed" xml:space="preserve"><value>Apple Intelligence 無法回答：{0}</value></data>
   <data name="Model_New" xml:space="preserve"><value>新模型</value></data>
   <data name="Store_Keychain" xml:space="preserve"><value>macOS 鑰匙圈</value></data>
   <data name="Store_CredentialManager" xml:space="preserve"><value>Windows 認證管理員</value></data>
