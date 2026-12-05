@@ -123,6 +123,14 @@ internal sealed class FolderSidebar : UserControl, IDisposable
             _rightButtonDown = false;
             _commandDown = false;
         }, RoutingStrategies.Tunnel, handledEventsToo: true);
+        // The first click of a double click opened the file in the preview tab; the second keeps it there.
+        _tree.DoubleTapped += (_, _) =>
+        {
+            if (_tree.SelectedItem is FolderEntry { IsDirectory: false } entry)
+            {
+                Activate(entry, inNewTab: true);
+            }
+        };
         _tree.ContainerPrepared += OnContainerPrepared;
         _tree.ContainerClearing += (_, e) =>
         {
@@ -173,10 +181,16 @@ internal sealed class FolderSidebar : UserControl, IDisposable
     /// <summary>A Markdown file in the repository was picked; the argument is its path in the repository.</summary>
     public event EventHandler<string>? RepositoryFileActivated;
 
-    /// <summary>A Markdown file in the folder was picked with the command key held, or from its menu, to open in a new tab.</summary>
+    /// <summary>
+    /// A Markdown file in the folder was picked with the command key held, double-clicked, or picked from its menu, to
+    /// open in a tab of its own.
+    /// </summary>
     public event EventHandler<string>? FileActivatedInNewTab;
 
-    /// <summary>A Markdown file in the repository was picked to open in a new tab; the argument is its path in the repository.</summary>
+    /// <summary>
+    /// A Markdown file in the repository was picked to open in a tab of its own, as for
+    /// <see cref="FileActivatedInNewTab"/>; the argument is its path in the repository.
+    /// </summary>
     public event EventHandler<string>? RepositoryFileActivatedInNewTab;
 
     /// <summary>Refresh was asked for while the sidebar shows a repository, whose files are read again from GitHub.</summary>

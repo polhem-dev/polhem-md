@@ -55,14 +55,14 @@ internal sealed partial class DocumentWindow : Window, IDisposable
         WindowStartupLocation = WindowStartupLocation.CenterScreen;
 
         _sidebar = new FolderSidebar();
-        _sidebar.FileActivated += (sender, path) => _ = OpenFileHereAsync(path, inNewTab: false);
-        _sidebar.FileActivatedInNewTab += (sender, path) => _ = OpenFileHereAsync(path, inNewTab: true);
+        _sidebar.FileActivated += (sender, path) => _ = OpenFileHereAsync(path, preview: true);
+        _sidebar.FileActivatedInNewTab += (sender, path) => _ = OpenFileHereAsync(path, preview: false);
         _sidebar.FileCreated += (sender, path) => _ = OpenNewFileAsync(path);
         _sidebar.OpenFolderRequested += (_, _) => _ = OpenFolderAsync();
         _gitHubPanel = new GitHubPanel(workspace.GitHubSession, () => workspace.GitHubClient, workspace.Settings);
         var tree = _gitHubPanel.Tree;
-        tree.RepositoryFileActivated += (sender, path) => _ = OpenFromRepositoryAsync(path);
-        tree.RepositoryFileActivatedInNewTab += (sender, path) => _ = OpenFromRepositoryAsync(path, inNewTab: true);
+        tree.RepositoryFileActivated += (sender, path) => _ = OpenFromRepositoryAsync(path, preview: true);
+        tree.RepositoryFileActivatedInNewTab += (sender, path) => _ = OpenFromRepositoryAsync(path, preview: false);
         tree.RepositoryRefreshRequested += (_, _) => _ = ListRepositoryAsync(tree.Repository!, tree.Branch);
         _gitHubPanel.RepositoryPicked += (sender, pick) => _ = ListRepositoryAsync(pick.Repository, pick.Branch ?? pick.Repository.DefaultBranch);
         _gitHubPanel.ConnectRequested += (_, _) => workspace.ShowSettings(this, SettingsPage.Connections);
@@ -72,6 +72,7 @@ internal sealed partial class DocumentWindow : Window, IDisposable
         _tabs.Add(_active);
         _documents.Children.Add(_active);
         _tabBar.TabPicked += (_, view) => ShowTab(view);
+        _tabBar.TabKept += (_, view) => view.IsPreview = false;
         _tabBar.TabCloseRequested += (_, view) => _ = CloseTabAsync(view);
         var documentArea = new DockPanel();
         DockPanel.SetDock(_tabBar, Dock.Top);

@@ -117,6 +117,8 @@ internal sealed partial class DocumentView
         _document.Text = _editor.Markdown ?? string.Empty;
         _aiText.OnTextChanged(_document.Text);
         ScheduleAutoSave();
+        // A document the user changed is one they are working on, which another click must not take the place of.
+        _isPreview = false;
         ShowState();
         UpdateWelcome();
     }
@@ -305,19 +307,19 @@ internal sealed partial class DocumentView
             {
                 if (!CanReadBeside(path))
                 {
-                    opening = OpenOnceAllowedAsync(path, Path.GetDirectoryName(path)!);
+                    opening = OpenOnceAllowedAsync(path, Path.GetDirectoryName(path)!, preview: !_linkInNewTab);
                     return true;
                 }
                 if (File.Exists(path))
                 {
-                    opening = _window.OpenFileHereAsync(path, _linkInNewTab);
+                    opening = _window.OpenFileHereAsync(path, preview: !_linkInNewTab);
                     return true;
                 }
             }
         }
         else if (RemoteAddress.IsMarkdown(uri))
         {
-            opening = _workspace.OpenAddressAsync(uri, _window);
+            opening = _workspace.OpenAddressAsync(uri, _window, preview: !_linkInNewTab);
             return true;
         }
         opening = Task.CompletedTask;

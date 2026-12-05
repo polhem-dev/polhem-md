@@ -15,7 +15,7 @@ public sealed class RestoreTabsTests : IDisposable
 
     public void Dispose() => _temp.Dispose();
 
-    [AvaloniaFact(DisplayName = "The next run opens every window's tabs again, with its mode, the tab shown and each tab's preview")]
+    [AvaloniaFact(DisplayName = "The next run opens every window's tabs again, with its mode, the tab shown, each tab's preview and the preview tab")]
     public async Task QuitAndRestore()
     {
         var (a, b) = (_temp.File("a.md", "a"), _temp.File("b.md", "b"));
@@ -23,7 +23,7 @@ public sealed class RestoreTabsTests : IDisposable
         var first = workspace.NewWindow();
         first.SetMode(DocumentMode.Edit);
         await workspace.OpenFileAsync(a, first);
-        await workspace.OpenFileAsync(b, first);
+        await first.OpenFileHereAsync(b, preview: true);
         first.ToggleSplitPreview();
         first.NewTab().Editor.Markdown = "never saved";
         first.ShowTab(first.Tabs[0]);
@@ -41,6 +41,7 @@ public sealed class RestoreTabsTests : IDisposable
         Assert.Same(restored.Tabs[0], restored.ActiveDocument);
         Assert.True(restored.Tabs[0].SplitPreview);
         Assert.False(restored.Tabs[1].SplitPreview);
+        Assert.Equal([false, true], restored.Tabs.Select(t => t.IsPreview));
         Assert.Equal(DocumentMode.Read, next.Windows[1].Mode);
         Assert.Equal(new Uri(Page), next.Windows[1].ActiveDocument.Document.Address);
         CloseAll(next);

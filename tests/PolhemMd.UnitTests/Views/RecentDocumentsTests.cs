@@ -25,7 +25,7 @@ public sealed class RecentDocumentsTests : IDisposable
         window.SetMode(DocumentMode.Edit);
 
         await workspace.OpenFileAsync(a, window);
-        await window.OpenFileHereAsync(b, inNewTab: true);
+        await window.OpenFileHereAsync(b, preview: false);
         await workspace.OpenAddressAsync(new Uri(Page), window);
         window.NewTab().Editor.Markdown = "never saved";
 

@@ -14,7 +14,7 @@ internal sealed partial class DocumentWindow
         var saved = new SavedWindow { Mode = _mode };
         foreach (var tab in _tabs)
         {
-            var savedTab = new SavedTab { SplitPreview = tab.SplitPreview };
+            var savedTab = new SavedTab { SplitPreview = tab.SplitPreview, Preview = tab.IsPreview };
             if (!savedTab.TrySetPlace(tab.Document))
             {
                 continue;
@@ -72,6 +72,7 @@ internal sealed partial class DocumentWindow
             {
                 await view.LoadAddressAsync(address, quiet: true);
             }
+            view.IsPreview = savedTab.Preview && !view.IsBlank;
             if (!view.IsBlank && i == saved.ActiveTab)
             {
                 shown = view;

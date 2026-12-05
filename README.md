@@ -86,10 +86,11 @@ Settings > General turns the daily check off. A new version is installed the sam
   where the caret is. A screenshot is named by the date and time, an image file keeps its name, and neither replaces a
   file already there; a new document is saved first. In a GitHub file the image waits with your changes, shows in the
   preview, and is committed with them when you submit.
-- In Edit, **tabs** keep several documents in one window. A file clicked in the sidebar or a linked document takes the tab
-  shown; Cmd-click (Ctrl-click), Open in New Tab from a file's menu in the sidebar, File > Open and a dropped file
-  open a new tab. A file already open is shown in its tab, in whichever window has it. Cmd+1 to Cmd+8 show a tab by
-  its place, and Cmd+9 the last one.
+- In Edit, **tabs** keep several documents in one window. A file clicked in the sidebar or a linked document opens in
+  the **preview tab**, its name in italics, and the next one clicked takes its place. Edit the text, double-click the
+  file or the tab's name, and the tab is kept. Cmd-click (Ctrl-click), Open in New Tab from a file's menu in the
+  sidebar, File > Open, Open Recent and a dropped file open a tab that is kept. A file already open is shown in its tab,
+  in whichever window has it. Cmd+1 to Cmd+8 show a tab by its place, and Cmd+9 the last one.
 - The next time the app starts, it opens again the windows and tabs that were open when it quit: files, GitHub files and
   web pages, each window in Read or Edit as it was. A new document never saved is not kept; it is offered to save
   when it closes.

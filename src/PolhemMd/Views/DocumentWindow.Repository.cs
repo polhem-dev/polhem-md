@@ -54,63 +54,38 @@ internal sealed partial class DocumentWindow
     }
 
     /// <summary>
-    /// Opens a file of the repository in the sidebar, at the branch listed, to edit: in the tab shown, or in a new one
-    /// when <paramref name="inNewTab"/> is set. A file open in any tab of any window is shown there instead.
+    /// Opens a file of the repository in the sidebar, at the branch listed, to edit: in the preview tab when
+    /// <paramref name="preview"/> is set, and else in a tab of its own, as <see cref="OpenFileHereAsync"/> does. A file
+    /// open in any tab of any window is shown there instead.
     /// </summary>
-    internal async Task OpenFromRepositoryAsync(string path, bool inNewTab = false)
+    internal async Task OpenFromRepositoryAsync(string path, bool preview)
     {
         if (_gitHubPanel.Tree.Repository is not { } repository || _gitHubPanel.Tree.Branch is not { } branch)
         {
             return;
         }
         var file = new GitHubFile(repository.Owner, repository.Name, branch, path);
-        if (_active.Document.GitHub?.File == file)
+        if (_workspace.FindDocument(file) is { } open)
         {
-            return;
-        }
-        if (_workspace.ShowOpenDocument(file))
-        {
-            return;
-        }
-        inNewTab &= _mode == PolhemMd.Settings.DocumentMode.Edit;
-        // A GitHub file's changes are kept as a draft, so another file can take the tab; a document on this computer
-        // is saved first, and a new one with text keeps its tab.
-        if (inNewTab || (_active.DocumentPath is null && _active.Document.GitHub is null && !_active.IsBlank))
-        {
-            var added = !_active.IsBlank;
-            var view = added ? NewTab() : _active;
-            await view.OpenGitHubFileAsync(file);
-            if (added && view.IsBlank && _tabs.Contains(view))
+            if (!preview)
             {
-                await CloseTabAsync(view);
+                open.IsPreview = false;
             }
+            _workspace.ShowOpenDocument(file);
             return;
         }
-        if (_active.Document.GitHub is not null)
-        {
-            _active.KeepGitHubDraftNow();
-        }
-        else if (_active.Document.IsDirty && !await _active.SaveAsync())
-        {
-            return;
-        }
-        await _active.OpenGitHubFileAsync(file);
+        await OpenInTabAsync(preview, view => view.OpenGitHubFileAsync(file));
     }
 
     /// <summary>
-    /// Opens a GitHub file from outside the sidebar, as File > Open Recent does: in the tab shown while it holds only a
-    /// new, untouched document, and else in a new tab, which closes again when the file cannot be read.
+    /// Opens a GitHub file from outside the sidebar, as File > Open Recent does, in a tab of its own; in Read in place of
+    /// the document shown.
     /// </summary>
     /// <returns>Why the file could not be read, or <see langword="null"/> once it shows.</returns>
     internal async Task<GitHubFailure?> OpenGitHubFileAsync(GitHubFile file)
     {
-        var added = !_active.IsBlank;
-        var view = added ? NewTab() : _active;
-        var failure = await view.OpenGitHubFileAsync(file);
-        if (added && view.IsBlank && _tabs.Contains(view))
-        {
-            await CloseTabAsync(view);
-        }
+        GitHubFailure? failure = null;
+        await OpenInTabAsync(preview: false, async view => failure = await view.OpenGitHubFileAsync(file));
         return failure;
     }
 

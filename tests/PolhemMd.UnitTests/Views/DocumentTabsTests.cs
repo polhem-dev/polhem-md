@@ -17,18 +17,81 @@ public sealed class DocumentTabsTests : IDisposable
 
     public void Dispose() => _temp.Dispose();
 
-    [AvaloniaFact(DisplayName = "A file clicked in the sidebar takes the tab shown, without adding a tab")]
+    [AvaloniaFact(DisplayName = "A file clicked in the sidebar opens in the preview tab, which the next file clicked takes, without adding a tab")]
     public async Task ClickReplaces()
     {
         var (a, b) = (_temp.File("a.md", "a"), _temp.File("b.md", "b"));
         var workspace = NewWorkspace();
         var window = workspace.NewWindow();
-        await window.OpenFileHereAsync(a, inNewTab: false);
+        await window.OpenFileHereAsync(a, preview: true);
+        Assert.True(window.ActiveDocument.IsPreview);
 
-        await window.OpenFileHereAsync(b, inNewTab: false);
+        await window.OpenFileHereAsync(b, preview: true);
 
         Assert.Single(window.Tabs);
         Assert.Equal(Path.GetFullPath(b), window.ActiveDocument.DocumentPath);
+        Assert.True(window.ActiveDocument.IsPreview);
+        CloseAll(workspace);
+    }
+
+    [AvaloniaFact(DisplayName = "A tab whose text was edited is kept: the next file clicked opens in a new preview tab, and nothing is saved")]
+    public async Task EditedTabIsKept()
+    {
+        var (a, b, c) = (_temp.File("a.md", "a"), _temp.File("b.md", "b"), _temp.File("c.md", "c"));
+        var workspace = NewWorkspace();
+        workspace.Settings.AutoSave = false;
+        var window = workspace.NewWindow();
+        window.SetMode(DocumentMode.Edit);
+        await window.OpenFileHereAsync(a, preview: true);
+        var edited = window.ActiveDocument;
+        edited.Editor.Replace(1, 0, "!");
+        Dispatcher.UIThread.RunJobs();
+        Assert.False(edited.IsPreview);
+
+        await window.OpenFileHereAsync(b, preview: true);
+        await window.OpenFileHereAsync(c, preview: true);
+
+        Assert.Equal(2, window.Tabs.Count);
+        Assert.Same(edited, window.Tabs[0]);
+        Assert.Equal("a!", edited.Document.Text);
+        Assert.Equal("a", await File.ReadAllTextAsync(a));
+        Assert.Equal(Path.GetFullPath(c), window.Tabs[1].DocumentPath);
+        Assert.True(window.Tabs[1].IsPreview);
+        edited.Editor.Markdown = "a";
+        Dispatcher.UIThread.RunJobs();
+        CloseAll(workspace);
+    }
+
+    [AvaloniaFact(DisplayName = "A file opened again in a tab of its own, as a double click does, keeps the preview tab it shows in")]
+    public async Task DoubleClickKeeps()
+    {
+        var (a, b) = (_temp.File("a.md", "a"), _temp.File("b.md", "b"));
+        var workspace = NewWorkspace();
+        var window = workspace.NewWindow();
+        window.SetMode(DocumentMode.Edit);
+        await window.OpenFileHereAsync(a, preview: true);
+
+        await window.OpenFileHereAsync(a, preview: false);
+        await window.OpenFileHereAsync(b, preview: true);
+
+        Assert.Equal(["a.md", "b.md"], window.TabNames);
+        Assert.Equal([false, true], window.Tabs.Select(t => t.IsPreview));
+        CloseAll(workspace);
+    }
+
+    [AvaloniaFact(DisplayName = "A window has one preview tab: an empty tab that takes a file clicked takes that part from the other")]
+    public async Task OnePreviewTab()
+    {
+        var (a, b) = (_temp.File("a.md", "a"), _temp.File("b.md", "b"));
+        var workspace = NewWorkspace();
+        var window = workspace.NewWindow();
+        window.SetMode(DocumentMode.Edit);
+        await window.OpenFileHereAsync(a, preview: true);
+        window.NewTab();
+
+        await window.OpenFileHereAsync(b, preview: true);
+
+        Assert.Equal([false, true], window.Tabs.Select(t => t.IsPreview));
         CloseAll(workspace);
     }
 
@@ -38,9 +101,9 @@ public sealed class DocumentTabsTests : IDisposable
         var (a, b) = (_temp.File("a.md", "a"), _temp.File("b.md", "b"));
         var workspace = NewWorkspace();
         var window = workspace.NewWindow();
-        await window.OpenFileHereAsync(a, inNewTab: false);
+        await window.OpenFileHereAsync(a, preview: true);
 
-        await window.OpenFileHereAsync(b, inNewTab: true);
+        await window.OpenFileHereAsync(b, preview: false);
 
         Assert.Equal(2, window.Tabs.Count);
         Assert.Same(window.Tabs[1], window.ActiveDocument);
@@ -58,8 +121,8 @@ public sealed class DocumentTabsTests : IDisposable
         var workspace = NewWorkspace();
         var window = workspace.NewWindow();
         window.SetMode(DocumentMode.Edit);
-        await window.OpenFileHereAsync(plain, inNewTab: false);
-        await window.OpenFileHereAsync(post, inNewTab: true);
+        await window.OpenFileHereAsync(plain, preview: true);
+        await window.OpenFileHereAsync(post, preview: false);
 
         Assert.Equal(["b.md", "Hello TOML"], window.TabNames);
         Assert.Contains("Hello TOML", window.Title, StringComparison.Ordinal);
@@ -77,11 +140,11 @@ public sealed class DocumentTabsTests : IDisposable
         var (a, b) = (_temp.File("a.md", "a"), _temp.File("b.md", "b"));
         var workspace = NewWorkspace();
         var window = workspace.NewWindow();
-        await window.OpenFileHereAsync(a, inNewTab: false);
-        await window.OpenFileHereAsync(b, inNewTab: true);
+        await window.OpenFileHereAsync(a, preview: true);
+        await window.OpenFileHereAsync(b, preview: false);
         var other = workspace.NewWindow();
 
-        await window.OpenFileHereAsync(a, inNewTab: true);
+        await window.OpenFileHereAsync(a, preview: false);
         Assert.Equal(2, window.Tabs.Count);
         Assert.Equal(Path.GetFullPath(a), window.ActiveDocument.DocumentPath);
 
@@ -104,6 +167,7 @@ public sealed class DocumentTabsTests : IDisposable
 
         Assert.Single(workspace.Windows);
         Assert.Equal(["a.md", "b.md"], window.TabNames);
+        Assert.All(window.Tabs, t => Assert.False(t.IsPreview));
         CloseAll(workspace);
     }
 
@@ -159,7 +223,7 @@ public sealed class DocumentTabsTests : IDisposable
         window.ActiveDocument.Editor.Markdown = "draft";
         Dispatcher.UIThread.RunJobs();
 
-        await window.OpenFileHereAsync(a, inNewTab: false);
+        await window.OpenFileHereAsync(a, preview: true);
 
         Assert.Equal(2, window.Tabs.Count);
         Assert.Equal("draft", window.Tabs[0].Document.Text);
@@ -174,7 +238,7 @@ public sealed class DocumentTabsTests : IDisposable
         var workspace = NewWorkspace();
         workspace.Settings.AutoSave = true;
         var window = workspace.NewWindow();
-        await window.OpenFileHereAsync(a, inNewTab: false);
+        await window.OpenFileHereAsync(a, preview: true);
         window.ActiveDocument.Editor.Replace(1, 0, "b");
         Dispatcher.UIThread.RunJobs();
 
@@ -235,7 +299,7 @@ public sealed class DocumentTabsTests : IDisposable
         await workspace.OpenFileAsync(b, window);
         window.ActiveDocument.Editor.Markdown = "not saved";
         Dispatcher.UIThread.RunJobs();
-        await window.OpenFileHereAsync(a, inNewTab: true);
+        await window.OpenFileHereAsync(a, preview: false);
         window.Sidebar.SetIncluded(Path.GetFullPath(b), true);
 
         var references = ((IDocumentHost)window.ActiveDocument).ReferenceDocuments();
@@ -288,9 +352,9 @@ public sealed class DocumentTabsTests : IDisposable
         var (a, b, c) = (_temp.File("a.md", "a"), _temp.File("b.md", "b"), _temp.File("c.md", "c"));
         var workspace = NewWorkspace();
         var window = workspace.NewWindow();
-        await window.OpenFileHereAsync(a, inNewTab: false);
+        await window.OpenFileHereAsync(a, preview: true);
         Assert.False(window.ActiveDocument.CanGoBack);
-        await window.OpenFileHereAsync(b, inNewTab: false);
+        await window.OpenFileHereAsync(b, preview: true);
         Assert.True(window.ActiveDocument.CanGoBack);
 
         await window.ActiveDocument.GoAsync(forward: false);
@@ -302,7 +366,7 @@ public sealed class DocumentTabsTests : IDisposable
         Assert.Equal(Path.GetFullPath(b), window.ActiveDocument.DocumentPath);
 
         await window.ActiveDocument.GoAsync(forward: false);
-        await window.OpenFileHereAsync(c, inNewTab: false);
+        await window.OpenFileHereAsync(c, preview: true);
         Assert.False(window.ActiveDocument.CanGoForward);
         await window.ActiveDocument.GoAsync(forward: false);
         Assert.Equal(Path.GetFullPath(a), window.ActiveDocument.DocumentPath);
@@ -317,8 +381,8 @@ public sealed class DocumentTabsTests : IDisposable
         var workspace = NewWorkspace();
         workspace.Settings.AutoSave = false;
         var window = workspace.NewWindow();
-        await window.OpenFileHereAsync(a, inNewTab: false);
-        await window.OpenFileHereAsync(b, inNewTab: false);
+        await window.OpenFileHereAsync(a, preview: true);
+        await window.OpenFileHereAsync(b, preview: true);
         window.ActiveDocument.Editor.Replace(1, 0, "!");
         Dispatcher.UIThread.RunJobs();
 
@@ -335,10 +399,10 @@ public sealed class DocumentTabsTests : IDisposable
         var (a, b) = (_temp.File("a.md", "a"), _temp.File("b.md", "b"));
         var workspace = NewWorkspace();
         var window = workspace.NewWindow();
-        await window.OpenFileHereAsync(a, inNewTab: false);
-        await window.OpenFileHereAsync(b, inNewTab: false);
+        await window.OpenFileHereAsync(a, preview: true);
+        await window.OpenFileHereAsync(b, preview: true);
         var first = window.ActiveDocument;
-        await window.OpenFileHereAsync(a, inNewTab: true);
+        await window.OpenFileHereAsync(a, preview: false);
         window.ShowTab(first);
 
         await first.GoAsync(forward: false);
@@ -358,7 +422,7 @@ public sealed class DocumentTabsTests : IDisposable
         await workspace.OpenFileAsync(a, window);
         var other = workspace.NewWindow();
         await workspace.OpenFileAsync(b, other);
-        await window.OpenFileHereAsync(b, inNewTab: false);
+        await window.OpenFileHereAsync(b, preview: true);
 
         var menu = Assert.IsType<Avalonia.Controls.NativeMenuItem>(
             Avalonia.Controls.NativeMenu.GetMenu(window)!.Items.Last(i => i is Avalonia.Controls.NativeMenuItem { Header: "Window" })).Menu!;
@@ -386,9 +450,9 @@ public sealed class DocumentTabsTests : IDisposable
         var window = workspace.NewWindow();
         window.SetMode(DocumentMode.Read);
         Assert.False(window.ShowsTabBar);
-        await window.OpenFileHereAsync(a, inNewTab: false);
+        await window.OpenFileHereAsync(a, preview: true);
 
-        await window.OpenFileHereAsync(b, inNewTab: true);
+        await window.OpenFileHereAsync(b, preview: false);
         await workspace.OpenFileAsync(c, window);
 
         Assert.Single(window.Tabs);
@@ -409,7 +473,7 @@ public sealed class DocumentTabsTests : IDisposable
         var a = _temp.File("a.md", "a");
         var workspace = NewWorkspace();
         var window = workspace.NewWindow();
-        await window.OpenFileHereAsync(a, inNewTab: false);
+        await window.OpenFileHereAsync(a, preview: true);
         window.SetMode(DocumentMode.Read);
 
         window.NewDocument();

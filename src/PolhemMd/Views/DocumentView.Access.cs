@@ -62,11 +62,11 @@ internal sealed partial class DocumentView
     }
 
     /// <summary>Opens a linked Markdown file once its folder is allowed.</summary>
-    private async Task OpenOnceAllowedAsync(string path, string folder)
+    private async Task OpenOnceAllowedAsync(string path, string folder, bool preview)
     {
         if (await AllowFolderAsync(folder) && File.Exists(path))
         {
-            await _window.OpenFileHereAsync(path, inNewTab: false);
+            await _window.OpenFileHereAsync(path, preview);
         }
     }
 
