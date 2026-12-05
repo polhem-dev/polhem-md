@@ -331,7 +331,7 @@
   <data name="GitHub_RepositoryLoading" xml:space="preserve"><value>Loading the repositories…</value></data>
   <data name="GitHub_RepositoryNone" xml:space="preserve"><value>Polhem MD is not installed on any repository yet. Install it in Settings &gt; Connections, then refresh the list.</value></data>
   <data name="Page_Connections" xml:space="preserve"><value>Connections</value></data>
-  <data name="Connections_GitHubHint" xml:space="preserve"><value>Connect your GitHub account to open and edit the Markdown files of your repositories in the GitHub panel. Polhem MD never sees your password.</value></data>
+  <data name="Connections_GitHubHint" xml:space="preserve"><value>Connect your GitHub account to open your repositories with File > Open GitHub Repository… and edit their Markdown files. Polhem MD never sees your password.</value></data>
   <data name="GitHub_Connect" xml:space="preserve"><value>Connect GitHub…</value></data>
   <data name="GitHub_Connected" xml:space="preserve"><value>Connected as @{0}</value></data>
   <data name="GitHub_ConnectedChecking" xml:space="preserve"><value>Connected</value></data>

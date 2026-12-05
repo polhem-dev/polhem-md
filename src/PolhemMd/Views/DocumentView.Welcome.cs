@@ -165,7 +165,7 @@ internal sealed partial class DocumentView
     }
 
     /// <summary>The names the welcome lists as recent workspaces; for tests.</summary>
-    internal IReadOnlyList<string> WelcomeRecentNames =>
+    internal IReadOnlyList<string> WelcomeRecentNames() =>
         [.. _welcomeRecent.IsVisible
             ? _welcomeRecentList.Children.OfType<Button>().Select(b => b.Content is StackPanel panel ? (panel.Children[1] as TextBlock)?.Text ?? string.Empty : "…")
             : []];

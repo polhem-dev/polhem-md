@@ -33,7 +33,7 @@ internal sealed partial class DocumentWindow
     private FolderSearchPanel CreateSearchPanel()
     {
         var panel = new FolderSearchPanel(_appSession.UnsavedTexts, SearchedTabs);
-        panel.MatchChosen += (_, hit) => _ = OpenSearchMatchAsync(hit);
+        panel.MatchChosen += (sender, hit) => _ = OpenSearchMatchAsync(hit);
         _sidebar.FolderChanged += (_, _) => panel.SetWorkspace(Workspace, _sidebar.Entries);
         return panel;
     }

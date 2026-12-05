@@ -73,7 +73,7 @@ public sealed class ChatPanelTests : IDisposable
         await window.ChatPanel.Runner!.SendAsync("Make it shorter");
         Dispatcher.UIThread.RunJobs();
 
-        var edit = Assert.Single(window.ActiveDocument.Review.Pending);
+        var edit = Assert.Single(window.ActiveDocument.Review.Pending());
         Assert.Equal("This is short.", edit.Replacement);
         Assert.Equal("# Notes\n\nThis sentence is far too long for what it says.\n", window.ActiveDocument.Document.Text);
 

@@ -210,9 +210,16 @@ internal sealed partial class DocumentWindow
         {
             return (_active, false);
         }
-        var replaced = _mode == DocumentMode.Read
-            ? (_active.Document.Path is not null || _active.Document.GitHub is not null || _active.Document.Address is not null ? _active : null)
-            : preview ? _tabs.FirstOrDefault(t => t.IsPreview) : null;
+        DocumentView? replaced = null;
+        if (_mode == DocumentMode.Read)
+        {
+            var document = _active.Document;
+            replaced = document.Path is not null || document.GitHub is not null || document.Address is not null ? _active : null;
+        }
+        else if (preview)
+        {
+            replaced = _tabs.FirstOrDefault(t => t.IsPreview);
+        }
         if (replaced is null)
         {
             return (NewTab(), true);

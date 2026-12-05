@@ -8,8 +8,6 @@ internal sealed record FolderWorkspace(string Folder) : Workspace
 {
     public override string Name => System.IO.Path.GetFileName(System.IO.Path.TrimEndingDirectorySeparator(Folder));
 
-    public override string Title => Name;
-
     /// <summary>Whether the file at <paramref name="path"/> is under the folder, at any depth.</summary>
     public bool ContainsPath(string path)
     {

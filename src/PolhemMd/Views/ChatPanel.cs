@@ -194,7 +194,14 @@ internal sealed class ChatPanel : UserControl
         var host = _session.Host;
         _reading = host.IsReading || host.IsReadOnly;
         _chat.Suggestions = Texts(_reading ? s_readingSuggestions : s_suggestions);
-        _chat.EmptyContent = host.IsReadOnly ? _readOnlyEmpty : host.IsReading ? _readingEmpty : _writingEmpty;
+        if (host.IsReadOnly)
+        {
+            _chat.EmptyContent = _readOnlyEmpty;
+        }
+        else
+        {
+            _chat.EmptyContent = host.IsReading ? _readingEmpty : _writingEmpty;
+        }
     }
 
     /// <summary>The line under an empty conversation's title; for tests.</summary>
@@ -508,9 +515,15 @@ internal sealed class ChatPanel : UserControl
         {
             tools.Add(session.WebPages.Function);
         }
-        var instructions = AssistantInstructions.Text + (session.Host.IsReadOnly
-            ? AssistantInstructions.ReadOnly(Loc.T(nameof(Strings.Menu_File)), MenuName(nameof(Strings.MenuItem_SaveAs)))
-            : session.Host.IsReading ? AssistantInstructions.Reading(Loc.T(nameof(Strings.Mode_Edit))) : string.Empty);
+        var instructions = AssistantInstructions.Text;
+        if (session.Host.IsReadOnly)
+        {
+            instructions += AssistantInstructions.ReadOnly(Loc.T(nameof(Strings.Menu_File)), MenuName(nameof(Strings.MenuItem_SaveAs)));
+        }
+        else if (session.Host.IsReading)
+        {
+            instructions += AssistantInstructions.Reading(Loc.T(nameof(Strings.Mode_Edit)));
+        }
         return new() { Instructions = instructions, Tools = tools };
     }
 

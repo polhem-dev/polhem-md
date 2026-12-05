@@ -101,7 +101,7 @@ internal sealed class SettingsWindow : Window
         _autoSave.IsCheckedChanged += (_, _) => ApplyGeneral();
         _markAiText.IsCheckedChanged += (_, _) => ApplyGeneral();
         _models = new ModelSettingsPage(settings);
-        _commands = new CommandSettingsPage(settings, () => _models.Models);
+        _commands = new CommandSettingsPage(settings, _models.Models);
         _models.ModelsChanged += (_, _) => _commands.RefreshModels();
         _models.Edited += (_, _) => MarkEdited();
         _commands.Edited += (_, _) => MarkEdited();

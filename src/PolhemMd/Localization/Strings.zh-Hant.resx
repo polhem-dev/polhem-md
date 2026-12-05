@@ -331,7 +331,7 @@
   <data name="GitHub_RepositoryLoading" xml:space="preserve"><value>正在載入 repository…</value></data>
   <data name="GitHub_RepositoryNone" xml:space="preserve"><value>Polhem MD 還沒有安裝到任何 repository。請到「設定 › 連線」安裝，再重新整理清單。</value></data>
   <data name="Page_Connections" xml:space="preserve"><value>連線</value></data>
-  <data name="Connections_GitHubHint" xml:space="preserve"><value>連線 GitHub 帳號後，可以在 GitHub 面板開啟並編修 repository 裡的 Markdown 檔。Polhem MD 不會看到你的密碼。</value></data>
+  <data name="Connections_GitHubHint" xml:space="preserve"><value>連線 GitHub 帳號後，可以用「檔案 > 開啟 GitHub Repository…」開啟 repository 並編修其中的 Markdown 檔。Polhem MD 不會看到你的密碼。</value></data>
   <data name="GitHub_Connect" xml:space="preserve"><value>連線 GitHub…</value></data>
   <data name="GitHub_Connected" xml:space="preserve"><value>已連線：@{0}</value></data>
   <data name="GitHub_ConnectedChecking" xml:space="preserve"><value>已連線</value></data>

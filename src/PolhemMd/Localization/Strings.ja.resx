@@ -331,7 +331,7 @@
   <data name="GitHub_RepositoryLoading" xml:space="preserve"><value>リポジトリを読み込んでいます…</value></data>
   <data name="GitHub_RepositoryNone" xml:space="preserve"><value>Polhem MD はまだどのリポジトリにもインストールされていません。「設定 › 接続」でインストールしてから、一覧を更新してください。</value></data>
   <data name="Page_Connections" xml:space="preserve"><value>接続</value></data>
-  <data name="Connections_GitHubHint" xml:space="preserve"><value>GitHub アカウントに接続すると、GitHub パネルでリポジトリの Markdown ファイルを開いて編集できます。Polhem MD がパスワードを見ることはありません。</value></data>
+  <data name="Connections_GitHubHint" xml:space="preserve"><value>GitHub アカウントに接続すると、「ファイル > GitHub リポジトリを開く…」でリポジトリを開き、その Markdown ファイルを編集できます。Polhem MD がパスワードを見ることはありません。</value></data>
   <data name="GitHub_Connect" xml:space="preserve"><value>GitHub に接続…</value></data>
   <data name="GitHub_Connected" xml:space="preserve"><value>@{0} として接続しています</value></data>
   <data name="GitHub_ConnectedChecking" xml:space="preserve"><value>接続しています</value></data>

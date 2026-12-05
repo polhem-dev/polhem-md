@@ -340,8 +340,8 @@ public sealed class DocumentTabsTests : IDisposable
         Dispatcher.UIThread.RunJobs();
 
         Assert.Same(other, window.ActiveDocument);
-        Assert.Equal("This is short.", Assert.Single(asking.Review.Pending).Replacement);
-        Assert.Empty(other.Review.Pending);
+        Assert.Equal("This is short.", Assert.Single(asking.Review.Pending()).Replacement);
+        Assert.Empty(other.Review.Pending());
         Assert.Equal("Done.", runner.Conversation.History.Last(m => m.Role == ChatRole.Assistant).Text);
 
         window.ShowTab(asking);

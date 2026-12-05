@@ -303,10 +303,17 @@ internal sealed class FolderSidebar : UserControl, IDisposable
     public IReadOnlyList<string> Branches { get; private set; } = [];
 
     /// <summary>The workspace the explorer shows, or <see langword="null"/> when it shows none.</summary>
-    public Workspaces.Workspace? Workspace =>
-        _folder is { } folder ? new Workspaces.FolderWorkspace(folder)
-        : _repository is { } repository && _branch is { } branch ? new Workspaces.RepositoryWorkspace(repository, branch)
-        : null;
+    public Workspaces.Workspace? Workspace
+    {
+        get
+        {
+            if (_folder is { } folder)
+            {
+                return new Workspaces.FolderWorkspace(folder);
+            }
+            return _repository is { } repository && _branch is { } branch ? new Workspaces.RepositoryWorkspace(repository, branch) : null;
+        }
+    }
 
     /// <summary>The files the user included in the AI chat, in the order they were included.</summary>
     public IReadOnlyList<string> IncludedFiles => _included;
@@ -608,14 +615,23 @@ internal sealed class FolderSidebar : UserControl, IDisposable
 
     private void Activate(FolderEntry entry, bool inNewTab)
     {
-        var activated = (_repository is null, inNewTab) switch
+        var path = entry.FullPath;
+        if (_repository is null && inNewTab)
         {
-            (true, false) => FileActivated,
-            (true, true) => FileActivatedInNewTab,
-            (false, false) => RepositoryFileActivated,
-            (false, true) => RepositoryFileActivatedInNewTab,
-        };
-        activated?.Invoke(this, entry.FullPath);
+            FileActivatedInNewTab?.Invoke(this, path);
+        }
+        else if (_repository is null)
+        {
+            FileActivated?.Invoke(this, path);
+        }
+        else if (inNewTab)
+        {
+            RepositoryFileActivatedInNewTab?.Invoke(this, path);
+        }
+        else
+        {
+            RepositoryFileActivated?.Invoke(this, path);
+        }
     }
 
     private void OnItemPropertyChanged(object? sender, AvaloniaPropertyChangedEventArgs e)

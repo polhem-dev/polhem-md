@@ -138,7 +138,7 @@ public sealed class AppSessionWorkspaceTests : IDisposable
     {
         var appSession = NewAppSession();
         var window = appSession.NewWindow();
-        Assert.Empty(window.ActiveDocument.WelcomeRecentNames);
+        Assert.Empty(window.ActiveDocument.WelcomeRecentNames());
 
         for (var i = 0; i < DocumentView.WelcomeRecentShown + 1; i++)
         {
@@ -146,9 +146,9 @@ public sealed class AppSessionWorkspaceTests : IDisposable
             appSession.RememberWorkspace(new FolderWorkspace(Path.Combine(_temp.Path, $"f{i}")));
         }
 
-        Assert.Equal(["f5", "f4", "f3", "f2", "f1", "…"], window.ActiveDocument.WelcomeRecentNames);
+        Assert.Equal(["f5", "f4", "f3", "f2", "f1", "…"], window.ActiveDocument.WelcomeRecentNames());
         appSession.ClearRecent();
-        Assert.Empty(window.ActiveDocument.WelcomeRecentNames);
+        Assert.Empty(window.ActiveDocument.WelcomeRecentNames());
         CloseAll(appSession);
     }
 

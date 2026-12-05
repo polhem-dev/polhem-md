@@ -18,6 +18,9 @@ namespace PolhemMd.GitHub;
 /// </remarks>
 internal sealed class GitHubClient(HttpClient http, GitHubSession session)
 {
+    // The property of an account in GitHub's answers that holds its name.
+    private const string LoginProperty = "login";
+
     private const string ApiVersion = "2022-11-28";
 
     private const string JsonMediaType = "application/json";
@@ -92,7 +95,7 @@ internal sealed class GitHubClient(HttpClient http, GitHubSession session)
     public async Task<string> UserLoginAsync(CancellationToken cancellationToken)
     {
         var json = await GetAsync("user", cancellationToken);
-        return GitHubHttp.String(json, "login") ?? throw new GitHubException(GitHubFailure.Other, "GitHub did not say which account is signed in.");
+        return GitHubHttp.String(json, LoginProperty) ?? throw new GitHubException(GitHubFailure.Other, "GitHub did not say which account is signed in.");
     }
 
     /// <summary>The accounts and organizations the app is installed on that the signed-in user can see, by name.</summary>
@@ -101,7 +104,7 @@ internal sealed class GitHubClient(HttpClient http, GitHubSession session)
         var installations = new List<GitHubInstallation>();
         foreach (var installation in await GetPagesAsync("user/installations", "installations", cancellationToken))
         {
-            if (installation.TryGetProperty("account", out var account) && GitHubHttp.String(account, "login") is { } login)
+            if (installation.TryGetProperty("account", out var account) && GitHubHttp.String(account, LoginProperty) is { } login)
             {
                 installations.Add(new GitHubInstallation(
                     login,
@@ -253,7 +256,7 @@ internal sealed class GitHubClient(HttpClient http, GitHubSession session)
         request.Content = new StringContent("{}", Encoding.UTF8, JsonMediaType);
         var (status, json) = await GitHubHttp.SendAsync(http, request, cancellationToken);
         await CheckStatusAsync(status, json);
-        var forkOwner = json.TryGetProperty("owner", out var ownerJson) ? GitHubHttp.String(ownerJson, "login") : null;
+        var forkOwner = json.TryGetProperty("owner", out var ownerJson) ? GitHubHttp.String(ownerJson, LoginProperty) : null;
         return forkOwner is not null && GitHubHttp.String(json, "name") is { } name
             ? new GitHubRepository(forkOwner, name, true)
             : throw new GitHubException(GitHubFailure.Other, "GitHub did not say where the fork is.");
@@ -296,7 +299,7 @@ internal sealed class GitHubClient(HttpClient http, GitHubSession session)
 
     private static GitHubRepository? ReadRepository(JsonElement json)
     {
-        var owner = json.TryGetProperty("owner", out var ownerJson) ? GitHubHttp.String(ownerJson, "login") : null;
+        var owner = json.TryGetProperty("owner", out var ownerJson) ? GitHubHttp.String(ownerJson, LoginProperty) : null;
         if (owner is null || GitHubHttp.String(json, "name") is not { } name)
         {
             return null;

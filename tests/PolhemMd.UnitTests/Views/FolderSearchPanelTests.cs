@@ -30,7 +30,7 @@ public sealed class FolderSearchPanelTests : IDisposable
         Assert.False(window.SearchPanel.OffersScopes);
         Assert.Equal(Loc.F(nameof(Strings.Search_OpenTabs), 1), window.SearchPanel.ScopeText);
         Assert.Equal(Loc.T(nameof(Strings.Search_NoWorkspaceHint)), window.SearchPanel.Hint);
-        Assert.Single(window.SearchPanel.Results);
+        Assert.Single(window.SearchPanel.Results());
         Assert.Equal(Loc.F(nameof(Strings.Search_WithUnsaved), Loc.T(nameof(Strings.Search_SummaryOne))), window.SearchPanel.Status);
         CloseAll(appSession);
     }
@@ -55,17 +55,17 @@ public sealed class FolderSearchPanelTests : IDisposable
             Assert.True(window.SearchPanel.OffersScopes);
             Assert.Equal(Path.GetFileName(_temp.Path), window.SearchPanel.ScopeText);
             Assert.Null(window.SearchPanel.Hint);
-            Assert.Equal(2, window.SearchPanel.Results.Count);
+            Assert.Equal(2, window.SearchPanel.Results().Count);
 
             window.SearchPanel.SetScope(SearchScope.OpenTabs);
             await window.SearchPanel.Running;
 
             Assert.Equal(Loc.F(nameof(Strings.Search_OpenTabs), 2), window.SearchPanel.ScopeText);
-            Assert.Equal(["word in the folder", "a word typed"], window.SearchPanel.Results.Select(r => r.Matches[0].LineText));
+            Assert.Equal(["word in the folder", "a word typed"], window.SearchPanel.Results().Select(r => r.Matches[0].LineText));
 
             // Choosing a match of a tab shows that tab.
             window.ShowTab(window.Tabs[1]);
-            window.SearchPanel.Choose(window.SearchPanel.Results[0], window.SearchPanel.Results[0].Matches[0]);
+            window.SearchPanel.Choose(window.SearchPanel.Results()[0], window.SearchPanel.Results()[0].Matches[0]);
             await WaitForAsync(() => window.ActiveDocument == window.Tabs[0]);
             window.Tabs[1].Editor.Markdown = "nothing";
             CloseAll(appSession);
@@ -104,7 +104,7 @@ public sealed class FolderSearchPanelTests : IDisposable
 
         await SearchAsync(window, "install");
 
-        Assert.Equal(["guide.md", "README.md"], window.SearchPanel.Results.Select(r => Path.GetFileName(r.FullPath)));
+        Assert.Equal(["guide.md", "README.md"], window.SearchPanel.Results().Select(r => Path.GetFileName(r.FullPath)));
         Assert.Equal("3 matches in 2 files", window.SearchPanel.Status);
 
         window.SearchPanel.MatchCase = true;
@@ -112,7 +112,7 @@ public sealed class FolderSearchPanelTests : IDisposable
         Assert.Equal("1 match in 1 file", window.SearchPanel.Status);
 
         await SearchAsync(window, "absent");
-        Assert.Empty(window.SearchPanel.Results);
+        Assert.Empty(window.SearchPanel.Results());
         Assert.Equal("No results", window.SearchPanel.Status);
         CloseAll(appSession);
     }
@@ -129,7 +129,7 @@ public sealed class FolderSearchPanelTests : IDisposable
 
         await SearchAsync(window, "new");
 
-        Assert.Equal("new words", Assert.Single(Assert.Single(window.SearchPanel.Results).Matches).LineText);
+        Assert.Equal("new words", Assert.Single(Assert.Single(window.SearchPanel.Results()).Matches).LineText);
         window.ActiveDocument.Editor.Markdown = "old words";
         CloseAll(appSession);
     }
@@ -140,7 +140,7 @@ public sealed class FolderSearchPanelTests : IDisposable
         _temp.File("a.md", "first\nsecond target here\ntarget again");
         var (appSession, window) = WithFolder();
         await SearchAsync(window, "TARGET");
-        var file = Assert.Single(window.SearchPanel.Results);
+        var file = Assert.Single(window.SearchPanel.Results());
 
         window.SearchPanel.Choose(file, file.Matches[1]);
         await WaitForAsync(() => window.ActiveDocument.DocumentPath is not null);
@@ -162,7 +162,7 @@ public sealed class FolderSearchPanelTests : IDisposable
         _temp.File("a.md", string.Join('\n', lines));
         var (appSession, window) = WithFolder();
         await SearchAsync(window, "target");
-        var file = Assert.Single(window.SearchPanel.Results);
+        var file = Assert.Single(window.SearchPanel.Results());
 
         window.SearchPanel.Choose(file, file.Matches[0]);
         await WaitForAsync(() => window.ActiveDocument.DocumentPath is not null);
@@ -184,7 +184,7 @@ public sealed class FolderSearchPanelTests : IDisposable
         var (appSession, window) = WithFolder();
         window.SetMode(DocumentMode.Read);
         await SearchAsync(window, "apple");
-        var file = Assert.Single(window.SearchPanel.Results);
+        var file = Assert.Single(window.SearchPanel.Results());
 
         window.SearchPanel.Choose(file, file.Matches[2]);
         await WaitForAsync(() => window.ActiveDocument.DocumentPath is not null);
@@ -203,7 +203,7 @@ public sealed class FolderSearchPanelTests : IDisposable
         var (appSession, window) = WithFolder();
         window.SetMode(DocumentMode.Read);
         await SearchAsync(window, "apple");
-        var file = Assert.Single(window.SearchPanel.Results);
+        var file = Assert.Single(window.SearchPanel.Results());
         window.SearchPanel.Choose(file, file.Matches[1]);
         await WaitForAsync(() => window.ActiveDocument.DocumentPath is not null);
         Dispatcher.UIThread.RunJobs();
@@ -232,7 +232,7 @@ public sealed class FolderSearchPanelTests : IDisposable
         var (appSession, window) = WithFolder();
         window.SetMode(DocumentMode.Read);
         await SearchAsync(window, "apple");
-        var file = Assert.Single(window.SearchPanel.Results);
+        var file = Assert.Single(window.SearchPanel.Results());
         Assert.Equal(2, file.Matches.Count);
 
         window.SearchPanel.Choose(file, file.Matches[0]);
@@ -249,13 +249,13 @@ public sealed class FolderSearchPanelTests : IDisposable
         _temp.File("a.md", "word");
         var (appSession, window) = WithFolder();
         await SearchAsync(window, "word");
-        Assert.Single(window.SearchPanel.Results);
+        Assert.Single(window.SearchPanel.Results());
 
         _temp.File("b.md", "word");
         window.Sidebar.Refresh();
         await window.SearchPanel.Running;
 
-        Assert.Equal(2, window.SearchPanel.Results.Count);
+        Assert.Equal(2, window.SearchPanel.Results().Count);
         CloseAll(appSession);
     }
 

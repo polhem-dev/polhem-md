@@ -108,7 +108,7 @@ internal static class RemoteDocumentLoader
             {
                 throw new RemoteDocumentException(Loc.T(nameof(Strings.Remote_TooLarge)));
             }
-            buffer.Write(chunk, 0, read);
+            await buffer.WriteAsync(chunk.AsMemory(0, read), cancellationToken);
         }
         return buffer.ToArray();
     }

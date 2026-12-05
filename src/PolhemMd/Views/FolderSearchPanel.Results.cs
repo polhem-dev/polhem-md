@@ -42,8 +42,15 @@ internal sealed partial class FolderSearchPanel
     }
 
     /// <summary>The folder of a file relative to the open folder, or an empty text for a file at its top.</summary>
-    private string RelativeFolder(string path) =>
-        _folder is null ? string.Empty : Path.GetRelativePath(_folder, Path.GetDirectoryName(path) ?? _folder) is var relative && relative != "." ? relative : string.Empty;
+    private string RelativeFolder(string path)
+    {
+        if (_folder is null)
+        {
+            return string.Empty;
+        }
+        var relative = Path.GetRelativePath(_folder, Path.GetDirectoryName(path) ?? _folder);
+        return relative == "." ? string.Empty : relative;
+    }
 
     private void ShowStatus()
     {
@@ -118,7 +125,7 @@ internal sealed partial class FolderSearchPanel
 
     private void Open(ResultLine line) => Choose(line.Group.File, line.Match);
 
-    private Control CreateItem(object item, INameScope _) => item switch
+    private static Control CreateItem(object item, INameScope _) => item switch
     {
         ResultGroup group => CreateGroupItem(group),
         ResultLine line => CreateLineItem(line),
@@ -151,7 +158,7 @@ internal sealed partial class FolderSearchPanel
             VerticalAlignment = VerticalAlignment.Center,
         });
         ToolTip.SetTip(folder, tip);
-        group.FolderLabel = folder;
+        group.AttachFolderLabel(folder);
         var names = new DockPanel();
         DockPanel.SetDock(name, Dock.Left);
         names.Children.Add(name);
@@ -205,18 +212,11 @@ internal sealed partial class FolderSearchPanel
 
         public IReadOnlyList<ResultLine> Lines { get; set; } = [];
 
-        /// <summary>The label of <see cref="Folder"/>, once the row is made; shown when <see cref="ShowFolder"/> was called.</summary>
-        public TextBlock? FolderLabel
+        /// <summary>Takes the label of <see cref="Folder"/> once the row is made; it shows when <see cref="ShowFolder"/> was called.</summary>
+        public void AttachFolderLabel(TextBlock label)
         {
-            get => _folderLabel;
-            set
-            {
-                _folderLabel = value;
-                if (value is not null)
-                {
-                    value.IsVisible = _showsFolder;
-                }
-            }
+            _folderLabel = label;
+            label.IsVisible = _showsFolder;
         }
 
         /// <summary>Shows the file's folder after its name, as when another file of the same name has matches.</summary>

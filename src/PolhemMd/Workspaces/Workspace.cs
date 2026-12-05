@@ -11,8 +11,8 @@ internal abstract record Workspace
     /// <summary>The name the explorer's header shows.</summary>
     public abstract string Name { get; }
 
-    /// <summary>How the window's title names the workspace after the document's name.</summary>
-    public abstract string Title { get; }
+    /// <summary>How the window's title names the workspace after the document's name: by default its name.</summary>
+    public virtual string Title => Name;
 
     /// <summary>Whether the document is one of the workspace's files.</summary>
     public abstract bool Contains(MarkdownDocument document);

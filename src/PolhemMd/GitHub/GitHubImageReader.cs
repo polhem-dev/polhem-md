@@ -68,40 +68,62 @@ internal sealed class GitHubImageReader(HttpClient http, GitHubSession session)
     private async Task<MarkdownImageContent?> FetchAsync(Uri address, string? token, Uri source, Func<Uri, bool> mayRequest, CancellationToken cancellationToken)
     {
         var first = address;
-        for (var redirects = 0; ; redirects++)
+        for (var redirects = 0; redirects <= MaxRedirects; redirects++)
         {
             using var request = Request(address, token);
             using var response = await http.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, cancellationToken);
-            if (IsRedirect(response.StatusCode))
+            if (!IsRedirect(response.StatusCode))
             {
-                if (redirects == MaxRedirects || response.Headers.Location is not { } location)
-                {
-                    return null;
-                }
-                var target = location.IsAbsoluteUri ? location : new Uri(address, location);
-                if (!IsWeb(target) || (address.Scheme == Uri.UriSchemeHttps && target.Scheme != Uri.UriSchemeHttps) || !mayRequest(target))
-                {
-                    return null;
-                }
-                address = target;
-                // IMPORTANT: the token never goes with a redirect, not even to GitHub's own hosts.
-                token = null;
-                continue;
+                var image = await ReadImageAsync(response, apiDeclared: token is not null, source, cancellationToken);
+                // The viewer draws an SVG only from hosts it trusts, by the address the text names; one that a redirect
+                // brought from another host is not drawn, as the viewer's own loader would not draw it.
+                return image is { MediaType: "image/svg+xml" } && !string.Equals(address.Host, first.Host, StringComparison.OrdinalIgnoreCase)
+                    ? null
+                    : image;
             }
-            if (!response.IsSuccessStatusCode || response.Content.Headers.ContentLength > ExportImages.MaxBytes)
+            if (redirects == MaxRedirects || RedirectTarget(response, address, mayRequest) is not { } target)
             {
                 return null;
             }
-            var bytes = await ExportImages.ReadLimitedAsync(await response.Content.ReadAsStreamAsync(cancellationToken), cancellationToken);
-            // The API declares its raw media type, not the image's, so the image's own bytes decide.
-            var declared = token is null ? response.Content.Headers.ContentType?.MediaType : null;
-            var image = bytes is null ? null : ExportImages.Content(bytes, declared, source.AbsolutePath);
-            // The viewer draws an SVG only from hosts it trusts, by the address the text names; one that a redirect
-            // brought from another host is not drawn, as the viewer's own loader would not draw it.
-            return image is { MediaType: "image/svg+xml" } && !string.Equals(address.Host, first.Host, StringComparison.OrdinalIgnoreCase)
-                ? null
-                : image;
+            address = target;
+            // IMPORTANT: the token never goes with a redirect, not even to GitHub's own hosts.
+            token = null;
         }
+        return null;
+    }
+
+    /// <summary>
+    /// Where a redirect from <paramref name="address"/> leads, when it may be followed: a web address, still https when
+    /// the request was, that <paramref name="mayRequest"/> allows. Returns <see langword="null"/> otherwise.
+    /// </summary>
+    private static Uri? RedirectTarget(HttpResponseMessage response, Uri address, Func<Uri, bool> mayRequest)
+    {
+        if (response.Headers.Location is not { } location)
+        {
+            return null;
+        }
+        var target = location.IsAbsoluteUri ? location : new Uri(address, location);
+        if (!IsWeb(target) || (address.Scheme == Uri.UriSchemeHttps && target.Scheme != Uri.UriSchemeHttps) || !mayRequest(target))
+        {
+            return null;
+        }
+        return target;
+    }
+
+    /// <summary>
+    /// Reads the image a response that is not a redirect holds, or <see langword="null"/> when it failed or is too large.
+    /// With <paramref name="apiDeclared"/>, the response came from the API, whose declared media type is not the image's.
+    /// </summary>
+    private static async Task<MarkdownImageContent?> ReadImageAsync(HttpResponseMessage response, bool apiDeclared, Uri source, CancellationToken cancellationToken)
+    {
+        if (!response.IsSuccessStatusCode || response.Content.Headers.ContentLength > ExportImages.MaxBytes)
+        {
+            return null;
+        }
+        var bytes = await ExportImages.ReadLimitedAsync(await response.Content.ReadAsStreamAsync(cancellationToken), cancellationToken);
+        // The API declares its raw media type, not the image's, so the image's own bytes decide.
+        var declared = apiDeclared ? null : response.Content.Headers.ContentType?.MediaType;
+        return bytes is null ? null : ExportImages.Content(bytes, declared, source.AbsolutePath);
     }
 
     /// <summary>

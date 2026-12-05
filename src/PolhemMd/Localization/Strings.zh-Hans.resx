@@ -331,7 +331,7 @@
   <data name="GitHub_RepositoryLoading" xml:space="preserve"><value>正在加载仓库…</value></data>
   <data name="GitHub_RepositoryNone" xml:space="preserve"><value>Polhem MD 还没有安装到任何仓库。请到“设置 › 连接”安装，再刷新列表。</value></data>
   <data name="Page_Connections" xml:space="preserve"><value>连接</value></data>
-  <data name="Connections_GitHubHint" xml:space="preserve"><value>连接 GitHub 账号后，可以在 GitHub 面板打开并编辑仓库里的 Markdown 文件。Polhem MD 不会看到你的密码。</value></data>
+  <data name="Connections_GitHubHint" xml:space="preserve"><value>连接 GitHub 账号后，可以用“文件 > 打开 GitHub 仓库…”打开仓库并编辑其中的 Markdown 文件。Polhem MD 不会看到你的密码。</value></data>
   <data name="GitHub_Connect" xml:space="preserve"><value>连接 GitHub…</value></data>
   <data name="GitHub_Connected" xml:space="preserve"><value>已连接：@{0}</value></data>
   <data name="GitHub_ConnectedChecking" xml:space="preserve"><value>已连接</value></data>
