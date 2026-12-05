@@ -47,10 +47,10 @@ What changed in each version is in the [changelog](CHANGELOG.md).
 - **Find** in the preview with Cmd+F (Ctrl+F), with match case, whole word and regular expressions.
 - Links to other Markdown files open them in the app; images, code blocks with syntax colors, tables, task lists,
   footnotes, math and diagrams are drawn as on GitHub.
-- **Front matter**, the YAML or TOML block at the top of a Hugo, Jekyll or Docusaurus post, is shown rather than
-  hidden: its title as a heading, the date, author and tags on one line under it, and the other fields behind
-  **More**. Its title names the document in its tab, the window, File > Open Recent and an export. The preview and
-  exports show it the same way.
+- **Front matter**, the YAML or TOML block at the top of a Hugo, Jekyll or Docusaurus post, names the document by its
+  title in its tab, the window, File > Open Recent and an export. The block itself is hidden, as the sites that publish
+  such posts hide it. Turn it on in Settings > General to show it in Read, the preview and exports: the title as a
+  heading, the date, author and tags on one line under it, and the other fields behind **More**.
 - Select text across paragraphs and copy it, or select all of it from the Edit menu.
 - **Open a document from the web** with File > Open URL…, or by dropping its address on the window. A GitHub or GitLab
   file page, or a gist, opens its file. Its address shows in the status bar; click it to open it in your browser. It

@@ -264,6 +264,7 @@
   <data name="Images_HeldBack" xml:space="preserve"><value>Images from other sites are not loaded yet: {0}</value></data>
   <data name="Images_Load" xml:space="preserve"><value>Load Images</value></data>
   <data name="Settings_LoadRemoteImages" xml:space="preserve"><value>Load images from other sites in documents from the web without asking</value></data>
+  <data name="Settings_ShowFrontMatter" xml:space="preserve"><value>Show front matter (title, date, tags) at the top of a document</value></data>
   <data name="Remote_Loading" xml:space="preserve"><value>Opening {0}…</value></data>
   <data name="Access_Needed" xml:space="preserve"><value>Images and linked files beside this document are in “{0}”. Allow the folder to show them.</value></data>
   <data name="Access_Allow" xml:space="preserve"><value>Allow Access…</value></data>

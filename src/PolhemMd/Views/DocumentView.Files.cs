@@ -352,12 +352,12 @@ internal sealed partial class DocumentView
     }
 
     /// <summary>
-    /// The preview's options for the document: its front matter shown, and the base its links and images resolve against,
-    /// and their schemes.
+    /// The preview's options for the document: whether its front matter shows, as the settings say, and the base its links
+    /// and images resolve against, and their schemes.
     /// </summary>
     private MarkdownOptions CreateViewerOptions()
     {
-        var options = new MarkdownOptions { ShowFrontMatter = true };
+        var options = new MarkdownOptions { ShowFrontMatter = _workspace.Settings.ShowFrontMatter };
         if (_document.Path is { } path && Path.GetDirectoryName(path) is { } directory)
         {
             options.BaseUri = FolderAddress(directory);
