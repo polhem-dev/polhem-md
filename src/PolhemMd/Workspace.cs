@@ -240,15 +240,17 @@ internal sealed partial class Workspace(SettingsStore settingsStore, Task<ICrede
     }
 
     /// <summary>
-    /// Shows the tab that has the file open, in any window, or else opens it in a new tab of <paramref name="window"/>,
-    /// or of the window used last when none is given. A tab that holds only a new, untouched document takes the file
-    /// instead of a new tab.
+    /// Shows the tab that has the file open, in any window, and keeps it if it was the preview tab; or else opens it in a
+    /// tab of its own of <paramref name="window"/>, or of the window used last when none is given, as
+    /// <see cref="DocumentWindow.OpenFromOutsideAsync"/> does.
     /// </summary>
     public async Task OpenFileAsync(string path, DocumentWindow? window)
     {
         var fullPath = Path.GetFullPath(path);
-        if (ShowOpenDocument(fullPath))
+        if (FindDocument(fullPath) is { } open)
         {
+            open.IsPreview = false;
+            Show(open);
             return;
         }
         var target = window ?? LastWindow ?? NewWindow();
@@ -298,27 +300,24 @@ internal sealed partial class Workspace(SettingsStore settingsStore, Task<ICrede
             : Task.CompletedTask;
 
     /// <summary>
-    /// Shows the tab that has the web document open, in any window, or else opens it in <paramref name="window"/>: in
-    /// the tab shown when that holds an empty document or another web document, which a new one may take the place of
-    /// as in a browser, and else in a new tab.
+    /// Shows the tab that has the web document open, in any window, or else opens it in <paramref name="window"/>: in the
+    /// preview tab when <paramref name="preview"/> is set, as for a link in a document, and else in a tab of its own, as
+    /// <see cref="DocumentWindow.OpenInTabAsync"/> says.
     /// </summary>
-    public async Task OpenAddressAsync(Uri address, DocumentWindow? window)
+    public async Task OpenAddressAsync(Uri address, DocumentWindow? window, bool preview = false)
     {
         var file = Documents.RemoteAddress.ToFile(address);
         if (AllDocuments().FirstOrDefault(v => v.Document.Address == file) is { } open)
         {
+            if (!preview)
+            {
+                open.IsPreview = false;
+            }
             Show(open);
             return;
         }
         var target = window ?? LastWindow ?? NewWindow();
-        var active = target.ActiveDocument;
-        // Read has no tabs, so the web document takes the place of the one shown, as a file would; a new document with
-        // text keeps its tab.
-        var hasPlace = active.Document.Path is not null || active.Document.GitHub is not null;
-        var inPlace = active is { IsBlank: true } or { Document.IsReadOnly: true }
-            || (target.Mode == DocumentMode.Read && hasPlace && await active.LeaveAsync());
-        var view = inPlace ? active : target.NewTab();
-        await view.LoadAddressAsync(file);
+        await target.OpenInTabAsync(preview, view => view.LoadAddressAsync(file));
     }
 
     /// <summary>The window the user was in last, or <see langword="null"/> when there is none.</summary>

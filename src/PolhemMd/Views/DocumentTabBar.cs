@@ -11,7 +11,7 @@ namespace PolhemMd.Views;
 
 /// <summary>
 /// The tabs of a window's documents, above them: each with the document's name, a dot while it has unsaved changes, and
-/// a button that closes it. Documents of the same name also show their folder.
+/// a button that closes it. Documents of the same name also show their folder, and the preview tab's name is in italics.
 /// </summary>
 internal sealed class DocumentTabBar : UserControl
 {
@@ -45,6 +45,9 @@ internal sealed class DocumentTabBar : UserControl
     /// <summary>A tab was clicked.</summary>
     public event EventHandler<DocumentView>? TabPicked;
 
+    /// <summary>The preview tab's name was double-clicked, to keep the tab.</summary>
+    public event EventHandler<DocumentView>? TabKept;
+
     /// <summary>A tab's close button, or a middle click on it, asked to close it.</summary>
     public event EventHandler<DocumentView>? TabCloseRequested;
 
@@ -55,7 +58,7 @@ internal sealed class DocumentTabBar : UserControl
     public void Show(IReadOnlyList<DocumentView> tabs, DocumentView active)
     {
         var names = Labels(tabs);
-        var shown = string.Join("\n", tabs.Select((t, i) => $"{t.GetHashCode()}|{names[i]}|{t.ShowsUnsavedChanges}|{t == active}|{Loc.Culture.Name}"));
+        var shown = string.Join("\n", tabs.Select((t, i) => $"{t.GetHashCode()}|{names[i]}|{t.ShowsUnsavedChanges}|{t.IsPreview}|{t == active}|{Loc.Culture.Name}"));
         if (shown == _shown)
         {
             return;
@@ -110,6 +113,7 @@ internal sealed class DocumentTabBar : UserControl
             MaxWidth = 220,
             VerticalAlignment = VerticalAlignment.Center,
             TextTrimming = TextTrimming.CharacterEllipsis,
+            FontStyle = view.IsPreview ? FontStyle.Italic : FontStyle.Normal,
         };
         if (!active)
         {
@@ -158,6 +162,12 @@ internal sealed class DocumentTabBar : UserControl
             else if (point.IsLeftButtonPressed)
             {
                 TabPicked?.Invoke(this, view);
+                // NOTE: the first click may have drawn the tabs again, so the second is counted here rather than
+                // waiting for a double tap on a tab that is no longer shown.
+                if (e.ClickCount == 2 && view.IsPreview)
+                {
+                    TabKept?.Invoke(this, view);
+                }
             }
         };
         return tab;

@@ -109,11 +109,10 @@ internal sealed partial class DocumentWindow
     }
 
     /// <summary>
-    /// Opens a file from outside the window, such as File > Open, a drop or the system: in Edit in a new tab, and in
-    /// Read in place of the document shown, as a link would.
+    /// Opens a file from outside the window, such as File > Open, a drop or the system: in Edit in a tab of its own, and
+    /// in Read in place of the document shown.
     /// </summary>
-    internal Task OpenFromOutsideAsync(string path) =>
-        _mode == DocumentMode.Read ? OpenFileHereAsync(path, inNewTab: false) : OpenInNewTabAsync(path);
+    internal Task OpenFromOutsideAsync(string path) => OpenInTabAsync(preview: false, view => view.LoadFileAsync(path));
 
     /// <summary>Closes the tab shown.</summary>
     public void CloseTab() => _ = CloseTabAsync(_active);
@@ -154,17 +153,66 @@ internal sealed partial class DocumentWindow
     }
 
     /// <summary>
-    /// Opens the file in a new tab, or in the tab shown while that holds only a new, untouched document. A tab whose file
-    /// could not be read is closed again.
+    /// Opens a document in the tab <paramref name="load"/> is given. In Edit that is the preview tab when
+    /// <paramref name="preview"/> is set and the window has one, and else a new tab; in Read, which shows one document at
+    /// a time, it is the tab shown. The tab shown takes the document anyway while it holds only a new, untouched
+    /// document, and a new document with text keeps its tab, as it has no file to come back to. The document that
+    /// leaves a tab is readied first: a file's changes are saved and a GitHub file's kept as a draft. A new tab whose
+    /// document could not be read is closed again.
     /// </summary>
-    internal async Task OpenInNewTabAsync(string path)
+    internal async Task OpenInTabAsync(bool preview, Func<DocumentView, Task> load)
     {
-        var added = !_active.IsBlank;
-        var view = added ? NewTab() : _active;
-        await view.LoadFileAsync(path);
-        if (added && view.IsBlank && _tabs.Contains(view))
+        preview &= _mode == DocumentMode.Edit;
+        if (await TabToOpenInAsync(preview) is not { } target)
         {
-            await CloseTabAsync(view);
+            return;
         }
+        var (view, added) = target;
+        if (_mode == DocumentMode.Edit)
+        {
+            view.IsPreview = preview;
+        }
+        if (preview)
+        {
+            // A window has one preview tab: an empty tab that took the document takes that part too.
+            foreach (var other in _tabs.Where(t => t != view && t.IsPreview))
+            {
+                other.IsPreview = false;
+            }
+        }
+        await load(view);
+        if (view.IsBlank)
+        {
+            view.IsPreview = false;
+            if (added && _tabs.Contains(view))
+            {
+                await CloseTabAsync(view);
+            }
+        }
+    }
+
+    /// <summary>
+    /// The tab a document opens in, as <see cref="OpenInTabAsync"/> says, and whether it was added; or
+    /// <see langword="null"/> when the document there may not leave, as when saving its changes failed.
+    /// </summary>
+    private async Task<(DocumentView View, bool Added)?> TabToOpenInAsync(bool preview)
+    {
+        if (_active.IsBlank)
+        {
+            return (_active, false);
+        }
+        var replaced = _mode == DocumentMode.Read
+            ? (_active.Document.Path is not null || _active.Document.GitHub is not null || _active.Document.Address is not null ? _active : null)
+            : preview ? _tabs.FirstOrDefault(t => t.IsPreview) : null;
+        if (replaced is null)
+        {
+            return (NewTab(), true);
+        }
+        if (!await replaced.LeaveAsync())
+        {
+            return null;
+        }
+        ShowTab(replaced);
+        return (replaced, false);
     }
 }

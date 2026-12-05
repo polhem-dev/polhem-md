@@ -70,7 +70,7 @@ public sealed class GitHubDocumentTests : IDisposable
         var window = workspace.NewWindow();
         await window.ListRepositoryAsync(s_repository, null);
 
-        await window.OpenFromRepositoryAsync("README.md");
+        await window.OpenFromRepositoryAsync("README.md", preview: true);
 
         Assert.Equal(s_file, window.ActiveDocument.Document.GitHub!.File);
         Assert.False(window.ActiveDocument.Document.IsReadOnly);
@@ -102,7 +102,7 @@ public sealed class GitHubDocumentTests : IDisposable
         workspace.GitHubImageHttp = images.Client();
         var window = workspace.NewWindow();
         await window.ListRepositoryAsync(s_repository, null);
-        await window.OpenFromRepositoryAsync("README.md");
+        await window.OpenFromRepositoryAsync("README.md", preview: true);
 
         Assert.NotNull(window.ActiveDocument.Viewer.ImageLoader);
         var page = await window.ActiveDocument.WriteHtmlPageAsync(TestContext.Current.CancellationToken);
@@ -121,7 +121,7 @@ public sealed class GitHubDocumentTests : IDisposable
         var workspace = await SignedInWorkspaceAsync(github);
         var window = workspace.NewWindow();
         await window.ListRepositoryAsync(s_repository, null);
-        await window.OpenFromRepositoryAsync("README.md");
+        await window.OpenFromRepositoryAsync("README.md", preview: true);
         Assert.Equal("README.md", window.GitHubPanel.Tree.SelectedPath);
         Assert.Equal("o/r", window.GitHubPlaceText);
 
@@ -145,7 +145,7 @@ public sealed class GitHubDocumentTests : IDisposable
         var window = workspace.NewWindow();
         await window.ListRepositoryAsync(s_repository, null);
 
-        await window.OpenFromRepositoryAsync("README.md");
+        await window.OpenFromRepositoryAsync("README.md", preview: true);
 
         Assert.Equal("# Project\n\nMore.\n", window.ActiveDocument.Document.Text);
         Assert.True(window.ActiveDocument.Document.IsDirty);
@@ -154,21 +154,27 @@ public sealed class GitHubDocumentTests : IDisposable
         window.Close();
     }
 
-    [AvaloniaFact(DisplayName = "Picking another file of the repository keeps the changes to the one shown as a draft")]
-    public async Task KeepsDraftWhenSwitching()
+    [AvaloniaFact(DisplayName = "Picking another file of the repository leaves a changed one in its tab, and opens the file in the preview tab")]
+    public async Task KeepsChangedTab()
     {
         var other = s_file with { Path = "docs/guide.md" };
         using var github = Repository().File(s_file, "head1", "blob1", "# Project\n").File(other, "head1", "blob2", "# Guide\n");
         var workspace = await SignedInWorkspaceAsync(github);
         var window = workspace.NewWindow();
         await window.ListRepositoryAsync(s_repository, null);
-        await window.OpenFromRepositoryAsync("README.md");
+        await window.OpenFromRepositoryAsync("README.md", preview: true);
         window.ActiveDocument.Editor.Markdown = "# Project\n\nMore.\n";
 
-        await window.OpenFromRepositoryAsync("docs/guide.md");
+        var changed = window.ActiveDocument;
+
+        await window.OpenFromRepositoryAsync("docs/guide.md", preview: true);
 
         Assert.Equal(other, window.ActiveDocument.Document.GitHub!.File);
-        Assert.Equal("# Project\n\nMore.\n", workspace.GitHubDrafts.Load(s_file)!.Value.Text);
+        Assert.Equal(2, window.Tabs.Count);
+        Assert.Equal("# Project\n\nMore.\n", changed.Document.Text);
+        Assert.False(changed.IsPreview);
+        Assert.True(window.ActiveDocument.IsPreview);
+
         window.Close();
     }
 
@@ -479,7 +485,7 @@ public sealed class GitHubDocumentTests : IDisposable
         var window = workspace.NewWindow();
         await window.ListRepositoryAsync(s_repository, null);
 
-        await window.OpenFromRepositoryAsync("README.md");
+        await window.OpenFromRepositoryAsync("README.md", preview: true);
 
         Assert.Equal(["a.png"], window.ActiveDocument.Document.PendingImages.Select(i => i.Name));
         window.Close();
@@ -491,7 +497,7 @@ public sealed class GitHubDocumentTests : IDisposable
         var window = workspace.NewWindow();
         window.Show();
         await window.ListRepositoryAsync(s_repository, null);
-        await window.OpenFromRepositoryAsync("README.md");
+        await window.OpenFromRepositoryAsync("README.md", preview: true);
         return (workspace, window);
     }
 

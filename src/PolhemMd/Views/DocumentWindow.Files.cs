@@ -46,10 +46,10 @@ internal sealed partial class DocumentWindow
         }
     }
 
-    /// <summary>Opens a file New File created, with the caret in the editor ready to write.</summary>
+    /// <summary>Opens a file New File created, in a tab of its own with the caret in the editor ready to write.</summary>
     private async Task OpenNewFileAsync(string path)
     {
-        await OpenFileHereAsync(path, inNewTab: false);
+        await OpenFileHereAsync(path, preview: false);
         if (_active.DocumentPath is { } current && Workspace.PathsEqual(current, path))
         {
             // A new file is made to write in, so the editor shows beside the preview when only the preview did.
@@ -59,32 +59,23 @@ internal sealed partial class DocumentWindow
     }
 
     /// <summary>
-    /// Opens a file clicked in the sidebar or linked from the document: in the tab shown, or in a new one when
-    /// <paramref name="inNewTab"/> is set. A file open in any tab of any window is shown there instead.
+    /// Opens a file clicked in the sidebar or linked from the document: in the preview tab when
+    /// <paramref name="preview"/> is set, as a plain click does, and else in a tab of its own, as a click with the command
+    /// key or a double click does. A file open in any tab of any window is shown there instead, and kept when it is not
+    /// opened as a preview.
     /// </summary>
-    internal async Task OpenFileHereAsync(string path, bool inNewTab)
+    internal async Task OpenFileHereAsync(string path, bool preview)
     {
-        // Read has no tabs, so whatever is opened takes the place of the document shown.
-        inNewTab &= _mode == DocumentMode.Edit;
-        if (_active.DocumentPath is { } current && Workspace.PathsEqual(current, path))
+        if (_workspace.FindDocument(path) is { } open)
         {
+            if (!preview)
+            {
+                open.IsPreview = false;
+            }
+            _workspace.ShowOpenDocument(path);
             return;
         }
-        if (_workspace.ShowOpenDocument(path))
-        {
-            return;
-        }
-        // A document that has a file is saved before another takes its tab; a new one with text keeps its tab.
-        if (inNewTab || (_active.DocumentPath is null && !_active.IsBlank))
-        {
-            await OpenInNewTabAsync(path);
-            return;
-        }
-        if (_active.Document.IsDirty && !await _active.SaveAsync())
-        {
-            return;
-        }
-        await _active.LoadFileAsync(path);
+        await OpenInTabAsync(preview, view => view.LoadFileAsync(path));
     }
 
     /// <summary>Asks about the changes of every tab that has some, as closing each tab would, before the window closes.</summary>

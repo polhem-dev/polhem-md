@@ -58,6 +58,7 @@ internal sealed partial class DocumentView : UserControl, IDocumentHost, IDispos
     private bool _loadingText;
     private bool _askingAboutDiskChange;
     private bool _splitPreview;
+    private bool _isPreview;
     private readonly IconToggleButton _splitButton;
 
     // Whether the latest click in the preview held the command key, which opens a linked document in a new tab.
@@ -173,6 +174,23 @@ internal sealed partial class DocumentView : UserControl, IDocumentHost, IDispos
 
     /// <summary>Whether the view holds only a new document that nothing was typed into, so a file can take its place.</summary>
     public bool IsBlank => _document.Path is null && _document.Address is null && _document.Text.Length == 0;
+
+    /// <summary>
+    /// Whether the tab is the window's preview tab, its name in italics: one a click in the sidebar or on a link opened,
+    /// whose place the next such click takes. Editing its text, or a double click on its name or its file, keeps it.
+    /// </summary>
+    internal bool IsPreview
+    {
+        get => _isPreview;
+        set
+        {
+            if (_isPreview != value)
+            {
+                _isPreview = value;
+                ShowState();
+            }
+        }
+    }
 
     internal MarkdownDocument Document => _document;
 
