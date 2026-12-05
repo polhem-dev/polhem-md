@@ -84,7 +84,7 @@ internal sealed class EditReview
     }
 
     /// <summary>A bar that counts the edits waiting and accepts or rejects them all; it hides while none wait.</summary>
-    public Control Bar { get; }
+    public Border Bar { get; }
 
     public int PendingCount => _proposals.Count;
 

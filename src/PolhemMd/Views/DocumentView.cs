@@ -324,7 +324,26 @@ internal sealed partial class DocumentView : UserControl, IDocumentHost, IDispos
         _panes.Children[1].IsVisible = !read && _splitPreview;
         _splitButton.IsVisible = !read;
         _splitButton.IsChecked = _splitPreview;
+        MakeRoomForSplitButton(read ? null : showPreview ? _preview : _editorArea);
     }
+
+    /// <summary>
+    /// Keeps the bars along the top of the pane the split button floats over, the preview's or the editor's, clear of
+    /// it, so that their own buttons are not covered; the bars of the other pane, and all of them in Read, use the
+    /// whole width.
+    /// </summary>
+    private void MakeRoomForSplitButton(Control? under)
+    {
+        var room = IconButtonLook.Size + AppTheme.Space2;
+        foreach (var bar in new[] { _loadingBar, _imagesBar, _accessBar })
+        {
+            bar.Padding = new Thickness(AppTheme.Space3, AppTheme.Space2, AppTheme.Space3 + (under == _preview ? room : 0), AppTheme.Space2);
+        }
+        _review.Bar.Padding = new Thickness(0, 0, under == _editorArea ? room : 0, 0);
+    }
+
+    /// <summary>The space the preview's bars leave on their right; for tests.</summary>
+    internal double PreviewBarsRightPadding => _imagesBar.Padding.Right;
 
     /// <summary>Draws the document in the font and size the user chose, in the editor and the preview alike.</summary>
     private void ApplyDocumentFont()
