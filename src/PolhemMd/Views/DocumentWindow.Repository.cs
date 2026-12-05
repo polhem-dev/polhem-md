@@ -12,7 +12,10 @@ namespace PolhemMd.Views;
 /// </summary>
 internal sealed partial class DocumentWindow
 {
-    /// <summary>Asks which repository to open, and opens it as the window's workspace at its default branch.</summary>
+    /// <summary>
+    /// Asks which repository to open, and opens it as the window's workspace at the branch last listed, or its default
+    /// branch.
+    /// </summary>
     public async Task OpenGitHubRepositoryAsync()
     {
         var repository = await GitHubRepositoryDialog.ShowAsync(
@@ -22,15 +25,17 @@ internal sealed partial class DocumentWindow
             () => _appSession.ShowSettings(this, SettingsPage.Connections));
         if (repository is not null)
         {
-            await ListRepositoryAsync(repository, null);
+            await ListRepositoryAsync(repository, _appSession.LastBranch(repository));
         }
     }
 
     /// <summary>
     /// Lists the Markdown files of a branch of the repository, its default branch when none is given, in the explorer. A
     /// workspace other than the repository is replaced, its tabs closed first; nothing changes when that is cancelled.
+    /// With <paramref name="quiet"/>, as when a window is restored, the sidebar stays as it was, and a repository that
+    /// cannot be listed is left without a message.
     /// </summary>
-    internal async Task ListRepositoryAsync(GitHubRepository repository, string? branch)
+    internal async Task ListRepositoryAsync(GitHubRepository repository, string? branch, bool quiet = false)
     {
         var client = _appSession.GitHubClient;
         GitHubRepository shown;
@@ -54,6 +59,10 @@ internal sealed partial class DocumentWindow
         }
         catch (GitHubException ex)
         {
+            if (quiet)
+            {
+                return;
+            }
             await GitHubFailureDialog.ShowAsync(this, _appSession, ex, new GitHubFile(repository.Owner, repository.Name, branch ?? repository.DefaultBranch ?? "main", string.Empty), nameof(Strings.GitHub_ListFailed));
             return;
         }
@@ -71,12 +80,10 @@ internal sealed partial class DocumentWindow
         {
             await FollowBranchAsync(before, branch, files.Paths);
         }
-        _appSession.Settings.LastGitHubRepository = shown.FullName;
-        _appSession.Settings.LastGitHubBranch = branch;
-        _appSession.SaveSettings();
+        _appSession.RememberWorkspace(Workspace!);
         HighlightInSidebar(_active.Document);
         UpdateTitle();
-        if (_panel != PanelFiles || !_showSidebar)
+        if (!quiet && (_panel != PanelFiles || !_showSidebar))
         {
             ShowPanel(PanelFiles);
         }

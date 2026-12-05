@@ -45,8 +45,6 @@ internal sealed partial class DocumentWindow
     /// <summary>The GitHub file the document is, when it was opened from a repository.</summary>
     private GitHubFile? CurrentGitHubFile => _active.Document.GitHub?.File;
 
-    /// <summary>Disconnects GitHub, as the settings' Connections page does.</summary>
-    public Task SignOutOfGitHubAsync() => _appSession.SignOutOfGitHubAsync(this);
 
     /// <summary>
     /// Creates the GitHub controls: at the left of the status bar the repository, opening it or the document's file on

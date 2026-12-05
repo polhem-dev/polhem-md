@@ -47,6 +47,9 @@ internal sealed partial class DocumentWindow : Window, IDisposable
     /// <summary>A note about something the window did, such as the tabs a branch switch closed, until another document shows.</summary>
     private string? _note;
 
+    /// <summary>The app's session the window belongs to.</summary>
+    internal AppSession AppSession => _appSession;
+
     public DocumentWindow(AppSession appSession)
     {
         _appSession = appSession;

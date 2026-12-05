@@ -26,7 +26,7 @@
   <data name="Menu_Window" xml:space="preserve"><value>視窗</value></data>
   <data name="Tab_Close" xml:space="preserve"><value>關閉分頁</value></data>
   <data name="Sidebar_OpenInNewTab" xml:space="preserve"><value>在新分頁開啟</value></data>
-  <data name="MenuItem_Open" xml:space="preserve"><value>開啟…</value></data>
+  <data name="MenuItem_Open" xml:space="preserve"><value>開啟檔案…</value></data>
   <data name="MenuItem_OpenFolder" xml:space="preserve"><value>開啟資料夾…</value></data>
   <data name="MenuItem_Save" xml:space="preserve"><value>儲存</value></data>
   <data name="MenuItem_SaveAs" xml:space="preserve"><value>另存新檔…</value></data>
@@ -251,14 +251,14 @@
   <data name="Welcome_WriteText" xml:space="preserve"><value>一邊編輯一邊預覽，有格式列，也能尋找與取代。</value></data>
   <data name="Welcome_AiTitle" xml:space="preserve"><value>與 AI 一起寫</value></data>
   <data name="Welcome_AiText" xml:space="preserve"><value>在對話中詢問你選的模型，或按 {0} 改寫選取的文字。每項修改都由你確認後才會套用。</value></data>
-  <data name="Welcome_FolderTitle" xml:space="preserve"><value>以資料夾工作</value></data>
-  <data name="Welcome_FolderText" xml:space="preserve"><value>打開資料夾瀏覽其中的 Markdown 檔，也能把其他文件交給 AI 參考。</value></data>
+  <data name="Welcome_FolderTitle" xml:space="preserve"><value>以資料夾或 repository 工作</value></data>
+  <data name="Welcome_FolderText" xml:space="preserve"><value>開啟資料夾或 GitHub repository 瀏覽其中的 Markdown 檔，也能把其他文件交給 AI 參考。</value></data>
   <data name="Welcome_OpenFile" xml:space="preserve"><value>開啟檔案…</value></data>
   <data name="Welcome_OpenFolder" xml:space="preserve"><value>開啟資料夾…</value></data>
   <data name="Welcome_StartTyping" xml:space="preserve"><value>或直接在編輯器輸入，開始寫一份新文件。</value></data>
   <data name="Welcome_Star" xml:space="preserve"><value>Polhem MD 免費且開源。覺得好用的話，歡迎到 GitHub 按個星星，讓更多人發現它。</value></data>
   <data name="MenuItem_OpenUrl" xml:space="preserve"><value>開啟網址…</value></data>
-  <data name="MenuItem_OpenRecent" xml:space="preserve"><value>開啟最近使用的檔案</value></data>
+  <data name="MenuItem_OpenRecent" xml:space="preserve"><value>開啟最近使用的項目</value></data>
   <data name="MenuItem_ClearRecent" xml:space="preserve"><value>清除選單</value></data>
   <data name="Url_Title" xml:space="preserve"><value>從網路開啟 Markdown 文件</value></data>
   <data name="Url_Hint" xml:space="preserve"><value>輸入 Markdown 檔的網址。GitHub、GitLab 的檔案頁面或 gist 也可以，會開啟其中的檔案。</value></data>
@@ -280,7 +280,6 @@
   <data name="Access_Needed" xml:space="preserve"><value>這份文件旁的圖片與連結的檔案在「{0}」資料夾，允許存取後才能顯示。</value></data>
   <data name="Access_Allow" xml:space="preserve"><value>允許存取…</value></data>
   <data name="Picker_AllowFolder" xml:space="preserve"><value>允許 Polhem MD 讀取「{0}」裡的檔案</value></data>
-  <data name="MenuItem_SignOutGitHub" xml:space="preserve"><value>中斷 GitHub 連線</value></data>
   <data name="GitHub_Submit" xml:space="preserve"><value>提交…</value></data>
   <data name="GitHub_OpenOnGitHub" xml:space="preserve"><value>在 GitHub 開啟</value></data>
   <data name="Status_OpenInBrowser" xml:space="preserve"><value>在瀏覽器開啟 {0}</value></data>
@@ -344,8 +343,6 @@
   <data name="GitHub_AppSelected" xml:space="preserve"><value>選定的 repository</value></data>
   <data name="GitHub_AppNone" xml:space="preserve"><value>Polhem MD 還沒有安裝到任何帳號。請把它安裝到想編輯 Markdown 檔的 repository。</value></data>
   <data name="GitHub_NotConnected" xml:space="preserve"><value>尚未連線 GitHub</value></data>
-  <data name="GitHub_NotConnectedHint" xml:space="preserve"><value>在設定中連線 GitHub 後，就能瀏覽並編修 repository 裡的 Markdown 檔。</value></data>
-  <data name="GitHub_ConnectInSettings" xml:space="preserve"><value>在設定中連線…</value></data>
   <data name="GitHub_Filter" xml:space="preserve"><value>篩選</value></data>
   <data name="GitHub_ManageRepositories" xml:space="preserve"><value>管理可存取的 Repository…</value></data>
   <data name="GitHub_SwitchBranch" xml:space="preserve"><value>切換分支</value></data>
@@ -403,4 +400,8 @@
   <data name="Search_RepositoryHint" xml:space="preserve"><value>尚不支援搜尋整個 repository，因此搜尋已開啟的分頁。</value></data>
   <data name="Search_WithUnsaved" xml:space="preserve"><value>{0} · 含未儲存的修改</value></data>
   <data name="Search_Draft" xml:space="preserve"><value>草稿</value></data>
+  <data name="Workspace_FolderGone" xml:space="preserve"><value>資料夾 {0} 已不存在。</value></data>
+  <data name="Welcome_Recent" xml:space="preserve"><value>最近使用</value></data>
+  <data name="Welcome_More" xml:space="preserve"><value>更多…</value></data>
+  <data name="Repository_SignInHint" xml:space="preserve"><value>連線 GitHub 即可開啟 repository 中的 Markdown 檔案。請在 GitHub 頁面輸入顯示的代碼。</value></data>
 </root>

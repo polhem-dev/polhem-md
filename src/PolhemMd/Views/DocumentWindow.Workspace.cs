@@ -4,6 +4,7 @@ using Avalonia.Controls.Documents;
 using Avalonia.Layout;
 using Avalonia.Media;
 using PolhemMd.Localization;
+using PolhemMd.Settings;
 using PolhemMd.Theme;
 using PolhemMd.Workspaces;
 
@@ -26,10 +27,10 @@ internal sealed partial class DocumentWindow
 
     /// <summary>
     /// Opens the folder as the window's workspace. Another workspace open before is replaced, its tabs closed first; the
-    /// same folder is only shown again.
+    /// same folder is only shown again. With <paramref name="reveal"/> the explorer shows, unless the search panel does.
     /// </summary>
     /// <returns>Whether the folder is the workspace now, which it is not when closing a tab of the one before was cancelled.</returns>
-    internal async Task<bool> OpenFolderWorkspaceAsync(string folder)
+    internal async Task<bool> OpenFolderWorkspaceAsync(string folder, bool reveal = true)
     {
         var workspace = new FolderWorkspace(Path.GetFullPath(folder));
         if (!workspace.IsSamePlace(Workspace))
@@ -39,12 +40,37 @@ internal sealed partial class DocumentWindow
                 return false;
             }
             _sidebar.ShowFolder(folder);
-            _appSession.RememberFolder(folder);
-            _appSession.SaveSettings();
+            _appSession.RememberWorkspace(workspace);
         }
-        // Opened from the search panel, the folder is searched there.
-        ShowPanel(_panel == PanelSearch ? PanelSearch : PanelFiles);
+        if (reveal)
+        {
+            // Opened from the search panel, the folder is searched there.
+            ShowPanel(_panel == PanelSearch ? PanelSearch : PanelFiles);
+        }
         return true;
+    }
+
+    /// <summary>
+    /// Opens a workspace the settings kept, from the recent list or from the last run: a folder where it is now, found
+    /// through its bookmark, or a repository at the branch last listed. With <paramref name="quiet"/>, as when a window
+    /// is restored, the sidebar stays as it was, and a folder that is gone or a repository GitHub cannot list is left
+    /// closed without a message.
+    /// </summary>
+    internal async Task OpenSavedWorkspaceAsync(SavedWorkspace saved, bool quiet)
+    {
+        if (saved.ToRepository() is { } repository)
+        {
+            await ListRepositoryAsync(repository, saved.Branch, quiet);
+        }
+        else if (AppSession.FindFolder(saved) is { } folder)
+        {
+            if (!AppSession.PathsEqual(folder, saved.Folder!))
+            {
+                // The bookmark found the folder elsewhere, moved or by its real path, which it is listed by from now on.
+                _appSession.ForgetWorkspace(saved);
+            }
+            await OpenFolderWorkspaceAsync(folder, reveal: !quiet);
+        }
     }
 
     /// <summary>

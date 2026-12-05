@@ -61,22 +61,29 @@ internal sealed class AppSettings : IJsonOnDeserialized
     /// <summary>The version the user chose to skip, such as <c>0.4.0</c>, which the daily check does not offer again.</summary>
     public string? SkippedVersion { get; set; }
 
-    /// <summary>The folder last opened in the sidebar, which a new window shows again.</summary>
+    /// <summary>
+    /// The folder last opened, as versions before workspaces kept it. It is read once into
+    /// <see cref="RecentWorkspaces"/> and not written again (polhem-dev/polhem-md#138).
+    /// </summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? LastFolder { get; set; }
 
-    /// <summary>
-    /// The bookmark of <see cref="LastFolder"/> on macOS, which finds it after it is moved or renamed, and lets a sandboxed
-    /// app read it again.
-    /// </summary>
+    /// <summary>The bookmark of <see cref="LastFolder"/> on macOS, read once as <see cref="LastFolder"/> is.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? LastFolderBookmark { get; set; }
 
     /// <summary>The folders the user let the sandboxed app read beside the files they opened, the latest first.</summary>
     public List<AllowedFolder> AllowedFolders { get; set; } = [];
 
-    /// <summary>The full name of the GitHub repository last listed in the GitHub panel, such as <c>octo/notes</c>.</summary>
+    /// <summary>
+    /// The full name of the GitHub repository last listed, such as <c>octo/notes</c>, as versions before workspaces kept
+    /// it; read once as <see cref="LastFolder"/> is.
+    /// </summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? LastGitHubRepository { get; set; }
 
-    /// <summary>The branch of <see cref="LastGitHubRepository"/> last listed.</summary>
+    /// <summary>The branch of <see cref="LastGitHubRepository"/> last listed, read once as <see cref="LastFolder"/> is.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? LastGitHubBranch { get; set; }
 
     /// <summary>The connected models, in the order the settings list them.</summary>
@@ -93,6 +100,9 @@ internal sealed class AppSettings : IJsonOnDeserialized
 
     /// <summary>The documents opened lately, the latest first, which File > Open Recent lists.</summary>
     public List<RecentDocument> RecentDocuments { get; set; } = [];
+
+    /// <summary>The workspaces opened lately, the latest first, which the welcome page and File > Open Recent list.</summary>
+    public List<SavedWorkspace> RecentWorkspaces { get; set; } = [];
 
     /// <summary>The model the default applies to: <see cref="DefaultModelId"/> when usable, or else the first usable one.</summary>
     [JsonIgnore]

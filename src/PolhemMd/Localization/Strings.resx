@@ -26,7 +26,7 @@
   <data name="Menu_Window" xml:space="preserve"><value>Window</value></data>
   <data name="Tab_Close" xml:space="preserve"><value>Close tab</value></data>
   <data name="Sidebar_OpenInNewTab" xml:space="preserve"><value>Open in New Tab</value></data>
-  <data name="MenuItem_Open" xml:space="preserve"><value>Open…</value></data>
+  <data name="MenuItem_Open" xml:space="preserve"><value>Open File…</value></data>
   <data name="MenuItem_OpenFolder" xml:space="preserve"><value>Open Folder…</value></data>
   <data name="MenuItem_Save" xml:space="preserve"><value>Save</value></data>
   <data name="MenuItem_SaveAs" xml:space="preserve"><value>Save As…</value></data>
@@ -251,13 +251,13 @@
   <data name="Welcome_WriteText" xml:space="preserve"><value>Edit beside a live preview, with a formatting bar, find and replace.</value></data>
   <data name="Welcome_AiTitle" xml:space="preserve"><value>Write with AI</value></data>
   <data name="Welcome_AiText" xml:space="preserve"><value>Ask a model you choose in the chat, or rewrite a selection with {0}. You review every change before it is made.</value></data>
-  <data name="Welcome_FolderTitle" xml:space="preserve"><value>Work in a folder</value></data>
-  <data name="Welcome_FolderText" xml:space="preserve"><value>Open a folder to browse its Markdown files, and give the AI other documents to read.</value></data>
+  <data name="Welcome_FolderTitle" xml:space="preserve"><value>Work in a folder or a repository</value></data>
+  <data name="Welcome_FolderText" xml:space="preserve"><value>Open a folder or a GitHub repository to browse its Markdown files, and give the AI other documents to read.</value></data>
   <data name="Welcome_OpenFile" xml:space="preserve"><value>Open File…</value></data>
   <data name="Welcome_OpenFolder" xml:space="preserve"><value>Open Folder…</value></data>
   <data name="Welcome_StartTyping" xml:space="preserve"><value>Or start typing in the editor to write a new document.</value></data>
   <data name="Welcome_Star" xml:space="preserve"><value>Polhem MD is free and open source. If you find it useful, a star on GitHub helps others find it.</value></data>
-  <data name="MenuItem_OpenUrl" xml:space="preserve"><value>Open URL…</value></data>
+  <data name="MenuItem_OpenUrl" xml:space="preserve"><value>Open Web Address…</value></data>
   <data name="MenuItem_OpenRecent" xml:space="preserve"><value>Open Recent</value></data>
   <data name="MenuItem_ClearRecent" xml:space="preserve"><value>Clear Menu</value></data>
   <data name="Url_Title" xml:space="preserve"><value>Open a Markdown Document from the Web</value></data>
@@ -280,7 +280,6 @@
   <data name="Access_Needed" xml:space="preserve"><value>Images and linked files beside this document are in “{0}”. Allow the folder to show them.</value></data>
   <data name="Access_Allow" xml:space="preserve"><value>Allow Access…</value></data>
   <data name="Picker_AllowFolder" xml:space="preserve"><value>Allow Polhem MD to read the files in “{0}”</value></data>
-  <data name="MenuItem_SignOutGitHub" xml:space="preserve"><value>Disconnect GitHub</value></data>
   <data name="GitHub_Submit" xml:space="preserve"><value>Submit…</value></data>
   <data name="GitHub_OpenOnGitHub" xml:space="preserve"><value>Open on GitHub</value></data>
   <data name="Status_OpenInBrowser" xml:space="preserve"><value>Open {0} in the browser</value></data>
@@ -344,8 +343,6 @@
   <data name="GitHub_AppSelected" xml:space="preserve"><value>Selected repositories</value></data>
   <data name="GitHub_AppNone" xml:space="preserve"><value>Polhem MD is not installed on any account yet. Install it on the repositories whose Markdown files you want to edit.</value></data>
   <data name="GitHub_NotConnected" xml:space="preserve"><value>Not Connected to GitHub</value></data>
-  <data name="GitHub_NotConnectedHint" xml:space="preserve"><value>Connect GitHub in Settings to browse and edit the Markdown files of your repositories.</value></data>
-  <data name="GitHub_ConnectInSettings" xml:space="preserve"><value>Connect in Settings…</value></data>
   <data name="GitHub_Filter" xml:space="preserve"><value>Filter</value></data>
   <data name="GitHub_ManageRepositories" xml:space="preserve"><value>Manage Repositories…</value></data>
   <data name="GitHub_SwitchBranch" xml:space="preserve"><value>Switch Branch</value></data>
@@ -403,4 +400,8 @@
   <data name="Search_RepositoryHint" xml:space="preserve"><value>Searching all of a repository is not available yet, so its open tabs are searched.</value></data>
   <data name="Search_WithUnsaved" xml:space="preserve"><value>{0} · unsaved changes included</value></data>
   <data name="Search_Draft" xml:space="preserve"><value>draft</value></data>
+  <data name="Workspace_FolderGone" xml:space="preserve"><value>The folder {0} is no longer there.</value></data>
+  <data name="Welcome_Recent" xml:space="preserve"><value>Recent</value></data>
+  <data name="Welcome_More" xml:space="preserve"><value>More…</value></data>
+  <data name="Repository_SignInHint" xml:space="preserve"><value>Connect GitHub to open the Markdown files of your repositories. GitHub shows a code to type in its page.</value></data>
 </root>

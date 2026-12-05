@@ -3,6 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Controls.Documents;
 using Avalonia.Controls.Templates;
 using Avalonia.Input;
+using Avalonia.Input.Platform;
 using Avalonia.Layout;
 using Avalonia.Media;
 using PolhemMd.GitHub;
@@ -13,7 +14,8 @@ namespace PolhemMd.Views;
 
 /// <summary>
 /// Asks which GitHub repository to open as the window's workspace, from those the app is installed on, with a filter.
-/// Until GitHub is connected it points to the settings' Connections page, which also manages the repositories reached.
+/// Until GitHub is connected it connects it in place, with the code GitHub asks for; the settings' Connections page
+/// manages the repositories reached.
 /// </summary>
 internal sealed class GitHubRepositoryDialog : Window
 {
@@ -25,6 +27,14 @@ internal sealed class GitHubRepositoryDialog : Window
     private readonly ListBox _list;
     private readonly TextBlock _listStatus;
     private readonly Button _open;
+    private readonly Button _connect;
+    private readonly Control _code;
+    private readonly SelectableTextBlock _codeText;
+    private readonly Button _openGitHub;
+    private readonly TextBlock _waiting;
+    private readonly TextBlock _signInError;
+    private CancellationTokenSource? _signingIn;
+    private GitHubDeviceCode? _device;
     private IReadOnlyList<GitHubRepository> _repositories = [];
 
     public GitHubRepositoryDialog(GitHubSession session, Func<GitHubClient> client)
@@ -38,9 +48,31 @@ internal sealed class GitHubRepositoryDialog : Window
         WindowStartupLocation = WindowStartupLocation.CenterOwner;
         Loc.Bind(this, TitleProperty, nameof(Strings.Repository_Title));
 
-        var connect = Loc.Bind(new Button { HorizontalAlignment = HorizontalAlignment.Center }, ContentProperty, nameof(Strings.GitHub_ConnectInSettings));
-        connect.Classes.Add("accent");
-        connect.Click += (_, _) => AskForSettings();
+        _connect = Loc.Bind(new Button { HorizontalAlignment = HorizontalAlignment.Center }, ContentProperty, nameof(Strings.GitHub_Connect));
+        _connect.Classes.Add("accent");
+        _connect.Click += (_, _) => _ = SignInAsync();
+        _codeText = new SelectableTextBlock { FontSize = 22, FontWeight = FontWeight.SemiBold, FontFamily = AppFonts.Code, HorizontalAlignment = HorizontalAlignment.Center };
+        _openGitHub = Loc.Bind(new Button { IsEnabled = false }, ContentProperty, nameof(Strings.GitHub_SignInOpen));
+        _openGitHub.Classes.Add("accent");
+        _openGitHub.Click += (_, _) => _ = OpenGitHubAsync();
+        var cancelSignIn = Loc.Bind(new Button(), ContentProperty, nameof(Strings.Action_Cancel));
+        cancelSignIn.Click += (_, _) => _signingIn?.Cancel();
+        _waiting = Loc.Bind(
+            AppTheme.Secondary(new TextBlock { FontSize = 12, TextWrapping = TextWrapping.Wrap, TextAlignment = TextAlignment.Center, IsVisible = false }),
+            TextBlock.TextProperty,
+            nameof(Strings.GitHub_SignInWaiting));
+        _code = new StackPanel
+        {
+            Spacing = AppTheme.Space2,
+            IsVisible = false,
+            Children =
+            {
+                _codeText,
+                new StackPanel { Orientation = Orientation.Horizontal, Spacing = AppTheme.Space2, HorizontalAlignment = HorizontalAlignment.Center, Children = { _openGitHub, cancelSignIn } },
+                _waiting,
+            },
+        };
+        _signInError = AppTheme.Bind(new TextBlock { FontSize = 12, TextWrapping = TextWrapping.Wrap, TextAlignment = TextAlignment.Center, IsVisible = false }, TextBlock.ForegroundProperty, AppTheme.ErrorText);
         var notConnectedIcon = AppTheme.Bind(new IconGlyph(AppIcons.GitHub, 32) { HorizontalAlignment = HorizontalAlignment.Center }, TextElement.ForegroundProperty, AppTheme.SecondaryText);
         _notConnectedView = new StackPanel
         {
@@ -55,9 +87,11 @@ internal sealed class GitHubRepositoryDialog : Window
                 Loc.Bind(
                     AppTheme.Secondary(new TextBlock { FontSize = 12, TextWrapping = TextWrapping.Wrap, TextAlignment = TextAlignment.Center }),
                     TextBlock.TextProperty,
-                    nameof(Strings.GitHub_NotConnectedHint)),
+                    nameof(Strings.Repository_SignInHint)),
                 new Border { Height = AppTheme.Space1 },
-                connect,
+                _connect,
+                _code,
+                _signInError,
             },
         };
 
@@ -136,6 +170,7 @@ internal sealed class GitHubRepositoryDialog : Window
             }
         };
         Opened += (_, _) => _ = LoadAsync();
+        Closed += (_, _) => _signingIn?.Cancel();
     }
 
     /// <summary>The repository picked to open, or <see langword="null"/> while none is.</summary>
@@ -146,6 +181,12 @@ internal sealed class GitHubRepositoryDialog : Window
 
     /// <summary>Whether the dialog points to the settings to connect GitHub; for tests.</summary>
     internal bool ShowsNotConnected => _notConnectedView.IsVisible;
+
+    /// <summary>The code GitHub asks to type while connecting, or <see langword="null"/> while not connecting; for tests.</summary>
+    internal string? SignInCode => _code.IsVisible ? _codeText.Text : null;
+
+    /// <summary>Why connecting failed, if it did; for tests.</summary>
+    internal string? SignInError => _signInError.IsVisible ? _signInError.Text : null;
 
     /// <summary>The repositories listed; for tests.</summary>
     internal IEnumerable<GitHubRepository> Repositories => _list.Items.OfType<GitHubRepository>();
@@ -194,6 +235,74 @@ internal sealed class GitHubRepositoryDialog : Window
             _filter.Focus();
             await ListAsync();
         }
+    }
+
+    /// <summary>
+    /// Connects GitHub, as the Connect button does: shows the code GitHub asks for, and once the user entered it there,
+    /// lists the repositories. Returns once connected, or once it ended otherwise.
+    /// </summary>
+    internal async Task SignInAsync()
+    {
+        if (_signingIn is { } earlier)
+        {
+            await earlier.CancelAsync();
+        }
+        using var cancel = new CancellationTokenSource();
+        _signingIn = cancel;
+        _connect.IsVisible = false;
+        _signInError.IsVisible = false;
+        _codeText.Text = "…";
+        _waiting.IsVisible = false;
+        _openGitHub.IsEnabled = false;
+        _code.IsVisible = true;
+        var connected = false;
+        try
+        {
+            _device = await _session.SignIn.StartAsync(cancel.Token);
+            _codeText.Text = _device.UserCode;
+            _openGitHub.IsEnabled = true;
+            var token = await _session.SignIn.WaitAsync(_device, cancel.Token);
+            await _session.SignedInAsync(token);
+            connected = true;
+        }
+        catch (OperationCanceledException) when (cancel.IsCancellationRequested)
+        {
+            // The user cancelled connecting, or closed the dialog.
+        }
+        catch (GitHubException ex)
+        {
+            _signInError.Text = Loc.F(nameof(Strings.GitHub_SignInFailed), ex.Message);
+            _signInError.IsVisible = true;
+        }
+        finally
+        {
+            if (_signingIn == cancel)
+            {
+                _signingIn = null;
+            }
+            _device = null;
+            _code.IsVisible = false;
+            _connect.IsVisible = true;
+        }
+        if (connected && IsVisible)
+        {
+            await LoadAsync();
+        }
+    }
+
+    /// <summary>Copies the code and opens GitHub's page to enter it, as the Open GitHub button does.</summary>
+    private async Task OpenGitHubAsync()
+    {
+        if (_device is not { } device)
+        {
+            return;
+        }
+        if (Clipboard is { } clipboard)
+        {
+            await clipboard.SetTextAsync(device.UserCode);
+        }
+        await Launcher.LaunchUriAsync(device.VerificationUri);
+        _waiting.IsVisible = true;
     }
 
     private async Task ListAsync()

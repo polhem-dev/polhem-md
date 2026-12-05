@@ -26,7 +26,7 @@
   <data name="Menu_Window" xml:space="preserve"><value>ウインドウ</value></data>
   <data name="Tab_Close" xml:space="preserve"><value>タブを閉じる</value></data>
   <data name="Sidebar_OpenInNewTab" xml:space="preserve"><value>新規タブで開く</value></data>
-  <data name="MenuItem_Open" xml:space="preserve"><value>開く…</value></data>
+  <data name="MenuItem_Open" xml:space="preserve"><value>ファイルを開く…</value></data>
   <data name="MenuItem_OpenFolder" xml:space="preserve"><value>フォルダを開く…</value></data>
   <data name="MenuItem_Save" xml:space="preserve"><value>保存</value></data>
   <data name="MenuItem_SaveAs" xml:space="preserve"><value>別名で保存…</value></data>
@@ -251,13 +251,13 @@
   <data name="Welcome_WriteText" xml:space="preserve"><value>プレビューを見ながら編集できます。書式バーと検索・置換も使えます。</value></data>
   <data name="Welcome_AiTitle" xml:space="preserve"><value>AI と書く</value></data>
   <data name="Welcome_AiText" xml:space="preserve"><value>チャットで選んだモデルに相談するか、{0} で選択した文章を書き換えます。変更はすべて確認してから反映されます。</value></data>
-  <data name="Welcome_FolderTitle" xml:space="preserve"><value>フォルダーで作業</value></data>
-  <data name="Welcome_FolderText" xml:space="preserve"><value>フォルダーを開いて Markdown ファイルを一覧し、ほかの文書を AI に参照させることもできます。</value></data>
+  <data name="Welcome_FolderTitle" xml:space="preserve"><value>フォルダーやリポジトリで作業</value></data>
+  <data name="Welcome_FolderText" xml:space="preserve"><value>フォルダーや GitHub リポジトリを開いて Markdown ファイルを一覧し、ほかの文書を AI に参照させることもできます。</value></data>
   <data name="Welcome_OpenFile" xml:space="preserve"><value>ファイルを開く…</value></data>
   <data name="Welcome_OpenFolder" xml:space="preserve"><value>フォルダーを開く…</value></data>
   <data name="Welcome_StartTyping" xml:space="preserve"><value>またはエディタに入力して、新しい文書を書き始めます。</value></data>
   <data name="Welcome_Star" xml:space="preserve"><value>Polhem MD は無料のオープンソースです。気に入ったら GitHub でスターを付けて、ほかの人にも届くよう応援してください。</value></data>
-  <data name="MenuItem_OpenUrl" xml:space="preserve"><value>URL を開く…</value></data>
+  <data name="MenuItem_OpenUrl" xml:space="preserve"><value>Web アドレスを開く…</value></data>
   <data name="MenuItem_OpenRecent" xml:space="preserve"><value>最近使った項目を開く</value></data>
   <data name="MenuItem_ClearRecent" xml:space="preserve"><value>メニューを消去</value></data>
   <data name="Url_Title" xml:space="preserve"><value>Web から Markdown 文書を開く</value></data>
@@ -280,7 +280,6 @@
   <data name="Access_Needed" xml:space="preserve"><value>この文書の横にある画像やリンク先のファイルは「{0}」フォルダにあります。表示するにはアクセスを許可してください。</value></data>
   <data name="Access_Allow" xml:space="preserve"><value>アクセスを許可…</value></data>
   <data name="Picker_AllowFolder" xml:space="preserve"><value>Polhem MD に「{0}」内のファイルの読み取りを許可</value></data>
-  <data name="MenuItem_SignOutGitHub" xml:space="preserve"><value>GitHub との接続を解除</value></data>
   <data name="GitHub_Submit" xml:space="preserve"><value>送信…</value></data>
   <data name="GitHub_OpenOnGitHub" xml:space="preserve"><value>GitHub で開く</value></data>
   <data name="Status_OpenInBrowser" xml:space="preserve"><value>{0} をブラウザーで開く</value></data>
@@ -344,8 +343,6 @@
   <data name="GitHub_AppSelected" xml:space="preserve"><value>選択したリポジトリ</value></data>
   <data name="GitHub_AppNone" xml:space="preserve"><value>Polhem MD はまだどのアカウントにもインストールされていません。Markdown ファイルを編集したいリポジトリにインストールしてください。</value></data>
   <data name="GitHub_NotConnected" xml:space="preserve"><value>GitHub に接続していません</value></data>
-  <data name="GitHub_NotConnectedHint" xml:space="preserve"><value>設定で GitHub に接続すると、リポジトリの Markdown ファイルを閲覧・編集できます。</value></data>
-  <data name="GitHub_ConnectInSettings" xml:space="preserve"><value>設定で接続…</value></data>
   <data name="GitHub_Filter" xml:space="preserve"><value>絞り込み</value></data>
   <data name="GitHub_ManageRepositories" xml:space="preserve"><value>アクセスできるリポジトリを管理…</value></data>
   <data name="GitHub_SwitchBranch" xml:space="preserve"><value>ブランチを切り替え</value></data>
@@ -403,4 +400,8 @@
   <data name="Search_RepositoryHint" xml:space="preserve"><value>リポジトリ全体の検索にはまだ対応していないため、開いているタブを検索します。</value></data>
   <data name="Search_WithUnsaved" xml:space="preserve"><value>{0}・未保存の変更を含む</value></data>
   <data name="Search_Draft" xml:space="preserve"><value>下書き</value></data>
+  <data name="Workspace_FolderGone" xml:space="preserve"><value>フォルダー {0} が見つかりません。</value></data>
+  <data name="Welcome_Recent" xml:space="preserve"><value>最近使用した項目</value></data>
+  <data name="Welcome_More" xml:space="preserve"><value>その他…</value></data>
+  <data name="Repository_SignInHint" xml:space="preserve"><value>GitHub に接続すると、リポジトリの Markdown ファイルを開けます。GitHub のページに表示されるコードを入力します。</value></data>
 </root>

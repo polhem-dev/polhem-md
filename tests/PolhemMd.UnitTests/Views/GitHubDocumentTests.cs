@@ -84,6 +84,23 @@ public sealed class GitHubDocumentTests : IDisposable
         window.Close();
     }
 
+    [AvaloniaFact(DisplayName = "The address of a repository's page dropped on the window opens the repository as its workspace, and is remembered")]
+    public async Task DroppedRepositoryOpens()
+    {
+        using var github = Repository();
+        var appSession = await SignedInAppSessionAsync(github);
+        var window = appSession.NewWindow();
+        var data = new Avalonia.Input.DataTransfer();
+        data.Add(Avalonia.Input.DataTransferItem.CreateText("https://github.com/o/r"));
+
+        await window.OpenDropped(data)!;
+
+        Assert.Equal("o/r (main)", window.Workspace?.Title);
+        var recent = Assert.Single(appSession.Settings.RecentWorkspaces);
+        Assert.Equal(("o/r", "main", true), (recent.FullName, recent.Branch, recent.OnDefaultBranch));
+        window.Close();
+    }
+
     [AvaloniaFact(DisplayName = "A file picked in a repository opens to edit beside its preview, with its repository and branch in the status bar and Submit once it changed")]
     public async Task OpensFromRepository()
     {
@@ -397,22 +414,6 @@ public sealed class GitHubDocumentTests : IDisposable
         window.ActivityBar.Pick(DocumentWindow.PanelFiles);
         Assert.False(window.ShowsSidebar);
         Assert.Null(window.ActivityBar.Marked);
-        window.Close();
-    }
-
-    [AvaloniaFact(DisplayName = "Signing out of GitHub from the File menu forgets the sign-in and points to GitHub's settings")]
-    public async Task SignsOut()
-    {
-        using var github = new FakeGitHub();
-        var appSession = await SignedInAppSessionAsync(github);
-        var window = appSession.NewWindow();
-        window.Show();
-
-        Item(window, nameof(Strings.MenuItem_SignOutGitHub)).Command!.Execute(null);
-        var dialog = await Dialogs.NextAsync(window);
-        await Dialogs.ClickAsync(window, dialog, Loc.T(nameof(Strings.Action_OK)));
-
-        Assert.False(await appSession.GitHubSession.IsSignedInAsync());
         window.Close();
     }
 

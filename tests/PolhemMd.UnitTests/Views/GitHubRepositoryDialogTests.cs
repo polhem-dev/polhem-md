@@ -27,16 +27,37 @@ public sealed class GitHubRepositoryDialogTests : IDisposable
         _github.Dispose();
     }
 
-    [AvaloniaFact(DisplayName = "Not connected, the dialog points to the settings to connect GitHub, and closes to show them")]
-    public async Task PointsToSettings()
+    [AvaloniaFact(DisplayName = "Not connected, the dialog connects GitHub in place with the code GitHub asks for, then lists the repositories")]
+    public async Task ConnectsInPlace()
     {
+        _github.On("POST login/device/code", """{"device_code":"d","user_code":"ABCD-1234","verification_uri":"https://github.com/login/device","interval":5,"expires_in":900}""")
+            .On("POST login/oauth/access_token", """{"access_token":"a","expires_in":28800,"refresh_token":"r","refresh_token_expires_in":15724800}""")
+            .On(Installations, """{"installations":[{"id":1}]}""")
+            .On(Repositories, """{"repositories":[{"name":"a","owner":{"login":"o"}}]}""");
         var dialog = Dialog();
 
         await UntilAsync(() => dialog.ShowsNotConnected);
-        Dialogs.Click(Dialogs.All<Button>(dialog).Single(b => b.Content as string == Loc.T(nameof(Strings.GitHub_ConnectInSettings))));
+        await dialog.SignInAsync();
+        await UntilAsync(() => dialog.Repositories.Any());
 
-        Assert.True(dialog.SettingsRequested);
-        Assert.Null(dialog.Result);
+        Assert.False(dialog.ShowsNotConnected);
+        Assert.True(await _session!.IsSignedInAsync());
+        Assert.Equal(["o/a"], dialog.Repositories.Select(r => r.FullName));
+    }
+
+    [AvaloniaFact(DisplayName = "Connecting in the dialog shows the code while GitHub waits, and why it failed when it does")]
+    public async Task SignInStates()
+    {
+        _github.On("POST login/device/code", """{"device_code":"d","user_code":"ABCD-1234","verification_uri":"https://github.com/login/device","interval":5,"expires_in":900}""")
+            .On("POST login/oauth/access_token", """{"error":"access_denied","error_description":"The user declined."}""");
+        var dialog = Dialog();
+        await UntilAsync(() => dialog.ShowsNotConnected);
+
+        await dialog.SignInAsync();
+
+        Assert.Null(dialog.SignInCode);
+        Assert.Equal(Loc.F(nameof(Strings.GitHub_SignInFailed), "The user declined."), dialog.SignInError);
+        Assert.True(dialog.ShowsNotConnected);
     }
 
     [AvaloniaFact(DisplayName = "Connected, the dialog lists the installed repositories, filters them by name, and opens the one picked")]

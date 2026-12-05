@@ -10,7 +10,10 @@ namespace PolhemMd;
 /// <summary>The documents opened lately, which File > Open Recent lists in every window and opens again.</summary>
 internal sealed partial class AppSession
 {
-    /// <summary>Raised when the list of recent documents changes; every window's Open Recent menu follows it.</summary>
+    /// <summary>
+    /// Raised when the list of recent documents or recent workspaces changes; every window's Open Recent menu and welcome
+    /// page follow it.
+    /// </summary>
     public event EventHandler? RecentDocumentsChanged;
 
     /// <summary>
@@ -57,10 +60,63 @@ internal sealed partial class AppSession
         }
     }
 
-    /// <summary>Empties the recent list, as Clear Menu does.</summary>
+    /// <summary>
+    /// Puts the workspace at the top of the recent workspaces, as it was just opened, with the branch listed for a
+    /// repository.
+    /// </summary>
+    public void RememberWorkspace(Workspaces.Workspace workspace)
+    {
+        if (SavedWorkspace.From(workspace) is not { } saved)
+        {
+            return;
+        }
+        if (saved.Folder is { } folder)
+        {
+            saved.Bookmark = Folders.FolderBookmarks.Create(folder);
+        }
+        RecentWorkspaceList.Add(Settings.RecentWorkspaces, saved);
+        SaveSettings();
+        RecentDocumentsChanged?.Invoke(this, EventArgs.Empty);
+    }
+
+    /// <summary>The branch last listed of the repository, when it is among the recent workspaces.</summary>
+    public string? LastBranch(GitHubRepository repository) =>
+        Settings.RecentWorkspaces.Find(w => string.Equals(w.FullName, repository.FullName, StringComparison.OrdinalIgnoreCase))?.Branch;
+
+    /// <summary>
+    /// Opens a workspace of the recent list in the window, in place of its own. A folder that is gone is said so and
+    /// taken off the list.
+    /// </summary>
+    public async Task OpenRecentWorkspaceAsync(SavedWorkspace workspace, DocumentWindow window)
+    {
+        if (workspace.Folder is not null && FindFolder(workspace) is null)
+        {
+            ForgetWorkspace(workspace);
+            await MessageDialog.ShowAsync(
+                window,
+                Loc.T(nameof(Strings.Dialog_CannotOpenTitle)),
+                Loc.F(nameof(Strings.Workspace_FolderGone), workspace.Folder),
+                Loc.T(nameof(Strings.Action_OK)));
+            return;
+        }
+        await window.OpenSavedWorkspaceAsync(workspace, quiet: false);
+    }
+
+    /// <summary>Takes the workspace off the recent list.</summary>
+    internal void ForgetWorkspace(SavedWorkspace workspace)
+    {
+        if (RecentWorkspaceList.Remove(Settings.RecentWorkspaces, workspace))
+        {
+            SaveSettings();
+            RecentDocumentsChanged?.Invoke(this, EventArgs.Empty);
+        }
+    }
+
+    /// <summary>Empties the recent lists, as Clear Menu does.</summary>
     public void ClearRecent()
     {
         Settings.RecentDocuments.Clear();
+        Settings.RecentWorkspaces.Clear();
         SaveSettings();
         RecentDocumentsChanged?.Invoke(this, EventArgs.Empty);
     }
