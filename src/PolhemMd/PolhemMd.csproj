@@ -25,6 +25,8 @@
     <PackageReference Include="Microsoft.Extensions.AI.OpenAI" Version="11.0.1" />
     <!-- Parses the web pages the AI chat reads, so their text can be had without scripts, styles and navigation. -->
     <PackageReference Include="HtmlAgilityPack" Version="1.13.1" />
+    <!-- Apple's on-device model on macOS, behind the same IChatClient as the services above. -->
+    <PackageReference Include="Polhem.AI.Apple" Version="0.1.0" />
   </ItemGroup>
 
   <PropertyGroup>

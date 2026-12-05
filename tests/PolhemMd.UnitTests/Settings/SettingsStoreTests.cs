@@ -161,12 +161,21 @@ public sealed class SettingsStoreTests : IDisposable
         Assert.Empty(loaded.Models);
     }
 
-    [Theory(DisplayName = "A model is complete with an http or https base URL and a model name")]
+    [Theory(DisplayName = "A model is complete with an http or https base URL, or Apple's on-device address, and a model name")]
     [InlineData("https://api.openai.com/v1", "gpt", true)]
     [InlineData("http://localhost:11434/v1", "llama3.2", true)]
+    [InlineData("apple:on-device", "apple-on-device", true)]
+    [InlineData("apple:elsewhere", "x", false)]
     [InlineData("ftp://example.com", "x", false)]
     [InlineData("not a url", "x", false)]
     [InlineData("https://api.openai.com/v1", "", false)]
     public void ModelIsComplete(string baseUrl, string modelName, bool expected) =>
         Assert.Equal(expected, new ModelSettings { BaseUrl = baseUrl, ModelName = modelName }.IsComplete);
+
+    [Theory(DisplayName = "Only Apple's on-device address stands for the on-device model")]
+    [InlineData("apple:on-device", true)]
+    [InlineData(" APPLE:on-device ", true)]
+    [InlineData("http://localhost:11434/v1", false)]
+    public void AppleOnDevice(string baseUrl, bool expected) =>
+        Assert.Equal(expected, new ModelSettings { BaseUrl = baseUrl, ModelName = "m" }.IsAppleOnDevice);
 }

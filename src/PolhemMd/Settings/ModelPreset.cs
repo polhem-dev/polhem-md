@@ -6,12 +6,19 @@ namespace PolhemMd.Settings;
 /// </summary>
 internal sealed record ModelPreset(string Name, string BaseUrl, string ModelName)
 {
-    /// <summary>Services with an OpenAI-compatible Chat Completions endpoint, the hosted ones first.</summary>
+    /// <summary>
+    /// Services with an OpenAI-compatible Chat Completions endpoint, the hosted ones first, and on macOS Apple's
+    /// on-device model.
+    /// </summary>
     public static IReadOnlyList<ModelPreset> All { get; } =
     [
         new("OpenAI", "https://api.openai.com/v1", ""),
+        new("Claude", "https://api.anthropic.com/v1", "claude-opus-5-5"),
         new("OpenRouter", "https://openrouter.ai/api/v1", ""),
         new("Ollama", "http://localhost:11434/v1", "llama3.2"),
         new("LM Studio", "http://localhost:1234/v1", "local-model"),
+        .. OperatingSystem.IsMacOS()
+            ? [new ModelPreset("Apple Intelligence", ModelSettings.AppleOnDeviceUrl, "apple-on-device")]
+            : Array.Empty<ModelPreset>(),
     ];
 }

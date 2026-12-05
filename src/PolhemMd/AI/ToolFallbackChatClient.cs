@@ -10,9 +10,9 @@ namespace PolhemMd.AI;
 /// local model does, and sends every later request without them; the user can still chat, without proposed edits or
 /// web pages.
 /// </summary>
-internal sealed class ToolFallbackChatClient(IChatClient inner) : DelegatingChatClient(inner)
+internal sealed class ToolFallbackChatClient(IChatClient inner, bool toolsRefused = false) : DelegatingChatClient(inner)
 {
-    private volatile bool _toolsRefused;
+    private volatile bool _toolsRefused = toolsRefused;
 
     /// <summary>Whether the model refused tools, so requests go without them.</summary>
     public bool ToolsRefused => _toolsRefused;
@@ -109,6 +109,15 @@ internal sealed class ToolFallbackChatClient(IChatClient inner) : DelegatingChat
 
     private static bool HasTools(ChatOptions? options) => options?.Tools is { Count: > 0 };
 
+    /// <summary>
+    /// The instructions with the part about the tools replaced by what a model without them is told; instructions that
+    /// are not the app's own get that added instead.
+    /// </summary>
+    internal static string WithoutToolsInstructions(string? instructions) =>
+        instructions is not null && instructions.Contains(AssistantInstructions.ToolsText, StringComparison.Ordinal)
+            ? instructions.Replace(AssistantInstructions.ToolsText, AssistantInstructions.NoToolsText, StringComparison.Ordinal)
+            : instructions + AssistantInstructions.NoToolsText;
+
     private static ChatOptions? WithoutTools(ChatOptions? options)
     {
         if (!HasTools(options))
@@ -119,7 +128,7 @@ internal sealed class ToolFallbackChatClient(IChatClient inner) : DelegatingChat
         plain.Tools = null;
         plain.ToolMode = null;
         plain.AllowMultipleToolCalls = null;
-        plain.Instructions += AssistantInstructions.NoToolsText;
+        plain.Instructions = WithoutToolsInstructions(plain.Instructions);
         return plain;
     }
 }
