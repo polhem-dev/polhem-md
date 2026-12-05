@@ -231,6 +231,7 @@
   <data name="MenuItem_Paste" xml:space="preserve"><value>粘贴</value></data>
   <data name="MenuItem_SelectAll" xml:space="preserve"><value>全选</value></data>
   <data name="Md_More" xml:space="preserve"><value>更多</value></data>
+  <data name="Viewer_FrontMatterMore" xml:space="preserve"><value>更多</value></data>
   <data name="Welcome_Title" xml:space="preserve"><value>欢迎使用 Polhem MD</value></data>
   <data name="Welcome_Subtitle" xml:space="preserve"><value>Markdown 阅读器和编辑器，可请你自己选的 AI 模型协助。</value></data>
   <data name="Welcome_ReadTitle" xml:space="preserve"><value>阅读</value></data>

@@ -133,6 +133,27 @@ public sealed class RecentDocumentsTests : IDisposable
         Close(workspace);
     }
 
+    [AvaloniaFact(DisplayName = "A document with a front matter title is listed by its title, which a save that changes it updates")]
+    public async Task ListedByTitle()
+    {
+        var post = _temp.File("index.md", "---\ntitle: First title\n---\n\nBody\n");
+        var workspace = NewWorkspace();
+        var window = workspace.NewWindow();
+        window.SetMode(DocumentMode.Edit);
+        await workspace.OpenFileAsync(post, window);
+
+        Assert.Equal("First title", ((NativeMenuItem)RecentMenu(window).Menu!.Items[0]).Header);
+        Assert.Equal(Path.GetFullPath(post), ((NativeMenuItem)RecentMenu(window).Menu!.Items[0]).ToolTip);
+
+        window.ActiveDocument.Editor.Markdown = "---\ntitle: Second title\n---\n\nBody\n";
+        Assert.Equal("First title", ((NativeMenuItem)RecentMenu(window).Menu!.Items[0]).Header);
+        Assert.True(await window.ActiveDocument.SaveAsync());
+
+        Assert.Equal("Second title", ((NativeMenuItem)RecentMenu(window).Menu!.Items[0]).Header);
+        Assert.Equal("Second title", Assert.Single(workspace.Settings.RecentDocuments).Title);
+        Close(workspace);
+    }
+
     private static NativeMenuItem RecentMenu(DocumentWindow window)
     {
         var file = NativeMenu.GetMenu(window)!.Items.OfType<NativeMenuItem>().First().Menu!;

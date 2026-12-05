@@ -74,10 +74,13 @@ internal sealed class DocumentTabBar : UserControl
         }
     }
 
-    /// <summary>The tabs' names: the document's, and for documents of the same name the folder too.</summary>
+    /// <summary>
+    /// The tabs' names: the document's front matter title or else its name, and for documents of the same name the folder
+    /// too.
+    /// </summary>
     internal static List<string> Labels(IReadOnlyList<DocumentView> tabs)
     {
-        var plain = tabs.Select(t => t.Document.DisplayName).ToList();
+        var plain = tabs.Select(t => t.Document.Name).ToList();
         var names = new List<string>(plain.Count);
         for (var i = 0; i < tabs.Count; i++)
         {

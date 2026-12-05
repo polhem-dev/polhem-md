@@ -402,7 +402,7 @@ internal sealed partial class DocumentWindow : Window, IDisposable
     private void UpdateTitle()
     {
         var document = _active.Document;
-        var name = document.DisplayName;
+        var name = document.Name;
         // Changes that auto save writes in a moment are not shown as unsaved.
         var edited = _active.ShowsUnsavedChanges;
         var title = edited ? Loc.F(nameof(Strings.Document_EditedTitle), name) : name;

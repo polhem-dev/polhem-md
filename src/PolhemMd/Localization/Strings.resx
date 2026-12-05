@@ -231,6 +231,7 @@
   <data name="MenuItem_Paste" xml:space="preserve"><value>Paste</value></data>
   <data name="MenuItem_SelectAll" xml:space="preserve"><value>Select All</value></data>
   <data name="Md_More" xml:space="preserve"><value>More</value></data>
+  <data name="Viewer_FrontMatterMore" xml:space="preserve"><value>More</value></data>
   <data name="Welcome_Title" xml:space="preserve"><value>Welcome to Polhem MD</value></data>
   <data name="Welcome_Subtitle" xml:space="preserve"><value>A Markdown reader and editor, with AI help from a model you choose.</value></data>
   <data name="Welcome_ReadTitle" xml:space="preserve"><value>Read</value></data>

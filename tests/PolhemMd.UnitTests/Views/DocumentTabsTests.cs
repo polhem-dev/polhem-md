@@ -51,6 +51,26 @@ public sealed class DocumentTabsTests : IDisposable
         CloseAll(workspace);
     }
 
+    [AvaloniaFact(DisplayName = "A tab and the window are named by the front matter title, which follows the text as it is edited")]
+    public async Task NamedByFrontMatterTitle()
+    {
+        var (post, plain) = (_temp.File("index.md", "+++\ntitle = \"Hello TOML\"\n+++\n\nBody\n"), _temp.File("b.md", "# B\n"));
+        var workspace = NewWorkspace();
+        var window = workspace.NewWindow();
+        window.SetMode(DocumentMode.Edit);
+        await window.OpenFileHereAsync(plain, inNewTab: false);
+        await window.OpenFileHereAsync(post, inNewTab: true);
+
+        Assert.Equal(["b.md", "Hello TOML"], window.TabNames);
+        Assert.Contains("Hello TOML", window.Title, StringComparison.Ordinal);
+
+        window.ActiveDocument.Editor.Markdown = "+++\ntitle = \"Renamed\"\n+++\n\nBody\n";
+
+        Assert.Equal(["b.md", "Renamed"], window.TabNames);
+        Assert.Contains("Renamed", window.Title, StringComparison.Ordinal);
+        CloseAll(workspace);
+    }
+
     [AvaloniaFact(DisplayName = "A file already open in a tab, of any window, is shown there rather than opened again")]
     public async Task OpenFileIsShown()
     {
