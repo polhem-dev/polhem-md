@@ -2,6 +2,11 @@
 
 **English** | [繁體中文](CHANGELOG.zh-TW.md)
 
+## [0.4.1] - 2026-12-06
+
+- **Apple Intelligence.** A request too long for the model now shows the advice to send a selection or start a new
+  conversation, also while the model can propose edits, instead of an English message from macOS.
+
 ## [0.4.0] - 2026-12-06
 
 - **Workspaces.** A window works in one folder or one GitHub repository, listed in a single explorer. Open one with
