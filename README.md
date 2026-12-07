@@ -134,6 +134,8 @@ Settings > General turns the daily check off. A new version is installed the sam
 - **AI chat** beside the document (Cmd+Shift+J). It sends the selection or the whole document with your question, or
   nothing, as you choose under the prompt. Files you include from the sidebar (right-click, Include in AI Chat) go with
   it for the model to read.
+- Attach pictures (PNG, JPEG, GIF, WebP) or PDF files to a question with the attach button, or drop them on the chat,
+  for a model that reads them.
 - Write a web address in the chat and ask about it: the model reads that page, and the chat shows which address it
   read. Only addresses you write are read, never ones a page mentions, and a site that refuses programs or needs a
   sign-in is reported as such.
@@ -155,7 +157,8 @@ OpenRouter, Ollama and LM Studio; a model running on your computer needs no key.
 chats; it only cannot propose edits or read web pages.
 
 On a Mac with Apple Intelligence (macOS 26 or later on Apple Silicon), the Apple Intelligence template uses the model
-built into macOS: nothing to install, no key, and nothing leaves the computer. It can propose edits but not read web pages,
+built into macOS: nothing to install, no key, and nothing leaves the computer. It can propose edits but not read web pages
+or PDF files; it reads attached text files (txt, md, csv, json), and pictures on macOS 27 or later,
 and it is a small model with a short context: it suits summaries, questions and small edits to a selection rather
 than long rewrites. The template appears only on a Mac
 that can run it. On Windows and Linux, or on an older Mac, Ollama or LM Studio is the way to a model that needs no key

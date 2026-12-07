@@ -128,6 +128,30 @@ public sealed class ChatPanelTests : IDisposable
         window.Close();
     }
 
+    [AvaloniaFact(DisplayName = "The chat attaches files: with Apple's on-device model only what it reads, and another model gets the defaults back")]
+    public async Task AppleAttachments()
+    {
+        var appSession = NewAppSession(model: true, client: null);
+        var apple = new ModelSettings { Name = "Apple", BaseUrl = ModelSettings.AppleOnDeviceUrl, ModelName = "apple-on-device" };
+        appSession.Settings.Models.Add(apple);
+        appSession.CreateChatClient = (model, _) => model.IsAppleOnDevice
+            ? new AppleModelChatClient(new ScriptedChatClient(ScriptedChatClient.Text("x")), () => Polhem.AI.Apple.AppleIntelligenceAvailability.Available, () => false)
+            : new ScriptedChatClient(ScriptedChatClient.Text("x"));
+        var window = appSession.NewWindow();
+        await window.ChatPanel.UpdateModelAsync();
+        var defaults = new ChatAttachmentLimits().AllowedMediaTypes;
+        Assert.True(window.ChatPanel.AllowsAttachments);
+        Assert.Equal(defaults, window.ChatPanel.AttachmentLimits.AllowedMediaTypes);
+
+        await window.ChatPanel.UseModelAsync(apple.Id);
+        Assert.True(window.ChatPanel.AttachmentLimits.AllowedMediaTypes.SetEquals(
+            [ChatAttachmentLimits.PlainText, ChatAttachmentLimits.Markdown, ChatAttachmentLimits.Csv, ChatAttachmentLimits.Json]));
+
+        await window.ChatPanel.UseModelAsync(appSession.Settings.Models[0].Id);
+        Assert.Equal(defaults, window.ChatPanel.AttachmentLimits.AllowedMediaTypes);
+        window.Close();
+    }
+
     [AvaloniaFact(DisplayName = "A chat follows the default model until a model is chosen for it")]
     public async Task FollowsDefault()
     {

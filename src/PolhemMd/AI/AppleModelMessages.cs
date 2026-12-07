@@ -1,3 +1,4 @@
+using Microsoft.Extensions.AI;
 using Polhem.AI.Apple;
 using PolhemMd.Localization;
 
@@ -31,4 +32,26 @@ internal static class AppleModelMessages
         AppleIntelligenceErrorKind.Refusal => Loc.T(nameof(Strings.Apple_Refusal)),
         _ => Loc.F(nameof(Strings.Apple_Failed), exception.Message),
     };
+
+    /// <summary>
+    /// Says why the model was not sent a conversation, from the files in it: one the model cannot read, such as a PDF
+    /// attached while another model was in use, or a picture where it reads none. The files stay in the conversation,
+    /// so the message says how to go on without them. Anything else keeps the client's own words.
+    /// </summary>
+    public static string Unsupported(NotSupportedException exception, IEnumerable<ChatMessage> messages)
+    {
+        var files = messages.Where(m => m.Role == ChatRole.User).SelectMany(m => m.Contents).OfType<DataContent>().ToList();
+        if (files.Exists(f => !f.HasTopLevelMediaType("image") && !IsText(f.MediaType)))
+        {
+            return Loc.T(nameof(Strings.Apple_FileNotSupported));
+        }
+        return files.Exists(f => f.HasTopLevelMediaType("image"))
+            ? Loc.T(nameof(Strings.Apple_PicturesNotSupported))
+            : Loc.F(nameof(Strings.Apple_Failed), exception.Message);
+    }
+
+    // The types the on-device client reads as text.
+    private static bool IsText(string mediaType) =>
+        mediaType.StartsWith("text/", StringComparison.OrdinalIgnoreCase)
+        || mediaType.StartsWith("application/json", StringComparison.OrdinalIgnoreCase);
 }
