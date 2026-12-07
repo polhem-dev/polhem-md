@@ -103,6 +103,7 @@ internal sealed class ChatPanel : UserControl
         _chat = new ChatView
         {
             IsVisible = false,
+            AllowsAttachments = true,
             PromptFooterContent = footer,
             EmptyContent = _writingEmpty,
         };
@@ -348,6 +349,8 @@ internal sealed class ChatPanel : UserControl
         }
 
         _client = client;
+        // Apple's on-device model reads fewer kinds of file than the services do; any other model gets the defaults.
+        _chat.AttachmentLimits = client?.GetService<AppleModelChatClient>()?.AttachmentLimits()!;
         foreach (var session in _sessions.Values)
         {
             if (client is null)
@@ -370,6 +373,12 @@ internal sealed class ChatPanel : UserControl
         _placeholder.IsVisible = client is null;
         _newChat.IsEnabled = client is not null;
     }
+
+    /// <summary>Whether the user can attach files to a prompt.</summary>
+    internal bool AllowsAttachments => _chat.AllowsAttachments;
+
+    /// <summary>The files the chat lets the user attach for the model in use.</summary>
+    internal ChatAttachmentLimits AttachmentLimits => _chat.AttachmentLimits;
 
     /// <summary>The model this chat uses, or <see langword="null"/> without one.</summary>
     internal string? ModelId => _modelId;

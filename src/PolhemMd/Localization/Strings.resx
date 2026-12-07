@@ -122,6 +122,8 @@
   <data name="Apple_RateLimited" xml:space="preserve"><value>Apple Intelligence is limiting requests right now. Try again in a moment.</value></data>
   <data name="Apple_Refusal" xml:space="preserve"><value>Apple Intelligence declined to answer this request.</value></data>
   <data name="Apple_Failed" xml:space="preserve"><value>Apple Intelligence could not answer: {0}</value></data>
+  <data name="Apple_FileNotSupported" xml:space="preserve"><value>Apple Intelligence reads only pictures and text files, and this chat has another kind of file, such as a PDF. Start a new chat, or choose another model for this one.</value></data>
+  <data name="Apple_PicturesNotSupported" xml:space="preserve"><value>Apple Intelligence on this Mac cannot read pictures, which needs macOS 27 or later. Start a new chat without the picture, or choose another model for this one.</value></data>
   <data name="Chat_ModelNotHere" xml:space="preserve"><value>{0} (not available on this computer)</value></data>
   <data name="Model_New" xml:space="preserve"><value>New model</value></data>
   <data name="Store_Keychain" xml:space="preserve"><value>the macOS Keychain</value></data>

@@ -26,7 +26,7 @@ internal static class ChatClientFactory
             var apple = new Polhem.AI.Apple.AppleIntelligenceChatClient();
             return apple.AsBuilder()
                 .UseFunctionInvocation()
-                .Use(inner => new AppleModelChatClient(inner, apple.GetAvailability))
+                .Use(inner => new AppleModelChatClient(inner, apple.GetAvailability, apple.SupportsImages))
                 .Build();
         }
 

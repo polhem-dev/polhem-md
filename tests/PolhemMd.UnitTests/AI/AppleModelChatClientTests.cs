@@ -1,5 +1,6 @@
 using Microsoft.Extensions.AI;
 using Polhem.AI.Apple;
+using Polhem.Chat;
 using PolhemMd.AI;
 using PolhemMd.Localization;
 using PolhemMd.Settings;
@@ -14,7 +15,7 @@ public sealed class AppleModelChatClientTests
     public async Task TranslatesFailures()
     {
         var failure = new AppleIntelligenceException(AppleIntelligenceErrorKind.ContextSizeExceeded, "Exceeded the context window size.");
-        using var client = new AppleModelChatClient(new FailingClient(failure), () => AppleIntelligenceAvailability.Available);
+        using var client = new AppleModelChatClient(new FailingClient(failure), () => AppleIntelligenceAvailability.Available, () => true);
 
         var whole = await Assert.ThrowsAsync<InvalidOperationException>(() => client.GetResponseAsync([new ChatMessage(ChatRole.User, "Hi")], null, Ct));
         var streamed = await Assert.ThrowsAsync<InvalidOperationException>(async () =>
@@ -33,7 +34,7 @@ public sealed class AppleModelChatClientTests
     public async Task PassesReplies()
     {
         using var client = new AppleModelChatClient(
-            new ScriptedChatClient([new ChatResponseUpdate(ChatRole.Assistant, "Hello")]), () => AppleIntelligenceAvailability.Available);
+            new ScriptedChatClient([new ChatResponseUpdate(ChatRole.Assistant, "Hello")]), () => AppleIntelligenceAvailability.Available, () => true);
 
         var response = await client.GetStreamingResponseAsync([new ChatMessage(ChatRole.User, "Hi")], null, Ct).ToChatResponseAsync(Ct);
 
@@ -87,7 +88,7 @@ public sealed class AppleModelChatClientTests
         var edits = AIFunctionFactory.Create(() => "ok", AssistantInstructions.ProposeEditsToolName);
         var pages = AIFunctionFactory.Create(() => "page", AssistantInstructions.ReadWebPageToolName);
         var model = new ScriptedChatClient([new ChatResponseUpdate(ChatRole.Assistant, "Hi")]);
-        using var client = new AppleModelChatClient(model, () => AppleIntelligenceAvailability.Available);
+        using var client = new AppleModelChatClient(model, () => AppleIntelligenceAvailability.Available, () => true);
         var options = new ChatOptions { Instructions = AssistantInstructions.Text, Tools = [edits, pages] };
 
         await client.GetStreamingResponseAsync([new ChatMessage(ChatRole.User, "Hi")], options, Ct).ToChatResponseAsync(Ct);
@@ -129,6 +130,59 @@ public sealed class AppleModelChatClientTests
         Assert.Equal("Ollama", PolhemMd.Views.ChatPanel.Label(other, appleSupported: false));
     }
 
+    [Theory(DisplayName = "The chat attaches pictures for the on-device model only where it reads them, text files always, and no PDF")]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void AttachmentLimits(bool supportsImages)
+    {
+        using var client = new AppleModelChatClient(new ScriptedChatClient([]), () => AppleIntelligenceAvailability.Available, () => supportsImages);
+
+        var allowed = client.AttachmentLimits().AllowedMediaTypes;
+
+        string[] text = [ChatAttachmentLimits.PlainText, ChatAttachmentLimits.Markdown, ChatAttachmentLimits.Csv, ChatAttachmentLimits.Json];
+        string[] pictures = [ChatAttachmentLimits.Png, ChatAttachmentLimits.Jpeg, ChatAttachmentLimits.Gif, ChatAttachmentLimits.WebP];
+        Assert.True(allowed.SetEquals([.. text, .. supportsImages ? pictures : []]));
+        Assert.DoesNotContain(ChatAttachmentLimits.Pdf, allowed);
+    }
+
+    [Theory(DisplayName = "A conversation with a file the on-device model cannot read says why and how to go on, streamed or not")]
+    [InlineData("application/pdf", nameof(Strings.Apple_FileNotSupported))]
+    [InlineData("image/png", nameof(Strings.Apple_PicturesNotSupported))]
+    public async Task TranslatesUnsupportedFiles(string mediaType, string key)
+    {
+        var failure = new NotSupportedException("Not supported.");
+        using var client = new AppleModelChatClient(new RefusingClient(failure), () => AppleIntelligenceAvailability.Available, () => false);
+        List<ChatMessage> conversation =
+        [
+            new(ChatRole.User, [new TextContent("Read this"), new DataContent(new byte[] { 1 }, mediaType) { Name = "file" }]),
+            new(ChatRole.Assistant, "Done."),
+            new(ChatRole.User, [new TextContent("Text file"), new DataContent("a"u8.ToArray(), "text/plain") { Name = "notes.txt" }]),
+        ];
+
+        var whole = await Assert.ThrowsAsync<InvalidOperationException>(() => client.GetResponseAsync(conversation, null, Ct));
+        var streamed = await Assert.ThrowsAsync<InvalidOperationException>(async () =>
+        {
+            await foreach (var _ in client.GetStreamingResponseAsync(conversation, null, Ct))
+            {
+            }
+        });
+
+        Assert.Equal(Loc.T(key), whole.Message);
+        Assert.Equal(whole.Message, streamed.Message);
+        Assert.Same(failure, streamed.InnerException);
+    }
+
+    [Fact(DisplayName = "Content the on-device model refuses for another reason keeps the client's words")]
+    public async Task OtherUnsupportedContent()
+    {
+        using var client = new AppleModelChatClient(
+            new RefusingClient(new NotSupportedException("No JSON without a schema.")), () => AppleIntelligenceAvailability.Available, () => true);
+
+        var error = await Assert.ThrowsAsync<InvalidOperationException>(() => client.GetResponseAsync([new ChatMessage(ChatRole.User, "Hi")], null, Ct));
+
+        Assert.Equal(Loc.F(nameof(Strings.Apple_Failed), "No JSON without a schema."), error.Message);
+    }
+
     private sealed class FailingClient(Exception failure) : IChatClient
     {
         public Task<ChatResponse> GetResponseAsync(IEnumerable<ChatMessage> messages, ChatOptions? options = null, CancellationToken cancellationToken = default) =>
@@ -143,6 +197,23 @@ public sealed class AppleModelChatClientTests
             yield break;
 #pragma warning restore CS0162
         }
+
+        public object? GetService(Type serviceType, object? serviceKey = null) => null;
+
+        public void Dispose()
+        {
+        }
+    }
+
+    /// <summary>Throws when called, before any update, as the on-device client does for content it cannot send.</summary>
+    private sealed class RefusingClient(Exception failure) : IChatClient
+    {
+        public Task<ChatResponse> GetResponseAsync(IEnumerable<ChatMessage> messages, ChatOptions? options = null, CancellationToken cancellationToken = default) =>
+            Task.FromException<ChatResponse>(failure);
+
+        public IAsyncEnumerable<ChatResponseUpdate> GetStreamingResponseAsync(
+            IEnumerable<ChatMessage> messages, ChatOptions? options = null, CancellationToken cancellationToken = default) =>
+            throw failure;
 
         public object? GetService(Type serviceType, object? serviceKey = null) => null;
 
