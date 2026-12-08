@@ -120,17 +120,31 @@ jobs:
           path: artifacts
           merge-multiple: true
 
-      # The notes are the version's section of CHANGELOG.md, from its heading to the next one.
+      # The notes are the version's section of CHANGELOG.md, from its heading to the next one, followed by the same
+      # section of each translated changelog under a heading of the language's own name, as its switch line shows it in
+      # bold (`**繁體中文**`). The app shows the section of its interface language: `ReleaseNotes` splits the notes at
+      # those headings, which must be the names in `Loc.Languages`.
       - name: Publish
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           version=${GITHUB_REF_NAME#v}
-          awk -v v="$version" '/^## /{found = index($0, "[" v "]") > 0; next} found' CHANGELOG.md > notes.md
+          section() { awk -v v="$version" '/^## /{found = index($0, "[" v "]") > 0; next} found' "$1"; }
+          section CHANGELOG.md > notes.md
           if [ ! -s notes.md ]; then
             echo "::error::CHANGELOG.md has no section for $version."
             exit 1
           fi
+          for file in CHANGELOG.*.md; do
+            name=$(grep -m1 '](CHANGELOG.md)' "$file" | sed -n 's/.*\*\*\(.*\)\*\*.*/\1/p')
+            section "$file" > translated.md
+            if [ -z "$name" ] || [ ! -s translated.md ]; then
+              echo "::error::$file has no section for $version, or no language name in bold on its switch line."
+              exit 1
+            fi
+            printf '\n## %s\n' "$name" >> notes.md
+            cat translated.md >> notes.md
+          done
           gh release create "$GITHUB_REF_NAME" artifacts/* --title "Polhem MD $version" --notes-file notes.md
 
       # A release made with this workflow's token raises no `release` event for other workflows, so pages.yml would

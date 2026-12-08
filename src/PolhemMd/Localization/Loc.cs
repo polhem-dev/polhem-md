@@ -107,6 +107,10 @@ internal static class Loc
     /// <summary>The language of the interface: en, zh-Hant, zh-Hans or ja.</summary>
     public static string Language => LanguageOf(s_culture) ?? "en";
 
+    /// <summary>The interface language's own name, as <see cref="Languages"/> gives it: English, 繁體中文, 简体中文 or 日本語.</summary>
+    public static string LanguageName =>
+        Languages.First(l => LanguageOf(CultureInfo.GetCultureInfo(l.Culture)) == Language).Name;
+
     /// <summary>The language a culture is translated into: zh-Hant, zh-Hans, ja or en, or null for others.</summary>
     private static string? LanguageOf(CultureInfo culture)
     {
