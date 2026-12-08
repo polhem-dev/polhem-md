@@ -168,7 +168,7 @@ Linux 沒有密鑰環服務時，key 只在本次執行期間有效。
 - 淺色與深色主題，或跟隨系統。
 - 可選文件字型（無襯線、襯線或等寬）與字級。
 
-![新視窗的歡迎頁，有「開啟資料夾…」、「開啟 GitHub Repository…」、「開啟檔案…」與最近的工作區](docs/images/welcome.zh-TW.png)
+![新視窗的歡迎頁，有「開啟資料夾…」、「開啟 GitHub Repository…」、「開啟雲端硬碟資料夾…」、「開啟檔案…」、最近的工作區與版本](docs/images/welcome.zh-TW.png)
 
 ## 快速鍵
 

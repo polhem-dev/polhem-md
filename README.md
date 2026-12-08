@@ -207,7 +207,7 @@ Service on Linux), not in the settings file. On Linux without a keyring service,
 - Light and dark themes, or the system's.
 - A choice of document font (sans-serif, serif or monospaced) and size.
 
-![The welcome page of a new window, with Open Folder…, Open GitHub Repository…, Open File… and the recent workspaces](docs/images/welcome.png)
+![The welcome page of a new window, with Open Folder…, Open GitHub Repository…, Open Google Drive Folder…, Open File…, the recent workspaces and the version](docs/images/welcome.png)
 
 ## Keyboard shortcuts
 
