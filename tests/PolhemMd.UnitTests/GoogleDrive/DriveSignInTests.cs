@@ -23,7 +23,7 @@ public sealed class DriveSignInTests : IDisposable
         _google.On("POST token", Tokens);
         var signIn = SignIn(query => $"code=c&state={query["state"]}&picked_file_ids=f1,f2");
 
-        var authorization = await signIn.AuthorizeAsync(pick: true, TestContext.Current.CancellationToken);
+        var authorization = await signIn.AuthorizeAsync(DrivePick.Files, TestContext.Current.CancellationToken);
 
         Assert.Equal(DriveAuthorizationStatus.Authorized, authorization.Status);
         Assert.Equal(["f1", "f2"], authorization.PickedFileIds);
@@ -36,6 +36,7 @@ public sealed class DriveSignInTests : IDisposable
         Assert.Equal("true", query["trigger_onepick"]);
         Assert.Equal("true", query["allow_multiple"]);
         Assert.Equal("text/markdown", query["mimetypes"]);
+        Assert.Null(query["allow_folder_selection"]);
         Assert.Null(query["file_ids"]);
         Assert.Equal("S256", query["code_challenge_method"]);
         Assert.StartsWith("http://127.0.0.1:", query["redirect_uri"], StringComparison.Ordinal);
@@ -47,7 +48,7 @@ public sealed class DriveSignInTests : IDisposable
         _google.On("POST token", Tokens);
         var signIn = SignIn(query => $"code=c&state={query["state"]}");
 
-        var authorization = await signIn.AuthorizeAsync(pick: false, TestContext.Current.CancellationToken);
+        var authorization = await signIn.AuthorizeAsync(DrivePick.None, TestContext.Current.CancellationToken);
 
         Assert.Equal(DriveAuthorizationStatus.Authorized, authorization.Status);
         Assert.Empty(authorization.PickedFileIds);
@@ -56,12 +57,31 @@ public sealed class DriveSignInTests : IDisposable
         Assert.Null(query["trigger_onepick"]);
     }
 
+    [Theory(DisplayName = "Picking a folder, or files and folders, lets the picker select folders, and only files may be several")]
+    [InlineData(nameof(DrivePick.Folder), null, DriveApp.FolderMimeType)]
+    [InlineData(nameof(DrivePick.FilesAndFolders), "true", "text/markdown," + DriveApp.FolderMimeType)]
+    public async Task PicksFolders(string pick, string? multiple, string mimeTypes)
+    {
+        _google.On("POST token", Tokens);
+        var signIn = SignIn(query => $"code=c&state={query["state"]}&picked_file_ids=d1");
+
+        var authorization = await signIn.AuthorizeAsync(Enum.Parse<DrivePick>(pick), TestContext.Current.CancellationToken);
+
+        Assert.Equal(["d1"], authorization.PickedFileIds);
+        var query = HttpUtility.ParseQueryString(Assert.Single(_opened).Query);
+        Assert.Equal("true", query["trigger_onepick"]);
+        Assert.Equal("true", query["allow_folder_selection"]);
+        Assert.Equal(multiple, query["allow_multiple"]);
+        Assert.Equal(mimeTypes, query["mimetypes"]);
+        Assert.Null(query["file_ids"]);
+    }
+
     [Fact(DisplayName = "Cancelling on Google's page ends the authorization as cancelled, with the browser opened once")]
     public async Task Denied()
     {
         var signIn = SignIn(query => $"error=access_denied&state={query["state"]}");
 
-        var authorization = await signIn.AuthorizeAsync(pick: true, TestContext.Current.CancellationToken);
+        var authorization = await signIn.AuthorizeAsync(DrivePick.Files, TestContext.Current.CancellationToken);
 
         Assert.Equal(DriveAuthorizationStatus.Cancelled, authorization.Status);
         Assert.Single(_opened);
@@ -74,7 +94,7 @@ public sealed class DriveSignInTests : IDisposable
         var signIn = SignIn(redirect: null);
         signIn.Timeout = TimeSpan.FromMilliseconds(300);
 
-        var authorization = await signIn.AuthorizeAsync(pick: true, TestContext.Current.CancellationToken);
+        var authorization = await signIn.AuthorizeAsync(DrivePick.Files, TestContext.Current.CancellationToken);
 
         Assert.Equal(DriveAuthorizationStatus.Cancelled, authorization.Status);
         Assert.Single(_opened);
@@ -86,7 +106,7 @@ public sealed class DriveSignInTests : IDisposable
         using var cancel = new CancellationTokenSource();
         var signIn = SignIn(redirect: null);
 
-        var waiting = signIn.AuthorizeAsync(pick: false, cancel.Token);
+        var waiting = signIn.AuthorizeAsync(DrivePick.None, cancel.Token);
         await cancel.CancelAsync();
 
         Assert.Equal(DriveAuthorizationStatus.Cancelled, (await waiting).Status);
@@ -102,7 +122,7 @@ public sealed class DriveSignInTests : IDisposable
             throw new System.ComponentModel.Win32Exception("No browser.");
         });
 
-        var authorization = await signIn.AuthorizeAsync(pick: false, TestContext.Current.CancellationToken);
+        var authorization = await signIn.AuthorizeAsync(DrivePick.None, TestContext.Current.CancellationToken);
 
         Assert.Equal(DriveAuthorizationStatus.Failed, authorization.Status);
         Assert.Single(_opened);

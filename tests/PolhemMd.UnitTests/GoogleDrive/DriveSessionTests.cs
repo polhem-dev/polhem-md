@@ -32,12 +32,12 @@ public sealed class DriveSessionTests : IDisposable
         var changes = 0;
         _session.Changed += (_, _) => changes++;
 
-        var authorization = await _session.AuthorizeAsync(pick: true);
+        var authorization = await _session.AuthorizeAsync(DrivePick.Files);
         await _session.SetAccountAsync("octo@example.com");
 
         Assert.Equal(DriveAuthorizationStatus.Authorized, authorization.Status);
         Assert.Equal(["f1", "f2"], authorization.PickedFileIds);
-        Assert.Equal([true], _signIn.Picks);
+        Assert.Equal([DrivePick.Files], _signIn.Picks);
         Assert.Equal(DriveConnection.Connected, await _session.ConnectionAsync());
         Assert.Equal("octo@example.com", await _session.AccountAsync());
         Assert.Equal("access-new", await _session.AccessTokenAsync(TestContext.Current.CancellationToken));
@@ -51,7 +51,7 @@ public sealed class DriveSessionTests : IDisposable
         _store.Set(DriveApp.CredentialAccount, new DriveToken("old", null, "old-refresh", null, "octo@example.com").Serialize());
         _signIn.Authorize = (_, _) => Task.FromResult(FakeDriveSignIn.Authorized());
 
-        await _session.AuthorizeAsync(pick: false);
+        await _session.AuthorizeAsync(DrivePick.None);
 
         var kept = DriveToken.Deserialize(_store.Get(DriveApp.CredentialAccount))!;
         Assert.Equal("access-new", kept.AccessToken);
@@ -62,8 +62,8 @@ public sealed class DriveSessionTests : IDisposable
     [Fact(DisplayName = "Only one authorization runs at a time: asking again while it waits gets the same one, and the browser opens once")]
     public async Task OneAuthorization()
     {
-        var first = _session.AuthorizeAsync(pick: true);
-        var second = _session.AuthorizeAsync(pick: false);
+        var first = _session.AuthorizeAsync(DrivePick.Files);
+        var second = _session.AuthorizeAsync(DrivePick.None);
         await WaitUntilAsync(() => _signIn.BrowserOpened == 1);
 
         Assert.Same(first, second);
@@ -77,12 +77,27 @@ public sealed class DriveSessionTests : IDisposable
         Assert.Equal(DriveConnection.NotConnected, await _session.ConnectionAsync());
     }
 
+    [Fact(DisplayName = "Asking to pick something else while an authorization waits ends at once as cancelled, without a second browser page")]
+    public async Task OtherPickWhileAuthorizing()
+    {
+        var first = _session.AuthorizeAsync(DrivePick.Files);
+        await WaitUntilAsync(() => _signIn.BrowserOpened == 1);
+
+        var other = await _session.AuthorizeAsync(DrivePick.Folder);
+
+        Assert.Equal(DriveAuthorizationStatus.Cancelled, other.Status);
+        Assert.True(_session.IsAuthorizing);
+        Assert.Equal(1, _signIn.BrowserOpened);
+        _session.CancelAuthorization();
+        await first;
+    }
+
     [Fact(DisplayName = "An authorization that is cancelled or runs out of time ends there, keeps nothing and does not try again")]
     public async Task CancelledAuthorization()
     {
         _signIn.Authorize = (_, _) => Task.FromResult(DriveAuthorization.Cancelled);
 
-        var authorization = await _session.AuthorizeAsync(pick: true);
+        var authorization = await _session.AuthorizeAsync(DrivePick.Files);
         await Task.Delay(50, TestContext.Current.CancellationToken);
 
         Assert.Equal(DriveAuthorizationStatus.Cancelled, authorization.Status);
@@ -95,7 +110,7 @@ public sealed class DriveSessionTests : IDisposable
     {
         var answer = new TaskCompletionSource<DriveAuthorization>(TaskCreationOptions.RunContinuationsAsynchronously);
         _signIn.Authorize = (_, _) => answer.Task;
-        var authorizing = _session.AuthorizeAsync(pick: false);
+        var authorizing = _session.AuthorizeAsync(DrivePick.None);
         await WaitUntilAsync(() => _signIn.BrowserOpened == 1);
 
         await _session.DisconnectAsync();
@@ -111,7 +126,7 @@ public sealed class DriveSessionTests : IDisposable
     {
         using var session = new DriveSession(Task.FromResult<ICredentialStore>(_store), null, _time);
 
-        var authorization = await session.AuthorizeAsync(pick: true);
+        var authorization = await session.AuthorizeAsync(DrivePick.Files);
 
         Assert.False(session.IsAvailable);
         Assert.Equal(DriveAuthorizationStatus.Failed, authorization.Status);
@@ -192,7 +207,7 @@ public sealed class DriveSessionTests : IDisposable
     public async Task Disconnects()
     {
         _store.Set(DriveApp.CredentialAccount, new DriveToken("a", null, "r", null, "octo@example.com").Serialize());
-        var waiting = _session.AuthorizeAsync(pick: false);
+        var waiting = _session.AuthorizeAsync(DrivePick.None);
         await WaitUntilAsync(() => _signIn.BrowserOpened == 1);
 
         await _session.DisconnectAsync();

@@ -428,7 +428,6 @@
   <data name="Drive_OpenGoogleAccount" xml:space="preserve"><value>Open Google Account</value></data>
   <data name="Drive_AiNoticeTitle" xml:space="preserve"><value>AI and Google Drive files</value></data>
   <data name="Drive_AiNoticeMessage" xml:space="preserve"><value>The content of a Google Drive file you use AI on is sent to the model you set up in Settings, as for any other document.</value></data>
-  <data name="Drive_ImagesNotYet" xml:space="preserve"><value>Images cannot be added to a Google Drive file yet. They come in a later version.</value></data>
   <data name="Drive_Loading" xml:space="preserve"><value>Opening from Google Drive…</value></data>
   <data name="Drive_ReadFailed" xml:space="preserve"><value>Could not open the Google Drive file</value></data>
   <data name="Drive_UploadFailed" xml:space="preserve"><value>Could not save to Google Drive</value></data>
@@ -441,4 +440,20 @@
   <data name="Drive_DraftFailed" xml:space="preserve"><value>Changes not yet saved to Google Drive could not be kept: {0}</value></data>
   <data name="Drive_GoneMessage" xml:space="preserve"><value>{0} is no longer on Google Drive, or Polhem MD may no longer reach it. The changes you had not uploaded yet are kept in a backup.</value></data>
   <data name="Drive_NotKeptMessage" xml:space="preserve"><value>The changes to {0} could not be uploaded to Google Drive or kept on this computer. If you go on, they are lost.</value></data>
+  <data name="MenuItem_OpenDriveFolder" xml:space="preserve"><value>Open Google Drive Folder…</value></data>
+  <data name="MenuItem_NewDriveFolder" xml:space="preserve"><value>New Google Drive Folder…</value></data>
+  <data name="Sidebar_ImportDriveFiles" xml:space="preserve"><value>Import Existing Files…</value></data>
+  <data name="Sidebar_DriveEmpty" xml:space="preserve"><value>No Markdown files to show</value></data>
+  <data name="Sidebar_DriveEmptyText" xml:space="preserve"><value>Polhem MD only sees the files it made and the ones you pick on Google Drive. Pick the files already in this folder, or its subfolders, to show them here.</value></data>
+  <data name="Drive_Listing" xml:space="preserve"><value>Reading the folder on Google Drive…</value></data>
+  <data name="Drive_ListFailed" xml:space="preserve"><value>Could not read the Google Drive folder</value></data>
+  <data name="Drive_FolderNotFoundMessage" xml:space="preserve"><value>The folder is no longer on Google Drive, or Polhem MD may no longer reach it. Pick it again with File &gt; Open Google Drive Folder….</value></data>
+  <data name="Drive_ImportedOutside" xml:space="preserve"><value>{0} of the picked files are not in {1}, or are in a subfolder Polhem MD cannot see, so they are open in tabs. To show a file of a subfolder in the explorer, pick that subfolder too.</value></data>
+  <data name="Drive_NewFolderHint" xml:space="preserve"><value>The name of the new folder, made in the folder you picked.</value></data>
+  <data name="Drive_NewFolderAtRoot" xml:space="preserve"><value>The name of the new folder, made in My Drive.</value></data>
+  <data name="Action_Create" xml:space="preserve"><value>Create</value></data>
+  <data name="Drive_FolderNameEmpty" xml:space="preserve"><value>Type a name for the folder.</value></data>
+  <data name="Drive_CreatingFolder" xml:space="preserve"><value>Creating the folder on Google Drive…</value></data>
+  <data name="Drive_ImagesNoFolder" xml:space="preserve"><value>Polhem MD cannot reach the folder of this Google Drive file, so it has nowhere to put the images. Open the folder with File &gt; Open Google Drive Folder… and paste them again.</value></data>
+  <data name="Drive_UploadingImages" xml:space="preserve"><value>Uploading images to Google Drive…</value></data>
 </root>

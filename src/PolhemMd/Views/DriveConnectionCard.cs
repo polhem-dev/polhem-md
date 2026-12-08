@@ -134,7 +134,7 @@ internal sealed class DriveConnectionCard : ConnectionCard
     internal async Task ConnectAsync()
     {
         _error.IsVisible = false;
-        var connecting = _appSession.ConnectDriveAsync(pick: false);
+        var connecting = _appSession.ConnectDriveAsync(DrivePick.None);
         await ActivateAsync();
         var authorization = await connecting;
         if (authorization.Status == DriveAuthorizationStatus.Failed)

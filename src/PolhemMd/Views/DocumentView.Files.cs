@@ -3,6 +3,7 @@ using Avalonia.Threading;
 using Polhem.Markdown;
 using Polhem.Markdown.Avalonia;
 using PolhemMd.Documents;
+using PolhemMd.GoogleDrive;
 using PolhemMd.Localization;
 
 namespace PolhemMd.Views;
@@ -392,6 +393,12 @@ internal sealed partial class DocumentView
             // Links to the files beside the document resolve to file addresses, which the viewer shows as links only
             // when the scheme is allowed.
             options.AllowedLinkSchemes.Add("file");
+        }
+        else if (_document.Drive?.File.Parent is { } folder)
+        {
+            // Images beside a Drive file are read from Drive, as the app may reach them.
+            options.BaseUri = DriveImageReader.FolderAddress(folder);
+            options.AllowedImageSchemes.Add(DriveImageReader.Scheme);
         }
         else if (_document.Address is { } address)
         {

@@ -202,7 +202,11 @@ internal sealed partial class FolderSearchPanel : UserControl, IDisposable
 
     /// <summary>What the panel searches: the workspace while one is open and searchable, else the open tabs.</summary>
     public SearchScope Scope =>
-        _scope == SearchScope.Workspace && _workspace is Workspaces.FolderWorkspace && _entries is not null ? SearchScope.Workspace : SearchScope.OpenTabs;
+        _scope == SearchScope.Workspace && IsSearchable ? SearchScope.Workspace : SearchScope.OpenTabs;
+
+    /// <summary>Whether the workspace's files can be searched: a folder's, or a Drive folder's when there is a reader for them.</summary>
+    private bool IsSearchable =>
+        _entries is not null && (_workspace is Workspaces.FolderWorkspace || (_workspace is Workspaces.DriveWorkspace && DriveReader is not null));
 
     /// <summary>What the scope line says; for tests.</summary>
     internal string? ScopeText => _scopeText.Text;
@@ -231,7 +235,8 @@ internal sealed partial class FolderSearchPanel : UserControl, IDisposable
         }
         _workspace = workspace;
         _folder = (workspace as Workspaces.FolderWorkspace)?.Folder;
-        _entries = _folder is null ? null : entries;
+        _entries = _folder is not null || workspace is Workspaces.DriveWorkspace ? entries : null;
+        SetDriveNames(workspace is Workspaces.DriveWorkspace ? _entries : null);
         ShowScope();
         Run(replaceAtEnd: same);
     }
@@ -339,10 +344,10 @@ internal sealed partial class FolderSearchPanel : UserControl, IDisposable
     private void ShowScope()
     {
         var scope = Scope;
-        var searchable = _workspace is Workspaces.FolderWorkspace && _entries is not null;
+        var searchable = IsSearchable;
         var tabsLabel = Loc.F(nameof(Strings.Search_OpenTabs), _tabs().Count);
         _scopeText.Text = scope == SearchScope.Workspace ? _workspace!.Name : tabsLabel;
-        _scopeIcon.Icon = scope == SearchScope.Workspace ? AppIcons.Folder : AppIcons.Columns2;
+        _scopeIcon.Icon = scope != SearchScope.Workspace ? AppIcons.Columns2 : _workspace is Workspaces.DriveWorkspace ? AppIcons.Cloud : AppIcons.Folder;
         _scopeChevron.IsVisible = searchable;
         if (searchable)
         {
@@ -389,7 +394,12 @@ internal sealed partial class FolderSearchPanel : UserControl, IDisposable
         _cancel = new CancellationTokenSource();
         var token = _cancel.Token;
         IAsyncEnumerable<FolderSearchFile> files;
-        if (scope == SearchScope.Workspace)
+        if (scope == SearchScope.Workspace && _workspace is Workspaces.DriveWorkspace)
+        {
+            _runTabs = null;
+            files = FolderSearch.SearchAsync(FolderSearch.Files(_entries!).ToList(), DriveReader!(), query, MatchCase, token);
+        }
+        else if (scope == SearchScope.Workspace)
         {
             _runTabs = null;
             files = FolderSearch.SearchAsync(_entries!, query, MatchCase, _openTexts(), token);

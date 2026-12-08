@@ -377,26 +377,5 @@ internal sealed partial class DocumentView
         ? Loc.T(nameof(Strings.Drive_StatusReconnect))
         : Loc.F(nameof(Strings.Drive_StatusOffline), ex.Message);
 
-    private async Task ShowDriveFailureAsync(DriveException ex, string titleKey)
-    {
-        var title = Loc.T(titleKey);
-        switch (ex.Failure)
-        {
-            case DriveFailure.ReconnectNeeded:
-                // IMPORTANT: the browser is never opened from here; the user reconnects on the Connections page.
-                if (await MessageDialog.ShowAsync(_window, title, Loc.T(nameof(Strings.Drive_ReconnectMessage)), Loc.T(nameof(Strings.Action_OpenSettings)), Loc.T(nameof(Strings.Action_Cancel))) == 0)
-                {
-                    _appSession.ShowConnection(_window, ConnectionService.GoogleDrive);
-                }
-                break;
-
-            case DriveFailure.NotFound:
-                await MessageDialog.ShowAsync(_window, title, Loc.T(nameof(Strings.Drive_NotFoundMessage)), Loc.T(nameof(Strings.Action_OK)));
-                break;
-
-            default:
-                await MessageDialog.ShowAsync(_window, title, ex.Message, Loc.T(nameof(Strings.Action_OK)));
-                break;
-        }
-    }
+    private Task ShowDriveFailureAsync(DriveException ex, string titleKey) => DriveFailureDialog.ShowAsync(_window, _appSession, ex, titleKey);
 }

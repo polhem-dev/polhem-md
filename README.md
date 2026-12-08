@@ -134,7 +134,16 @@ Settings > General turns the daily check off. A new version is installed the sam
   allow Polhem MD, then pick one or more files, and each opens to edit in a tab of its own. The first time, this also
   connects your Google account; Settings > Connections lists each service with how it is
   connected, and Google Drive there shows the account, and can connect, reconnect or disconnect it.
-  Polhem MD can reach only the files you picked, and never sees your password.
+  Polhem MD can reach only the files and folders you picked and the ones it made, and never sees your password.
+- **Open a folder on Google Drive as the workspace** with File > Open Google Drive Folder…, or the button on the
+  welcome page, and pick the folder on Google's page. File > New Google Drive Folder… makes one: pick the folder to put it
+  in, or cancel to put it in My Drive, then name it. The explorer lists its Markdown files and subfolders, and is listed
+  again with Refresh and when you come back to the window; New File there makes a file on Drive. Drive folders show in
+  the recent list, and the search panel searches their files, read from Drive once each time they change.
+- Polhem MD sees only what it made and what you picked, so the files already in the folder are not listed until you pick
+  them: Import Existing Files… in the explorer opens Google's page, where you pick them or their subfolders. Google's
+  page cannot open in the folder; a file you pick elsewhere, or in a subfolder you did not pick, opens in a tab, and you
+  are told which folder to pick to list it.
 - Your changes are kept on this computer as you type, and uploaded once you stop typing for half a minute, when you
   switch tabs or windows, and when you close the file; Cmd+S uploads them at once. With auto save off in Settings, they
   are uploaded only with Cmd+S and when you close the file. The file's encoding and line ends stay as they were.
@@ -143,8 +152,10 @@ Settings > General turns the daily check off. A new version is installed the sam
 - Offline, or when the connection stops working, your changes stay on this computer and come back with the file.
   Polhem MD never opens the browser by itself: you reconnect in Settings > Connections > Google Drive. Disconnecting forgets the
   connection on this computer only; Google's account page, which it offers, takes Polhem MD's access away everywhere.
-- Images cannot be added to a Google Drive file yet. The first time you use AI on one, Polhem MD reminds you that its
-  content goes to the model you set up.
+- Images you paste or drop into a Google Drive file are uploaded to the `images` folder beside it. An `images` folder
+  Polhem MD did not make and you did not pick cannot be seen, so another of that name is made. Images beside the file
+  that Polhem MD may read show in the preview; the others show their alternative text.
+- The first time you use AI on a Google Drive file, Polhem MD reminds you that its content goes to the model you set up.
 
 ## Write with AI
 

@@ -31,6 +31,15 @@ internal static class DriveApp
     /// <summary>The MIME type Drive gives a file uploaded with the .md extension, which the picker shows.</summary>
     public const string MarkdownMimeType = "text/markdown";
 
+    /// <summary>The MIME type of a folder on Drive.</summary>
+    public const string FolderMimeType = "application/vnd.google-apps.folder";
+
+    /// <summary>
+    /// The ID Drive takes for the root of the account's My Drive, where a new folder goes when the user did not pick
+    /// where.
+    /// </summary>
+    public const string RootFolderId = "root";
+
     public static Uri Api { get; } = new("https://www.googleapis.com/drive/v3/");
 
     public static Uri UploadApi { get; } = new("https://www.googleapis.com/upload/drive/v3/");

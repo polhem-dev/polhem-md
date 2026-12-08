@@ -12,24 +12,10 @@ internal sealed partial class DocumentWindow
     /// </summary>
     public async Task OpenDriveFilesAsync()
     {
-        if (!_appSession.DriveSession.IsAvailable)
+        // Cancelled, or not picked in time, nothing is tried again; a failure was said.
+        if (await PickFromDriveAsync(DrivePick.Files, nameof(Strings.MenuItem_OpenDriveFile)) is not { Status: DriveAuthorizationStatus.Authorized } authorization)
         {
-            await MessageDialog.ShowAsync(this, Loc.T(nameof(Strings.MenuItem_OpenDriveFile)), Loc.T(nameof(Strings.Drive_Unavailable)), Loc.T(nameof(Strings.Action_OK)));
             return;
-        }
-        DriveAuthorization authorization;
-        using (_active.ShowGitHubProgress(Loc.T(nameof(Strings.Drive_WaitingForBrowser))))
-        {
-            authorization = await _appSession.ConnectDriveAsync(pick: true);
-        }
-        switch (authorization.Status)
-        {
-            case DriveAuthorizationStatus.Failed:
-                await MessageDialog.ShowAsync(this, Loc.T(nameof(Strings.MenuItem_OpenDriveFile)), Loc.F(nameof(Strings.Drive_ConnectFailed), authorization.Error ?? string.Empty), Loc.T(nameof(Strings.Action_OK)));
-                return;
-            case DriveAuthorizationStatus.Cancelled:
-                // The user cancelled, or did not pick in time; nothing is tried again.
-                return;
         }
         var picked = _mode == Settings.DocumentMode.Read ? authorization.PickedFileIds.Take(1) : authorization.PickedFileIds;
         foreach (var fileId in picked.Where(id => !_appSession.ShowOpenDriveDocument(id)))

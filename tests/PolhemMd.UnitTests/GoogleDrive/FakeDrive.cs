@@ -11,7 +11,9 @@ namespace PolhemMd.UnitTests.GoogleDrive;
 /// </summary>
 /// <remarks>
 /// Keys are <c>GET files/{id}</c> for a file's metadata, <c>GET files/{id} media</c> for its content,
-/// <c>PATCH files/{id}</c> for an upload, <c>GET about</c> and <c>POST token</c>.
+/// <c>PATCH files/{id}</c> for an upload, <c>LIST {folder}</c> for what is in a folder and <c>LIST {folder} {name}</c> for
+/// the items of a name in it, <c>POST files</c> for a new folder, <c>POST files upload</c> for a new file,
+/// <c>GET about</c> and <c>POST token</c>.
 /// </remarks>
 internal sealed class FakeDrive : HttpMessageHandler
 {
@@ -54,6 +56,18 @@ internal sealed class FakeDrive : HttpMessageHandler
     public FakeDrive Uploaded(string id, string name, string revision) =>
         On($"PATCH files/{id}", $$"""{"id":"{{id}}","name":"{{name}}","mimeType":"text/markdown","headRevisionId":"{{revision}}"}""");
 
+    /// <summary>A folder's metadata.</summary>
+    public FakeDrive Folder(string id, string name, string? parent = null) =>
+        On($"GET files/{id}", Item(id, name, DriveApp.FolderMimeType, null, parent));
+
+    /// <summary>What a listing of the folder gives: <paramref name="items"/>, made with <see cref="Item"/>.</summary>
+    public FakeDrive Children(string folderId, params string[] items) =>
+        On($"LIST {folderId}", $$"""{"files":[{{string.Join(",", items)}}]}""");
+
+    /// <summary>An item as Drive describes it in a listing or an answer.</summary>
+    public static string Item(string id, string name, string mimeType = "text/markdown", string? revision = "rev1", string? parent = null) =>
+        $$"""{"id":"{{id}}","name":"{{name}}","mimeType":"{{mimeType}}"{{(revision is null ? "" : $",\"headRevisionId\":\"{revision}\"")}}{{(parent is null ? "" : $",\"parents\":[\"{parent}\"]")}}}""";
+
     public FakeDrive Account(string email) => On("GET about", $$$"""{"user":{"emailAddress":"{{{email}}}","displayName":"Octo"}}""");
 
     /// <summary>The bodies uploaded to the file, in order.</summary>
@@ -65,6 +79,17 @@ internal sealed class FakeDrive : HttpMessageHandler
         var store = new InMemoryCredentialStore();
         store.Set(DriveApp.CredentialAccount, new DriveToken(accessToken, null, "refresh-1", null, account).Serialize());
         return store;
+    }
+
+    // Turns a listing's query, such as `'f' in parents and name = 'images' and trashed = false`, into its key.
+    private static string ListKey(string q)
+    {
+        var parent = System.Text.RegularExpressions.Regex.Match(q, @"^'((?:[^'\\]|\\.)*)' in parents").Groups[1].Value;
+        var name = System.Text.RegularExpressions.Regex.Match(q, @"name = '((?:[^'\\]|\\.)*)'");
+        var key = $"LIST {Unquote(parent)}";
+        return name.Success ? $"{key} {Unquote(name.Groups[1].Value)}" : key;
+
+        static string Unquote(string value) => System.Text.RegularExpressions.Regex.Replace(value, @"\\(.)", "$1");
     }
 
     protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
@@ -80,9 +105,18 @@ internal sealed class FakeDrive : HttpMessageHandler
             }
         }
         var key = $"{request.Method.Method} {Uri.UnescapeDataString(path)}";
-        if (uri.Query.Contains("alt=media", StringComparison.Ordinal))
+        var query = System.Web.HttpUtility.ParseQueryString(uri.Query);
+        if (query["alt"] == "media")
         {
             key += " media";
+        }
+        if (query["uploadType"] == "multipart")
+        {
+            key += " upload";
+        }
+        if (request.Method == HttpMethod.Get && path == "files" && query["q"] is { } q)
+        {
+            key = ListKey(q);
         }
         var body = request.Content is null ? null : await request.Content.ReadAsByteArrayAsync(cancellationToken);
         Requests.Add((key, body, request.Headers.Authorization?.ToString()));

@@ -7,7 +7,7 @@ namespace PolhemMd.UnitTests.GoogleDrive;
 internal sealed class FakeDriveSignIn : IDriveSignIn
 {
     /// <summary>How each authorization ends; by default it waits until cancelled, as a user who never comes back.</summary>
-    public Func<bool, CancellationToken, Task<DriveAuthorization>> Authorize { get; set; } =
+    public Func<DrivePick, CancellationToken, Task<DriveAuthorization>> Authorize { get; set; } =
         async (_, cancellationToken) =>
         {
             await Task.Delay(Timeout.Infinite, cancellationToken).ContinueWith(_ => { }, TaskScheduler.Default);
@@ -20,11 +20,12 @@ internal sealed class FakeDriveSignIn : IDriveSignIn
     /// <summary>How many times the browser would have opened.</summary>
     public int BrowserOpened { get; private set; }
 
-    public List<bool> Picks { get; } = [];
+    /// <summary>What each authorization asked the user to pick, in order.</summary>
+    public List<DrivePick> Picks { get; } = [];
 
     public List<string> Refreshed { get; } = [];
 
-    public Task<DriveAuthorization> AuthorizeAsync(bool pick, CancellationToken cancellationToken)
+    public Task<DriveAuthorization> AuthorizeAsync(DrivePick pick, CancellationToken cancellationToken)
     {
         BrowserOpened++;
         Picks.Add(pick);

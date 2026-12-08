@@ -69,6 +69,11 @@ internal sealed partial class DocumentWindow : Window, IDisposable
         _sidebar.RepositoryFileActivated += (sender, path) => _ = OpenFromRepositoryAsync(path, preview: true);
         _sidebar.RepositoryFileActivatedInNewTab += (sender, path) => _ = OpenFromRepositoryAsync(path, preview: false);
         _sidebar.RepositoryRefreshRequested += (_, _) => _ = ListRepositoryAsync(_sidebar.Repository!, _sidebar.Branch);
+        _sidebar.DriveFileActivated += (sender, id) => _ = OpenFromDriveAsync(id, preview: true);
+        _sidebar.DriveFileActivatedInNewTab += (sender, id) => _ = OpenFromDriveAsync(id, preview: false);
+        _sidebar.DriveRefreshRequested += (_, _) => _ = RefreshDriveFolderAsync(quiet: false);
+        _sidebar.DriveImportRequested += (_, _) => _ = ImportDriveFilesAsync();
+        _sidebar.CreateDriveFile = CreateDriveFileAsync;
         _sidebar.FolderChanged += (_, _) => OnWorkspaceShown();
         _sidebar.BranchPicked += (sender, branch) => _ = SwitchBranchAsync(branch);
         _searchPanel = CreateSearchPanel();
@@ -171,7 +176,11 @@ internal sealed partial class DocumentWindow : Window, IDisposable
 
         Deactivated += (_, _) => _active.FlushAutoSave();
         // A Drive file shown may have changed elsewhere while the user was away.
-        Activated += (_, _) => _ = _active.CheckDriveFileAsync();
+        Activated += (_, _) =>
+        {
+            _ = _active.CheckDriveFileAsync();
+            _ = RefreshDriveFolderAsync(quiet: true);
+        };
         AcceptDrops();
         Closing += OnClosing;
         Closed += (_, _) => Dispose();

@@ -10,4 +10,10 @@ internal sealed record DriveFile(string Id, string Name, string Revision)
 {
     /// <summary>The size of the content in bytes, when Drive gave it.</summary>
     public long? Size { get; init; }
+
+    /// <summary>
+    /// The ID of the folder the file is in, when Drive gave it, which decides whether the file is part of a Drive
+    /// workspace and where the images pasted into it go.
+    /// </summary>
+    public string? Parent { get; init; }
 }

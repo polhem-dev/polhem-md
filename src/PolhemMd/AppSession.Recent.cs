@@ -84,11 +84,20 @@ internal sealed partial class AppSession
         Settings.RecentWorkspaces.Find(w => string.Equals(w.FullName, repository.FullName, StringComparison.OrdinalIgnoreCase))?.Branch;
 
     /// <summary>
-    /// Opens a workspace of the recent list in the window, in place of its own. A folder that is gone is said so and
-    /// taken off the list.
+    /// Opens a workspace of the recent list in the window, in place of its own. A folder that is gone, or a Drive folder
+    /// Drive no longer has, is said so and taken off the list.
     /// </summary>
     public async Task OpenRecentWorkspaceAsync(SavedWorkspace workspace, DocumentWindow window)
     {
+        if (workspace.DriveFolderId is { } folderId)
+        {
+            // The failure was said already; a folder Drive no longer has goes from the list.
+            if (await window.ListDriveFolderAsync(folderId) == GoogleDrive.DriveFailure.NotFound)
+            {
+                ForgetWorkspace(workspace);
+            }
+            return;
+        }
         if (workspace.Folder is not null && FindFolder(workspace) is null)
         {
             ForgetWorkspace(workspace);

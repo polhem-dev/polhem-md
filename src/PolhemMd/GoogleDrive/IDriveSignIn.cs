@@ -9,10 +9,10 @@ namespace PolhemMd.GoogleDrive;
 internal interface IDriveSignIn
 {
     /// <summary>
-    /// Opens Google's consent page in the browser, with the file picker after it when <paramref name="pick"/> is set, and
-    /// waits until the user comes back, cancels or runs out of time. Never tries again by itself.
+    /// Opens Google's consent page in the browser, with the picker after it offering what <paramref name="pick"/> says,
+    /// and waits until the user comes back, cancels or runs out of time. Never tries again by itself.
     /// </summary>
-    Task<DriveAuthorization> AuthorizeAsync(bool pick, CancellationToken cancellationToken);
+    Task<DriveAuthorization> AuthorizeAsync(DrivePick pick, CancellationToken cancellationToken);
 
     /// <summary>A new access token for the refresh token. Opens no browser.</summary>
     /// <exception cref="DriveException">

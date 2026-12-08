@@ -26,7 +26,7 @@ internal static class RecentWorkspaceList
     /// <summary>
     /// The names the workspaces are shown by: the folder's or the repository's name, and in grey the least that tells it
     /// apart. For a folder that is its parent folder, with more of the path only where two would read the same; for a
-    /// repository its owner, with the branch when it is not the default one.
+    /// Drive folder "Google Drive"; for a repository its owner, with the branch when it is not the default one.
     /// </summary>
     public static List<(string Name, string Detail)> Labels(IReadOnlyList<SavedWorkspace> workspaces)
     {
@@ -53,13 +53,26 @@ internal static class RecentWorkspaceList
         return labels;
     }
 
-    /// <summary>The workspace's full path, or its repository and branch, which a tooltip shows.</summary>
-    public static string FullName(SavedWorkspace workspace) =>
-        workspace.FullName is { } name ? $"{name} ({workspace.Branch})" : workspace.Folder ?? string.Empty;
+    /// <summary>The workspace's full path, its repository and branch, or the Drive folder's name, which a tooltip shows.</summary>
+    public static string FullName(SavedWorkspace workspace)
+    {
+        if (workspace.DriveFolderId is not null)
+        {
+            return $"{workspace.DriveFolderName} — {DriveLabel}";
+        }
+        return workspace.FullName is { } name ? $"{name} ({workspace.Branch})" : workspace.Folder ?? string.Empty;
+    }
+
+    /// <summary>What names a Drive folder's place, in the grey detail of a recent workspace; a product name, not translated.</summary>
+    private const string DriveLabel = "Google Drive";
 
     private static (string Name, string Detail) Label(SavedWorkspace workspace, int depth, out bool exhausted)
     {
         exhausted = true;
+        if (workspace.DriveFolderId is not null)
+        {
+            return (workspace.DriveFolderName ?? workspace.DriveFolderId, DriveLabel);
+        }
         if (workspace.FullName is not null)
         {
             var branch = workspace.OnDefaultBranch || workspace.Branch is null ? string.Empty : $" · {workspace.Branch}";

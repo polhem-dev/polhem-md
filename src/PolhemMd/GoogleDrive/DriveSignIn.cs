@@ -17,7 +17,7 @@ internal sealed class DriveSignIn(HttpClient http, string clientSecret, Func<Uri
     /// <summary>How long the user has to finish in the browser before the authorization stops.</summary>
     public TimeSpan Timeout { get; set; } = TimeSpan.FromMinutes(5);
 
-    public async Task<DriveAuthorization> AuthorizeAsync(bool pick, CancellationToken cancellationToken)
+    public async Task<DriveAuthorization> AuthorizeAsync(DrivePick pick, CancellationToken cancellationToken)
     {
         var client = new LoopbackOAuth2Client(Options(pick), http) { Timeout = Timeout };
         if (openBrowser is not null)
@@ -53,7 +53,7 @@ internal sealed class DriveSignIn(HttpClient http, string clientSecret, Func<Uri
 
     public async Task<TokenResponse> RefreshAsync(string refreshToken, CancellationToken cancellationToken)
     {
-        var client = new LoopbackOAuth2Client(Options(pick: false), http);
+        var client = new LoopbackOAuth2Client(Options(DrivePick.None), http);
         try
         {
             return await client.RefreshTokenAsync(refreshToken, cancellationToken);
@@ -87,7 +87,7 @@ internal sealed class DriveSignIn(HttpClient http, string clientSecret, Func<Uri
     /// with <c>access_type=offline</c>, and consent each time, which the picker requires and which makes Google give a
     /// refresh token again on a reconnect.
     /// </summary>
-    internal GoogleOAuth2Options Options(bool pick)
+    internal GoogleOAuth2Options Options(DrivePick pick)
     {
         var options = new GoogleOAuth2Options
         {
@@ -98,13 +98,27 @@ internal sealed class DriveSignIn(HttpClient http, string clientSecret, Func<Uri
         };
         options.AuthorizationParameters["access_type"] = "offline";
         options.AuthorizationParameters["prompt"] = "consent";
-        if (pick)
+        if (pick == DrivePick.None)
         {
-            // NOTE: `file_ids`, to open the picker in a folder, made picking fail in the test of polhem-dev/polhem-md#157.
-            options.AuthorizationParameters["trigger_onepick"] = "true";
-            options.AuthorizationParameters["allow_multiple"] = "true";
-            options.AuthorizationParameters["mimetypes"] = DriveApp.MarkdownMimeType;
+            return options;
         }
+        // NOTE: the picker has no parameter that opens it in a given folder. `file_ids` only filters what it lists, and
+        // made picking fail in the test of polhem-dev/polhem-md#157.
+        options.AuthorizationParameters["trigger_onepick"] = "true";
+        if (pick != DrivePick.Folder)
+        {
+            options.AuthorizationParameters["allow_multiple"] = "true";
+        }
+        if (pick != DrivePick.Files)
+        {
+            options.AuthorizationParameters["allow_folder_selection"] = "true";
+        }
+        options.AuthorizationParameters["mimetypes"] = pick switch
+        {
+            DrivePick.Folder => DriveApp.FolderMimeType,
+            DrivePick.FilesAndFolders => $"{DriveApp.MarkdownMimeType},{DriveApp.FolderMimeType}",
+            _ => DriveApp.MarkdownMimeType,
+        };
         return options;
     }
 }
