@@ -45,6 +45,17 @@ internal sealed partial class DocumentView
         var draft = _appSession.DriveDrafts.Load(fileId);
         if (content is null)
         {
+            if (draft is { } gone && failure!.Failure == DriveFailure.NotFound && !string.Equals(gone.Text, gone.Original.Text.Text, StringComparison.Ordinal))
+            {
+                // The file is gone, or out of reach: the changes not uploaded go to a backup the user is shown.
+                if (TryDriveBackup(gone.Original.File, new DocumentText(gone.Text, gone.Original.Text.HasByteOrderMark)) is { } backupPath)
+                {
+                    DeleteDriveDraft(fileId);
+                    await OfferBackupAsync(Loc.T(nameof(Strings.Drive_ReadFailed)), Loc.F(nameof(Strings.Drive_GoneMessage), gone.Original.File.Name), backupPath);
+                    return failure.Failure;
+                }
+                // No backup could be written: the draft stays, and the file is said to be gone as below.
+            }
             if (draft is { } kept && failure!.Failure != DriveFailure.NotFound)
             {
                 // Offline, or the connection needs the user: the changes kept show, and are uploaded once it works.
@@ -147,7 +158,12 @@ internal sealed partial class DocumentView
         }
         if (document != _document)
         {
-            // The tab shows another document now; the draft of this one is offered again when it is next opened.
+            // The tab shows another document now. Once uploaded, this one's draft goes; otherwise it is offered again
+            // when the file is next opened.
+            if (result.Saved is not null && document.Text == text.Text)
+            {
+                DeleteDriveDraft(original.File.Id);
+            }
             return result.Saved is not null;
         }
         if (result.Saved is { } saved)
@@ -179,15 +195,44 @@ internal sealed partial class DocumentView
                 SetDocument(MarkdownDocument.FromDrive(content));
             }
         }
-        catch (DriveException ex)
+        catch (DriveException ex) when (document == _document)
         {
             // The backup holds the changes; the tab keeps showing them until Drive's version can be read.
             _document.TakeDrive(original with { Text = new DocumentText(_document.Text, original.Text.HasByteOrderMark) });
             _error = DriveErrorText(ex);
         }
-        ShowState();
+        catch (DriveException)
+        {
+            // The tab shows another document now; the backup holds the changes, and the user is told where below.
+        }
+        if (document == _document)
+        {
+            ShowState();
+        }
         await OfferBackupAsync(Loc.T(nameof(Strings.Drive_ConflictTitle)), Loc.F(nameof(Strings.Drive_ConflictMessage), original.File.Name), backup);
         return false;
+    }
+
+    /// <summary>
+    /// Uploads the changes as the file leaves its tab or window. Returns whether it may leave: when the changes could
+    /// be neither uploaded nor kept in the draft, the user is asked first.
+    /// </summary>
+    internal async Task<bool> UploadBeforeLeavingAsync()
+    {
+        if (await UploadToDriveAsync(quiet: true) || _document.Drive is not { } original || !_document.IsDirty)
+        {
+            return true;
+        }
+        if (_appSession.DriveDrafts.Load(original.File.Id) is { } draft && draft.Text == _document.Text)
+        {
+            return true;
+        }
+        return await MessageDialog.ShowAsync(
+            _window,
+            Loc.T(nameof(Strings.Drive_UploadFailed)),
+            Loc.F(nameof(Strings.Drive_NotKeptMessage), original.File.Name),
+            Loc.T(nameof(Strings.Action_Discard)),
+            Loc.T(nameof(Strings.Action_Cancel))) == 0;
     }
 
     /// <summary>

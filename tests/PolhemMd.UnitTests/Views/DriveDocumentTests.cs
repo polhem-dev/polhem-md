@@ -183,6 +183,43 @@ public sealed class DriveDocumentTests : IDisposable
         window.Close();
     }
 
+    [AvaloniaFact(DisplayName = "Changes kept for a file Drive no longer has go to a backup the user is shown")]
+    public async Task GoneDraft()
+    {
+        var appSession = NewAppSession(_store);
+        appSession.DriveDrafts.Save(new DriveFileContent(new DriveFile("f1", "notes.md", "rev1"), new DocumentText("# Notes\n", false)), "# Notes\n\nMore.\n");
+        var window = appSession.NewWindow();
+
+        var opening = window.OpenDriveFileAsync("f1");
+        var dialog = await Dialogs.NextAsync(window);
+        Assert.Contains(Dialogs.All<Avalonia.Controls.TextBlock>(dialog), t => t.Text == Loc.F(nameof(Strings.Drive_GoneMessage), "notes.md"));
+        await Dialogs.ClickAsync(window, dialog, Loc.T(nameof(Strings.Action_OK)));
+
+        Assert.Equal(DriveFailure.NotFound, await opening);
+        Assert.Equal("# Notes\n\nMore.\n", File.ReadAllText(Assert.Single(Directory.GetFiles(appSession.DriveDrafts.BackupsFolder))));
+        Assert.Null(appSession.DriveDrafts.Load("f1"));
+        window.Close();
+    }
+
+    [AvaloniaFact(DisplayName = "Leaving a file whose changes could be neither uploaded nor kept asks first")]
+    public async Task LeavingAsks()
+    {
+        _drive.File("f1", "notes.md", "rev1", "# Notes\n");
+        var (_, window) = await OpenedAsync();
+        // A file where the drafts folder should be keeps any draft from being written.
+        await File.WriteAllTextAsync(Path.Combine(_temp.Path, "Google Drive Drafts"), "x", TestContext.Current.CancellationToken);
+        _drive.On("GET files/f1", HttpStatusCode.ServiceUnavailable, Unavailable);
+        window.ActiveDocument.Editor.Markdown = "# Notes\n\nMore.\n";
+
+        var leaving = window.ActiveDocument.LeaveAsync();
+        var dialog = await Dialogs.NextAsync(window);
+        Assert.Contains(Dialogs.All<Avalonia.Controls.TextBlock>(dialog), t => t.Text == Loc.F(nameof(Strings.Drive_NotKeptMessage), "notes.md"));
+        await Dialogs.ClickAsync(window, dialog, Loc.T(nameof(Strings.Action_Cancel)));
+
+        Assert.False(await leaving);
+        window.Close();
+    }
+
     [AvaloniaFact(DisplayName = "Changes kept as a draft come back when the file on Drive is still the one they were made to")]
     public async Task RestoresDraft()
     {

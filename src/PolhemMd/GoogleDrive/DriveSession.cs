@@ -91,6 +91,7 @@ internal sealed class DriveSession(Task<ICredentialStore> store, IDriveSignIn? s
                 return running;
             }
             var cancel = new CancellationTokenSource();
+            _authorizationCancel?.Dispose();
             _authorizationCancel = cancel;
             _authorization = RunAuthorizationAsync(signIn, pick, cancel);
             return _authorization;
@@ -213,7 +214,11 @@ internal sealed class DriveSession(Task<ICredentialStore> store, IDriveSignIn? s
     public void Dispose()
     {
         _lock.Dispose();
-        _authorizationCancel?.Dispose();
+        lock (_authorizing)
+        {
+            _authorizationCancel?.Dispose();
+            _authorizationCancel = null;
+        }
     }
 
     private async Task<DriveAuthorization> RunAuthorizationAsync(IDriveSignIn signIn, bool pick, CancellationTokenSource cancel)
@@ -226,6 +231,11 @@ internal sealed class DriveSession(Task<ICredentialStore> store, IDriveSignIn? s
             await _lock.WaitAsync();
             try
             {
+                if (cancel.IsCancellationRequested)
+                {
+                    // Disconnected, or stopped, while Google's answer was on its way: the tokens are not kept.
+                    return DriveAuthorization.Cancelled;
+                }
                 await LoadAsync();
                 // IMPORTANT: Google gives a new refresh token on each consent, and the earlier ones keep working
                 // (polhem-dev/polhem-md#157), so the new one simply takes the old one's place. The user may have

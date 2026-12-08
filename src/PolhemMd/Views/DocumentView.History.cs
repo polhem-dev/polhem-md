@@ -128,8 +128,7 @@ internal sealed partial class DocumentView
         if (_document.Drive is not null)
         {
             // The changes are uploaded as the file leaves; when that fails they stay in the draft.
-            await UploadToDriveAsync(quiet: true);
-            return true;
+            return await UploadBeforeLeavingAsync();
         }
         return !_document.IsDirty || await SaveAsync();
     }

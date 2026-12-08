@@ -435,8 +435,7 @@ internal sealed partial class DocumentView
         if (_document.Drive is not null)
         {
             // Closing uploads the changes. When that fails they stay in the draft, which comes back with the file.
-            await UploadToDriveAsync(quiet: true);
-            return true;
+            return await UploadBeforeLeavingAsync();
         }
         var choice = await MessageDialog.ShowAsync(
             _window,

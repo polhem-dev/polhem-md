@@ -90,6 +90,22 @@ public sealed class DriveSessionTests : IDisposable
         Assert.Null(_store.Get(DriveApp.CredentialAccount));
     }
 
+    [Fact(DisplayName = "Disconnecting while Google's answer is on its way keeps no tokens")]
+    public async Task DisconnectsDuringAnswer()
+    {
+        var answer = new TaskCompletionSource<DriveAuthorization>(TaskCreationOptions.RunContinuationsAsynchronously);
+        _signIn.Authorize = (_, _) => answer.Task;
+        var authorizing = _session.AuthorizeAsync(pick: false);
+        await WaitUntilAsync(() => _signIn.BrowserOpened == 1);
+
+        await _session.DisconnectAsync();
+        answer.SetResult(FakeDriveSignIn.Authorized());
+
+        Assert.Equal(DriveAuthorizationStatus.Cancelled, (await authorizing).Status);
+        Assert.Equal(DriveConnection.NotConnected, await _session.ConnectionAsync());
+        Assert.Null(_store.Get(DriveApp.CredentialAccount));
+    }
+
     [Fact(DisplayName = "A build without the client secret cannot connect, and opens no browser")]
     public async Task Unavailable()
     {

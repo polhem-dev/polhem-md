@@ -20,7 +20,7 @@ internal sealed class DriveClient(HttpClient http, DriveSession session)
     /// <summary>How long a request may take.</summary>
     public static readonly TimeSpan Timeout = TimeSpan.FromSeconds(30);
 
-    private const string MetadataFields = "id,name,mimeType,headRevisionId,md5Checksum,trashed";
+    private const string MetadataFields = "id,name,mimeType,headRevisionId,md5Checksum,size,trashed";
 
     /// <summary>The file as it is on Drive now, without its text.</summary>
     /// <exception cref="DriveException">The file is gone, or Drive could not be asked.</exception>
@@ -35,7 +35,8 @@ internal sealed class DriveClient(HttpClient http, DriveSession session)
 
     /// <summary>
     /// Reads the file's text, with the revision it is at. The revision is read before and after the text, and the read
-    /// is made again when the two differ, so the text and its revision belong together.
+    /// is made once more when the two differ. When they differ again, the text is given with the earlier revision, so
+    /// the next upload finds the file changed and keeps the user's text in a backup rather than writing over the change.
     /// </summary>
     /// <exception cref="DriveException">The file is gone, too large, or Drive could not be asked.</exception>
     public async Task<DriveFileContent> ReadAsync(string fileId, CancellationToken cancellationToken)
@@ -43,21 +44,28 @@ internal sealed class DriveClient(HttpClient http, DriveSession session)
         var before = await FileAsync(fileId, cancellationToken);
         for (var attempt = 0; ; attempt++)
         {
+            if (before.Size > RemoteDocumentLoader.MaxBytes)
+            {
+                throw TooLarge();
+            }
             var bytes = await SendAsync(
                 () => new HttpRequestMessage(HttpMethod.Get, FileUri(fileId, "alt=media&supportsAllDrives=true")),
                 cancellationToken);
-            if (bytes.Length > RemoteDocumentLoader.MaxBytes)
-            {
-                throw new DriveException(DriveFailure.Other, Localization.Loc.T(nameof(Localization.Strings.Remote_TooLarge)));
-            }
             var after = await FileAsync(fileId, cancellationToken);
-            if (after.Revision == before.Revision || attempt == 1)
+            if (after.Revision == before.Revision)
             {
                 return new DriveFileContent(after, DocumentFile.Decode(bytes));
+            }
+            if (attempt == 1)
+            {
+                return new DriveFileContent(before, DocumentFile.Decode(bytes));
             }
             before = after;
         }
     }
+
+    private static DriveException TooLarge() =>
+        new(DriveFailure.Other, Localization.Loc.T(nameof(Localization.Strings.Remote_TooLarge)));
 
     /// <summary>
     /// Uploads <paramref name="text"/> as the file's new content when the file is still at the revision
@@ -111,7 +119,7 @@ internal sealed class DriveClient(HttpClient http, DriveSession session)
             // A Google Docs file, or another kind with no content of its own, has neither.
             throw new DriveException(DriveFailure.NotFound, "The file has no content the app can read.");
         }
-        return new DriveFile(metadata.Id ?? fileId, name, revision);
+        return new DriveFile(metadata.Id ?? fileId, name, revision) { Size = metadata.Size };
     }
 
     private async Task<T> SendAsync<T>(Func<HttpRequestMessage> request, JsonTypeInfo<T> type, CancellationToken cancellationToken)
@@ -161,8 +169,8 @@ internal sealed class DriveClient(HttpClient http, DriveSession session)
         timeout.CancelAfter(Timeout);
         try
         {
-            using var response = await http.SendAsync(message, timeout.Token);
-            return (response.StatusCode, await response.Content.ReadAsByteArrayAsync(timeout.Token));
+            using var response = await http.SendAsync(message, HttpCompletionOption.ResponseHeadersRead, timeout.Token);
+            return (response.StatusCode, await ReadBoundedAsync(response.Content, timeout.Token));
         }
         catch (OperationCanceledException ex) when (!cancellationToken.IsCancellationRequested)
         {
@@ -172,6 +180,28 @@ internal sealed class DriveClient(HttpClient http, DriveSession session)
         {
             throw new DriveException(DriveFailure.Other, ex.Message, ex);
         }
+    }
+
+    /// <summary>Reads an answer's body, stopping once it is larger than a document the app opens.</summary>
+    private static async Task<byte[]> ReadBoundedAsync(HttpContent content, CancellationToken cancellationToken)
+    {
+        if (content.Headers.ContentLength > RemoteDocumentLoader.MaxBytes)
+        {
+            throw TooLarge();
+        }
+        await using var stream = await content.ReadAsStreamAsync(cancellationToken);
+        using var buffer = new MemoryStream();
+        var chunk = new byte[81920];
+        int read;
+        while ((read = await stream.ReadAsync(chunk, cancellationToken)) > 0)
+        {
+            if (buffer.Length + read > RemoteDocumentLoader.MaxBytes)
+            {
+                throw TooLarge();
+            }
+            buffer.Write(chunk, 0, read);
+        }
+        return buffer.ToArray();
     }
 
     private static string ErrorMessage(byte[] body, string fallback)

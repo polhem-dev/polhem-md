@@ -434,4 +434,6 @@
   <data name="Drive_ReconnectMessage" xml:space="preserve"><value>与 Google 云端硬盘的连接已失效。请在设置的“连接”页重新连接；在此之前你的修改保留在这台电脑上。</value></data>
   <data name="Drive_NotFoundMessage" xml:space="preserve"><value>这个文件已不在云端硬盘上，或 Polhem MD 已无法访问它。请用“文件 &gt; 打开 Google 云端硬盘文件…”重新挑选。</value></data>
   <data name="Drive_DraftFailed" xml:space="preserve"><value>无法保留尚未保存回云端硬盘的修改：{0}</value></data>
+  <data name="Drive_GoneMessage" xml:space="preserve"><value>{0} 已不在云端硬盘上，或 Polhem MD 已无法访问它。你尚未保存回去的修改已存为备份。</value></data>
+  <data name="Drive_NotKeptMessage" xml:space="preserve"><value>{0} 的修改无法保存回云端硬盘，也无法保留在这台电脑上。继续的话，这些修改会丢失。</value></data>
 </root>

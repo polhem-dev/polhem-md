@@ -434,4 +434,6 @@
   <data name="Drive_ReconnectMessage" xml:space="preserve"><value>Google ドライブとの接続が切れました。設定の「接続」ページで再接続してください。それまで変更はこのコンピューターに保存されます。</value></data>
   <data name="Drive_NotFoundMessage" xml:space="preserve"><value>このファイルは Google ドライブ上にないか、Polhem MD がアクセスできなくなりました。「ファイル &gt; Google ドライブのファイルを開く…」でもう一度選んでください。</value></data>
   <data name="Drive_DraftFailed" xml:space="preserve"><value>まだ Google ドライブに保存していない変更を保存できませんでした：{0}</value></data>
+  <data name="Drive_GoneMessage" xml:space="preserve"><value>{0} は Google ドライブにもうないか、Polhem MD がアクセスできなくなりました。まだアップロードしていない変更はバックアップに保存しました。</value></data>
+  <data name="Drive_NotKeptMessage" xml:space="preserve"><value>{0} の変更を Google ドライブにアップロードできず、このコンピューターにも保存できませんでした。続けると、変更は失われます。</value></data>
 </root>

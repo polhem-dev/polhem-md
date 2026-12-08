@@ -6,4 +6,8 @@ namespace PolhemMd.GoogleDrive;
 /// <param name="Revision">
 /// The file's head revision, which changes with each upload of its content and not with a rename or a move.
 /// </param>
-internal sealed record DriveFile(string Id, string Name, string Revision);
+internal sealed record DriveFile(string Id, string Name, string Revision)
+{
+    /// <summary>The size of the content in bytes, when Drive gave it.</summary>
+    public long? Size { get; init; }
+}

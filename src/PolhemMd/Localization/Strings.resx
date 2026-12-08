@@ -434,4 +434,6 @@
   <data name="Drive_ReconnectMessage" xml:space="preserve"><value>The connection to Google Drive stopped working. Reconnect on the Connections page of Settings; your changes are kept on this computer meanwhile.</value></data>
   <data name="Drive_NotFoundMessage" xml:space="preserve"><value>The file is no longer on Google Drive, or Polhem MD may no longer reach it. Pick it again with File &gt; Open Google Drive File….</value></data>
   <data name="Drive_DraftFailed" xml:space="preserve"><value>Changes not yet saved to Google Drive could not be kept: {0}</value></data>
+  <data name="Drive_GoneMessage" xml:space="preserve"><value>{0} is no longer on Google Drive, or Polhem MD may no longer reach it. The changes you had not uploaded yet are kept in a backup.</value></data>
+  <data name="Drive_NotKeptMessage" xml:space="preserve"><value>The changes to {0} could not be uploaded to Google Drive or kept on this computer. If you go on, they are lost.</value></data>
 </root>

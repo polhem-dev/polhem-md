@@ -51,6 +51,39 @@ public sealed class DriveClientTests : IDisposable
         Assert.Equal("new", content.Text.Text);
     }
 
+    [Fact(DisplayName = "A file that keeps changing while it is read is given with the revision before, so an upload of changes to it finds the conflict")]
+    public async Task KeepsChanging()
+    {
+        _drive.Metadata("f1", "notes.md", "rev1").Metadata("f1", "notes.md", "rev2").Metadata("f1", "notes.md", "rev3")
+            .Content("f1", "old").Content("f1", "new");
+
+        var content = await _client.ReadAsync("f1", TestContext.Current.CancellationToken);
+
+        Assert.Equal("rev2", content.File.Revision);
+        Assert.Equal("new", content.Text.Text);
+        Assert.True((await _client.SaveAsync(content, new DocumentText("mine", false), TestContext.Current.CancellationToken)).IsConflict);
+    }
+
+    [Fact(DisplayName = "A file larger than the app opens is not downloaded")]
+    public async Task TooLarge()
+    {
+        _drive.On("GET files/f1", """{"id":"f1","name":"big.md","headRevisionId":"rev1","size":"104857600"}""").Content("f1", "x");
+
+        await Assert.ThrowsAsync<DriveException>(() => _client.ReadAsync("f1", TestContext.Current.CancellationToken));
+
+        Assert.DoesNotContain("GET files/f1 media", _drive.Keys);
+    }
+
+    [Fact(DisplayName = "A download that turns out larger than the app opens stops")]
+    public async Task TooLargeBody()
+    {
+        _drive.Metadata("f1", "big.md", "rev1").Content("f1", new byte[(5 * 1024 * 1024) + 1]);
+
+        var ex = await Assert.ThrowsAsync<DriveException>(() => _client.ReadAsync("f1", TestContext.Current.CancellationToken));
+
+        Assert.Equal(DriveFailure.Other, ex.Failure);
+    }
+
     [Fact(DisplayName = "Saving uploads the text in the file's own encoding when the file is still at the revision it was read at")]
     public async Task Saves()
     {
