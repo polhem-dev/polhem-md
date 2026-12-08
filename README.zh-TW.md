@@ -10,7 +10,7 @@
 [![Coverage](https://sonarcloud.io/api/project_badges/measure?project=polhem-dev_polhem-md&metric=coverage)](https://sonarcloud.io/project/overview?id=polhem-dev_polhem-md)
 
 免費、開源的 Markdown 閱讀器與編輯器，支援 macOS、Windows 與 Linux。打開 `.md` 檔，可以搭配目錄閱讀，
-也可以在你的電腦上或直接在 GitHub repository 裡一邊編輯一邊預覽，並請你自己選的 AI 模型協助寫作：
+也可以在你的電腦上，或直接在 GitHub repository 或 Google 雲端硬碟裡一邊編輯一邊預覽，並請你自己選的 AI 模型協助寫作：
 用你自己的 API key、在你電腦上執行的本機模型，或在有 Apple Intelligence 的 Mac 上直接用 macOS 內建的模型。
 
 **[下載](#下載)** macOS、Windows 或 Linux 的最新版。
@@ -70,7 +70,8 @@
 - 編輯器會邊寫邊為 Markdown 上色，文字維持在置中的欄內、行距寬鬆；內文用比例字型時，程式碼仍用等寬字型。
 - 從「檢視」選單打開**格式列**，可以加粗體、標題、清單、連結、表格等。
 - 編輯器裡的**尋找與取代**，可區分大小寫、全字相符與規則運算式。
-- 每個視窗開一個**工作區**：本機資料夾或 GitHub repository，用「檔案 > 開啟資料夾…」或「開啟 GitHub Repository…」、
+- 每個視窗開一個**工作區**：本機資料夾、GitHub repository 或 Google 雲端硬碟上的資料夾，用「檔案 > 開啟資料夾…」、
+  「開啟 GitHub Repository…」或「開啟雲端硬碟資料夾…」、
   從歡迎頁，或把資料夾、repository 的 `github.com` 網址拖到視窗上開啟。側欄的檔案總管列出其中的 Markdown 檔，視窗標題與狀態列會顯示它的名稱；
   「新增檔案」可直接在其中建立。開啟另一個工作區時，前一個工作區的分頁會關閉，有未儲存的修改會先詢問；「檔案 > 關閉工作區」
   可關閉它。工作區以外的檔案照樣能開，開在自己的分頁。新視窗不帶工作區。變更會自動儲存；關閉自動儲存時用 Cmd+S。
