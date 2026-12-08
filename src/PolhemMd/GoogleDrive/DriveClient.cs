@@ -42,26 +42,26 @@ internal sealed class DriveClient(HttpClient http, DriveSession session)
     public async Task<DriveFileContent> ReadAsync(string fileId, CancellationToken cancellationToken)
     {
         var before = await FileAsync(fileId, cancellationToken);
-        for (var attempt = 0; ; attempt++)
+        var (bytes, after) = await DownloadAsync(before, cancellationToken);
+        if (after.Revision != before.Revision)
         {
-            if (before.Size > RemoteDocumentLoader.MaxBytes)
-            {
-                throw TooLarge();
-            }
-            var bytes = await SendAsync(
-                () => new HttpRequestMessage(HttpMethod.Get, FileUri(fileId, "alt=media&supportsAllDrives=true")),
-                cancellationToken);
-            var after = await FileAsync(fileId, cancellationToken);
-            if (after.Revision == before.Revision)
-            {
-                return new DriveFileContent(after, DocumentFile.Decode(bytes));
-            }
-            if (attempt == 1)
-            {
-                return new DriveFileContent(before, DocumentFile.Decode(bytes));
-            }
             before = after;
+            (bytes, after) = await DownloadAsync(before, cancellationToken);
         }
+        return new DriveFileContent(after.Revision == before.Revision ? after : before, DocumentFile.Decode(bytes));
+    }
+
+    /// <summary>The file's content, and the file as it is once the content was read.</summary>
+    private async Task<(byte[] Bytes, DriveFile After)> DownloadAsync(DriveFile file, CancellationToken cancellationToken)
+    {
+        if (file.Size > RemoteDocumentLoader.MaxBytes)
+        {
+            throw TooLarge();
+        }
+        var bytes = await SendAsync(
+            () => new HttpRequestMessage(HttpMethod.Get, FileUri(file.Id, "alt=media&supportsAllDrives=true")),
+            cancellationToken);
+        return (bytes, await FileAsync(file.Id, cancellationToken));
     }
 
     private static DriveException TooLarge() =>
@@ -141,26 +141,29 @@ internal sealed class DriveClient(HttpClient http, DriveSession session)
     /// </summary>
     private async Task<byte[]> SendAsync(Func<HttpRequestMessage> request, CancellationToken cancellationToken)
     {
-        string? refused = null;
-        for (var attempt = 0; ; attempt++)
+        var (token, status, body) = await SendWithTokenAsync(request, null, cancellationToken);
+        if (status == HttpStatusCode.Unauthorized)
         {
-            var token = await session.AccessTokenAsync(cancellationToken, refused);
-            using var message = request();
-            message.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
-            var (status, body) = await SendOnceAsync(message, cancellationToken);
-            if (status == HttpStatusCode.Unauthorized && attempt == 0)
-            {
-                refused = token;
-                continue;
-            }
-            return status switch
-            {
-                _ when (int)status is >= 200 and < 300 => body,
-                HttpStatusCode.Unauthorized => throw new DriveException(DriveFailure.ReconnectNeeded, ErrorMessage(body, "Drive refused the connection.")),
-                HttpStatusCode.NotFound => throw new DriveException(DriveFailure.NotFound, ErrorMessage(body, "The file was not found.")),
-                _ => throw new DriveException(DriveFailure.Other, ErrorMessage(body, $"Drive answered {(int)status}.")),
-            };
+            (_, status, body) = await SendWithTokenAsync(request, token, cancellationToken);
         }
+        return status switch
+        {
+            _ when (int)status is >= 200 and < 300 => body,
+            HttpStatusCode.Unauthorized => throw new DriveException(DriveFailure.ReconnectNeeded, ErrorMessage(body, "Drive refused the connection.")),
+            HttpStatusCode.NotFound => throw new DriveException(DriveFailure.NotFound, ErrorMessage(body, "The file was not found.")),
+            _ => throw new DriveException(DriveFailure.Other, ErrorMessage(body, $"Drive answered {(int)status}.")),
+        };
+    }
+
+    /// <summary>Sends the request with a token, a new one when Drive just refused <paramref name="refused"/>.</summary>
+    private async Task<(string Token, HttpStatusCode Status, byte[] Body)> SendWithTokenAsync(
+        Func<HttpRequestMessage> request, string? refused, CancellationToken cancellationToken)
+    {
+        var token = await session.AccessTokenAsync(cancellationToken, refused);
+        using var message = request();
+        message.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+        var (status, body) = await SendOnceAsync(message, cancellationToken);
+        return (token, status, body);
     }
 
     private async Task<(HttpStatusCode Status, byte[] Body)> SendOnceAsync(HttpRequestMessage message, CancellationToken cancellationToken)
@@ -199,7 +202,7 @@ internal sealed class DriveClient(HttpClient http, DriveSession session)
             {
                 throw TooLarge();
             }
-            buffer.Write(chunk, 0, read);
+            await buffer.WriteAsync(chunk.AsMemory(0, read), cancellationToken);
         }
         return buffer.ToArray();
     }

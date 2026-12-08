@@ -32,12 +32,9 @@ internal sealed partial class DocumentWindow
                 return;
         }
         var picked = _mode == Settings.DocumentMode.Read ? authorization.PickedFileIds.Take(1) : authorization.PickedFileIds;
-        foreach (var fileId in picked)
+        foreach (var fileId in picked.Where(id => !_appSession.ShowOpenDriveDocument(id)))
         {
-            if (!_appSession.ShowOpenDriveDocument(fileId))
-            {
-                await OpenDriveFileAsync(fileId);
-            }
+            await OpenDriveFileAsync(fileId);
         }
     }
 

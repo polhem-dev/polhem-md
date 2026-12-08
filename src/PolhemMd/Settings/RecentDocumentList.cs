@@ -51,12 +51,18 @@ internal static class RecentDocumentList
     }
 
     /// <summary>The document's full path or address, which its menu item's tooltip shows.</summary>
-    public static string FullName(SavedDocument document) =>
-        document.GitHubFile is { } file
-            ? $"{file.FullName}/{file.Path} ({file.Branch})"
-            : document.DriveFileId is not null
-            ? $"Google Drive: {document.DriveFileName}"
-            : document.Path ?? document.Address?.ToString() ?? string.Empty;
+    public static string FullName(SavedDocument document)
+    {
+        if (document.GitHubFile is { } file)
+        {
+            return $"{file.FullName}/{file.Path} ({file.Branch})";
+        }
+        if (document.DriveFileId is not null)
+        {
+            return $"Google Drive: {document.DriveFileName}";
+        }
+        return document.Path ?? document.Address?.ToString() ?? string.Empty;
+    }
 
     /// <summary>
     /// The document's name with the last <paramref name="depth"/> folders of its path; <paramref name="exhausted"/> is

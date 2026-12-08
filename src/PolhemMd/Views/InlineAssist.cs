@@ -185,6 +185,15 @@ internal sealed class InlineAssist
         _editor.Focus();
     }
 
+    /// <summary>Tells the user once that a Google Drive document's text goes to their model, as the chat does.</summary>
+    private void NoteAiOnDriveDocument()
+    {
+        if (_isOnGoogleDrive() && TopLevel.GetTopLevel(_editor) is Window owner)
+        {
+            _appSession.NoteAiOnDriveDocument(owner);
+        }
+    }
+
     private async Task RunCoreAsync(string instruction, string? modelId)
     {
         if (_running is not null)
@@ -227,10 +236,7 @@ internal sealed class InlineAssist
         {
             using var client = await _appSession.ConnectAsync(model);
             var messages = InlineEdit.Request(instruction, _passage, _documentName());
-            if (_isOnGoogleDrive() && TopLevel.GetTopLevel(_editor) is Window owner)
-            {
-                _appSession.NoteAiOnDriveDocument(owner);
-            }
+            NoteAiOnDriveDocument();
             await foreach (var update in client.GetStreamingResponseAsync(messages, new ChatOptions(), running.Token))
             {
                 reply.Append(update.Text);

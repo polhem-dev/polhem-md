@@ -41,7 +41,7 @@ internal sealed class DriveSession(Task<ICredentialStore> store, IDriveSignIn? s
     /// <summary>Where the connection stands, as the kept tokens tell.</summary>
     public async Task<DriveConnection> ConnectionAsync()
     {
-        await _lock.WaitAsync();
+        await _lock.WaitAsync(CancellationToken.None);
         try
         {
             await LoadAsync();
@@ -61,7 +61,7 @@ internal sealed class DriveSession(Task<ICredentialStore> store, IDriveSignIn? s
     /// <summary>The connected account's email address, when it is known.</summary>
     public async Task<string?> AccountAsync()
     {
-        await _lock.WaitAsync();
+        await _lock.WaitAsync(CancellationToken.None);
         try
         {
             await LoadAsync();
@@ -110,7 +110,7 @@ internal sealed class DriveSession(Task<ICredentialStore> store, IDriveSignIn? s
     /// <summary>Keeps the account's email address, read once connected.</summary>
     public async Task SetAccountAsync(string account)
     {
-        await _lock.WaitAsync();
+        await _lock.WaitAsync(CancellationToken.None);
         try
         {
             await LoadAsync();
@@ -189,7 +189,7 @@ internal sealed class DriveSession(Task<ICredentialStore> store, IDriveSignIn? s
     public async Task DisconnectAsync()
     {
         CancelAuthorization();
-        await _lock.WaitAsync();
+        await _lock.WaitAsync(CancellationToken.None);
         try
         {
             _token = null;
@@ -197,7 +197,7 @@ internal sealed class DriveSession(Task<ICredentialStore> store, IDriveSignIn? s
             try
             {
                 var credentials = await store;
-                await Task.Run(() => credentials.Remove(DriveApp.CredentialAccount));
+                await Task.Run(() => credentials.Remove(DriveApp.CredentialAccount), CancellationToken.None);
             }
             catch (CredentialStoreException)
             {
@@ -228,7 +228,7 @@ internal sealed class DriveSession(Task<ICredentialStore> store, IDriveSignIn? s
         var authorization = await signIn.AuthorizeAsync(pick, cancel.Token);
         if (authorization is { Status: DriveAuthorizationStatus.Authorized, Token: { } response })
         {
-            await _lock.WaitAsync();
+            await _lock.WaitAsync(CancellationToken.None);
             try
             {
                 if (cancel.IsCancellationRequested)
@@ -264,7 +264,7 @@ internal sealed class DriveSession(Task<ICredentialStore> store, IDriveSignIn? s
             var credentials = await store;
             // WARNING: reading the macOS Keychain can wait for the user to allow it in a system dialog, so it is never
             // done on the UI thread.
-            _token = DriveToken.Deserialize(await Task.Run(() => credentials.Get(DriveApp.CredentialAccount)));
+            _token = DriveToken.Deserialize(await Task.Run(() => credentials.Get(DriveApp.CredentialAccount), CancellationToken.None));
         }
         catch (CredentialStoreException)
         {
@@ -277,7 +277,7 @@ internal sealed class DriveSession(Task<ICredentialStore> store, IDriveSignIn? s
         try
         {
             var credentials = await store;
-            await Task.Run(() => credentials.Set(DriveApp.CredentialAccount, token.Serialize()));
+            await Task.Run(() => credentials.Set(DriveApp.CredentialAccount, token.Serialize()), CancellationToken.None);
         }
         catch (CredentialStoreException)
         {

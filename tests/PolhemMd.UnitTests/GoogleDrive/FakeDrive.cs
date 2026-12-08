@@ -26,7 +26,7 @@ internal sealed class FakeDrive : HttpMessageHandler
     {
         if (!_answers.TryGetValue(key, out var queue))
         {
-            _answers[key] = queue = new Queue<Func<HttpResponseMessage>>();
+            _answers[key] = queue = [];
         }
         queue.Enqueue(() =>
         {
