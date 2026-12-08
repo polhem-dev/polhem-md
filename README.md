@@ -10,7 +10,7 @@
 [![Coverage](https://sonarcloud.io/api/project_badges/measure?project=polhem-dev_polhem-md&metric=coverage)](https://sonarcloud.io/project/overview?id=polhem-dev_polhem-md)
 
 A free, open-source Markdown reader and editor for macOS, Windows and Linux. Open a `.md` file to read it with a table of
-contents, or edit it beside a live preview, on your computer or straight from a GitHub repository, and ask an AI model
+contents, or edit it beside a live preview, on your computer or straight from a GitHub repository or Google Drive, and ask an AI model
 you choose to help with the writing: your own API key, a model running on your computer, or on a Mac with Apple
 Intelligence, the model built into macOS.
 
@@ -80,8 +80,8 @@ Settings > General turns the daily check off. A new version is installed the sam
   code in a monospaced font even when the text is in a proportional one.
 - A **formatting bar** for bold, headings, lists, links, tables and more, from the View menu.
 - **Find and replace** in the editor, with match case, whole word and regular expressions.
-- A window works in one **workspace**: a folder on this computer or a GitHub repository, opened with File > Open
-  Folder… or Open GitHub Repository…, from the welcome page, or by dropping a folder, or a repository's `github.com` address, on the window. The explorer in the
+- A window works in one **workspace**: a folder on this computer, a GitHub repository or a folder on Google Drive,
+  opened with File > Open Folder…, Open GitHub Repository… or Open Google Drive Folder…, from the welcome page, or by dropping a folder, or a repository's `github.com` address, on the window. The explorer in the
   sidebar lists its Markdown files, and the window's title and the status bar name it; New File creates one there.
   Opening another workspace closes the tabs of the one before, first asking about changes not yet saved, and File >
   Close Workspace closes it. Files from elsewhere still open, in tabs of their own. A new window starts without a

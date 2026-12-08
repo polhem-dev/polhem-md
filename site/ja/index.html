@@ -46,7 +46,7 @@
       <img class="icon" src="../icon.png" alt="">
       <h1>Markdown を読む、書く。<br>AI は自分で選ぶ</h1>
       <p class="lead">Polhem MD は macOS、Windows、Linux で使える無料・オープンソースの Markdown リーダー＆エディタです。
-        <code>.md</code> ファイルを目次付きで読み、手元のファイルでも GitHub リポジトリのファイルでも、ライブプレビューを見ながら編集し、自分で選んだ AI モデル（Mac なら Apple Intelligence も）に執筆を手伝ってもらえます。PDF や Web ページへの書き出しもできます。</p>
+        <code>.md</code> ファイルを目次付きで読み、手元のファイルでも、GitHub リポジトリや Google ドライブのファイルでも、ライブプレビューを見ながら編集し、自分で選んだ AI モデル（Mac なら Apple Intelligence も）に執筆を手伝ってもらえます。PDF や Web ページへの書き出しもできます。</p>
       <div class="actions">
         <a class="button primary" href="#download">ダウンロード</a>
         <a class="button" href="https://github.com/polhem-dev/polhem-md">
@@ -93,7 +93,7 @@
             <li>「閲覧」と「編集」をキー操作ひとつで切り替え、エディタの横にプレビューを出すかはタブごとに選べます。</li>
             <li>書きながら Markdown を色分けし、行間にゆとりのある中央寄せの段組みで表示します。</li>
             <li>書式バー、検索と置換。</li>
-            <li>ウインドウごとに 1 つの<strong>ワークスペース</strong>で作業します。手元のフォルダか GitHub リポジトリを、「ファイル」メニューやウェルカム画面から、またはウインドウにドロップして開きます。エクスプローラーにその Markdown ファイルが並び、ワークスペース外のファイルもそれぞれのタブで開けます。</li>
+            <li>ウインドウごとに 1 つの<strong>ワークスペース</strong>で作業します。手元のフォルダ、GitHub リポジトリ、Google ドライブのフォルダのいずれかを、「ファイル」メニューやウェルカム画面から、またはウインドウにドロップして開きます。エクスプローラーにその Markdown ファイルが並び、ワークスペース外のファイルもそれぞれのタブで開けます。</li>
             <li>ワークスペースのファイルか開いているタブを対象に検索できます。未保存の変更も含みます。</li>
             <li>変更は自動で保存することも、自分で保存することもできます。</li>
             <li>文書を画像ごと 1 つの Web ページとして書き出せます。フォントとテーマはプレビューと同じです。</li>
@@ -150,7 +150,32 @@
       </div>
     </section>
 
-<section id="ai">
+    <section id="drive">
+      <div class="wrap">
+        <h2>Google ドライブで編集</h2>
+        <p class="section-lead">Google ドライブの Markdown ファイルやフォルダを開き、変更はそのままドライブに保存されます。</p>
+        <div class="grid">
+          <div class="card">
+            <h3>ファイルとフォルダ</h3>
+            <p>「ファイル &gt; Google ドライブのファイルを開く…」でファイルを編集し、「Google ドライブのフォルダを開く…」でフォルダをウインドウのワークスペースとして開きます。エクスプローラーにその Markdown ファイルが並びます。</p>
+          </div>
+          <div class="card">
+            <h3>書きながら保存</h3>
+            <p>変更は入力しながら手元に保存され、手を止めたとき、タブを切り替えたとき、ファイルを閉じたときにアップロードされます。Cmd+S ですぐにアップロードもできます。</p>
+          </div>
+          <div class="card">
+            <h3>失われない</h3>
+            <p>その間にドライブでファイルが変更されていたら、あなたの文章はバックアップに残し、ドライブの版を開きます。オフラインのときは変更が手元で待ちます。</p>
+          </div>
+          <div class="card">
+            <h3>選んだものだけ</h3>
+            <p>Polhem MD が触れるのは、あなたが選んだファイルとフォルダ、そして自分で作ったファイルだけです。ドライブのほかの内容には触れず、パスワードも見ません。詳しくは<a href="privacy.html">プライバシーポリシー</a>をご覧ください。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="ai" class="alt">
       <div class="wrap feature reverse">
         <div class="text">
           <h2>AI と書く</h2>
@@ -158,6 +183,7 @@
             間に Polhem MD のサーバーはありません。</p>
           <ul>
             <li>文書の横の <strong>AI チャット</strong>では、質問と一緒に選択範囲、文書全体、または何も送らないかを選べます。</li>
+            <li>質問にファイルを添付したり、チャットにドロップしたりして、それを読めるモデルに渡せます。</li>
             <li>チャットに URL を書くと、モデルがそのページを読みます。読まれるのは自分で書いた URL だけです。</li>
             <li>提案された修正はエディタに表示され、元の文に取り消し線、その下に新しい文が示されます。採用するまで文書は変わりません。</li>
             <li><strong>AI で編集</strong>は選択範囲をその場で書き直します。推敲、短縮、詳細化、翻訳、または自分で保存したコマンド。</li>
@@ -171,7 +197,7 @@
       </div>
     </section>
 
-    <section id="more" class="alt">
+    <section id="more">
       <div class="wrap">
         <h2>そのほか</h2>
         <p class="section-lead">デスクトップになじむように作られています。</p>
