@@ -16,6 +16,7 @@ internal sealed class DriveSession(Task<ICredentialStore> store, IDriveSignIn? s
     private readonly SemaphoreSlim _lock = new(1, 1);
     private readonly Lock _authorizing = new();
     private Task<DriveAuthorization>? _authorization;
+    private DrivePick _authorizationPick;
     private CancellationTokenSource? _authorizationCancel;
     private DriveToken? _token;
     private bool _loaded;
@@ -75,8 +76,9 @@ internal sealed class DriveSession(Task<ICredentialStore> store, IDriveSignIn? s
 
     /// <summary>
     /// Opens Google's consent page, with the picker offering what <paramref name="pick"/> says, and keeps the tokens the user's
-    /// consent gave. While one authorization runs, another call gets the same one rather than a second browser page.
-    /// Cancelling, or running out of time, ends it without trying again.
+    /// consent gave. While one authorization runs, another call gets the same one rather than a second browser page, or,
+    /// when it asks to pick something else, ends at once as cancelled. Cancelling, or running out of time, ends it
+    /// without trying again.
     /// </summary>
     public Task<DriveAuthorization> AuthorizeAsync(DrivePick pick)
     {
@@ -88,8 +90,10 @@ internal sealed class DriveSession(Task<ICredentialStore> store, IDriveSignIn? s
         {
             if (_authorization is { IsCompleted: false } running)
             {
-                return running;
+                // The one running gives a connection to a caller that only wants one, but not what another kind of pick wants.
+                return pick == DrivePick.None || pick == _authorizationPick ? running : Task.FromResult(DriveAuthorization.Cancelled);
             }
+            _authorizationPick = pick;
             var cancel = new CancellationTokenSource();
             _authorizationCancel?.Dispose();
             _authorizationCancel = cancel;

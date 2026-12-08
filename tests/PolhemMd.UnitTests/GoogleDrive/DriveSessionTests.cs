@@ -77,6 +77,21 @@ public sealed class DriveSessionTests : IDisposable
         Assert.Equal(DriveConnection.NotConnected, await _session.ConnectionAsync());
     }
 
+    [Fact(DisplayName = "Asking to pick something else while an authorization waits ends at once as cancelled, without a second browser page")]
+    public async Task OtherPickWhileAuthorizing()
+    {
+        var first = _session.AuthorizeAsync(DrivePick.Files);
+        await WaitUntilAsync(() => _signIn.BrowserOpened == 1);
+
+        var other = await _session.AuthorizeAsync(DrivePick.Folder);
+
+        Assert.Equal(DriveAuthorizationStatus.Cancelled, other.Status);
+        Assert.True(_session.IsAuthorizing);
+        Assert.Equal(1, _signIn.BrowserOpened);
+        _session.CancelAuthorization();
+        await first;
+    }
+
     [Fact(DisplayName = "An authorization that is cancelled or runs out of time ends there, keeps nothing and does not try again")]
     public async Task CancelledAuthorization()
     {

@@ -318,10 +318,12 @@ internal sealed partial class DocumentView
     private Func<Uri, CancellationToken, Task<MarkdownImageContent?>> ImageReader()
     {
         var http = _appSession.Http;
-        if (_document.Drive is not null)
+        if (_document.Drive is { } driveContent)
         {
-            var drive = _appSession.DriveImages;
-            return (source, token) => DriveImageReader.IsDriveAddress(source) ? drive.ReadAsync(source, token) : ExportImages.ReadAsync(source, http, token);
+            var drive = driveContent.File.Parent is { } folder ? new DriveImageReader(_appSession.DriveClient, folder) : null;
+            return (source, token) => DriveImageReader.IsDriveAddress(source)
+                ? drive?.ReadAsync(source, token) ?? Task.FromResult<MarkdownImageContent?>(null)
+                : ExportImages.ReadAsync(source, http, token);
         }
         if (_document.GitHub is not { } content)
         {

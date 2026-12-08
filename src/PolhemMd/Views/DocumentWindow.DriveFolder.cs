@@ -117,10 +117,16 @@ internal sealed partial class DocumentWindow
     /// <summary>
     /// Lists the Drive folder shown again, as Refresh does, or, with <paramref name="quiet"/>, as the window getting the
     /// focus back does: then not sooner than <see cref="DriveRefreshInterval"/> after the last listing, and a failure
-    /// leaves the list as it was without a message.
+    /// leaves the list as it was without a message. Without <paramref name="quiet"/>, a listing already running, which may
+    /// have started before a change the caller made, is followed by another.
     /// </summary>
     internal Task RefreshDriveFolderAsync(bool quiet)
     {
+        if (!quiet && _listingDrive)
+        {
+            DriveRefresh = AfterAsync(DriveRefresh);
+            return DriveRefresh;
+        }
         if (_sidebar.Drive is not { } shown || _listingDrive || (quiet && DateTimeOffset.UtcNow - _driveListedAt < DriveRefreshInterval))
         {
             return DriveRefresh;
@@ -152,6 +158,12 @@ internal sealed partial class DocumentWindow
             {
                 _listingDrive = false;
             }
+        }
+
+        async Task AfterAsync(Task running)
+        {
+            await running;
+            await RefreshDriveFolderAsync(quiet: false);
         }
     }
 

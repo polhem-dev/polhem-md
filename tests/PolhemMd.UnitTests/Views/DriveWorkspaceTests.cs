@@ -184,20 +184,30 @@ public sealed class DriveWorkspaceTests : IDisposable
         window.Close();
     }
 
-    [AvaloniaFact(DisplayName = "An image beside a Drive file is read by its relative path, and one the app cannot reach gives nothing")]
+    [AvaloniaFact(DisplayName = "An image beside a Drive file is read by its relative path, in any images folder of that name, and one the app cannot reach or outside the file's folder gives nothing")]
     public async Task ReadsImage()
     {
-        _drive.Children("d1 images", FakeDrive.Item("i1", "images", DriveApp.FolderMimeType, null, "d1"))
+        _drive.Children(
+                "d1 images",
+                FakeDrive.Item("i0", "images", DriveApp.FolderMimeType, null, "d1"),
+                FakeDrive.Item("i1", "images", DriveApp.FolderMimeType, null, "d1"))
+            .Children("i0 chart.png")
+            .Children("i0 gone.png")
+            .Children("i1 gone.png")
             .Children("i1 chart.png", FakeDrive.Item("p1", "chart.png", "image/png", "rev1", "i1"))
+            .Children("d2 images", FakeDrive.Item("i1", "images", DriveApp.FolderMimeType, null, "d1"))
             .On("GET files/p1 media", System.Net.HttpStatusCode.OK, s_png, "image/png");
-        var appSession = NewAppSession();
-        var reader = appSession.DriveImages;
+        var reader = new DriveImageReader(NewAppSession().DriveClient, "d1");
+        var token = TestContext.Current.CancellationToken;
 
-        var image = await reader.ReadAsync(new Uri(DriveImageReader.FolderAddress("d1"), "images/chart.png"), TestContext.Current.CancellationToken);
-        var missing = await reader.ReadAsync(new Uri(DriveImageReader.FolderAddress("d1"), "images/gone.png"), TestContext.Current.CancellationToken);
+        var image = await reader.ReadAsync(new Uri(DriveImageReader.FolderAddress("d1"), "images/chart.png"), token);
+        var missing = await reader.ReadAsync(new Uri(DriveImageReader.FolderAddress("d1"), "images/gone.png"), token);
+        var above = await reader.ReadAsync(new Uri(DriveImageReader.FolderAddress("d1"), "../d2/images/chart.png"), token);
 
         Assert.Equal(s_png, image!.Data.ToArray());
         Assert.Null(missing);
+        Assert.Null(above);
+        Assert.DoesNotContain("LIST d2 images", _drive.Keys);
     }
 
     [AvaloniaFact(DisplayName = "A recent Drive folder opens again, and one Drive no longer has is said so and leaves the list")]

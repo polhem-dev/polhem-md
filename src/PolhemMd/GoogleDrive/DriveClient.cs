@@ -184,6 +184,11 @@ internal sealed partial class DriveClient(HttpClient http, DriveSession session)
         {
             throw new DriveException(DriveFailure.Other, ex.Message, ex);
         }
+        catch (IOException ex)
+        {
+            // The connection broke while the answer was read, which .NET gives as an `HttpIOException`.
+            throw new DriveException(DriveFailure.Other, ex.Message, ex);
+        }
     }
 
     /// <summary>Reads an answer's body, stopping once it is larger than <paramref name="maxBytes"/>.</summary>

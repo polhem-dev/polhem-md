@@ -14,8 +14,8 @@ namespace PolhemMd.GoogleDrive;
 /// </remarks>
 internal sealed partial class DriveClient
 {
-    /// <summary>The largest image the app reads from Drive, as large as the preview shows.</summary>
-    public const long MaxImageBytes = 10 * 1024 * 1024;
+    /// <summary>The largest image the app reads from Drive, as large as the preview shows from elsewhere.</summary>
+    public const long MaxImageBytes = Export.ExportImages.MaxBytes;
 
     private const string FolderFields = "id,name,mimeType,trashed,parents";
 
@@ -39,10 +39,13 @@ internal sealed partial class DriveClient
     public Task<List<DriveFileMetadata>> ChildrenAsync(string folderId, CancellationToken cancellationToken) =>
         ListAsync($"'{Quote(folderId)}' in parents and trashed = false", cancellationToken);
 
-    /// <summary>The items in the folder named <paramref name="name"/> that the app may reach; Drive allows several.</summary>
+    /// <summary>
+    /// The items in the folder named <paramref name="name"/> that the app may reach, the earliest made first, so the same
+    /// one comes first each time; Drive allows several.
+    /// </summary>
     /// <exception cref="DriveException">Drive could not be asked.</exception>
     public Task<List<DriveFileMetadata>> ChildrenNamedAsync(string folderId, string name, CancellationToken cancellationToken) =>
-        ListAsync($"'{Quote(folderId)}' in parents and name = '{Quote(name)}' and trashed = false", cancellationToken);
+        ListAsync($"'{Quote(folderId)}' in parents and name = '{Quote(name)}' and trashed = false", cancellationToken, "createdTime");
 
     /// <summary>Creates a folder in <paramref name="parentId"/>, or at the root of My Drive.</summary>
     /// <exception cref="DriveException">The parent is gone or out of reach, or Drive could not be asked.</exception>
@@ -101,7 +104,7 @@ internal sealed partial class DriveClient
             maxBytes,
             cancellationToken);
 
-    private async Task<List<DriveFileMetadata>> ListAsync(string query, CancellationToken cancellationToken)
+    private async Task<List<DriveFileMetadata>> ListAsync(string query, CancellationToken cancellationToken, string? orderBy = null)
     {
         var items = new List<DriveFileMetadata>();
         string? page = null;
@@ -110,6 +113,10 @@ internal sealed partial class DriveClient
             var address = new StringBuilder("files?q=").Append(Uri.EscapeDataString(query))
                 .Append("&fields=").Append(Uri.EscapeDataString($"nextPageToken,files({MetadataFields})"))
                 .Append("&pageSize=1000&supportsAllDrives=true&includeItemsFromAllDrives=true");
+            if (orderBy is not null)
+            {
+                address.Append("&orderBy=").Append(Uri.EscapeDataString(orderBy));
+            }
             if (page is not null)
             {
                 address.Append("&pageToken=").Append(Uri.EscapeDataString(page));

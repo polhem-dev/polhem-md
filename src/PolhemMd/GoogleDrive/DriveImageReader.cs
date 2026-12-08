@@ -10,10 +10,12 @@ namespace PolhemMd.GoogleDrive;
 /// </summary>
 /// <remarks>
 /// With the <c>drive.file</c> scope the app reads only images it uploaded or the user picked (polhem-dev/polhem-md#157);
-/// any other shows its alternative text, as an image that is not there does. A path above the file's folder is not
-/// followed.
+/// any other shows its alternative text, as an image that is not there does. <see cref="ReadAsync"/> returns nothing for
+/// an address outside the folder the reader was made for, such as a path above it.
 /// </remarks>
-internal sealed class DriveImageReader(DriveClient client)
+/// <param name="client">The client to read Drive with.</param>
+/// <param name="folderId">The folder of the file whose images are read.</param>
+internal sealed class DriveImageReader(DriveClient client, string folderId)
 {
     /// <summary>The scheme of the addresses that stand for a Drive folder; nothing outside the app reads them.</summary>
     public const string Scheme = "polhem-drive";
@@ -37,34 +39,42 @@ internal sealed class DriveImageReader(DriveClient client)
             return null;
         }
         var segments = source.AbsolutePath.Split('/', StringSplitOptions.RemoveEmptyEntries).Select(Uri.UnescapeDataString).ToArray();
-        if (segments.Length < 2)
+        if (segments.Length < 2 || segments[0] != folderId)
         {
             return null;
         }
         try
         {
-            var folder = segments[0];
-            foreach (var name in segments[1..^1])
-            {
-                var found = (await client.ChildrenNamedAsync(folder, name, cancellationToken)).FirstOrDefault(i => i.IsFolder && i.Id is not null);
-                if (found is null)
-                {
-                    return null;
-                }
-                folder = found.Id!;
-            }
-            var file = (await client.ChildrenNamedAsync(folder, segments[^1], cancellationToken)).FirstOrDefault(i => !i.IsFolder && i.Id is not null);
-            if (file is null)
-            {
-                return null;
-            }
-            var bytes = await client.DownloadAsync(file.Id!, DriveClient.MaxImageBytes, cancellationToken);
-            return ImageMediaType.Of(bytes, file.MimeType, file.Name) is { } mediaType ? new MarkdownImageContent(mediaType, bytes) : null;
+            return await FindAsync(segments[0], segments.AsMemory(1), cancellationToken) is { } file
+                && await client.DownloadAsync(file.Id!, DriveClient.MaxImageBytes, cancellationToken) is var bytes
+                && ImageMediaType.Of(bytes, file.MimeType, file.Name) is { } mediaType
+                    ? new MarkdownImageContent(mediaType, bytes)
+                    : null;
         }
         catch (DriveException)
         {
             // Offline, or the connection needs the user: the image shows its alternative text.
             return null;
         }
+    }
+
+    // Drive allows several items of one name in a folder, as when the user picks an images folder after the app made
+    // another beside it, so each folder of the name is looked in until the file is found.
+    private async Task<DriveFileMetadata?> FindAsync(string folder, ReadOnlyMemory<string> path, CancellationToken cancellationToken)
+    {
+        var name = path.Span[0];
+        var found = await client.ChildrenNamedAsync(folder, name, cancellationToken);
+        if (path.Length == 1)
+        {
+            return found.Find(i => !i.IsFolder && i.Id is not null);
+        }
+        foreach (var child in found.Where(i => i.IsFolder && i.Id is not null))
+        {
+            if (await FindAsync(child.Id!, path[1..], cancellationToken) is { } file)
+            {
+                return file;
+            }
+        }
+        return null;
     }
 }
