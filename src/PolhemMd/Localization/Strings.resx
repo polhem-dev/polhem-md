@@ -86,6 +86,7 @@
   <data name="Settings_Theme" xml:space="preserve"><value>Theme</value></data>
   <data name="Settings_DocumentFont" xml:space="preserve"><value>Document font</value></data>
   <data name="Settings_FontSize" xml:space="preserve"><value>Font size</value></data>
+  <data name="Settings_Version" xml:space="preserve"><value>Version</value></data>
   <data name="Settings_AutoSave" xml:space="preserve"><value>Save changes automatically</value></data>
   <data name="Settings_MarkAiText" xml:space="preserve"><value>Show text written by AI in violet until you change it</value></data>
   <data name="Settings_AppliesAtOnce" xml:space="preserve"><value>These settings apply as soon as you change them.</value></data>

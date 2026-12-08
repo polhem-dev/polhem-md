@@ -86,6 +86,7 @@
   <data name="Settings_Theme" xml:space="preserve"><value>テーマ</value></data>
   <data name="Settings_DocumentFont" xml:space="preserve"><value>文書のフォント</value></data>
   <data name="Settings_FontSize" xml:space="preserve"><value>文字サイズ</value></data>
+  <data name="Settings_Version" xml:space="preserve"><value>バージョン</value></data>
   <data name="Settings_AutoSave" xml:space="preserve"><value>変更を自動的に保存</value></data>
   <data name="Settings_MarkAiText" xml:space="preserve"><value>AI が書いた文章を、編集するまで紫色で表示する</value></data>
   <data name="Settings_AppliesAtOnce" xml:space="preserve"><value>これらの設定は変更するとすぐに反映されます。</value></data>
