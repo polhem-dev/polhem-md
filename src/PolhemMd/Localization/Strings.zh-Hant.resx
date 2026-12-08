@@ -86,6 +86,7 @@
   <data name="Settings_Theme" xml:space="preserve"><value>外觀</value></data>
   <data name="Settings_DocumentFont" xml:space="preserve"><value>文件字型</value></data>
   <data name="Settings_FontSize" xml:space="preserve"><value>字級</value></data>
+  <data name="Settings_Version" xml:space="preserve"><value>版本</value></data>
   <data name="Settings_AutoSave" xml:space="preserve"><value>自動儲存變更</value></data>
   <data name="Settings_MarkAiText" xml:space="preserve"><value>以紫色顯示 AI 寫的文字，直到你修改為止</value></data>
   <data name="Settings_AppliesAtOnce" xml:space="preserve"><value>這些設定一改就會生效。</value></data>
@@ -157,7 +158,7 @@
   <data name="Suggest_KeyPoints" xml:space="preserve"><value>說明主要重點</value></data>
   <data name="Suggest_Takeaways" xml:space="preserve"><value>列出結論和待辦事項</value></data>
   <data name="Chat_Title" xml:space="preserve"><value>AI 對話</value></data>
-  <data name="Chat_ContextTip" xml:space="preserve"><value>隨訊息一起送給模型的內容</value></data>
+  <data name="Chat_ContextTip" xml:space="preserve"><value>隨訊息一起送給模型的內容：{0}</value></data>
   <data name="Chat_ModelTip" xml:space="preserve"><value>這個對話使用的模型</value></data>
   <data name="Chat_EmptyTitle" xml:space="preserve"><value>詢問這份文件</value></data>
   <data name="Chat_EmptyText" xml:space="preserve"><value>也可以請它修改：建議的修改會顯示在編輯器裡，由你接受或拒絕。</value></data>

@@ -32,6 +32,21 @@ public sealed class SettingsWindowTests : IDisposable
         window.Close();
     }
 
+    [AvaloniaFact(DisplayName = "The General page shows the version running")]
+    public void ShowsVersion()
+    {
+        var appSession = new AppSession(
+            new SettingsStore(Path.Combine(_temp.Path, "settings.json")),
+            Task.FromResult<ICredentialStore>(new InMemoryCredentialStore()));
+        var window = new SettingsWindow(appSession);
+        window.Show();
+        Dispatcher.UIThread.RunJobs();
+
+        Assert.Equal(PolhemMd.Updates.AppVersion.Text, window.VersionText);
+        Assert.NotEmpty(window.VersionText!);
+        window.Close();
+    }
+
     [AvaloniaFact(DisplayName = "Save and Cancel show only on the pages that keep drafts")]
     public void FooterOnDraftPages()
     {

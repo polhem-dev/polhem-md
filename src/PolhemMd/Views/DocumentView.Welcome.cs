@@ -12,7 +12,7 @@ namespace PolhemMd.Views;
 
 /// <summary>
 /// The welcome the preview shows in place of a blank page while the view holds only a new, empty document: what the
-/// app does, the buttons to open a workspace or a file, and the workspaces opened lately.
+/// app does, the buttons to open a workspace or a file, the workspaces opened lately, and the version running.
 /// </summary>
 internal sealed partial class DocumentView
 {
@@ -22,6 +22,7 @@ internal sealed partial class DocumentView
     private TextBlock _welcomeTypingHint = null!;
     private StackPanel _welcomeRecent = null!;
     private StackPanel _welcomeRecentList = null!;
+    private TextBlock _welcomeVersion = null!;
     private Action? _unsubscribeRecent;
 
     /// <summary>Whether the preview shows the welcome rather than the document.</summary>
@@ -58,6 +59,11 @@ internal sealed partial class DocumentView
         EventHandler changed = (_, _) => FillWelcomeRecent();
         _window.AppSession.RecentDocumentsChanged += changed;
         _unsubscribeRecent = () => _window.AppSession.RecentDocumentsChanged -= changed;
+
+        _welcomeVersion = Loc.Bind(
+            AppTheme.Secondary(new TextBlock { FontSize = 12, HorizontalAlignment = HorizontalAlignment.Center }),
+            TextBlock.TextProperty,
+            () => Loc.F(nameof(Strings.About_Version), Updates.AppVersion.Text));
 
         var editWithAi = Shortcuts.Display(Shortcuts.Command(Key.J));
         var features = new StackPanel
@@ -108,6 +114,7 @@ internal sealed partial class DocumentView
                     TextBlock.TextProperty,
                     nameof(Strings.Welcome_Star)),
                 ProjectLinks.RepositoryButton(),
+                _welcomeVersion,
             },
         };
         return new ScrollViewer { Content = content, HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled };
@@ -208,6 +215,9 @@ internal sealed partial class DocumentView
         _previewContent.IsVisible = !IsBlank;
         _welcomeTypingHint.IsVisible = _window.Mode == DocumentMode.Edit;
     }
+
+    /// <summary>The version line at the foot of the welcome; for tests.</summary>
+    internal string? WelcomeVersion => _welcomeVersion.Text;
 
     /// <summary>Whether the welcome asks to start typing; for tests.</summary>
     internal bool WelcomeAsksToType => _welcomeTypingHint.IsVisible;

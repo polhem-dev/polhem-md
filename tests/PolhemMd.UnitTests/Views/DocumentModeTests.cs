@@ -122,6 +122,17 @@ public sealed class DocumentModeTests : IDisposable
         window.Close();
     }
 
+    [AvaloniaFact(DisplayName = "The welcome names the version running")]
+    public void WelcomeVersion()
+    {
+        var appSession = NewAppSession();
+        var window = appSession.NewWindow();
+
+        Assert.Equal($"Version {PolhemMd.Updates.AppVersion.Text}", window.ActiveDocument.WelcomeVersion);
+        Assert.NotEmpty(PolhemMd.Updates.AppVersion.Text);
+        window.Close();
+    }
+
     [AvaloniaFact(DisplayName = "The window switches between Read and Edit with Cmd+E, and the mode is remembered")]
     public void SwitchesMode()
     {
