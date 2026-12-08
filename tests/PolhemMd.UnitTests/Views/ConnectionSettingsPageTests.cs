@@ -1,11 +1,14 @@
+using System.Net;
 using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
 using Avalonia.Threading;
 using PolhemMd.Credentials;
+using PolhemMd.GitHub;
 using PolhemMd.GoogleDrive;
 using PolhemMd.Localization;
 using PolhemMd.Settings;
+using PolhemMd.UnitTests.GitHub;
 using PolhemMd.UnitTests.GoogleDrive;
 using PolhemMd.Views;
 
@@ -17,6 +20,7 @@ public sealed class ConnectionSettingsPageTests : IDisposable
     private readonly FakeDrive _drive = new();
     private readonly FakeDriveSignIn _signIn = new();
     private SettingsWindow? _window;
+    private AppSession? _appSession;
 
     public void Dispose()
     {
@@ -39,6 +43,47 @@ public sealed class ConnectionSettingsPageTests : IDisposable
         Assert.Equal(Loc.F(nameof(Strings.Drive_Connected), "octo@example.com"), page.StatusOf(page.Drive));
         Assert.Equal("Google Drive", AutomationProperties.GetName(page.RowOf(page.Drive)));
         Assert.Equal(page.StatusOf(page.Drive), AutomationProperties.GetHelpText(page.RowOf(page.Drive)));
+    }
+
+    [AvaloniaFact(DisplayName = "A connected GitHub account is named in its row, as the Google Drive account is")]
+    public async Task NamesTheGitHubAccount()
+    {
+        var store = FakeDrive.ConnectedStore();
+        store.Set(GitHubApp.CredentialAccount, new GitHubToken("t", null, null, null).Serialize());
+        var page = Open(store, GitHubAnswers(new FakeGitHub()));
+
+        await page.ActivateAsync();
+
+        Assert.Equal(Loc.F(nameof(Strings.GitHub_Connected), "octo"), page.StatusOf(page.GitHub));
+        Assert.Equal(page.StatusOf(page.GitHub), AutomationProperties.GetHelpText(page.RowOf(page.GitHub)));
+    }
+
+    [AvaloniaFact(DisplayName = "The GitHub row names the account even when GitHub does not list where the app is installed")]
+    public async Task NamesTheGitHubAccountWithoutInstallations()
+    {
+        var store = new InMemoryCredentialStore();
+        store.Set(GitHubApp.CredentialAccount, new GitHubToken("t", null, null, null).Serialize());
+        var github = new FakeGitHub()
+            .On("GET user", """{"login":"octo"}""")
+            .On("GET user/installations?per_page=100&page=1", HttpStatusCode.InternalServerError, """{"message":"Server Error"}""");
+        var page = Open(store, github);
+
+        await page.ActivateAsync();
+
+        Assert.Equal(Loc.F(nameof(Strings.GitHub_Connected), "octo"), page.StatusOf(page.GitHub));
+        Assert.Equal(Loc.F(nameof(Strings.GitHub_Connected), "octo"), page.GitHub.Account);
+    }
+
+    [AvaloniaFact(DisplayName = "A GitHub account connected while the list shows is named in its row once GitHub says who it is")]
+    public async Task NamesTheGitHubAccountWhenItArrives()
+    {
+        var page = Open(new InMemoryCredentialStore(), GitHubAnswers(new FakeGitHub()));
+        await page.ActivateAsync();
+        Assert.Equal(Loc.T(nameof(Strings.Connections_NotConnected)), page.StatusOf(page.GitHub));
+
+        await _appSession!.GitHubSession.SignedInAsync(new GitHubToken("t", null, null, null));
+
+        await UntilAsync(() => page.StatusOf(page.GitHub) == Loc.F(nameof(Strings.GitHub_Connected), "octo"));
     }
 
     [AvaloniaFact(DisplayName = "A row opens its service's card, and the back button returns to the list")]
@@ -102,14 +147,19 @@ public sealed class ConnectionSettingsPageTests : IDisposable
         Assert.True(OnScreen(page.GitHub));
     }
 
-    private ConnectionSettingsPage Open(InMemoryCredentialStore store)
+    // GitHub's answers, for a test that connects GitHub; the Google Drive account comes from the store either way.
+    private static FakeGitHub GitHubAnswers(FakeGitHub github) =>
+        github.On("GET user", """{"login":"octo"}""")
+            .On("GET user/installations?per_page=100&page=1", """{"installations":[{"id":1,"account":{"login":"octo","type":"User"},"repository_selection":"all"}]}""");
+
+    private ConnectionSettingsPage Open(InMemoryCredentialStore store, HttpMessageHandler? http = null)
     {
         var credentials = Task.FromResult<ICredentialStore>(store);
-        var appSession = new AppSession(new SettingsStore(Path.Combine(_temp.Path, "settings.json")), credentials)
-        {
-            Http = new HttpClient(_drive, disposeHandler: false),
-        };
+        var client = new HttpClient(http ?? _drive, disposeHandler: http is not null);
+        var appSession = new AppSession(new SettingsStore(Path.Combine(_temp.Path, "settings.json")), credentials) { Http = client };
         appSession.DriveSession = new DriveSession(credentials, _signIn, TimeProvider.System);
+        appSession.GitHubSession = new GitHubSession(credentials, new GitHubSignIn(client, TimeProvider.System), TimeProvider.System);
+        _appSession = appSession;
         _window = new SettingsWindow(appSession);
         _window.Show();
         _window.SelectPage(SettingsPage.Connections);

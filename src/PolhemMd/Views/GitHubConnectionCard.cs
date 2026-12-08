@@ -155,17 +155,22 @@ internal sealed class GitHubConnectionCard : ConnectionCard
         try
         {
             var login = await client.UserLoginAsync(CancellationToken.None);
+            if (activation != _activation)
+            {
+                return;
+            }
+            // The account is shown as soon as it is known: listing the installations can be slow, or fail on its own.
+            _login = login;
+            _account.Text = Loc.F(nameof(Strings.GitHub_Connected), login);
+            OnStatusChanged();
             var installations = await client.InstallationsAsync(CancellationToken.None);
             if (activation != _activation)
             {
                 return;
             }
-            _login = login;
-            _account.Text = Loc.F(nameof(Strings.GitHub_Connected), login);
             _installations.ItemsSource = installations;
             _installationsStatus.Text = Loc.T(nameof(Strings.GitHub_AppNone));
             _installationsStatus.IsVisible = installations.Count == 0;
-            OnStatusChanged();
         }
         catch (GitHubException ex)
         {
