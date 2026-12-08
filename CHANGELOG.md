@@ -15,6 +15,8 @@
   model reads: text files, and pictures on macOS 27 or later.
 - **Apple Intelligence.** When the model changes a reply it has already shown, the app now says so and asks you to try
   again.
+- Under the AI chat's message box, what goes with a message shows as an icon; its tooltip names the choice.
+- The welcome page and Settings > General show the version you are running.
 - The light theme's text is darker and easier to read.
 - The download site has a privacy policy.
 
