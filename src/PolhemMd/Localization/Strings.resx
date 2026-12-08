@@ -409,6 +409,11 @@
   <data name="Repository_SignInHint" xml:space="preserve"><value>Connect GitHub to open the Markdown files of your repositories. GitHub shows a code to type in its page.</value></data>
   <data name="MenuItem_OpenDriveFile" xml:space="preserve"><value>Open Google Drive File…</value></data>
   <data name="Connections_DriveHint" xml:space="preserve"><value>Connect Google Drive to open Markdown files from it with File &gt; Open Google Drive File… and save your changes back to it. Polhem MD can reach only the files you pick, and never sees your password.</value></data>
+  <data name="Connections_Back" xml:space="preserve"><value>All connections</value></data>
+  <data name="Connections_NotConnected" xml:space="preserve"><value>Not connected</value></data>
+  <data name="Connections_Connecting" xml:space="preserve"><value>Connecting…</value></data>
+  <data name="Connections_ReconnectNeeded" xml:space="preserve"><value>Reconnect needed</value></data>
+  <data name="Connections_Unavailable" xml:space="preserve"><value>Not available</value></data>
   <data name="Drive_Connect" xml:space="preserve"><value>Connect</value></data>
   <data name="Drive_Reconnect" xml:space="preserve"><value>Reconnect</value></data>
   <data name="Drive_ReconnectNeeded" xml:space="preserve"><value>The connection to Google Drive stopped working. Reconnect to save your changes to it again; until then they are kept on this computer.</value></data>

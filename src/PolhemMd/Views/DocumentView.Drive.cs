@@ -386,7 +386,7 @@ internal sealed partial class DocumentView
                 // IMPORTANT: the browser is never opened from here; the user reconnects on the Connections page.
                 if (await MessageDialog.ShowAsync(_window, title, Loc.T(nameof(Strings.Drive_ReconnectMessage)), Loc.T(nameof(Strings.Action_OpenSettings)), Loc.T(nameof(Strings.Action_Cancel))) == 0)
                 {
-                    _appSession.ShowSettings(_window, SettingsPage.Connections);
+                    _appSession.ShowConnection(_window, ConnectionService.GoogleDrive);
                 }
                 break;
 

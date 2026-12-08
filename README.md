@@ -116,7 +116,7 @@ Settings > General turns the daily check off. A new version is installed the sam
 
 - **Open a GitHub repository** as the window's workspace with File > Open GitHub Repository…, or from the explorer while
   the window has none. The first time, connect your GitHub account right there, with the code GitHub shows; Settings >
-  Connections shows which accounts Polhem MD's GitHub App is installed on. Then pick a repository, and the explorer
+  Connections > GitHub shows which accounts Polhem MD's GitHub App is installed on. Then pick a repository, and the explorer
   lists the Markdown files of its default branch; a file opens to edit. The branch under the repository's name, or in
   the status bar, switches to another branch: the tabs without changes follow it, a file the branch does not have
   closes, and a file with changes not yet submitted stays on its branch, marked in its tab. A repository opens again at
@@ -132,7 +132,8 @@ Settings > General turns the daily check off. A new version is installed the sam
 
 - **Open a Markdown file on Google Drive** with File > Open Google Drive File…. Google's page opens in your browser:
   allow Polhem MD, then pick one or more files, and each opens to edit in a tab of its own. The first time, this also
-  connects your Google account; Settings > Connections shows the account, and can connect, reconnect or disconnect it.
+  connects your Google account; Settings > Connections lists each service with how it is
+  connected, and Google Drive there shows the account, and can connect, reconnect or disconnect it.
   Polhem MD can reach only the files you picked, and never sees your password.
 - Your changes are kept on this computer as you type, and uploaded once you stop typing for half a minute, when you
   switch tabs or windows, and when you close the file; Cmd+S uploads them at once. With auto save off in Settings, they
@@ -140,7 +141,7 @@ Settings > General turns the daily check off. A new version is installed the sam
 - When the file changed on Drive since you opened it, your changes go to a backup file and Drive's version opens; you are
   told where the backup is. A file that changed on Drive and not here shows Drive's version when you come back to it.
 - Offline, or when the connection stops working, your changes stay on this computer and come back with the file.
-  Polhem MD never opens the browser by itself: you reconnect in Settings > Connections. Disconnecting forgets the
+  Polhem MD never opens the browser by itself: you reconnect in Settings > Connections > Google Drive. Disconnecting forgets the
   connection on this computer only; Google's account page, which it offers, takes Polhem MD's access away everywhere.
 - Images cannot be added to a Google Drive file yet. The first time you use AI on one, Polhem MD reminds you that its
   content goes to the model you set up.

@@ -189,7 +189,7 @@ internal sealed class SettingsWindow : Window
     /// <summary>The page shown.</summary>
     internal SettingsPage SelectedPage => _selectedPage;
 
-    /// <summary>The GitHub connection on the Connections page; for tests.</summary>
+    /// <summary>The Connections page.</summary>
     internal ConnectionSettingsPage Connections => _connections;
 
     internal int PageCount => _pages.Length;

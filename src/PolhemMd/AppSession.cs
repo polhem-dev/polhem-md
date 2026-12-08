@@ -427,6 +427,13 @@ internal sealed partial class AppSession(SettingsStore settingsStore, Task<ICred
         }
     }
 
+    /// <summary>Shows the settings at a service's card on the Connections page, where it is connected again.</summary>
+    public void ShowConnection(Avalonia.Controls.Window? owner, ConnectionService service)
+    {
+        ShowSettings(owner, SettingsPage.Connections);
+        _settingsWindow?.Connections.Open(service);
+    }
+
     /// <summary>Disconnects GitHub, and offers GitHub's page where the app's access can be taken back.</summary>
     /// <param name="owner">The window the message about it shows over.</param>
     public async Task SignOutOfGitHubAsync(Avalonia.Controls.Window owner)

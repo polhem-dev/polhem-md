@@ -12,7 +12,7 @@ namespace PolhemMd.Views;
 /// The Connections page's Google Drive card: Connect, the account connected with Disconnect, or Reconnect once the
 /// connection stopped working. Only these buttons open the browser; the app never does by itself.
 /// </summary>
-internal sealed class DriveConnectionCard : UserControl
+internal sealed class DriveConnectionCard : ConnectionCard
 {
     private readonly AppSession _appSession;
     private readonly Button _connect;
@@ -22,6 +22,9 @@ internal sealed class DriveConnectionCard : UserControl
     private readonly Control _reconnect;
     private readonly TextBlock _error;
     private readonly TextBlock _unavailable;
+    private DriveConnection? _connection;
+    private string? _accountName;
+    private bool _isAuthorizing;
     private int _activation;
 
     public DriveConnectionCard(AppSession appSession)
@@ -46,7 +49,7 @@ internal sealed class DriveConnectionCard : UserControl
         };
 
         _account = new TextBlock { VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis };
-        _connected = ConnectionSettingsPage.Section(AccountRow(ConnectionSettingsPage.Checked(), _account));
+        _connected = Section(AccountRow(Checked(), _account));
         _connected.IsVisible = false;
 
         var reconnect = Loc.Bind(new Button { VerticalAlignment = VerticalAlignment.Center }, ContentProperty, nameof(Strings.Drive_Reconnect));
@@ -66,9 +69,23 @@ internal sealed class DriveConnectionCard : UserControl
         _error = AppTheme.Bind(new TextBlock { FontSize = 12, TextWrapping = TextWrapping.Wrap, IsVisible = false }, TextBlock.ForegroundProperty, AppTheme.ErrorText);
         _unavailable = Loc.Bind(AppTheme.Secondary(new TextBlock { FontSize = 12, TextWrapping = TextWrapping.Wrap, IsVisible = false }), TextBlock.TextProperty, nameof(Strings.Drive_Unavailable));
 
-        Content = ConnectionSettingsPage.Card(AppIcons.Cloud, "Google Drive", nameof(Strings.Connections_DriveHint), _connect, _waiting, _connected, _reconnect, _unavailable, _error);
+        Content = Body(nameof(Strings.Connections_DriveHint), _connect, _waiting, _connected, _reconnect, _unavailable, _error);
         _appSession.DriveSession.Changed += OnSessionChanged;
     }
+
+    public override Geometry Icon => AppIcons.Cloud;
+
+    public override string Title => "Google Drive";
+
+    public override string Status => _connection switch
+    {
+        _ when !_appSession.DriveSession.IsAvailable => Loc.T(nameof(Strings.Connections_Unavailable)),
+        _ when _isAuthorizing => Loc.T(nameof(Strings.Connections_Connecting)),
+        DriveConnection.Connected => _accountName is null ? Loc.T(nameof(Strings.Drive_ConnectedNoAccount)) : Loc.F(nameof(Strings.Drive_Connected), _accountName),
+        DriveConnection.ReconnectNeeded => Loc.T(nameof(Strings.Connections_ReconnectNeeded)),
+        DriveConnection.NotConnected => Loc.T(nameof(Strings.Connections_NotConnected)),
+        _ => string.Empty,
+    };
 
     /// <summary>Whether the card offers to connect; for tests.</summary>
     internal bool ShowsConnect => _connect.IsVisible;
@@ -89,7 +106,7 @@ internal sealed class DriveConnectionCard : UserControl
     internal string? Error => _error.IsVisible ? _error.Text : null;
 
     /// <summary>Brings the card up to date with the connection.</summary>
-    public async Task ActivateAsync()
+    public override async Task ActivateAsync()
     {
         var activation = ++_activation;
         var session = _appSession.DriveSession;
@@ -107,6 +124,10 @@ internal sealed class DriveConnectionCard : UserControl
         _connected.IsVisible = !waiting && connection == DriveConnection.Connected;
         _reconnect.IsVisible = !waiting && connection == DriveConnection.ReconnectNeeded;
         _account.Text = account is null ? Loc.T(nameof(Strings.Drive_ConnectedNoAccount)) : Loc.F(nameof(Strings.Drive_Connected), account);
+        _connection = connection;
+        _accountName = account;
+        _isAuthorizing = waiting;
+        OnStatusChanged();
     }
 
     /// <summary>Connects in the browser, as Connect and Reconnect do; returns once it ended.</summary>
@@ -125,7 +146,7 @@ internal sealed class DriveConnectionCard : UserControl
     }
 
     /// <summary>Stops following the connection once the settings window closes. An authorization in the browser runs on.</summary>
-    public void Detach() => _appSession.DriveSession.Changed -= OnSessionChanged;
+    public override void Detach() => _appSession.DriveSession.Changed -= OnSessionChanged;
 
     private DockPanel AccountRow(Control mark, TextBlock account)
     {

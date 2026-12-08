@@ -22,7 +22,7 @@ internal sealed partial class DocumentWindow
             this,
             _appSession.GitHubSession,
             () => _appSession.GitHubClient,
-            () => _appSession.ShowSettings(this, SettingsPage.Connections));
+            () => _appSession.ShowConnection(this, ConnectionService.GitHub));
         if (repository is not null)
         {
             await ListRepositoryAsync(repository, _appSession.LastBranch(repository));
