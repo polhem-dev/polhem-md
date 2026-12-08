@@ -111,6 +111,7 @@ public sealed class DriveConnectionCardTests : IDisposable
         _window = new SettingsWindow(appSession);
         _window.Show();
         _window.SelectPage(SettingsPage.Connections);
+        _window.Connections.Open(ConnectionService.GoogleDrive);
         Dispatcher.UIThread.RunJobs();
         return (appSession, _window.Connections.Drive);
     }

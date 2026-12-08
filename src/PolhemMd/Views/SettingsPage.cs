@@ -12,6 +12,6 @@ internal enum SettingsPage
     /// <summary>The custom AI commands.</summary>
     Commands,
 
-    /// <summary>The services Polhem MD connects to, such as GitHub.</summary>
+    /// <summary>The services Polhem MD connects to, such as GitHub and Google Drive.</summary>
     Connections,
 }

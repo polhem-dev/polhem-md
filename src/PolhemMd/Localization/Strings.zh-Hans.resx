@@ -409,6 +409,11 @@
   <data name="Repository_SignInHint" xml:space="preserve"><value>连接 GitHub 即可打开仓库中的 Markdown 文件。请在 GitHub 页面输入显示的代码。</value></data>
   <data name="MenuItem_OpenDriveFile" xml:space="preserve"><value>打开 Google 云端硬盘文件…</value></data>
   <data name="Connections_DriveHint" xml:space="preserve"><value>连接 Google 云端硬盘后，可以用“文件 &gt; 打开 Google 云端硬盘文件…”打开其中的 Markdown 文件，修改会保存回云端硬盘。Polhem MD 只能访问你挑选的文件，也不会看到你的密码。</value></data>
+  <data name="Connections_Back" xml:space="preserve"><value>所有连接</value></data>
+  <data name="Connections_NotConnected" xml:space="preserve"><value>未连接</value></data>
+  <data name="Connections_Connecting" xml:space="preserve"><value>正在连接…</value></data>
+  <data name="Connections_ReconnectNeeded" xml:space="preserve"><value>需要重新连接</value></data>
+  <data name="Connections_Unavailable" xml:space="preserve"><value>不可用</value></data>
   <data name="Drive_Connect" xml:space="preserve"><value>连接</value></data>
   <data name="Drive_Reconnect" xml:space="preserve"><value>重新连接</value></data>
   <data name="Drive_ReconnectNeeded" xml:space="preserve"><value>与 Google 云端硬盘的连接已失效。重新连接后就能再把修改保存回云端硬盘；在此之前修改会保留在这台电脑上。</value></data>

@@ -20,7 +20,7 @@ internal static class GitHubFailureDialog
             case GitHubFailure.SignInNeeded:
                 if (await MessageDialog.ShowAsync(owner, title, Loc.T(nameof(Strings.GitHub_SignInAgain)), Loc.T(nameof(Strings.GitHub_Connect)), Loc.T(nameof(Strings.Action_Cancel))) == 0)
                 {
-                    appSession.ShowSettings(owner, SettingsPage.Connections);
+                    appSession.ShowConnection(owner, ConnectionService.GitHub);
                 }
                 break;
 
