@@ -5,10 +5,10 @@
 ## [0.5.0] - 2026-12-08
 
 - **Google Drive.** File > Open Google Drive File… and Open Google Drive Folder… open Markdown files and folders on
-  Google Drive; a folder opens as a workspace, like a folder on this computer. Changes are kept as a draft on this
-  computer and uploaded when typing pauses, when the window or tab is left, on Cmd+S and on closing. A file changed on
-  Google Drive meanwhile keeps your text in a backup and opens Google Drive's version. Polhem MD reaches only the files
-  and folders you pick and the ones it makes.
+  Google Drive; a folder opens as a workspace, like a folder on this computer, also from the welcome page and the
+  empty explorer. Changes are kept as a draft on this computer and uploaded when typing pauses, when the window or tab
+  is left, on Cmd+S and on closing. A file changed on Google Drive meanwhile keeps your text in a backup and opens
+  Google Drive's version. Polhem MD reaches only the files and folders you pick and the ones it makes.
 - **Connections.** Settings > Connections lists each service (GitHub, Google Drive) with its status, and a row opens
   that service's details. The GitHub row names the account as soon as GitHub returns it.
 - **Attach files in the AI chat**, with the attach button or by dropping them. Apple Intelligence takes the files its
