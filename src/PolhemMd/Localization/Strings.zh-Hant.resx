@@ -408,7 +408,7 @@
   <data name="Welcome_More" xml:space="preserve"><value>更多…</value></data>
   <data name="Repository_SignInHint" xml:space="preserve"><value>連線 GitHub 即可開啟 repository 中的 Markdown 檔案。請在 GitHub 頁面輸入顯示的代碼。</value></data>
   <data name="MenuItem_OpenDriveFile" xml:space="preserve"><value>開啟雲端硬碟檔案…</value></data>
-  <data name="Connections_DriveHint" xml:space="preserve"><value>連線 Google 雲端硬碟後，可以用「檔案 &gt; 開啟雲端硬碟檔案…」開啟其中的 Markdown 檔，修改會存回雲端硬碟。Polhem MD 只能存取你挑選的檔案，也不會看到你的密碼。</value></data>
+  <data name="Connections_DriveHint" xml:space="preserve"><value>連線 Google 雲端硬碟後，可以用「檔案 &gt; 開啟雲端硬碟檔案…」開啟其中的 Markdown 檔，修改會存回雲端硬碟。Polhem MD 只能存取你挑選的檔案與資料夾，以及它自己建立的，也不會看到你的密碼。</value></data>
   <data name="Connections_Back" xml:space="preserve"><value>所有連線</value></data>
   <data name="Connections_NotConnected" xml:space="preserve"><value>未連線</value></data>
   <data name="Connections_Connecting" xml:space="preserve"><value>連線中…</value></data>
@@ -423,6 +423,7 @@
   <data name="Drive_WaitingForBrowser" xml:space="preserve"><value>請在瀏覽器中繼續：在 Google 的頁面上允許 Polhem MD。</value></data>
   <data name="Drive_Unavailable" xml:space="preserve"><value>這個版本的 Polhem MD 無法連線 Google 雲端硬碟。</value></data>
   <data name="Drive_ConnectFailed" xml:space="preserve"><value>無法連線 Google 雲端硬碟：{0}</value></data>
+  <data name="Drive_PrivacyPolicy" xml:space="preserve"><value>隱私權政策</value></data>
   <data name="Drive_DisconnectedTitle" xml:space="preserve"><value>已中斷 Google 雲端硬碟</value></data>
   <data name="Drive_DisconnectedMessage" xml:space="preserve"><value>Polhem MD 已不再在這台電腦上保留你的 Google 雲端硬碟連線。若要完全收回它的存取權，請在 Google 帳戶中移除 Polhem MD；這會讓所有電腦一起中斷連線。</value></data>
   <data name="Drive_OpenGoogleAccount" xml:space="preserve"><value>開啟 Google 帳戶</value></data>

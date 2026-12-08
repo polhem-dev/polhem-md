@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Privacy Policy — Polhem MD</title>
+  <meta name="description" content="What Polhem MD reads, where it sends it, and what it keeps on your computer.">
+  <meta name="color-scheme" content="light dark">
+  <link rel="icon" type="image/png" href="icon.png">
+  <link rel="alternate" hreflang="en" href="https://polhem-dev.github.io/polhem-md/privacy.html">
+  <link rel="alternate" hreflang="zh-Hant-TW" href="https://polhem-dev.github.io/polhem-md/zh-TW/privacy.html">
+  <link rel="alternate" hreflang="zh-Hans" href="https://polhem-dev.github.io/polhem-md/zh-CN/privacy.html">
+  <link rel="alternate" hreflang="ja" href="https://polhem-dev.github.io/polhem-md/ja/privacy.html">
+  <link rel="alternate" hreflang="x-default" href="https://polhem-dev.github.io/polhem-md/privacy.html">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="./"><img src="icon.png" alt="">Polhem MD</a>
+      <nav>
+        <a href="./#download">Download</a>
+        <a href="https://github.com/polhem-dev/polhem-md">GitHub</a>
+        <details class="lang">
+          <summary>English</summary>
+          <ul>
+            <li><a href="privacy.html" hreflang="en" lang="en" aria-current="page">English</a></li>
+            <li><a href="zh-TW/privacy.html" hreflang="zh-Hant-TW" lang="zh-Hant-TW">繁體中文</a></li>
+            <li><a href="zh-CN/privacy.html" hreflang="zh-Hans" lang="zh-Hans">简体中文</a></li>
+            <li><a href="ja/privacy.html" hreflang="ja" lang="ja">日本語</a></li>
+          </ul>
+        </details>
+      </nav>
+    </div>
+  </header>
+
+  <main class="doc wrap">
+    <h1>Privacy Policy</h1>
+    <p class="updated">Last updated: 8 December 2026</p>
+
+    <p>Polhem MD is a free, open-source Markdown reader and editor for macOS, Windows and Linux, made by the polhem-dev
+      project. It runs on your computer. It has no server of its own and no accounts, and it collects no analytics: the
+      project receives nothing about you or your documents. This page says what the app reads, where it sends it, and
+      what it keeps on your computer. Its source code is on
+      <a href="https://github.com/polhem-dev/polhem-md">GitHub</a>, where all of this can be checked.</p>
+
+    <h2>In short</h2>
+    <ul>
+      <li>The services you connect (Google Drive, GitHub, an AI model) are reached straight from your computer. Nothing
+        passes through a server of ours.</li>
+      <li>Sign-in tokens and API keys are kept in your system's credential store, not in a file.</li>
+      <li>Your documents go to an AI model only when you use AI on them, and only to the model you set up.</li>
+      <li>We do not sell, share or advertise with anything, and we do not use your data to train AI models: we never
+        receive it.</li>
+    </ul>
+
+    <h2 id="google-drive">Google Drive</h2>
+    <p>Connecting Google Drive is optional. You connect it in Settings &gt; Connections &gt; Google Drive, or the first
+      time you open a file or folder from Drive, on Google's own page in your browser. Polhem MD never sees your Google
+      password.</p>
+
+    <h3>What Polhem MD may reach</h3>
+    <p>Polhem MD asks Google only for the <code>drive.file</code> permission. With it, the app can reach only the files
+      and folders you pick on Google's page, and the files and folders it made itself. It cannot see, list or search the
+      rest of your Drive. Picking a folder does not reveal the files already in it; you pick those with Import Existing
+      Files….</p>
+
+    <h3>What it reads</h3>
+    <ul>
+      <li>The content of the Markdown files you open, and their name, type, size, folder, revision and checksum, which
+        it uses to notice when a file changed on Drive.</li>
+      <li>The names and types of the files and folders it may reach in a Drive folder you opened as a workspace, to list
+        them and to search their text.</li>
+      <li>Images that a document shows by a relative path, such as <code>images/chart.png</code>, when the app may
+        reach them, to show them in the preview.</li>
+      <li>Your account's email address (or, without one, its name), to show which account is connected.</li>
+    </ul>
+
+    <h3>What it writes</h3>
+    <ul>
+      <li>Your changes, uploaded to the files you opened.</li>
+      <li>New files and folders you make with New File and New Google Drive Folder….</li>
+      <li>Images you paste or drop into a Drive file, uploaded to an <code>images</code> folder beside it.</li>
+    </ul>
+    <p>Polhem MD never deletes, moves, renames or shares anything on your Drive, and never changes who can see it.</p>
+
+    <h3>Where the requests go</h3>
+    <p>Every request goes from your computer straight to Google. Polhem MD has no server, so the project never receives
+      your files, your tokens or your account.</p>
+
+    <h3>What is kept on your computer</h3>
+    <ul>
+      <li>The tokens Google gives, and your account's email address, in your system's credential store: the macOS
+        Keychain, the Windows Credential Manager, or the Secret Service on Linux. On Linux without a keyring service,
+        they last until the app quits.</li>
+      <li>Changes not yet uploaded, with the text of the file as you opened it, in the <code>Google Drive Drafts</code>
+        folder, so they survive a time offline or a restart. Each is deleted once Drive has your changes.</li>
+      <li>When a file changed on Drive while you had changes not uploaded, your text in a new file in the
+        <code>Google Drive Backups</code> folder. Backups stay until you delete them.</li>
+      <li>The IDs and names of the Drive files and folders you opened recently, and of those open when the app quit, in
+        the settings file, for File &gt; Open Recent and to open them again.</li>
+    </ul>
+    <p>The text of files read for a search is kept in memory while the app runs, and not written to disk.
+      Conversations with AI about Drive files are not saved.</p>
+
+    <h3>AI and your Drive files</h3>
+    <p>The content of a Drive file goes to an AI model only when you use AI on it, and only to the model you set up in
+      Settings &gt; Models (see <a href="#ai">AI models</a>). The first time you use AI on a Drive file, Polhem MD
+      reminds you of this.</p>
+
+    <h3>Disconnecting</h3>
+    <p>Disconnect in Settings &gt; Connections &gt; Google Drive deletes the tokens on this computer. It does not take
+      back Polhem MD's access from your Google Account, because that would disconnect every computer you use it on. To
+      take it back everywhere, remove Polhem MD on your Google Account's
+      <a href="https://myaccount.google.com/connections">Third-party apps &amp; services</a> page, which the app offers
+      to open when you disconnect. Drafts and backups on your computer stay until you delete them.</p>
+
+    <h3>Google API Services User Data Policy</h3>
+    <p>Polhem MD's use and transfer of information received from Google APIs adheres to the
+      <a href="https://developers.google.com/terms/api-services-user-data-policy">Google API Services User Data
+      Policy</a>, including the Limited Use requirements. Data from Google Drive is used only to show and edit your
+      documents in the app at your request. It is not sold, not used for advertising, and not used to develop, improve
+      or train AI models.</p>
+
+    <h2 id="github">GitHub</h2>
+    <ul>
+      <li>Connecting GitHub is optional. You sign in with a code GitHub shows, on GitHub's own page, and Polhem MD never
+        sees your GitHub password. Besides public repositories, it may reach only the repositories you installed its
+        GitHub App on.</li>
+      <li>Requests go from your computer straight to GitHub. The app reads your user name, to show which account is
+        connected, and the repositories, files and images you open; it writes to a repository only when you submit your
+        changes.</li>
+      <li>The token GitHub gives is kept in your system's credential store, as above.</li>
+      <li>Changes not yet submitted are kept in the <code>GitHub Drafts</code> folder until you submit them. When a file
+        changed on GitHub before you submitted, your text is kept in the <code>GitHub Backups</code> folder until you
+        delete it.</li>
+      <li>Disconnect in Settings &gt; Connections &gt; GitHub deletes the token on this computer. GitHub's
+        <a href="https://github.com/settings/apps/authorizations">Authorized GitHub Apps</a> page, which the app offers
+        to open, takes the access back.</li>
+    </ul>
+
+    <h2 id="ai">AI models</h2>
+    <ul>
+      <li>AI works only with a model you set up in Settings &gt; Models: a service you have an API key for, a model
+        running on your computer, or on a Mac, Apple Intelligence. Requests go from your computer straight to the
+        address you set; Apple Intelligence runs on the Mac, and nothing leaves it.</li>
+      <li>What is sent is what you choose under the prompt: your question with the selection, the whole document or
+        nothing, the files you include, and the pictures and PDF files you attach. The service's own privacy policy
+        covers what it does with them.</li>
+      <li>When you write a web address in the chat and ask about it, Polhem MD reads that page from your computer.</li>
+      <li>API keys are kept in your system's credential store.</li>
+      <li>Conversations about files on your computer are kept in the <code>Chats</code> folder, and which parts of a
+        saved file the AI wrote in the <code>AI Text</code> folder.</li>
+    </ul>
+
+    <h2>Other connections</h2>
+    <ul>
+      <li><strong>Update check.</strong> Once a day, Polhem MD asks GitHub for its latest release. Nothing about you or
+        your documents is sent; GitHub sees your IP address, as with any web request. Settings &gt; General turns it
+        off.</li>
+      <li><strong>Web documents.</strong> A document you open by its web address is read from that site. Its images from
+        other sites load only when you choose.</li>
+    </ul>
+
+    <h2>Where your data is kept</h2>
+    <p>The folders named above are in the app's data folder, with the settings file:</p>
+    <ul>
+      <li>macOS: <code>~/Library/Application Support/Polhem MD</code></li>
+      <li>Windows: <code>%APPDATA%\Polhem MD</code></li>
+      <li>Linux: <code>~/.config/Polhem MD</code> (or <code>$XDG_CONFIG_HOME/Polhem MD</code>)</li>
+    </ul>
+    <p>They stay on your computer until you delete them; drafts are deleted by the app as described above. Deleting the
+      folder, and the entries filed under "Polhem MD" in your credential store, removes everything the app kept.</p>
+
+    <h2>Changes to this policy</h2>
+    <p>When what the app does changes, this page changes with it, and the date at the top says when. Every earlier
+      version is in the project's
+      <a href="https://github.com/polhem-dev/polhem-md/commits/main/site/privacy.html">history on GitHub</a>.</p>
+
+    <h2>Contact</h2>
+    <p>Questions about this policy go to the project's
+      <a href="https://github.com/polhem-dev/polhem-md/issues">issues on GitHub</a>.</p>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <p><a href="./">Polhem MD</a> · <a href="https://github.com/polhem-dev/polhem-md">github.com/polhem-dev/polhem-md</a> ·
+        <a href="zh-TW/privacy.html" hreflang="zh-Hant-TW" lang="zh-Hant-TW">繁體中文</a> ·
+        <a href="zh-CN/privacy.html" hreflang="zh-Hans" lang="zh-Hans">简体中文</a> ·
+        <a href="ja/privacy.html" hreflang="ja" lang="ja">日本語</a></p>
+    </div>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>隐私政策 — Polhem MD</title>
+  <meta name="description" content="Polhem MD 会读取什么、发送到哪里，以及在你的电脑上保留什么。">
+  <meta name="color-scheme" content="light dark">
+  <link rel="icon" type="image/png" href="../icon.png">
+  <link rel="alternate" hreflang="en" href="https://polhem-dev.github.io/polhem-md/privacy.html">
+  <link rel="alternate" hreflang="zh-Hant-TW" href="https://polhem-dev.github.io/polhem-md/zh-TW/privacy.html">
+  <link rel="alternate" hreflang="zh-Hans" href="https://polhem-dev.github.io/polhem-md/zh-CN/privacy.html">
+  <link rel="alternate" hreflang="ja" href="https://polhem-dev.github.io/polhem-md/ja/privacy.html">
+  <link rel="alternate" hreflang="x-default" href="https://polhem-dev.github.io/polhem-md/privacy.html">
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="./"><img src="../icon.png" alt="">Polhem MD</a>
+      <nav>
+        <a href="./#download">下载</a>
+        <a href="https://github.com/polhem-dev/polhem-md">GitHub</a>
+        <details class="lang">
+          <summary>简体中文</summary>
+          <ul>
+            <li><a href="../privacy.html" hreflang="en" lang="en">English</a></li>
+            <li><a href="../zh-TW/privacy.html" hreflang="zh-Hant-TW" lang="zh-Hant-TW">繁體中文</a></li>
+            <li><a href="privacy.html" hreflang="zh-Hans" lang="zh-Hans" aria-current="page">简体中文</a></li>
+            <li><a href="../ja/privacy.html" hreflang="ja" lang="ja">日本語</a></li>
+          </ul>
+        </details>
+      </nav>
+    </div>
+  </header>
+
+  <main class="doc wrap">
+    <h1>隐私政策</h1>
+    <p class="updated">最后更新：2026 年 12 月 8 日</p>
+
+    <p>Polhem MD 是 polhem-dev 项目制作的免费、开源 Markdown 阅读器与编辑器，支持 macOS、Windows 和 Linux，在你的电脑上运行。它没有自己的服务器、没有账号，也不收集使用统计：项目不会收到任何关于你或你的文档的数据。本页说明这个应用会读取什么、发送到哪里，以及在你的电脑上保留什么。源代码公开在<a href="https://github.com/polhem-dev/polhem-md">GitHub</a>，以下内容都可以对照核实。</p>
+
+    <p>本页译自<a href="../privacy.html" hreflang="en" lang="en">英文版</a>；两者有出入时，以英文版为准。</p>
+
+    <h2>要点</h2>
+    <ul>
+      <li>你连接的服务（Google 云端硬盘、GitHub、AI 模型）都由你的电脑直接访问，不经过我们的服务器。</li>
+      <li>登录用的 token 和 API 密钥保存在操作系统的凭据存储中，不写入文件。</li>
+      <li>文档只在你对它使用 AI 时才会发送，而且只发送到你自己设置的模型。</li>
+      <li>我们不出售、不分享任何数据，也不用于投放广告或训练 AI 模型：我们根本不会收到这些数据。</li>
+    </ul>
+
+    <h2 id="google-drive">Google 云端硬盘</h2>
+    <p>连接 Google 云端硬盘是可选的。你可以在“设置 &gt; 连接 &gt; Google Drive”中连接，或在第一次从云端硬盘打开文件或文件夹时，在浏览器中 Google 自己的页面完成授权。Polhem MD 不会看到你的 Google 密码。</p>
+
+    <h3>Polhem MD 能访问的范围</h3>
+    <p>Polhem MD 只向 Google 请求 <code>drive.file</code> 权限。有了它，应用只能访问你在 Google 页面上挑选的文件和文件夹，以及它自己创建的文件和文件夹，无法查看、列出或搜索云端硬盘中的其他内容。挑选一个文件夹，并不会让应用看到其中原有的文件；这些文件需要用“导入现有文件…”挑选。</p>
+
+    <h3>会读取的数据</h3>
+    <ul>
+      <li>你打开的 Markdown 文件的内容，以及文件名、类型、大小、所在文件夹、修订版本和校验和；后几项用来发现文件在云端硬盘上被修改过。</li>
+      <li>你作为工作区打开的云端硬盘文件夹中，应用能访问的文件和文件夹的名称与类型，用来列出它们并搜索其中的文字。</li>
+      <li>文档以相对路径引用的图片（例如 <code>images/chart.png</code>），在应用能访问时读取，用来显示在预览中。</li>
+      <li>你账号的电子邮件地址（没有的话则是账号名称），用来显示当前连接的是哪个账号。</li>
+    </ul>
+
+    <h3>会写入的数据</h3>
+    <ul>
+      <li>你的修改，上传到你打开的文件。</li>
+      <li>你用“新建文件”和“新建 Google 云端硬盘文件夹…”创建的文件和文件夹。</li>
+      <li>你粘贴或拖入云端硬盘文件的图片，上传到该文件旁的 <code>images</code> 文件夹。</li>
+    </ul>
+    <p>Polhem MD 不会删除、移动、重命名或分享你云端硬盘上的任何内容，也不会更改谁能看到它们。</p>
+
+    <h3>请求发送到哪里</h3>
+    <p>所有请求都从你的电脑直接发送到 Google。Polhem MD 没有服务器，所以项目不会收到你的文件、token 或账号数据。</p>
+
+    <h3>保留在你电脑上的数据</h3>
+    <ul>
+      <li>Google 发给应用的 token 和你账号的电子邮件地址，保存在操作系统的凭据存储中：macOS 的钥匙串、Windows 的凭据管理器，或 Linux 的 Secret Service。Linux 没有密钥环服务时，只保留到应用退出为止。</li>
+      <li>尚未上传的修改，连同你打开时的文件内容，保存在 <code>Google Drive Drafts</code> 文件夹，让修改在离线或重新启动后仍然保留；云端硬盘收到修改后即删除。</li>
+      <li>你有尚未上传的修改、而文件在云端硬盘上又被修改过时，你的文字会另存为 <code>Google Drive Backups</code> 文件夹中的新文件。这些备份会保留到你自行删除。</li>
+      <li>最近打开的、以及应用退出时仍打开着的云端硬盘文件和文件夹的 ID 与名称，保存在设置文件中，供“打开最近使用的项目”和重新打开使用。</li>
+    </ul>
+    <p>搜索时读取的文件文字只在应用运行期间保留在内存中，不写入磁盘。与 AI 讨论云端硬盘文件的对话不会保存。</p>
+
+    <h3>AI 与你的云端硬盘文件</h3>
+    <p>云端硬盘文件的内容只在你对它使用 AI 时才会发送，而且只发送到你在“设置 &gt; 模型”中设置的模型（见<a href="#ai">AI 模型</a>）。第一次对云端硬盘文件使用 AI 时，Polhem MD 会提醒你这一点。</p>
+
+    <h3>断开连接</h3>
+    <p>在“设置 &gt; 连接 &gt; Google Drive”中点击“断开连接”，会删除这台电脑上的 token。它不会从你的 Google 账号收回 Polhem MD 的访问权限，因为那会让你所有电脑上的连接一起断开。要在所有地方收回，请到 Google 账号的<a href="https://myaccount.google.com/connections">第三方应用和服务</a>页面移除 Polhem MD；断开连接时应用会提供打开这个页面的按钮。你电脑上的草稿和备份会保留到你自行删除。</p>
+
+    <h3>Google API 服务用户数据政策</h3>
+    <p>Polhem MD 对从 Google API 获取的信息的使用和传输，遵守<a href="https://developers.google.com/terms/api-services-user-data-policy">Google API 服务用户数据政策</a>，包括“有限使用”（Limited Use）要求。来自 Google 云端硬盘的数据只用于按你的要求，在应用中显示和编辑你的文档；不出售、不用于广告，也不用于开发、改进或训练 AI 模型。</p>
+
+    <h2 id="github">GitHub</h2>
+    <ul>
+      <li>连接 GitHub 是可选的。你在 GitHub 自己的页面输入 GitHub 显示的代码登录，Polhem MD 不会看到你的 GitHub 密码。除了公开的仓库之外，它只能访问你安装了它的 GitHub App 的仓库。</li>
+      <li>请求从你的电脑直接发送到 GitHub。应用会读取你的用户名，用来显示连接的账号，以及你打开的仓库、文件和图片；只有在你提交修改时才会写入仓库。</li>
+      <li>GitHub 发给应用的 token 同样保存在操作系统的凭据存储中。</li>
+      <li>尚未提交的修改保存在 <code>GitHub Drafts</code> 文件夹，直到你提交为止。提交前文件在 GitHub 上被修改过时，你的文字会保存在<code>GitHub Backups</code> 文件夹，保留到你自行删除。</li>
+      <li>在“设置 &gt; 连接 &gt; GitHub”中点击“断开连接”，会删除这台电脑上的 token。要收回访问权限，请到 GitHub 的<a href="https://github.com/settings/apps/authorizations">Authorized GitHub Apps</a> 页面；应用会提供打开这个页面的按钮。</li>
+    </ul>
+
+    <h2 id="ai">AI 模型</h2>
+    <ul>
+      <li>AI 只会使用你在“设置 &gt; 模型”中设置的模型：你有 API 密钥的服务、在你电脑上运行的模型，或在 Mac 上使用 Apple Intelligence。请求从你的电脑直接发送到你设置的地址；Apple Intelligence 在 Mac 本机运行，数据不会离开电脑。</li>
+      <li>发送的内容由你在提示框下方选择：你的问题，加上选中的内容、整篇文档或什么都不加，以及你加入的文件和附加的图片、PDF。这些数据在该服务那里如何处理，以该服务自己的隐私政策为准。</li>
+      <li>你在对话中写下网址并询问其内容时，Polhem MD 会从你的电脑读取那个网页。</li>
+      <li>API 密钥保存在操作系统的凭据存储中。</li>
+      <li>关于你电脑上文件的对话保存在 <code>Chats</code> 文件夹；已保存文件中哪些段落是 AI 写的，记录在 <code>AI Text</code> 文件夹。</li>
+    </ul>
+
+    <h2>其他连接</h2>
+    <ul>
+      <li><strong>检查更新。</strong>Polhem MD 每天向 GitHub 查询一次最新版本，不会发送任何关于你或你的文档的数据；和任何网络请求一样，GitHub 会看到你的 IP 地址。可在“设置 &gt; 通用”中关闭。</li>
+      <li><strong>网络上的文档。</strong>以网址打开的文档，会从那个网站读取；其中来自其他网站的图片，要你选择后才会加载。</li>
+    </ul>
+
+    <h2>数据存放位置</h2>
+    <p>上面提到的文件夹都在应用的数据文件夹中，与设置文件放在一起：</p>
+    <ul>
+      <li>macOS：<code>~/Library/Application Support/Polhem MD</code></li>
+      <li>Windows：<code>%APPDATA%\Polhem MD</code></li>
+      <li>Linux：<code>~/.config/Polhem MD</code>（或 <code>$XDG_CONFIG_HOME/Polhem MD</code>）</li>
+    </ul>
+    <p>这些数据会一直保留在你的电脑上，直到你删除为止；草稿则如上所述由应用删除。删除这个文件夹，以及凭据存储中归在“Polhem MD”下的条目，就会移除应用保存的所有数据。</p>
+
+    <h2>政策变更</h2>
+    <p>应用的行为改变时，本页会随之更新，并在顶部注明日期。所有旧版本都在项目的<a href="https://github.com/polhem-dev/polhem-md/commits/main/site/zh-CN/privacy.html">GitHub 历史记录</a>中。</p>
+
+    <h2>联系方式</h2>
+    <p>对本政策有疑问，请到项目的 <a href="https://github.com/polhem-dev/polhem-md/issues">GitHub issues</a> 提出。</p>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <p><a href="./">Polhem MD</a> · <a href="https://github.com/polhem-dev/polhem-md">github.com/polhem-dev/polhem-md</a> ·
+        <a href="../privacy.html" hreflang="en" lang="en">English</a> ·
+        <a href="../zh-TW/privacy.html" hreflang="zh-Hant-TW" lang="zh-Hant-TW">繁體中文</a> ·
+        <a href="../ja/privacy.html" hreflang="ja" lang="ja">日本語</a></p>
+    </div>
+  </footer>
+</body>
+</html>

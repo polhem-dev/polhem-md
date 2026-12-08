@@ -408,7 +408,7 @@
   <data name="Welcome_More" xml:space="preserve"><value>その他…</value></data>
   <data name="Repository_SignInHint" xml:space="preserve"><value>GitHub に接続すると、リポジトリの Markdown ファイルを開けます。GitHub のページに表示されるコードを入力します。</value></data>
   <data name="MenuItem_OpenDriveFile" xml:space="preserve"><value>Google ドライブのファイルを開く…</value></data>
-  <data name="Connections_DriveHint" xml:space="preserve"><value>Google ドライブに接続すると、「ファイル &gt; Google ドライブのファイルを開く…」で Markdown ファイルを開き、変更をドライブに保存できます。Polhem MD がアクセスできるのは選んだファイルだけで、パスワードを見ることはありません。</value></data>
+  <data name="Connections_DriveHint" xml:space="preserve"><value>Google ドライブに接続すると、「ファイル &gt; Google ドライブのファイルを開く…」で Markdown ファイルを開き、変更をドライブに保存できます。Polhem MD がアクセスできるのは、選んだファイルとフォルダ、および自身が作成したものだけで、パスワードを見ることはありません。</value></data>
   <data name="Connections_Back" xml:space="preserve"><value>すべての接続</value></data>
   <data name="Connections_NotConnected" xml:space="preserve"><value>未接続</value></data>
   <data name="Connections_Connecting" xml:space="preserve"><value>接続しています…</value></data>
@@ -423,6 +423,7 @@
   <data name="Drive_WaitingForBrowser" xml:space="preserve"><value>ブラウザーで続けてください：Google のページで Polhem MD を許可します。</value></data>
   <data name="Drive_Unavailable" xml:space="preserve"><value>このビルドの Polhem MD は Google ドライブに接続できません。</value></data>
   <data name="Drive_ConnectFailed" xml:space="preserve"><value>Google ドライブに接続できませんでした：{0}</value></data>
+  <data name="Drive_PrivacyPolicy" xml:space="preserve"><value>プライバシーポリシー</value></data>
   <data name="Drive_DisconnectedTitle" xml:space="preserve"><value>Google ドライブの接続を解除しました</value></data>
   <data name="Drive_DisconnectedMessage" xml:space="preserve"><value>Polhem MD はこのコンピューターで Google ドライブの接続を保持しなくなりました。アクセス権を完全に取り消すには、Google アカウントで Polhem MD を削除してください。すべてのコンピューターで接続が解除されます。</value></data>
   <data name="Drive_OpenGoogleAccount" xml:space="preserve"><value>Google アカウントを開く</value></data>
