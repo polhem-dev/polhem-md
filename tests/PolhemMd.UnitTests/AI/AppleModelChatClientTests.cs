@@ -58,6 +58,7 @@ public sealed class AppleModelChatClientTests
     [InlineData(AppleIntelligenceErrorKind.UnsupportedLanguage, nameof(Strings.Apple_UnsupportedLanguage))]
     [InlineData(AppleIntelligenceErrorKind.RateLimited, nameof(Strings.Apple_RateLimited))]
     [InlineData(AppleIntelligenceErrorKind.Refusal, nameof(Strings.Apple_Refusal))]
+    [InlineData(AppleIntelligenceErrorKind.StreamRevised, nameof(Strings.Apple_StreamRevised))]
     public void Messages(AppleIntelligenceErrorKind kind, string key)
     {
         Assert.Equal(Loc.T(key), AppleModelMessages.Error(new AppleIntelligenceException(kind, "x"), () => AppleIntelligenceAvailability.Available));

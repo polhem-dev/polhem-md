@@ -30,6 +30,7 @@ internal static class AppleModelMessages
         AppleIntelligenceErrorKind.UnsupportedLanguage => Loc.T(nameof(Strings.Apple_UnsupportedLanguage)),
         AppleIntelligenceErrorKind.RateLimited => Loc.T(nameof(Strings.Apple_RateLimited)),
         AppleIntelligenceErrorKind.Refusal => Loc.T(nameof(Strings.Apple_Refusal)),
+        AppleIntelligenceErrorKind.StreamRevised => Loc.T(nameof(Strings.Apple_StreamRevised)),
         _ => Loc.F(nameof(Strings.Apple_Failed), exception.Message),
     };
 
