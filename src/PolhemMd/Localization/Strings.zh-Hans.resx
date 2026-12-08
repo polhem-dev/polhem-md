@@ -158,7 +158,7 @@
   <data name="Suggest_KeyPoints" xml:space="preserve"><value>解释主要重点</value></data>
   <data name="Suggest_Takeaways" xml:space="preserve"><value>列出结论和待办事项</value></data>
   <data name="Chat_Title" xml:space="preserve"><value>AI 对话</value></data>
-  <data name="Chat_ContextTip" xml:space="preserve"><value>随消息一起发送给模型的内容</value></data>
+  <data name="Chat_ContextTip" xml:space="preserve"><value>随消息一起发送给模型的内容：{0}</value></data>
   <data name="Chat_ModelTip" xml:space="preserve"><value>此对话使用的模型</value></data>
   <data name="Chat_EmptyTitle" xml:space="preserve"><value>询问这份文档</value></data>
   <data name="Chat_EmptyText" xml:space="preserve"><value>也可以请它修改：建议的修改会显示在编辑器里，由你接受或拒绝。</value></data>

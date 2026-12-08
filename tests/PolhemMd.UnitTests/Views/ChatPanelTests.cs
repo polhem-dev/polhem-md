@@ -1,5 +1,7 @@
 using System.Globalization;
 using System.Text.Json;
+using Avalonia.Automation;
+using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
@@ -9,6 +11,7 @@ using PolhemMd.AI;
 using PolhemMd.Credentials;
 using PolhemMd.Localization;
 using PolhemMd.Settings;
+using PolhemMd.Theme;
 using PolhemMd.Views;
 
 namespace PolhemMd.UnitTests.Views;
@@ -340,6 +343,30 @@ public sealed class ChatPanelTests : IDisposable
 
         Assert.Contains(AssistantInstructions.Reading("編輯"), model.Options[0]!.Instructions, StringComparison.Ordinal);
         Assert.Contains(AssistantInstructions.ReadOnly("檔案", "另存新檔"), model.Options[1]!.Instructions, StringComparison.Ordinal);
+        window.Close();
+    }
+
+    [AvaloniaFact(DisplayName = "What goes with a message shows as the choice's icon, and its tooltip and accessible name say the choice in the interface language")]
+    public void ContextChoiceShowsIcon()
+    {
+        var appSession = NewAppSession(model: false, client: null);
+        var window = appSession.NewWindow();
+        var choice = window.ChatPanel.ContextChoice;
+
+        Assert.IsType<IconGlyph>(choice.Content);
+        Assert.Equal("What is sent to the model with your message: Selection or document", ToolTip.GetTip(choice));
+        choice.SelectedIndex = 2;
+        Assert.Equal(AppIcons.FileX, ((IconGlyph)choice.Content!).Icon);
+        Assert.Equal("What is sent to the model with your message: No context", AutomationProperties.GetName(choice));
+        try
+        {
+            Loc.SetCulture(CultureInfo.GetCultureInfo("zh-TW"));
+            Assert.Equal("隨訊息一起送給模型的內容：不附內容", ToolTip.GetTip(choice));
+        }
+        finally
+        {
+            Loc.SetCulture(CultureInfo.GetCultureInfo("en-US"));
+        }
         window.Close();
     }
 

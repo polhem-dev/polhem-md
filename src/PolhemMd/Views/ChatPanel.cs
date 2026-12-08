@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using System.Globalization;
 using Avalonia;
+using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Controls.Documents;
@@ -28,6 +29,8 @@ internal sealed class ChatPanel : UserControl
 {
     private static readonly string[] s_contextChoices =
         [nameof(Strings.Context_SelectionOrDocument), nameof(Strings.Context_WholeDocument), nameof(Strings.Context_None)];
+
+    private static readonly Geometry[] s_contextIcons = [AppIcons.TextSelect, AppIcons.FileText, AppIcons.FileX];
 
     private static readonly string[] s_suggestions =
         [nameof(Strings.Suggest_Summarize), nameof(Strings.Suggest_Title), nameof(Strings.Suggest_Spelling)];
@@ -70,8 +73,9 @@ internal sealed class ChatPanel : UserControl
 
         // Like a status line under the prompt: the model, then what goes with the message, as plain text at the right
         // that opens its list when clicked.
-        _context = AppTheme.Bind(new StatusPicker { Items = Texts(s_contextChoices), SelectedIndex = 0 }, TemplatedControl.ForegroundProperty, AppTheme.SecondaryText);
-        Loc.Bind(_context, ToolTip.TipProperty, nameof(Strings.Chat_ContextTip));
+        // What goes with the message is shown as an icon, the words being in its tooltip, so the footer stays short.
+        _context = AppTheme.Bind(new StatusPicker { Items = Texts(s_contextChoices), Icons = s_contextIcons, SelectedIndex = 0 }, TemplatedControl.ForegroundProperty, AppTheme.SecondaryText);
+        _context.SelectionChanged += (_, _) => ShowContextTip();
         _modelName = new TextBlock { FontSize = 12, VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis, MaxWidth = 160, Margin = new Thickness(6, 0) };
         _modelChoice = new StatusPicker { MaxWidth = 160 };
         Loc.Bind(_modelChoice, ToolTip.TipProperty, nameof(Strings.Chat_ModelTip));
@@ -142,6 +146,7 @@ internal sealed class ChatPanel : UserControl
             _chat.CjkFontFamily = AppFonts.Cjk(Loc.Culture);
             _chat.Suggestions = Texts(_reading ? s_readingSuggestions : s_suggestions);
             _context.Items = Texts(s_contextChoices);
+            ShowContextTip();
             ShowReferences(_referencePaths);
             ShowModelTip();
             // A model this computer cannot run is marked in the interface language.
@@ -156,6 +161,13 @@ internal sealed class ChatPanel : UserControl
     }
 
     private static List<string> Texts(IEnumerable<string> keys) => [.. keys.Select(Loc.T)];
+
+    private void ShowContextTip()
+    {
+        var tip = Loc.F(nameof(Strings.Chat_ContextTip), _context.SelectedText);
+        ToolTip.SetTip(_context, tip);
+        AutomationProperties.SetName(_context, tip);
+    }
 
     private void ShowModelTip()
     {
