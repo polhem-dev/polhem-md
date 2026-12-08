@@ -256,7 +256,7 @@
   <data name="Welcome_AiTitle" xml:space="preserve"><value>與 AI 一起寫</value></data>
   <data name="Welcome_AiText" xml:space="preserve"><value>在對話中詢問你選的模型，或按 {0} 改寫選取的文字。每項修改都由你確認後才會套用。</value></data>
   <data name="Welcome_FolderTitle" xml:space="preserve"><value>以資料夾或 repository 工作</value></data>
-  <data name="Welcome_FolderText" xml:space="preserve"><value>開啟資料夾或 GitHub repository 瀏覽其中的 Markdown 檔，也能把其他文件交給 AI 參考。</value></data>
+  <data name="Welcome_FolderText" xml:space="preserve"><value>開啟資料夾、GitHub repository 或雲端硬碟資料夾瀏覽其中的 Markdown 檔，也能把其他文件交給 AI 參考。</value></data>
   <data name="Welcome_OpenFile" xml:space="preserve"><value>開啟檔案…</value></data>
   <data name="Welcome_OpenFolder" xml:space="preserve"><value>開啟資料夾…</value></data>
   <data name="Welcome_StartTyping" xml:space="preserve"><value>或直接在編輯器輸入，開始寫一份新文件。</value></data>
@@ -389,7 +389,7 @@
   <data name="Search_Cut" xml:space="preserve"><value>只顯示前 {0} 筆符合。搜尋更明確的文字以查看其餘結果。</value></data>
   <data name="Activity_Explorer" xml:space="preserve"><value>檔案總管</value></data>
   <data name="Sidebar_NoWorkspace" xml:space="preserve"><value>尚未開啟工作區</value></data>
-  <data name="Sidebar_NoWorkspaceText" xml:space="preserve"><value>開啟資料夾或 GitHub repository 後，這裡會列出其中的 Markdown 檔案。</value></data>
+  <data name="Sidebar_NoWorkspaceText" xml:space="preserve"><value>開啟資料夾、GitHub repository 或雲端硬碟資料夾後，這裡會列出其中的 Markdown 檔案。</value></data>
   <data name="Sidebar_More" xml:space="preserve"><value>更多動作</value></data>
   <data name="Workspace_Close" xml:space="preserve"><value>關閉工作區</value></data>
   <data name="Workspace_ShowFolder" xml:space="preserve"><value>在檔案管理員中顯示 {0}</value></data>

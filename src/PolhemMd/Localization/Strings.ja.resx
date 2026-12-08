@@ -256,7 +256,7 @@
   <data name="Welcome_AiTitle" xml:space="preserve"><value>AI と書く</value></data>
   <data name="Welcome_AiText" xml:space="preserve"><value>チャットで選んだモデルに相談するか、{0} で選択した文章を書き換えます。変更はすべて確認してから反映されます。</value></data>
   <data name="Welcome_FolderTitle" xml:space="preserve"><value>フォルダーやリポジトリで作業</value></data>
-  <data name="Welcome_FolderText" xml:space="preserve"><value>フォルダーや GitHub リポジトリを開いて Markdown ファイルを一覧し、ほかの文書を AI に参照させることもできます。</value></data>
+  <data name="Welcome_FolderText" xml:space="preserve"><value>フォルダー、GitHub リポジトリ、Google ドライブのフォルダーを開いて Markdown ファイルを一覧し、ほかの文書を AI に参照させることもできます。</value></data>
   <data name="Welcome_OpenFile" xml:space="preserve"><value>ファイルを開く…</value></data>
   <data name="Welcome_OpenFolder" xml:space="preserve"><value>フォルダーを開く…</value></data>
   <data name="Welcome_StartTyping" xml:space="preserve"><value>またはエディタに入力して、新しい文書を書き始めます。</value></data>
@@ -389,7 +389,7 @@
   <data name="Search_Cut" xml:space="preserve"><value>最初の {0} 件だけを表示しています。残りを見るには、より具体的な語句で検索してください。</value></data>
   <data name="Activity_Explorer" xml:space="preserve"><value>エクスプローラー</value></data>
   <data name="Sidebar_NoWorkspace" xml:space="preserve"><value>ワークスペースが開かれていません</value></data>
-  <data name="Sidebar_NoWorkspaceText" xml:space="preserve"><value>フォルダまたは GitHub リポジトリを開くと、その中の Markdown ファイルがここに表示されます。</value></data>
+  <data name="Sidebar_NoWorkspaceText" xml:space="preserve"><value>フォルダ、GitHub リポジトリ、または Google ドライブのフォルダを開くと、その中の Markdown ファイルがここに表示されます。</value></data>
   <data name="Sidebar_More" xml:space="preserve"><value>その他の操作</value></data>
   <data name="Workspace_Close" xml:space="preserve"><value>ワークスペースを閉じる</value></data>
   <data name="Workspace_ShowFolder" xml:space="preserve"><value>{0} をファイルマネージャーで表示</value></data>

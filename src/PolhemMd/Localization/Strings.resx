@@ -256,7 +256,7 @@
   <data name="Welcome_AiTitle" xml:space="preserve"><value>Write with AI</value></data>
   <data name="Welcome_AiText" xml:space="preserve"><value>Ask a model you choose in the chat, or rewrite a selection with {0}. You review every change before it is made.</value></data>
   <data name="Welcome_FolderTitle" xml:space="preserve"><value>Work in a folder or a repository</value></data>
-  <data name="Welcome_FolderText" xml:space="preserve"><value>Open a folder or a GitHub repository to browse its Markdown files, and give the AI other documents to read.</value></data>
+  <data name="Welcome_FolderText" xml:space="preserve"><value>Open a folder, a GitHub repository or a Google Drive folder to browse its Markdown files, and give the AI other documents to read.</value></data>
   <data name="Welcome_OpenFile" xml:space="preserve"><value>Open File…</value></data>
   <data name="Welcome_OpenFolder" xml:space="preserve"><value>Open Folder…</value></data>
   <data name="Welcome_StartTyping" xml:space="preserve"><value>Or start typing in the editor to write a new document.</value></data>
@@ -389,7 +389,7 @@
   <data name="Search_Cut" xml:space="preserve"><value>Only the first {0} matches are shown. Search for something more specific to see the rest.</value></data>
   <data name="Activity_Explorer" xml:space="preserve"><value>Explorer</value></data>
   <data name="Sidebar_NoWorkspace" xml:space="preserve"><value>No workspace open</value></data>
-  <data name="Sidebar_NoWorkspaceText" xml:space="preserve"><value>Open a folder or a GitHub repository to see its Markdown files here.</value></data>
+  <data name="Sidebar_NoWorkspaceText" xml:space="preserve"><value>Open a folder, a GitHub repository or a Google Drive folder to see its Markdown files here.</value></data>
   <data name="Sidebar_More" xml:space="preserve"><value>More Actions</value></data>
   <data name="Workspace_Close" xml:space="preserve"><value>Close Workspace</value></data>
   <data name="Workspace_ShowFolder" xml:space="preserve"><value>Show {0} in the file manager</value></data>

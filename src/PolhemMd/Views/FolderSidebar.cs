@@ -145,6 +145,8 @@ internal sealed partial class FolderSidebar : UserControl, IDisposable
         openButton.Click += (_, _) => OpenFolderRequested?.Invoke(this, EventArgs.Empty);
         var openRepository = Loc.Bind(new Button { HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Center }, ContentProperty, nameof(Strings.MenuItem_OpenGitHubRepository));
         openRepository.Click += (_, _) => OpenRepositoryRequested?.Invoke(this, EventArgs.Empty);
+        var openDriveFolder = Loc.Bind(new Button { HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Center }, ContentProperty, nameof(Strings.MenuItem_OpenDriveFolder));
+        openDriveFolder.Click += (_, _) => OpenDriveFolderRequested?.Invoke(this, EventArgs.Empty);
         var emptyIcon = AppTheme.Bind(new IconGlyph(AppIcons.FolderOpen, 32) { HorizontalAlignment = HorizontalAlignment.Center }, TextElement.ForegroundProperty, AppTheme.SecondaryText);
         _empty = new StackPanel
         {
@@ -162,6 +164,7 @@ internal sealed partial class FolderSidebar : UserControl, IDisposable
                 new Border { Height = AppTheme.Space1 },
                 openButton,
                 openRepository,
+                openDriveFolder,
             },
         };
 
@@ -205,6 +208,9 @@ internal sealed partial class FolderSidebar : UserControl, IDisposable
 
     /// <summary>The empty explorer's Open GitHub Repository was clicked.</summary>
     public event EventHandler? OpenRepositoryRequested;
+
+    /// <summary>The empty explorer's Open Google Drive Folder was clicked.</summary>
+    public event EventHandler? OpenDriveFolderRequested;
 
     /// <summary>Close Workspace was picked in the header's menu.</summary>
     public event EventHandler? CloseWorkspaceRequested;

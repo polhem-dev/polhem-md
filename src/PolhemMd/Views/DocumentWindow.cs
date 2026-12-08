@@ -65,6 +65,7 @@ internal sealed partial class DocumentWindow : Window, IDisposable
         _sidebar.FileCreated += (sender, path) => _ = OpenNewFileAsync(path);
         _sidebar.OpenFolderRequested += (_, _) => _ = OpenFolderAsync();
         _sidebar.OpenRepositoryRequested += (_, _) => _ = OpenGitHubRepositoryAsync();
+        _sidebar.OpenDriveFolderRequested += (_, _) => _ = OpenDriveFolderAsync();
         _sidebar.CloseWorkspaceRequested += (_, _) => _ = CloseWorkspaceAsync();
         _sidebar.RepositoryFileActivated += (sender, path) => _ = OpenFromRepositoryAsync(path, preview: true);
         _sidebar.RepositoryFileActivatedInNewTab += (sender, path) => _ = OpenFromRepositoryAsync(path, preview: false);
