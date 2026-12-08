@@ -8,7 +8,6 @@ using Avalonia.Layout;
 using Avalonia.Controls.Documents;
 using Avalonia.Media;
 using Avalonia.Threading;
-using Avalonia.VisualTree;
 using PolhemMd.Documents;
 using PolhemMd.Folders;
 using PolhemMd.GitHub;
@@ -34,7 +33,6 @@ internal sealed partial class FolderSidebar : UserControl, IDisposable
     private readonly TextBlock _truncated;
     private readonly Button _branchPicker;
     private readonly HashSet<string> _expanded = new(StringComparer.Ordinal);
-    private readonly List<string> _included = [];
     private FileChangeWatcher? _watcher;
     private string? _folder;
     private string? _highlighted;
@@ -203,21 +201,6 @@ internal sealed partial class FolderSidebar : UserControl, IDisposable
     /// <summary>Refresh was asked for while the sidebar shows a repository, whose files are read again from GitHub.</summary>
     public event EventHandler? RepositoryRefreshRequested;
 
-    /// <summary>Rounds a row of the list, and opens a folder's row as it was left.</summary>
-    private void OnContainerPrepared(object? sender, ContainerPreparedEventArgs e)
-    {
-        if (e.Container is not TreeViewItem item)
-        {
-            return;
-        }
-        item.CornerRadius = AppTheme.SmallRadius;
-        if (item.DataContext is FolderEntry { IsDirectory: true } entry)
-        {
-            item.IsExpanded = _expanded.Contains(entry.FullPath);
-            item.PropertyChanged += OnItemPropertyChanged;
-        }
-    }
-
     public event EventHandler? OpenFolderRequested;
 
     /// <summary>The empty explorer's Open GitHub Repository was clicked.</summary>
@@ -225,9 +208,6 @@ internal sealed partial class FolderSidebar : UserControl, IDisposable
 
     /// <summary>Close Workspace was picked in the header's menu.</summary>
     public event EventHandler? CloseWorkspaceRequested;
-
-    /// <summary>The files the user included in the AI chat changed.</summary>
-    public event EventHandler? IncludedChanged;
 
     public string? Folder => _folder;
 
@@ -261,29 +241,6 @@ internal sealed partial class FolderSidebar : UserControl, IDisposable
             }
             return _repository is { } repository && _branch is { } branch ? new Workspaces.RepositoryWorkspace(repository, branch) : null;
         }
-    }
-
-    /// <summary>The files the user included in the AI chat, in the order they were included.</summary>
-    public IReadOnlyList<string> IncludedFiles => _included;
-
-    /// <summary>Includes a file in the AI chat, or takes it out.</summary>
-    public void SetIncluded(string path, bool include)
-    {
-        var index = _included.FindIndex(p => AppSession.PathsEqual(p, path));
-        if (include == index >= 0)
-        {
-            return;
-        }
-        if (include)
-        {
-            _included.Add(path);
-        }
-        else
-        {
-            _included.RemoveAt(index);
-        }
-        Refresh();
-        IncludedChanged?.Invoke(this, EventArgs.Empty);
     }
 
     public void ShowFolder(string folder)
@@ -416,69 +373,6 @@ internal sealed partial class FolderSidebar : UserControl, IDisposable
         FolderChanged?.Invoke(this, EventArgs.Empty);
     }
 
-    private DockPanel CreateItem(FolderEntry entry, INameScope _)
-    {
-        var name = new TextBlock
-        {
-            Text = entry.Name,
-            TextTrimming = TextTrimming.CharacterEllipsis,
-            VerticalAlignment = VerticalAlignment.Center,
-        };
-        var icon = AppTheme.Bind(
-            new IconGlyph(entry.IsDirectory ? AppIcons.Folder : AppIcons.FileText, 15) { Margin = new Thickness(0, 0, 6, 0), VerticalAlignment = VerticalAlignment.Center },
-            TextElement.ForegroundProperty,
-            AppTheme.SecondaryText);
-        var item = new DockPanel { Background = Brushes.Transparent };
-        DockPanel.SetDock(icon, Dock.Left);
-        item.Children.Add(icon);
-        if (!entry.IsDirectory)
-        {
-            var newTab = Loc.Bind(new MenuItem(), Avalonia.Controls.Primitives.HeaderedSelectingItemsControl.HeaderProperty, nameof(Strings.Sidebar_OpenInNewTab));
-            newTab.Click += (_, _) => Activate(entry, inNewTab: true);
-            item.ContextMenu = new ContextMenu { Items = { newTab } };
-        }
-        // Only a file on this computer can be included in the AI chat, which reads it from disk.
-        if (!entry.IsDirectory && _folder is not null)
-        {
-            var included = IsIncluded(entry.FullPath);
-            var toggle = Loc.Bind(new MenuItem(), Avalonia.Controls.Primitives.HeaderedSelectingItemsControl.HeaderProperty, included ? nameof(Strings.Sidebar_Exclude) : nameof(Strings.Sidebar_Include));
-            toggle.Click += (_, _) => SetIncluded(entry.FullPath, !included);
-            item.ContextMenu!.Items.Add(toggle);
-            if (included)
-            {
-                var tag = new IconGlyph(AppIcons.Sparkles, 12) { Margin = new Thickness(6, 0, 2, 0), VerticalAlignment = VerticalAlignment.Center };
-                TextElement.SetForeground(tag, AppTheme.AccentForeground);
-                Loc.Bind(tag, ToolTip.TipProperty, nameof(Strings.Sidebar_IncludedTip));
-                Loc.Bind(tag, Avalonia.Automation.AutomationProperties.NameProperty, nameof(Strings.Sidebar_Included));
-                DockPanel.SetDock(tag, Dock.Right);
-                item.Children.Add(tag);
-            }
-        }
-        item.Children.Add(name);
-        return item;
-    }
-
-
-    /// <summary>Closes every folder in the list.</summary>
-    internal void CollapseAll()
-    {
-        _expanded.Clear();
-        foreach (var item in _tree.GetVisualDescendants().OfType<TreeViewItem>())
-        {
-            item.IsExpanded = false;
-        }
-    }
-
-    private bool IsIncluded(string path) => _included.Exists(p => AppSession.PathsEqual(p, path));
-
-    /// <summary>Selects the open document again, or nothing when it is not in the list.</summary>
-    private void RestoreSelection()
-    {
-        _selectingFromCode = true;
-        _tree.SelectedItem = null;
-        _selectingFromCode = false;
-        Highlight(_highlighted);
-    }
 
     private void ShowEmpty()
     {
@@ -526,21 +420,6 @@ internal sealed partial class FolderSidebar : UserControl, IDisposable
         }
     }
 
-    private void OnItemPropertyChanged(object? sender, AvaloniaPropertyChangedEventArgs e)
-    {
-        if (e.Property == TreeViewItem.IsExpandedProperty && sender is TreeViewItem { DataContext: FolderEntry entry } item)
-        {
-            if (item.IsExpanded)
-            {
-                _expanded.Add(entry.FullPath);
-            }
-            else
-            {
-                _expanded.Remove(entry.FullPath);
-            }
-        }
-    }
-
     private void RequestRefresh()
     {
         if (_repository is not null)
@@ -554,16 +433,6 @@ internal sealed partial class FolderSidebar : UserControl, IDisposable
         else
         {
             Refresh();
-        }
-    }
-
-    private void ClearIncluded()
-    {
-        if (_included.Count > 0)
-        {
-            // The included files belong to the folder that was shown.
-            _included.Clear();
-            IncludedChanged?.Invoke(this, EventArgs.Empty);
         }
     }
 
@@ -582,20 +451,4 @@ internal sealed partial class FolderSidebar : UserControl, IDisposable
     }
 
 
-    private static List<FolderEntry>? FindChain(IReadOnlyList<FolderEntry> entries, string path, Func<string, string, bool> same)
-    {
-        foreach (var entry in entries)
-        {
-            if (same(entry.FullPath, path))
-            {
-                return [entry];
-            }
-            if (entry.IsDirectory && FindChain(entry.Children, path, same) is { } chain)
-            {
-                chain.Insert(0, entry);
-                return chain;
-            }
-        }
-        return null;
-    }
 }
