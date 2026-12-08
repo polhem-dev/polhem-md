@@ -34,8 +34,25 @@ internal sealed partial class DocumentWindow
     {
         var panel = new FolderSearchPanel(_appSession.UnsavedTexts, SearchedTabs);
         panel.MatchChosen += (sender, hit) => _ = OpenSearchMatchAsync(hit);
+        panel.DriveReader = DriveSearchReader;
         _sidebar.FolderChanged += (_, _) => panel.SetWorkspace(Workspace, _sidebar.Entries);
         return panel;
+    }
+
+    /// <summary>
+    /// Reads the texts of the Drive folder in the sidebar for one search: a file with changes not yet uploaded is searched
+    /// as its tab has it, and any other as Drive has it at the revision the listing gave.
+    /// </summary>
+    private Func<string, CancellationToken, Task<string?>> DriveSearchReader()
+    {
+        var unsaved = _appSession.UnsavedDriveTexts();
+        var files = _sidebar.Drive?.Files;
+        var client = _appSession.DriveClient;
+        var cache = _appSession.DriveTexts;
+        return (id, token) =>
+            unsaved.TryGetValue(id, out var text) ? Task.FromResult<string?>(text)
+            : files is not null && files.TryGetValue(id, out var file) ? cache.TextAsync(client, file, token)
+            : Task.FromResult<string?>(null);
     }
 
     /// <summary>The icon and the detail that name where a GitHub file is from in the search panel.</summary>
@@ -99,6 +116,15 @@ internal sealed partial class DocumentWindow
             {
                 ShowTab(tab);
                 tab.ShowSearchMatch(hit);
+            }
+            return;
+        }
+        if (Workspace is DriveWorkspace)
+        {
+            await OpenFromDriveAsync(hit.Path, preview: true);
+            if (_appSession.FindDriveDocument(hit.Path) is { } drive)
+            {
+                drive.ShowSearchMatch(hit);
             }
             return;
         }

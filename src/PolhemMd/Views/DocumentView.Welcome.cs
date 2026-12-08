@@ -39,6 +39,8 @@ internal sealed partial class DocumentView
         openFolder.Click += (_, _) => _ = _window.OpenFolderAsync();
         var openRepository = Loc.Bind(new Button(), ContentProperty, nameof(Strings.MenuItem_OpenGitHubRepository));
         openRepository.Click += (_, _) => _ = _window.OpenGitHubRepositoryAsync();
+        var openDriveFolder = Loc.Bind(new Button(), ContentProperty, nameof(Strings.MenuItem_OpenDriveFolder));
+        openDriveFolder.Click += (_, _) => _ = _window.OpenDriveFolderAsync();
         var openFile = Loc.Bind(new Button(), ContentProperty, nameof(Strings.Welcome_OpenFile));
         openFile.Click += (_, _) => _ = _window.OpenAsync();
         _welcomeRecentList = new StackPanel { Spacing = 2 };
@@ -96,7 +98,7 @@ internal sealed partial class DocumentView
                     ItemSpacing = AppTheme.Space2,
                     LineSpacing = AppTheme.Space2,
                     HorizontalAlignment = HorizontalAlignment.Center,
-                    Children = { openFolder, openRepository, openFile },
+                    Children = { openFolder, openRepository, openDriveFolder, openFile },
                 },
                 _welcomeTypingHint,
                 _welcomeRecent,
@@ -144,10 +146,18 @@ internal sealed partial class DocumentView
         _welcomeRecent.IsVisible = workspaces.Count > 0;
     }
 
+    /// <summary>The icon of a recent workspace's kind: a folder, a Drive folder or a repository.</summary>
+    private static Avalonia.Media.Geometry WorkspaceIcon(SavedWorkspace workspace) => workspace switch
+    {
+        { DriveFolderId: not null } => AppIcons.Cloud,
+        { Folder: not null } => AppIcons.Folder,
+        _ => AppIcons.GitHub,
+    };
+
     /// <summary>A recent workspace on the welcome: its kind's icon, its name and, greyed, what tells it apart.</summary>
     private Button RecentWorkspaceRow(SavedWorkspace workspace, (string Name, string Detail) label)
     {
-        var glyph = AppTheme.Bind(new IconGlyph(workspace.Folder is null ? AppIcons.GitHub : AppIcons.Folder, 14) { VerticalAlignment = VerticalAlignment.Center }, TextElement.ForegroundProperty, AppTheme.SecondaryText);
+        var glyph = AppTheme.Bind(new IconGlyph(WorkspaceIcon(workspace), 14) { VerticalAlignment = VerticalAlignment.Center }, TextElement.ForegroundProperty, AppTheme.SecondaryText);
         var name = new TextBlock { Text = label.Name, VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis };
         var detail = AppTheme.Secondary(new TextBlock { Text = label.Detail, FontSize = 12, VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis });
         var row = new Button

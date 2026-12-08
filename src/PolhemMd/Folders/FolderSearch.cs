@@ -41,9 +41,26 @@ internal static class FolderSearch
     /// <param name="query">The text to find. An empty text finds nothing.</param>
     /// <param name="matchCase">Whether case must match.</param>
     /// <param name="cancellationToken">Stops the search.</param>
-    public static async IAsyncEnumerable<FolderSearchFile> SearchAsync(
+    public static IAsyncEnumerable<FolderSearchFile> SearchAsync(
         IEnumerable<string> keys,
         Func<string, string?> read,
+        string query,
+        bool matchCase,
+        CancellationToken cancellationToken = default) =>
+        SearchAsync(keys, (key, token) => Task.Run(() => read(key), token), query, matchCase, cancellationToken);
+
+    /// <summary>
+    /// Finds <paramref name="query"/> in the texts <paramref name="read"/> gives for <paramref name="keys"/>, as the
+    /// overload that reads on its own does, for texts read from elsewhere, such as files on Google Drive.
+    /// </summary>
+    /// <param name="keys">What names each text; <see cref="FolderSearchFile.FullPath"/> carries it.</param>
+    /// <param name="read">The text of a key; <see langword="null"/> leaves the key out.</param>
+    /// <param name="query">The text to find. An empty text finds nothing.</param>
+    /// <param name="matchCase">Whether case must match.</param>
+    /// <param name="cancellationToken">Stops the search.</param>
+    public static async IAsyncEnumerable<FolderSearchFile> SearchAsync(
+        IEnumerable<string> keys,
+        Func<string, CancellationToken, Task<string?>> read,
         string query,
         bool matchCase,
         [EnumeratorCancellation] CancellationToken cancellationToken = default)
@@ -56,7 +73,9 @@ internal static class FolderSearch
         foreach (var key in keys)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            var matches = await Task.Run(() => read(key) is { } text ? FindAll(text, query, matchCase) : [], cancellationToken).ConfigureAwait(false);
+            var text = await read(key, cancellationToken).ConfigureAwait(false);
+            cancellationToken.ThrowIfCancellationRequested();
+            var matches = text is null ? [] : await Task.Run(() => FindAll(text, query, matchCase), cancellationToken).ConfigureAwait(false);
             cancellationToken.ThrowIfCancellationRequested();
             if (matches.Count == 0)
             {

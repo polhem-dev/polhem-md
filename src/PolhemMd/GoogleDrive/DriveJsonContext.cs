@@ -8,4 +8,6 @@ namespace PolhemMd.GoogleDrive;
 [JsonSerializable(typeof(DriveFileMetadata))]
 [JsonSerializable(typeof(DriveAbout))]
 [JsonSerializable(typeof(DriveErrorResponse))]
+[JsonSerializable(typeof(DriveFileList))]
+[JsonSerializable(typeof(DriveNewItem))]
 internal sealed partial class DriveJsonContext : JsonSerializerContext;

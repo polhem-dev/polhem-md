@@ -24,7 +24,7 @@ internal sealed class DriveDraftStore(string draftsFolder, string backupsFolder)
             {
                 return null;
             }
-            return (new DriveFileContent(new DriveFile(fileId, draft.Name, draft.Revision), new DocumentText(draft.Original, draft.HasBom)), draft.Text);
+            return (new DriveFileContent(new DriveFile(fileId, draft.Name, draft.Revision) { Parent = draft.Parent }, new DocumentText(draft.Original, draft.HasBom)), draft.Text);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException)
         {
@@ -39,6 +39,7 @@ internal sealed class DriveDraftStore(string draftsFolder, string backupsFolder)
         {
             FileId = original.File.Id,
             Name = original.File.Name,
+            Parent = original.File.Parent,
             Revision = original.File.Revision,
             HasBom = original.Text.HasByteOrderMark,
             Original = original.Text.Text,

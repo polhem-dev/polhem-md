@@ -9,14 +9,15 @@ using Polhem.Markdown;
 using PolhemMd.Documents;
 using PolhemMd.Export;
 using PolhemMd.GitHub;
+using PolhemMd.GoogleDrive;
 using PolhemMd.Localization;
 
 namespace PolhemMd.Views;
 
 /// <summary>
 /// Images pasted or dropped into the editor. Each goes to the images folder beside the document, and a link to it goes
-/// where the caret is: a file document's image is written at once, and a GitHub file's waits, shown in the preview, to be
-/// submitted with the text.
+/// where the caret is: a file document's image is written at once, a Google Drive file's uploaded at once, and a GitHub
+/// file's waits, shown in the preview, to be submitted with the text.
 /// </summary>
 internal sealed partial class DocumentView
 {
@@ -150,21 +151,24 @@ internal sealed partial class DocumentView
         {
             return;
         }
-        if (_document.Drive is not null)
-        {
-            // Images beside a Drive file come with Drive folders as workspaces (polhem-dev/polhem-md#159). Saving the
-            // document first, as for a new one, would turn it into a file on this computer.
-            await MessageDialog.ShowAsync(_window, Loc.T(nameof(Strings.Image_AddFailed)), Loc.T(nameof(Strings.Drive_ImagesNotYet)), Loc.T(nameof(Strings.Action_OK)));
-            return;
-        }
         if (!await ConfirmLargeImagesAsync(images))
         {
             return;
         }
-        var names = _document.GitHub is { } original
-            ? await StageGitHubImagesAsync(original, images)
-            : await WriteImagesAsync(images);
-        if (names is null)
+        List<string>? names;
+        if (_document.GitHub is { } original)
+        {
+            names = await StageGitHubImagesAsync(original, images);
+        }
+        else if (_document.Drive is { } drive)
+        {
+            names = await UploadDriveImagesAsync(drive.File, images);
+        }
+        else
+        {
+            names = await WriteImagesAsync(images);
+        }
+        if (names is not { Count: > 0 })
         {
             return;
         }
@@ -282,11 +286,12 @@ internal sealed partial class DocumentView
 
     /// <summary>
     /// Has the preview load a GitHub file's images here: those waiting to be submitted, which the repository does not have
-    /// yet, and those in a private repository, as the signed-in user. Any other document's are given back to the viewer.
+    /// yet, and those in a private repository, as the signed-in user; and a Google Drive file's, from Drive. Any other
+    /// document's are given back to the viewer.
     /// </summary>
     private void UpdatePreviewImageLoader()
     {
-        if (_document.GitHub is not null)
+        if (_document.GitHub is not null || _document.Drive is not null)
         {
             var read = ImageReader();
             _viewer.ImageLoader = async (source, token) =>
@@ -306,15 +311,20 @@ internal sealed partial class DocumentView
 
     /// <summary>
     /// Makes a reader of the images the document shows. For a GitHub file it reads one waiting to be submitted from
-    /// here, then one in the file's own repository as the signed-in user, and any other as the web serves it; for any
-    /// other document, as its folder or the web serves it.
+    /// here, then one in the file's own repository as the signed-in user, and any other as the web serves it; for a
+    /// Google Drive file one beside it from Drive; for any other document, as its folder or the web serves it.
     /// </summary>
     /// <remarks>The preview's loader runs on a background thread, so the reader holds the file, the images and the rules as they are now.</remarks>
     private Func<Uri, CancellationToken, Task<MarkdownImageContent?>> ImageReader()
     {
+        var http = _appSession.Http;
+        if (_document.Drive is not null)
+        {
+            var drive = _appSession.DriveImages;
+            return (source, token) => DriveImageReader.IsDriveAddress(source) ? drive.ReadAsync(source, token) : ExportImages.ReadAsync(source, http, token);
+        }
         if (_document.GitHub is not { } content)
         {
-            var http = _appSession.Http;
             return (source, token) => ExportImages.ReadAsync(source, http, token);
         }
         var file = content.File;

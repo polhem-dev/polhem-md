@@ -7,6 +7,10 @@ internal sealed class DriveDraft
 
     public string Name { get; set; } = string.Empty;
 
+    /// <summary>The folder the file is in, so the draft still counts as part of its Drive workspace while offline.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public string? Parent { get; set; }
+
     /// <summary>The revision the file was at when the changes began.</summary>
     public string Revision { get; set; } = string.Empty;
 

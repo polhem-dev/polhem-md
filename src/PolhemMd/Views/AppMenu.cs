@@ -68,6 +68,8 @@ internal static class AppMenu
             Item(nameof(Strings.MenuItem_OpenUrl), () => _ = window.OpenAddressAsync(), Shortcuts.Command(Key.L)),
             Item(nameof(Strings.MenuItem_OpenFolder), () => _ = window.OpenFolderAsync(), Shortcuts.Command(Key.O, shift: true)),
             Item(nameof(Strings.MenuItem_OpenGitHubRepository), () => _ = window.OpenGitHubRepositoryAsync()),
+            Item(nameof(Strings.MenuItem_OpenDriveFolder), () => _ = window.OpenDriveFolderAsync()),
+            Item(nameof(Strings.MenuItem_NewDriveFolder), () => _ = window.NewDriveFolderAsync()),
             Item(nameof(Strings.MenuItem_OpenDriveFile), () => _ = window.OpenDriveFilesAsync()),
             RecentMenu(window, appSession),
             Item(nameof(Strings.Workspace_Close), () => _ = window.CloseWorkspaceAsync()),

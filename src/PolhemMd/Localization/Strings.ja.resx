@@ -428,7 +428,6 @@
   <data name="Drive_OpenGoogleAccount" xml:space="preserve"><value>Google アカウントを開く</value></data>
   <data name="Drive_AiNoticeTitle" xml:space="preserve"><value>AI と Google ドライブのファイル</value></data>
   <data name="Drive_AiNoticeMessage" xml:space="preserve"><value>Google ドライブのファイルで AI を使うと、ほかの文書と同じく、その内容は設定で指定したモデルに送られます。</value></data>
-  <data name="Drive_ImagesNotYet" xml:space="preserve"><value>Google ドライブのファイルにはまだ画像を追加できません。今後のバージョンで対応します。</value></data>
   <data name="Drive_Loading" xml:space="preserve"><value>Google ドライブから開いています…</value></data>
   <data name="Drive_ReadFailed" xml:space="preserve"><value>Google ドライブのファイルを開けませんでした</value></data>
   <data name="Drive_UploadFailed" xml:space="preserve"><value>Google ドライブに保存できませんでした</value></data>
@@ -441,4 +440,20 @@
   <data name="Drive_DraftFailed" xml:space="preserve"><value>まだ Google ドライブに保存していない変更を保存できませんでした：{0}</value></data>
   <data name="Drive_GoneMessage" xml:space="preserve"><value>{0} は Google ドライブにもうないか、Polhem MD がアクセスできなくなりました。まだアップロードしていない変更はバックアップに保存しました。</value></data>
   <data name="Drive_NotKeptMessage" xml:space="preserve"><value>{0} の変更を Google ドライブにアップロードできず、このコンピューターにも保存できませんでした。続けると、変更は失われます。</value></data>
+  <data name="MenuItem_OpenDriveFolder" xml:space="preserve"><value>Google ドライブのフォルダを開く…</value></data>
+  <data name="MenuItem_NewDriveFolder" xml:space="preserve"><value>新規 Google ドライブ フォルダ…</value></data>
+  <data name="Sidebar_ImportDriveFiles" xml:space="preserve"><value>既存のファイルを取り込む…</value></data>
+  <data name="Sidebar_DriveEmpty" xml:space="preserve"><value>表示できる Markdown ファイルがありません</value></data>
+  <data name="Sidebar_DriveEmptyText" xml:space="preserve"><value>Polhem MD に見えるのは、Polhem MD が作ったファイルと、Google ドライブで選んだファイルだけです。このフォルダにあるファイルやサブフォルダを選ぶと、ここに表示されます。</value></data>
+  <data name="Drive_Listing" xml:space="preserve"><value>Google ドライブのフォルダを読み込んでいます…</value></data>
+  <data name="Drive_ListFailed" xml:space="preserve"><value>Google ドライブのフォルダを読み込めませんでした</value></data>
+  <data name="Drive_FolderNotFoundMessage" xml:space="preserve"><value>このフォルダは Google ドライブ上にないか、Polhem MD がアクセスできなくなりました。「ファイル &gt; Google ドライブのフォルダを開く…」でもう一度選んでください。</value></data>
+  <data name="Drive_ImportedOutside" xml:space="preserve"><value>選んだファイルのうち {0} 個は「{1}」にないか、Polhem MD から見えないサブフォルダにあるため、タブで開きました。サブフォルダのファイルをエクスプローラーに表示するには、そのサブフォルダも選んでください。</value></data>
+  <data name="Drive_NewFolderHint" xml:space="preserve"><value>新しいフォルダの名前です。選んだフォルダの中に作ります。</value></data>
+  <data name="Drive_NewFolderAtRoot" xml:space="preserve"><value>新しいフォルダの名前です。マイドライブに作ります。</value></data>
+  <data name="Action_Create" xml:space="preserve"><value>作成</value></data>
+  <data name="Drive_FolderNameEmpty" xml:space="preserve"><value>フォルダの名前を入力してください。</value></data>
+  <data name="Drive_CreatingFolder" xml:space="preserve"><value>Google ドライブにフォルダを作成しています…</value></data>
+  <data name="Drive_ImagesNoFolder" xml:space="preserve"><value>この Google ドライブのファイルがあるフォルダに Polhem MD がアクセスできないため、画像を置く場所がありません。「ファイル &gt; Google ドライブのフォルダを開く…」でフォルダを開き、もう一度貼り付けてください。</value></data>
+  <data name="Drive_UploadingImages" xml:space="preserve"><value>Google ドライブに画像をアップロードしています…</value></data>
 </root>

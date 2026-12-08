@@ -3,8 +3,9 @@ using PolhemMd.Documents;
 namespace PolhemMd.Workspaces;
 
 /// <summary>
-/// What a window has open in its explorer: a folder on this computer or a branch of a GitHub repository, never both
-/// (polhem-dev/polhem-md#133). Documents from elsewhere still open in the window's tabs; they are only not part of it.
+/// What a window has open in its explorer: a folder on this computer, a folder on Google Drive or a branch of a GitHub
+/// repository, one at a time (polhem-dev/polhem-md#133). Documents from elsewhere still open in the window's tabs; they
+/// are only not part of it.
 /// </summary>
 internal abstract record Workspace
 {

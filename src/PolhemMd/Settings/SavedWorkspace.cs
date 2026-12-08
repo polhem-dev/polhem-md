@@ -6,8 +6,8 @@ namespace PolhemMd.Settings;
 
 /// <summary>
 /// A window's workspace as the settings keep it: for a window open when the app quit, and in the list of workspaces
-/// opened lately. A folder has <see cref="Folder"/>; a GitHub repository has <see cref="Owner"/>,
-/// <see cref="Repository"/> and <see cref="Branch"/>.
+/// opened lately. A folder has <see cref="Folder"/>; a Drive folder has <see cref="DriveFolderId"/>; a GitHub repository
+/// has <see cref="Owner"/>, <see cref="Repository"/> and <see cref="Branch"/>.
 /// </summary>
 internal sealed class SavedWorkspace
 {
@@ -21,6 +21,14 @@ internal sealed class SavedWorkspace
     /// </summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? Bookmark { get; set; }
+
+    /// <summary>The ID of the Google Drive folder, which finds it after it is renamed or moved.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? DriveFolderId { get; set; }
+
+    /// <summary>The Drive folder's name, as Drive gave it when the folder was last opened.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? DriveFolderName { get; set; }
 
     /// <summary>The account or organization that owns the repository.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
@@ -42,16 +50,23 @@ internal sealed class SavedWorkspace
     [JsonIgnore]
     public string? FullName => Owner is not null && Repository is not null ? $"{Owner}/{Repository}" : null;
 
-    /// <summary>Whether the other is the same folder, or the same repository whatever its branch.</summary>
-    public bool IsSamePlace(SavedWorkspace other) =>
-        Folder is not null && other.Folder is not null
+    /// <summary>Whether the other is the same folder, the same Drive folder, or the same repository whatever its branch.</summary>
+    public bool IsSamePlace(SavedWorkspace other)
+    {
+        if (DriveFolderId is not null || other.DriveFolderId is not null)
+        {
+            return string.Equals(DriveFolderId, other.DriveFolderId, StringComparison.Ordinal);
+        }
+        return Folder is not null && other.Folder is not null
             ? AppSession.PathsEqual(Path.TrimEndingDirectorySeparator(Folder), Path.TrimEndingDirectorySeparator(other.Folder))
             : FullName is { } name && string.Equals(name, other.FullName, StringComparison.OrdinalIgnoreCase);
+    }
 
     /// <summary>The workspace as the settings keep it, or <see langword="null"/> for none.</summary>
     public static SavedWorkspace? From(Workspace? workspace) => workspace switch
     {
         FolderWorkspace folder => new SavedWorkspace { Folder = folder.Folder },
+        DriveWorkspace drive => new SavedWorkspace { DriveFolderId = drive.FolderId, DriveFolderName = drive.FolderName },
         RepositoryWorkspace repository => new SavedWorkspace
         {
             Owner = repository.Repository.Owner,

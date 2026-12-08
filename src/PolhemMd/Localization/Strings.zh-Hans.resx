@@ -428,7 +428,6 @@
   <data name="Drive_OpenGoogleAccount" xml:space="preserve"><value>打开 Google 账号</value></data>
   <data name="Drive_AiNoticeTitle" xml:space="preserve"><value>AI 与云端硬盘文件</value></data>
   <data name="Drive_AiNoticeMessage" xml:space="preserve"><value>对云端硬盘文件使用 AI 时，文件内容会发送到你在设置中设置的模型，与其他文档相同。</value></data>
-  <data name="Drive_ImagesNotYet" xml:space="preserve"><value>目前还不能在云端硬盘文件中添加图片，之后的版本会提供。</value></data>
   <data name="Drive_Loading" xml:space="preserve"><value>正在从云端硬盘打开…</value></data>
   <data name="Drive_ReadFailed" xml:space="preserve"><value>无法打开云端硬盘文件</value></data>
   <data name="Drive_UploadFailed" xml:space="preserve"><value>无法保存回云端硬盘</value></data>
@@ -441,4 +440,20 @@
   <data name="Drive_DraftFailed" xml:space="preserve"><value>无法保留尚未保存回云端硬盘的修改：{0}</value></data>
   <data name="Drive_GoneMessage" xml:space="preserve"><value>{0} 已不在云端硬盘上，或 Polhem MD 已无法访问它。你尚未保存回去的修改已存为备份。</value></data>
   <data name="Drive_NotKeptMessage" xml:space="preserve"><value>{0} 的修改无法保存回云端硬盘，也无法保留在这台电脑上。继续的话，这些修改会丢失。</value></data>
+  <data name="MenuItem_OpenDriveFolder" xml:space="preserve"><value>打开 Google 云端硬盘文件夹…</value></data>
+  <data name="MenuItem_NewDriveFolder" xml:space="preserve"><value>新建 Google 云端硬盘文件夹…</value></data>
+  <data name="Sidebar_ImportDriveFiles" xml:space="preserve"><value>导入现有文件…</value></data>
+  <data name="Sidebar_DriveEmpty" xml:space="preserve"><value>没有可显示的 Markdown 文件</value></data>
+  <data name="Sidebar_DriveEmptyText" xml:space="preserve"><value>Polhem MD 只看得到它创建的文件，以及你在云端硬盘上挑选的文件。挑选这个文件夹里已有的文件或子文件夹，就会显示在这里。</value></data>
+  <data name="Drive_Listing" xml:space="preserve"><value>正在读取云端硬盘文件夹…</value></data>
+  <data name="Drive_ListFailed" xml:space="preserve"><value>无法读取云端硬盘文件夹</value></data>
+  <data name="Drive_FolderNotFoundMessage" xml:space="preserve"><value>这个文件夹已不在云端硬盘上，或 Polhem MD 已无法访问它。请用“文件 &gt; 打开 Google 云端硬盘文件夹…”重新挑选。</value></data>
+  <data name="Drive_ImportedOutside" xml:space="preserve"><value>挑选的文件中有 {0} 个不在“{1}”里，或位于 Polhem MD 看不到的子文件夹，已在标签页中打开。要在资源管理器中显示子文件夹里的文件，请把那个子文件夹也挑选一次。</value></data>
+  <data name="Drive_NewFolderHint" xml:space="preserve"><value>新文件夹的名称，会创建在你挑选的文件夹里。</value></data>
+  <data name="Drive_NewFolderAtRoot" xml:space="preserve"><value>新文件夹的名称，会创建在“我的云端硬盘”。</value></data>
+  <data name="Action_Create" xml:space="preserve"><value>创建</value></data>
+  <data name="Drive_FolderNameEmpty" xml:space="preserve"><value>请输入文件夹名称。</value></data>
+  <data name="Drive_CreatingFolder" xml:space="preserve"><value>正在云端硬盘上创建文件夹…</value></data>
+  <data name="Drive_ImagesNoFolder" xml:space="preserve"><value>Polhem MD 无法访问这个云端硬盘文件所在的文件夹，没有地方放图片。请用“文件 &gt; 打开 Google 云端硬盘文件夹…”打开该文件夹，再粘贴一次。</value></data>
+  <data name="Drive_UploadingImages" xml:space="preserve"><value>正在上传图片到云端硬盘…</value></data>
 </root>

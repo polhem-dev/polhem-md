@@ -97,6 +97,12 @@ internal sealed partial class AppSession(SettingsStore settingsStore, Task<ICred
     /// <summary>Calls Google Drive as the connected account.</summary>
     public GoogleDrive.DriveClient DriveClient => new(Http, DriveSession);
 
+    /// <summary>Reads the images a Google Drive file shows by a relative path.</summary>
+    public GoogleDrive.DriveImageReader DriveImages => new(DriveClient);
+
+    /// <summary>The texts of Drive files read to search a Drive workspace, by revision, so a file is read once while it does not change.</summary>
+    public GoogleDrive.DriveTextCache DriveTexts { get; } = new();
+
     /// <summary>The changes to Drive files not yet uploaded, and the copies a conflict kept, beside the settings file.</summary>
     public GoogleDrive.DriveDraftStore DriveDrafts { get; } = new(
         Path.Combine(Path.GetDirectoryName(settingsStore.Path) ?? ".", "Google Drive Drafts"),
@@ -350,6 +356,20 @@ internal sealed partial class AppSession(SettingsStore settingsStore, Task<ICred
 
     private IEnumerable<DocumentView> AllDocuments() => _windows.SelectMany(w => w.Tabs);
 
+    /// <summary>The texts of the Google Drive files open in any window with changes not yet uploaded, by Drive ID.</summary>
+    public IReadOnlyDictionary<string, string> UnsavedDriveTexts()
+    {
+        var texts = new Dictionary<string, string>(StringComparer.Ordinal);
+        foreach (var view in AllDocuments())
+        {
+            if (view.Document.Drive is { } drive && view.Document.IsDirty)
+            {
+                texts[drive.File.Id] = view.Document.Text;
+            }
+        }
+        return texts;
+    }
+
     /// <summary>The texts of the files open in any window with changes not yet saved, by full path.</summary>
     public IReadOnlyDictionary<string, string> UnsavedTexts()
     {
@@ -452,11 +472,11 @@ internal sealed partial class AppSession(SettingsStore settingsStore, Task<ICred
     }
 
     /// <summary>
-    /// Connects Google Drive in the browser, as the user asked on the Connections page or with Open Drive File, and reads
-    /// the account once connected. Returns how the authorization ended.
+    /// Connects Google Drive in the browser, as the user asked on the Connections page or with a command that picks from
+    /// Drive, and reads the account once connected. Returns how the authorization ended.
     /// </summary>
-    /// <param name="pick">Whether Google's file picker follows the consent.</param>
-    public async Task<GoogleDrive.DriveAuthorization> ConnectDriveAsync(bool pick)
+    /// <param name="pick">What Google's picker offers after the consent, if it shows.</param>
+    public async Task<GoogleDrive.DriveAuthorization> ConnectDriveAsync(GoogleDrive.DrivePick pick)
     {
         var authorization = await DriveSession.AuthorizeAsync(pick);
         if (authorization.Status == GoogleDrive.DriveAuthorizationStatus.Authorized)

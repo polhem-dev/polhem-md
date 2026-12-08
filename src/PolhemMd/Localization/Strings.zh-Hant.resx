@@ -428,7 +428,6 @@
   <data name="Drive_OpenGoogleAccount" xml:space="preserve"><value>開啟 Google 帳戶</value></data>
   <data name="Drive_AiNoticeTitle" xml:space="preserve"><value>AI 與雲端硬碟檔案</value></data>
   <data name="Drive_AiNoticeMessage" xml:space="preserve"><value>對雲端硬碟檔案使用 AI 時，檔案內容會送到你在設定中設定的模型，與其他文件相同。</value></data>
-  <data name="Drive_ImagesNotYet" xml:space="preserve"><value>目前還不能在雲端硬碟檔案中加入圖片，之後的版本會提供。</value></data>
   <data name="Drive_Loading" xml:space="preserve"><value>正在從雲端硬碟開啟…</value></data>
   <data name="Drive_ReadFailed" xml:space="preserve"><value>無法開啟雲端硬碟檔案</value></data>
   <data name="Drive_UploadFailed" xml:space="preserve"><value>無法存回雲端硬碟</value></data>
@@ -441,4 +440,20 @@
   <data name="Drive_DraftFailed" xml:space="preserve"><value>無法保留尚未存回雲端硬碟的修改：{0}</value></data>
   <data name="Drive_GoneMessage" xml:space="preserve"><value>{0} 已不在雲端硬碟上，或 Polhem MD 已無法存取它。你尚未存回的修改已存成備份。</value></data>
   <data name="Drive_NotKeptMessage" xml:space="preserve"><value>{0} 的修改無法存回雲端硬碟，也無法保留在這台電腦上。繼續的話，這些修改會遺失。</value></data>
+  <data name="MenuItem_OpenDriveFolder" xml:space="preserve"><value>開啟雲端硬碟資料夾…</value></data>
+  <data name="MenuItem_NewDriveFolder" xml:space="preserve"><value>新增雲端硬碟資料夾…</value></data>
+  <data name="Sidebar_ImportDriveFiles" xml:space="preserve"><value>匯入現有檔案…</value></data>
+  <data name="Sidebar_DriveEmpty" xml:space="preserve"><value>沒有可顯示的 Markdown 檔案</value></data>
+  <data name="Sidebar_DriveEmptyText" xml:space="preserve"><value>Polhem MD 只看得到它建立的檔案，以及你在雲端硬碟上挑選的檔案。挑選這個資料夾裡已有的檔案或子資料夾，就會顯示在這裡。</value></data>
+  <data name="Drive_Listing" xml:space="preserve"><value>正在讀取雲端硬碟資料夾…</value></data>
+  <data name="Drive_ListFailed" xml:space="preserve"><value>無法讀取雲端硬碟資料夾</value></data>
+  <data name="Drive_FolderNotFoundMessage" xml:space="preserve"><value>這個資料夾已不在雲端硬碟上，或 Polhem MD 已無法存取它。請用「檔案 &gt; 開啟雲端硬碟資料夾…」重新挑選。</value></data>
+  <data name="Drive_ImportedOutside" xml:space="preserve"><value>挑選的檔案中有 {0} 個不在「{1}」裡，或位在 Polhem MD 看不到的子資料夾，已開在分頁中。要在檔案總管顯示子資料夾裡的檔案，請把那個子資料夾也挑一次。</value></data>
+  <data name="Drive_NewFolderHint" xml:space="preserve"><value>新資料夾的名稱，會建在你挑選的資料夾裡。</value></data>
+  <data name="Drive_NewFolderAtRoot" xml:space="preserve"><value>新資料夾的名稱，會建在「我的雲端硬碟」。</value></data>
+  <data name="Action_Create" xml:space="preserve"><value>建立</value></data>
+  <data name="Drive_FolderNameEmpty" xml:space="preserve"><value>請輸入資料夾名稱。</value></data>
+  <data name="Drive_CreatingFolder" xml:space="preserve"><value>正在雲端硬碟上建立資料夾…</value></data>
+  <data name="Drive_ImagesNoFolder" xml:space="preserve"><value>Polhem MD 無法存取這個雲端硬碟檔案所在的資料夾，沒有地方放圖片。請用「檔案 &gt; 開啟雲端硬碟資料夾…」開啟該資料夾，再貼上一次。</value></data>
+  <data name="Drive_UploadingImages" xml:space="preserve"><value>正在上傳圖片到雲端硬碟…</value></data>
 </root>

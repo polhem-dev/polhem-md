@@ -166,4 +166,10 @@ public sealed class DriveClientTests : IDisposable
 
         Assert.Equal("octo@example.com", await _client.AccountAsync(TestContext.Current.CancellationToken));
     }
+
+    [Theory(DisplayName = "A value in a Drive query escapes its quotes and backslashes")]
+    [InlineData("images", "images")]
+    [InlineData("it's", "it\\'s")]
+    [InlineData("a\\b", "a\\\\b")]
+    public void Quotes(string value, string quoted) => Assert.Equal(quoted, DriveClient.Quote(value));
 }

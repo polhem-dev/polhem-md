@@ -11,7 +11,7 @@ using PolhemMd.Workspaces;
 namespace PolhemMd.Views;
 
 /// <summary>
-/// The window's workspace, a folder or a GitHub repository shown in the explorer (polhem-dev/polhem-md#135): opening one
+/// The window's workspace, a folder, a Drive folder or a GitHub repository shown in the explorer (polhem-dev/polhem-md#135): opening one
 /// in place of another, closing it, and naming it in the status bar and the window's title.
 /// </summary>
 internal sealed partial class DocumentWindow
@@ -52,13 +52,17 @@ internal sealed partial class DocumentWindow
 
     /// <summary>
     /// Opens a workspace the settings kept, from the recent list or from the last run: a folder where it is now, found
-    /// through its bookmark, or a repository at the branch last listed. With <paramref name="quiet"/>, as when a window
-    /// is restored, the sidebar stays as it was, and a folder that is gone or a repository GitHub cannot list is left
-    /// closed without a message.
+    /// through its bookmark, a Drive folder by its ID, or a repository at the branch last listed. With
+    /// <paramref name="quiet"/>, as when a window is restored, the sidebar stays as it was, and a folder that is gone or a
+    /// Drive folder or repository that cannot be listed is left closed without a message.
     /// </summary>
     internal async Task OpenSavedWorkspaceAsync(SavedWorkspace saved, bool quiet)
     {
-        if (saved.ToRepository() is { } repository)
+        if (saved.DriveFolderId is { } folderId)
+        {
+            await ListDriveFolderAsync(folderId, quiet);
+        }
+        else if (saved.ToRepository() is { } repository)
         {
             await ListRepositoryAsync(repository, saved.Branch, quiet);
         }

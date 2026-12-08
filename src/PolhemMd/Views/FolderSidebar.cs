@@ -19,27 +19,20 @@ namespace PolhemMd.Views;
 
 /// <summary>
 /// The explorer of a window's workspace: the Markdown files under a folder, read again whenever something in the folder
-/// changes; or those of a branch of a GitHub repository, read again when asked.
+/// changes; or those of a folder on Google Drive or of a branch of a GitHub repository, read again when asked.
 /// </summary>
-internal sealed class FolderSidebar : UserControl, IDisposable
+internal sealed partial class FolderSidebar : UserControl, IDisposable
 {
     private readonly TextBlock _title;
     private readonly IconGlyph _kind;
     private readonly Control _header;
     private readonly StackPanel _actions;
-    private readonly TextBox _newFileName;
-    private readonly TextBlock _newFileError;
     private readonly Control _newFilePanel;
     private readonly TreeView _tree;
     private readonly Panel _empty;
     private readonly IconButton _newFile;
     private readonly TextBlock _truncated;
     private readonly Button _branchPicker;
-    private readonly TextBlock _branchText;
-    private readonly Flyout _branchFlyout;
-    private readonly TextBox _branchFilter;
-    private readonly ListBox _branchList;
-    private bool _pickingBranch;
     private readonly HashSet<string> _expanded = new(StringComparer.Ordinal);
     private readonly List<string> _included = [];
     private FileChangeWatcher? _watcher;
@@ -74,8 +67,10 @@ internal sealed class FolderSidebar : UserControl, IDisposable
         {
             Flyout = new MenuFlyout { Placement = PlacementMode.BottomEdgeAlignedRight, Items = { collapse, new Separator(), close } },
         };
+        _import = new IconButton(AppIcons.Import, nameof(Strings.Sidebar_ImportDriveFiles)) { IsVisible = false };
+        _import.Click += (_, _) => DriveImportRequested?.Invoke(this, EventArgs.Empty);
         // The actions show while the pointer is over the sidebar, so the header is only the workspace's name otherwise.
-        _actions = new StackPanel { Orientation = Orientation.Horizontal, Opacity = 0, Children = { _newFile, refresh, more } };
+        _actions = new StackPanel { Orientation = Orientation.Horizontal, Opacity = 0, Children = { _newFile, _import, refresh, more } };
         var header = new DockPanel { Margin = new Thickness(AppTheme.Space3, AppTheme.Space1, AppTheme.Space1, AppTheme.Space1), Height = 32 };
         DockPanel.SetDock(_actions, Dock.Right);
         header.Children.Add(_actions);
@@ -84,6 +79,8 @@ internal sealed class FolderSidebar : UserControl, IDisposable
         header.Children.Add(_kind);
         header.Children.Add(_title);
         _header = header;
+        _branchPicker = CreateBranchPicker();
+        _newFilePanel = CreateNewFilePanel();
         PropertyChanged += (_, e) =>
         {
             if (e.Property == IsPointerOverProperty || e.Property == IsKeyboardFocusWithinProperty)
@@ -92,60 +89,12 @@ internal sealed class FolderSidebar : UserControl, IDisposable
             }
         };
 
-        _branchText = new TextBlock { FontSize = 12, VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis };
-        var branchGlyph = AppTheme.Bind(new IconGlyph(AppIcons.GitBranch, 13) { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, AppTheme.Space1 + 2, 0) }, TextElement.ForegroundProperty, AppTheme.SecondaryText);
-        var branchChevron = AppTheme.Bind(new IconGlyph(AppIcons.ChevronDown, 12) { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(AppTheme.Space1, 0, 0, 0) }, TextElement.ForegroundProperty, AppTheme.SecondaryText);
-        var branchContent = new DockPanel();
-        DockPanel.SetDock(branchGlyph, Dock.Left);
-        branchContent.Children.Add(branchGlyph);
-        DockPanel.SetDock(branchChevron, Dock.Right);
-        branchContent.Children.Add(branchChevron);
-        branchContent.Children.Add(_branchText);
-        _branchFilter = Loc.Bind(new TextBox { FontSize = 12 }, TextBox.PlaceholderTextProperty, nameof(Strings.Branch_Filter));
-        _branchFilter.TextChanged += (_, _) => FilterBranches();
-        _branchList = new ListBox { FontSize = 13, MaxHeight = 280 };
-        _branchList.SelectionChanged += (_, _) => OnBranchPicked();
-        var branchFlyoutContent = new StackPanel { Spacing = AppTheme.Space1, Children = { _branchFilter, _branchList } };
-        _branchFlyout = new Flyout { Placement = PlacementMode.BottomEdgeAlignedLeft, Content = branchFlyoutContent };
-        _branchFlyout.Opening += (_, _) =>
-        {
-            branchFlyoutContent.Width = Math.Max(Bounds.Width - 2 * AppTheme.Space2, 200);
-            _branchFilter.Text = string.Empty;
-            FilterBranches();
-        };
-        _branchFlyout.Opened += (_, _) => _branchFilter.Focus();
-        // The branch reads as a line under the repository's name, opening the branches to switch to.
-        _branchPicker = new Button
-        {
-            IsVisible = false,
-            HorizontalAlignment = HorizontalAlignment.Stretch,
-            HorizontalContentAlignment = HorizontalAlignment.Stretch,
-            Background = Brushes.Transparent,
-            BorderThickness = new Thickness(0),
-            Padding = new Thickness(AppTheme.Space1, 2),
-            Margin = new Thickness(AppTheme.Space2, 0, AppTheme.Space2, AppTheme.Space1),
-            Content = branchContent,
-            Flyout = _branchFlyout,
-        };
-        Loc.Bind(_branchPicker, ToolTip.TipProperty, nameof(Strings.GitHub_SwitchBranch));
-        Loc.Bind(_branchPicker, Avalonia.Automation.AutomationProperties.NameProperty, nameof(Strings.GitHub_SwitchBranch));
 
         _truncated = Loc.Bind(
             AppTheme.Secondary(new TextBlock { FontSize = 11, TextWrapping = TextWrapping.Wrap, IsVisible = false, Margin = new Thickness(AppTheme.Space3, 0, AppTheme.Space3, AppTheme.Space2) }),
             TextBlock.TextProperty,
             nameof(Strings.Sidebar_Truncated));
 
-        _newFileName = Loc.Bind(new TextBox { FontSize = 12 }, TextBox.PlaceholderTextProperty, nameof(Strings.Sidebar_NewFilePlaceholder));
-        _newFileName.KeyDown += OnNewFileKeyDown;
-        _newFileName.LostFocus += (_, _) => EndNewFile();
-        _newFileError = AppTheme.Bind(new TextBlock { FontSize = 11, TextWrapping = TextWrapping.Wrap, IsVisible = false }, TextBlock.ForegroundProperty, AppTheme.ErrorText);
-        _newFilePanel = new StackPanel
-        {
-            Spacing = AppTheme.Space1,
-            Margin = new Thickness(AppTheme.Space2, 0, AppTheme.Space2, AppTheme.Space2),
-            IsVisible = false,
-            Children = { _newFileName, _newFileError },
-        };
 
         // The scroll bar is drawn over the list rather than beside it, so the list keeps the Fluent theme's
         // `ScrollBarSize` clear on the right, and long names end in an ellipsis there instead of scrolling sideways
@@ -227,7 +176,8 @@ internal sealed class FolderSidebar : UserControl, IDisposable
         root.Children.Add(_truncated);
         DockPanel.SetDock(_newFilePanel, Dock.Top);
         root.Children.Add(_newFilePanel);
-        root.Children.Add(new Panel { Children = { _tree, _empty } });
+        _driveEmpty = CreateDriveEmpty();
+        root.Children.Add(new Panel { Children = { _tree, _empty, _driveEmpty } });
         Content = root;
         ShowEmpty();
     }
@@ -270,25 +220,19 @@ internal sealed class FolderSidebar : UserControl, IDisposable
 
     public event EventHandler? OpenFolderRequested;
 
-    /// <summary>A branch was picked in the explorer's branch picker, to switch the repository to.</summary>
-    public event EventHandler<string>? BranchPicked;
-
     /// <summary>The empty explorer's Open GitHub Repository was clicked.</summary>
     public event EventHandler? OpenRepositoryRequested;
 
     /// <summary>Close Workspace was picked in the header's menu.</summary>
     public event EventHandler? CloseWorkspaceRequested;
 
-    /// <summary>New File created a file, to be opened for writing in it.</summary>
-    public event EventHandler<string>? FileCreated;
-
     /// <summary>The files the user included in the AI chat changed.</summary>
     public event EventHandler? IncludedChanged;
 
     public string? Folder => _folder;
 
-    /// <summary>The folder's files as listed, or <see langword="null"/> when no folder is shown.</summary>
-    public IReadOnlyList<FolderEntry>? Entries => _folder is null ? null : _tree.ItemsSource as IReadOnlyList<FolderEntry>;
+    /// <summary>The files of the folder or Drive folder as listed, or <see langword="null"/> when neither is shown.</summary>
+    public IReadOnlyList<FolderEntry>? Entries => _folder is null && _drive is null ? null : _tree.ItemsSource as IReadOnlyList<FolderEntry>;
 
     /// <summary>The folder shown, or its files, changed: another folder, a repository, or files added, removed or saved.</summary>
     public event EventHandler? FolderChanged;
@@ -310,6 +254,10 @@ internal sealed class FolderSidebar : UserControl, IDisposable
             if (_folder is { } folder)
             {
                 return new Workspaces.FolderWorkspace(folder);
+            }
+            if (_drive is { } drive)
+            {
+                return new Workspaces.DriveWorkspace(drive.Folder.Id, drive.Folder.Name) { Folders = drive.Folders };
             }
             return _repository is { } repository && _branch is { } branch ? new Workspaces.RepositoryWorkspace(repository, branch) : null;
         }
@@ -343,6 +291,7 @@ internal sealed class FolderSidebar : UserControl, IDisposable
         _watcher?.Dispose();
         ClearIncluded();
         SetRepositoryMode(null, null, [], false);
+        _drive = null;
         _folder = Path.GetFullPath(folder);
         _expanded.Clear();
         _title.Text = Path.GetFileName(Path.TrimEndingDirectorySeparator(_folder));
@@ -371,6 +320,7 @@ internal sealed class FolderSidebar : UserControl, IDisposable
             _expanded.Clear();
         }
         _folder = null;
+        _drive = null;
         SetRepositoryMode(repository, branch, branches.Contains(branch, StringComparer.Ordinal) ? branches : [branch, .. branches], truncated);
         _title.Text = repository.FullName;
         _kind.Icon = AppIcons.GitHub;
@@ -378,6 +328,7 @@ internal sealed class FolderSidebar : UserControl, IDisposable
         _tree.ItemsSource = entries;
         _tree.IsVisible = true;
         _empty.IsVisible = false;
+        _driveEmpty.IsVisible = false;
         _header.IsVisible = true;
         // The highlighted file may belong to another branch, so the window highlights it again for this one.
         _highlighted = null;
@@ -392,6 +343,7 @@ internal sealed class FolderSidebar : UserControl, IDisposable
         ClearIncluded();
         SetRepositoryMode(null, null, [], false);
         _folder = null;
+        _drive = null;
         _highlighted = null;
         _expanded.Clear();
         _tree.ItemsSource = null;
@@ -415,7 +367,7 @@ internal sealed class FolderSidebar : UserControl, IDisposable
         {
             return;
         }
-        var chain = FindChain(entries, path, _repository is null ? AppSession.PathsEqual : string.Equals);
+        var chain = FindChain(entries, path, _repository is null && _drive is null ? AppSession.PathsEqual : string.Equals);
         if (chain is null)
         {
             return;
@@ -458,6 +410,7 @@ internal sealed class FolderSidebar : UserControl, IDisposable
         _tree.ItemsSource = FolderScanner.Scan(_folder);
         _tree.IsVisible = true;
         _empty.IsVisible = false;
+        _driveEmpty.IsVisible = false;
         _header.IsVisible = true;
         Highlight(_highlighted);
         FolderChanged?.Invoke(this, EventArgs.Empty);
@@ -485,7 +438,7 @@ internal sealed class FolderSidebar : UserControl, IDisposable
             item.ContextMenu = new ContextMenu { Items = { newTab } };
         }
         // Only a file on this computer can be included in the AI chat, which reads it from disk.
-        if (!entry.IsDirectory && _repository is null)
+        if (!entry.IsDirectory && _folder is not null)
         {
             var included = IsIncluded(entry.FullPath);
             var toggle = Loc.Bind(new MenuItem(), Avalonia.Controls.Primitives.HeaderedSelectingItemsControl.HeaderProperty, included ? nameof(Strings.Sidebar_Exclude) : nameof(Strings.Sidebar_Include));
@@ -505,57 +458,6 @@ internal sealed class FolderSidebar : UserControl, IDisposable
         return item;
     }
 
-    private void BeginNewFile()
-    {
-        if (_folder is null || _repository is not null)
-        {
-            return;
-        }
-        _newFileName.Text = string.Empty;
-        _newFileError.IsVisible = false;
-        _newFilePanel.IsVisible = true;
-        Dispatcher.UIThread.Post(() => _newFileName.Focus(), DispatcherPriority.Loaded);
-    }
-
-    private void EndNewFile()
-    {
-        _newFilePanel.IsVisible = false;
-        _newFileError.IsVisible = false;
-    }
-
-    private void OnNewFileKeyDown(object? sender, KeyEventArgs e)
-    {
-        if (e.Key == Key.Escape)
-        {
-            EndNewFile();
-            e.Handled = true;
-        }
-        else if (e.Key == Key.Enter && _folder is not null)
-        {
-            e.Handled = true;
-            var (path, error) = NewFile.Resolve(_folder, _newFileName.Text ?? string.Empty);
-            if (path is not null)
-            {
-                try
-                {
-                    NewFile.Create(path);
-                }
-                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-                {
-                    error = ex.Message;
-                }
-            }
-            if (error is not null)
-            {
-                _newFileError.Text = error;
-                _newFileError.IsVisible = true;
-                return;
-            }
-            EndNewFile();
-            Refresh();
-            FileCreated?.Invoke(this, path!);
-        }
-    }
 
     /// <summary>Closes every folder in the list.</summary>
     internal void CollapseAll()
@@ -565,21 +467,6 @@ internal sealed class FolderSidebar : UserControl, IDisposable
         {
             item.IsExpanded = false;
         }
-    }
-
-    /// <summary>Starts naming a new file, as the New File button does; for tests.</summary>
-    internal void StartNewFile(string name)
-    {
-        BeginNewFile();
-        _newFileName.Text = name;
-    }
-
-    /// <summary>Creates the file named in the box, as Enter does; for tests. Returns the error shown, if any.</summary>
-    internal string? ConfirmNewFile()
-    {
-        var args = new KeyEventArgs { Key = Key.Enter, RoutedEvent = KeyDownEvent };
-        OnNewFileKeyDown(_newFileName, args);
-        return _newFileError.IsVisible ? _newFileError.Text : null;
     }
 
     private bool IsIncluded(string path) => _included.Exists(p => AppSession.PathsEqual(p, path));
@@ -596,8 +483,9 @@ internal sealed class FolderSidebar : UserControl, IDisposable
     private void ShowEmpty()
     {
         _tree.IsVisible = false;
-        _empty.IsVisible = true;
-        _header.IsVisible = _folder is not null;
+        _empty.IsVisible = _drive is null;
+        _driveEmpty.IsVisible = _drive is not null;
+        _header.IsVisible = _folder is not null || _drive is not null;
     }
 
     private void OnSelectionChanged(object? sender, SelectionChangedEventArgs e)
@@ -616,7 +504,11 @@ internal sealed class FolderSidebar : UserControl, IDisposable
     private void Activate(FolderEntry entry, bool inNewTab)
     {
         var path = entry.FullPath;
-        if (_repository is null && inNewTab)
+        if (_drive is not null)
+        {
+            (inNewTab ? DriveFileActivatedInNewTab : DriveFileActivated)?.Invoke(this, path);
+        }
+        else if (_repository is null && inNewTab)
         {
             FileActivatedInNewTab?.Invoke(this, path);
         }
@@ -655,6 +547,10 @@ internal sealed class FolderSidebar : UserControl, IDisposable
         {
             RepositoryRefreshRequested?.Invoke(this, EventArgs.Empty);
         }
+        else if (_drive is not null)
+        {
+            DriveRefreshRequested?.Invoke(this, EventArgs.Empty);
+        }
         else
         {
             Refresh();
@@ -676,6 +572,7 @@ internal sealed class FolderSidebar : UserControl, IDisposable
         _repository = repository;
         _branch = branch;
         _newFile.IsVisible = repository is null;
+        _import.IsVisible = false;
         _truncated.IsVisible = truncated;
         Branches = branches;
         _branchPicker.IsVisible = repository is not null;
@@ -684,45 +581,6 @@ internal sealed class FolderSidebar : UserControl, IDisposable
         EndNewFile();
     }
 
-    /// <summary>The branch the explorer's picker shows, or <see langword="null"/> while it shows none; for tests.</summary>
-    internal string? BranchPickerText => _branchPicker.IsVisible ? _branchText.Text : null;
-
-    /// <summary>The branches the picker offers once filtered by <paramref name="text"/>; for tests.</summary>
-    internal IEnumerable<string> FilterBranches(string text)
-    {
-        _branchFilter.Text = text;
-        FilterBranches();
-        return _branchList.Items.OfType<string>();
-    }
-
-    /// <summary>Picks the branch in the picker's list, as a click does; for tests.</summary>
-    internal void PickBranch(string branch)
-    {
-        FilterBranches(string.Empty);
-        _branchList.SelectedItem = branch;
-    }
-
-    private void FilterBranches()
-    {
-        var text = _branchFilter.Text?.Trim() ?? string.Empty;
-        _pickingBranch = true;
-        _branchList.ItemsSource = text.Length == 0 ? Branches : [.. Branches.Where(b => b.Contains(text, StringComparison.OrdinalIgnoreCase))];
-        _branchList.SelectedItem = _branch;
-        _pickingBranch = false;
-    }
-
-    private void OnBranchPicked()
-    {
-        if (_pickingBranch || _branchList.SelectedItem is not string branch)
-        {
-            return;
-        }
-        _branchFlyout.Hide();
-        if (branch != _branch)
-        {
-            BranchPicked?.Invoke(this, branch);
-        }
-    }
 
     private static List<FolderEntry>? FindChain(IReadOnlyList<FolderEntry> entries, string path, Func<string, string, bool> same)
     {

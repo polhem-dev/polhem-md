@@ -15,8 +15,6 @@ public sealed class DriveDocumentTests : IDisposable
 {
     private const string Unavailable = """{"error":{"code":503,"message":"Backend Error"}}""";
 
-    private static readonly byte[] s_png = Convert.FromBase64String("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==");
-
     private readonly TempDirectory _temp = new();
     private readonly FakeDrive _drive = new();
     private readonly FakeDriveSignIn _signIn = new();
@@ -42,7 +40,7 @@ public sealed class DriveDocumentTests : IDisposable
         Assert.Equal("# One\n", appSession.FindDriveDocument("f1")!.Document.Text);
         Assert.Equal("# Two\n", appSession.FindDriveDocument("f2")!.Document.Text);
         Assert.Equal("two.md", window.ActiveDocument.Document.DisplayName);
-        Assert.Equal([true], _signIn.Picks);
+        Assert.Equal([DrivePick.Files], _signIn.Picks);
         Assert.Equal("octo@example.com", await appSession.DriveSession.AccountAsync());
         Assert.Contains(appSession.Settings.RecentDocuments, r => r.DriveFileId == "f1" && r.DriveFileName == "one.md");
         Assert.Contains(appSession.Settings.RecentDocuments, r => r.DriveFileId == "f2");
@@ -290,22 +288,6 @@ public sealed class DriveDocumentTests : IDisposable
 
         Assert.DoesNotContain(appSession.Settings.RecentDocuments, r => r.DriveFileId == "gone");
         Assert.Equal(0, _signIn.BrowserOpened);
-        window.Close();
-    }
-
-    [AvaloniaFact(DisplayName = "An image pasted into a Drive file is not added yet, and the user is told so")]
-    public async Task ImagesNotYet()
-    {
-        _drive.File("f1", "notes.md", "rev1", "# Notes\n");
-        var (_, window) = await OpenedAsync();
-
-        var adding = window.ActiveDocument.AddImagesAsync([(null, s_png)]);
-        var dialog = await Dialogs.NextAsync(window);
-        Assert.Contains(Dialogs.All<Avalonia.Controls.TextBlock>(dialog), t => t.Text == Loc.T(nameof(Strings.Drive_ImagesNotYet)));
-        await Dialogs.ClickAsync(window, dialog, Loc.T(nameof(Strings.Action_OK)));
-        await adding;
-
-        Assert.Equal("# Notes\n", window.ActiveDocument.Document.Text);
         window.Close();
     }
 

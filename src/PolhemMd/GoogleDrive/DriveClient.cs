@@ -15,12 +15,12 @@ namespace PolhemMd.GoogleDrive;
 /// and uploads only when it is still the one the text was read at. A change made elsewhere in the moment between the
 /// two is not caught; Drive keeps it as an earlier revision.
 /// </remarks>
-internal sealed class DriveClient(HttpClient http, DriveSession session)
+internal sealed partial class DriveClient(HttpClient http, DriveSession session)
 {
     /// <summary>How long a request may take.</summary>
     public static readonly TimeSpan Timeout = TimeSpan.FromSeconds(30);
 
-    private const string MetadataFields = "id,name,mimeType,headRevisionId,md5Checksum,size,trashed";
+    private const string MetadataFields = "id,name,mimeType,headRevisionId,md5Checksum,size,trashed,parents";
 
     /// <summary>The file as it is on Drive now, without its text.</summary>
     /// <exception cref="DriveException">The file is gone, or Drive could not be asked.</exception>
@@ -60,6 +60,7 @@ internal sealed class DriveClient(HttpClient http, DriveSession session)
         }
         var bytes = await SendAsync(
             () => new HttpRequestMessage(HttpMethod.Get, FileUri(file.Id, "alt=media&supportsAllDrives=true")),
+            RemoteDocumentLoader.MaxBytes,
             cancellationToken);
         return (bytes, await FileAsync(file.Id, cancellationToken));
     }
@@ -108,7 +109,7 @@ internal sealed class DriveClient(HttpClient http, DriveSession session)
 
     private static Uri FileUri(string fileId, string query) => new(DriveApp.Api, $"files/{Uri.EscapeDataString(fileId)}?{query}");
 
-    private static DriveFile ToFile(DriveFileMetadata metadata, string fileId)
+    internal static DriveFile ToFile(DriveFileMetadata metadata, string fileId)
     {
         if (metadata.Trashed)
         {
@@ -119,12 +120,12 @@ internal sealed class DriveClient(HttpClient http, DriveSession session)
             // A Google Docs file, or another kind with no content of its own, has neither.
             throw new DriveException(DriveFailure.NotFound, "The file has no content the app can read.");
         }
-        return new DriveFile(metadata.Id ?? fileId, name, revision) { Size = metadata.Size };
+        return new DriveFile(metadata.Id ?? fileId, name, revision) { Size = metadata.Size, Parent = metadata.Parents?.FirstOrDefault() };
     }
 
     private async Task<T> SendAsync<T>(Func<HttpRequestMessage> request, JsonTypeInfo<T> type, CancellationToken cancellationToken)
     {
-        var body = await SendAsync(request, cancellationToken);
+        var body = await SendAsync(request, RemoteDocumentLoader.MaxBytes, cancellationToken);
         try
         {
             return JsonSerializer.Deserialize(body, type) ?? throw new DriveException(DriveFailure.Other, "Drive gave an empty answer.");
@@ -139,12 +140,12 @@ internal sealed class DriveClient(HttpClient http, DriveSession session)
     /// Sends the request with the access token and returns the answer's body. A refused token is refreshed and the
     /// request sent once more; refused again, the connection stopped working.
     /// </summary>
-    private async Task<byte[]> SendAsync(Func<HttpRequestMessage> request, CancellationToken cancellationToken)
+    private async Task<byte[]> SendAsync(Func<HttpRequestMessage> request, long maxBytes, CancellationToken cancellationToken)
     {
-        var (token, status, body) = await SendWithTokenAsync(request, null, cancellationToken);
+        var (token, status, body) = await SendWithTokenAsync(request, null, maxBytes, cancellationToken);
         if (status == HttpStatusCode.Unauthorized)
         {
-            (_, status, body) = await SendWithTokenAsync(request, token, cancellationToken);
+            (_, status, body) = await SendWithTokenAsync(request, token, maxBytes, cancellationToken);
         }
         return status switch
         {
@@ -157,23 +158,23 @@ internal sealed class DriveClient(HttpClient http, DriveSession session)
 
     /// <summary>Sends the request with a token, a new one when Drive just refused <paramref name="refused"/>.</summary>
     private async Task<(string Token, HttpStatusCode Status, byte[] Body)> SendWithTokenAsync(
-        Func<HttpRequestMessage> request, string? refused, CancellationToken cancellationToken)
+        Func<HttpRequestMessage> request, string? refused, long maxBytes, CancellationToken cancellationToken)
     {
         var token = await session.AccessTokenAsync(cancellationToken, refused);
         using var message = request();
         message.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
-        var (status, body) = await SendOnceAsync(message, cancellationToken);
+        var (status, body) = await SendOnceAsync(message, maxBytes, cancellationToken);
         return (token, status, body);
     }
 
-    private async Task<(HttpStatusCode Status, byte[] Body)> SendOnceAsync(HttpRequestMessage message, CancellationToken cancellationToken)
+    private async Task<(HttpStatusCode Status, byte[] Body)> SendOnceAsync(HttpRequestMessage message, long maxBytes, CancellationToken cancellationToken)
     {
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
         timeout.CancelAfter(Timeout);
         try
         {
             using var response = await http.SendAsync(message, HttpCompletionOption.ResponseHeadersRead, timeout.Token);
-            return (response.StatusCode, await ReadBoundedAsync(response.Content, timeout.Token));
+            return (response.StatusCode, await ReadBoundedAsync(response.Content, maxBytes, timeout.Token));
         }
         catch (OperationCanceledException ex) when (!cancellationToken.IsCancellationRequested)
         {
@@ -185,10 +186,10 @@ internal sealed class DriveClient(HttpClient http, DriveSession session)
         }
     }
 
-    /// <summary>Reads an answer's body, stopping once it is larger than a document the app opens.</summary>
-    private static async Task<byte[]> ReadBoundedAsync(HttpContent content, CancellationToken cancellationToken)
+    /// <summary>Reads an answer's body, stopping once it is larger than <paramref name="maxBytes"/>.</summary>
+    private static async Task<byte[]> ReadBoundedAsync(HttpContent content, long maxBytes, CancellationToken cancellationToken)
     {
-        if (content.Headers.ContentLength > RemoteDocumentLoader.MaxBytes)
+        if (content.Headers.ContentLength > maxBytes)
         {
             throw TooLarge();
         }
@@ -198,7 +199,7 @@ internal sealed class DriveClient(HttpClient http, DriveSession session)
         int read;
         while ((read = await stream.ReadAsync(chunk, cancellationToken)) > 0)
         {
-            if (buffer.Length + read > RemoteDocumentLoader.MaxBytes)
+            if (buffer.Length + read > maxBytes)
             {
                 throw TooLarge();
             }

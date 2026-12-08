@@ -12,6 +12,21 @@ internal static class NewFile
     /// </summary>
     public static (string? Path, string? Error) Resolve(string folder, string typed)
     {
+        var (name, error) = Name(typed);
+        if (name is null)
+        {
+            return (null, error);
+        }
+        var path = Path.Combine(Path.GetFullPath(folder), name);
+        return File.Exists(path) || Directory.Exists(path) ? (null, Loc.F(nameof(Strings.NewFile_Exists), name)) : (path, null);
+    }
+
+    /// <summary>
+    /// The file name a typed name stands for, with ".md" added unless it already ends in a Markdown extension; or what is
+    /// wrong with it instead.
+    /// </summary>
+    public static (string? Name, string? Error) Name(string typed)
+    {
         var name = typed.Trim();
         if (name.Length == 0)
         {
@@ -21,12 +36,7 @@ internal static class NewFile
         {
             return (null, Loc.T(nameof(Strings.NewFile_Invalid)));
         }
-        if (!DocumentFile.IsMarkdownFile(name))
-        {
-            name += ".md";
-        }
-        var path = Path.Combine(Path.GetFullPath(folder), name);
-        return File.Exists(path) || Directory.Exists(path) ? (null, Loc.F(nameof(Strings.NewFile_Exists), name)) : (path, null);
+        return (DocumentFile.IsMarkdownFile(name) ? name : name + ".md", null);
     }
 
     /// <summary>Creates the empty file, failing rather than replacing one that appeared in the meantime.</summary>

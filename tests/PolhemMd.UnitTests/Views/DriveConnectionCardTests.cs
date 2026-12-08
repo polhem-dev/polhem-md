@@ -38,7 +38,7 @@ public sealed class DriveConnectionCardTests : IDisposable
 
         // The session's change notices bring the card up to date on the UI thread, a moment after the connection.
         await UntilAsync(() => card.ShowsConnected && card.Account == Loc.F(nameof(Strings.Drive_Connected), "octo@example.com"));
-        Assert.Equal([false], _signIn.Picks);
+        Assert.Equal([DrivePick.None], _signIn.Picks);
     }
 
     [AvaloniaFact(DisplayName = "The card says it waits for the browser, and Cancel stops connecting without opening the browser again")]

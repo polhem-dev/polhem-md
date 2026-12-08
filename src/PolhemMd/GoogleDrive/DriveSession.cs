@@ -74,11 +74,11 @@ internal sealed class DriveSession(Task<ICredentialStore> store, IDriveSignIn? s
     }
 
     /// <summary>
-    /// Opens Google's consent page, with the picker when <paramref name="pick"/> is set, and keeps the tokens the user's
+    /// Opens Google's consent page, with the picker offering what <paramref name="pick"/> says, and keeps the tokens the user's
     /// consent gave. While one authorization runs, another call gets the same one rather than a second browser page.
     /// Cancelling, or running out of time, ends it without trying again.
     /// </summary>
-    public Task<DriveAuthorization> AuthorizeAsync(bool pick)
+    public Task<DriveAuthorization> AuthorizeAsync(DrivePick pick)
     {
         if (signIn is null)
         {
@@ -221,7 +221,7 @@ internal sealed class DriveSession(Task<ICredentialStore> store, IDriveSignIn? s
         }
     }
 
-    private async Task<DriveAuthorization> RunAuthorizationAsync(IDriveSignIn signIn, bool pick, CancellationTokenSource cancel)
+    private async Task<DriveAuthorization> RunAuthorizationAsync(IDriveSignIn signIn, DrivePick pick, CancellationTokenSource cancel)
     {
         // The work starts off the caller's thread, so the call returns the running task at once.
         await Task.Yield();

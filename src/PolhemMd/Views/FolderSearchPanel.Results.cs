@@ -29,10 +29,10 @@ internal sealed partial class FolderSearchPanel
             _reachedLimit |= file.ReachedLimit;
             return;
         }
-        var name = Path.GetFileName(file.FullPath);
+        var name = FileName(file.FullPath);
         var group = new ResultGroup(file, RelativeFolder(file.FullPath));
         group.Lines = [.. file.Matches.Select(m => new ResultLine(group, m))];
-        foreach (var other in _groups.Where(g => g.Tab is null && string.Equals(Path.GetFileName(g.File.FullPath), name, StringComparison.OrdinalIgnoreCase)))
+        foreach (var other in _groups.Where(g => g.Tab is null && string.Equals(FileName(g.File.FullPath), name, StringComparison.OrdinalIgnoreCase)))
         {
             other.ShowFolder();
             group.ShowFolder();
@@ -44,6 +44,10 @@ internal sealed partial class FolderSearchPanel
     /// <summary>The folder of a file relative to the open folder, or an empty text for a file at its top.</summary>
     private string RelativeFolder(string path)
     {
+        if (_driveNames is not null)
+        {
+            return _driveNames.GetValueOrDefault(path).Folder ?? string.Empty;
+        }
         if (_folder is null)
         {
             return string.Empty;
@@ -125,14 +129,14 @@ internal sealed partial class FolderSearchPanel
 
     private void Open(ResultLine line) => Choose(line.Group.File, line.Match);
 
-    private static Control CreateItem(object item, INameScope _) => item switch
+    private Control CreateItem(object item, INameScope _) => item switch
     {
         ResultGroup group => CreateGroupItem(group),
         ResultLine line => CreateLineItem(line),
         _ => new TextBlock(),
     };
 
-    private static DockPanel CreateGroupItem(ResultGroup group)
+    private DockPanel CreateGroupItem(ResultGroup group)
     {
         var icon = AppTheme.Bind(
             new IconGlyph(group.Tab?.Icon ?? AppIcons.FileText, 15) { Margin = new Thickness(0, 0, 6, 0), VerticalAlignment = VerticalAlignment.Center },
@@ -145,8 +149,8 @@ internal sealed partial class FolderSearchPanel
             Margin = new Thickness(AppTheme.Space2, 0, 0, 0),
             VerticalAlignment = VerticalAlignment.Center,
         });
-        var tip = group.Tab is { } tab ? tab.Tip : group.File.FullPath;
-        var name = new TextBlock { Text = group.Tab?.Name ?? Path.GetFileName(group.File.FullPath), TextTrimming = TextTrimming.CharacterEllipsis, VerticalAlignment = VerticalAlignment.Center, FontWeight = FontWeight.SemiBold };
+        var tip = group.Tab is { } tab ? tab.Tip : FileTip(group.File.FullPath);
+        var name = new TextBlock { Text = group.Tab?.Name ?? FileName(group.File.FullPath), TextTrimming = TextTrimming.CharacterEllipsis, VerticalAlignment = VerticalAlignment.Center, FontWeight = FontWeight.SemiBold };
         ToolTip.SetTip(name, tip);
         var detail = group.Tab is { Draft: true } ? string.Join(" · ", new[] { group.Folder, Loc.T(nameof(Strings.Search_Draft)) }.Where(t => t.Length > 0)) : group.Folder;
         var folder = AppTheme.Secondary(new TextBlock
