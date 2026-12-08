@@ -1,5 +1,8 @@
 using Avalonia;
+using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
+using Avalonia.Interactivity;
+using Avalonia.LogicalTree;
 using Avalonia.Threading;
 using PolhemMd.Views;
 
@@ -10,6 +13,26 @@ public sealed class FolderSidebarTests : IDisposable
     private readonly TempDirectory _temp = new();
 
     public void Dispose() => _temp.Dispose();
+
+    [AvaloniaFact(DisplayName = "With no workspace open the explorer offers a folder, a GitHub repository and a Google Drive folder")]
+    public void EmptyOffersEverySource()
+    {
+        var sidebar = new FolderSidebar();
+        var asked = new List<string>();
+        sidebar.OpenFolderRequested += (_, _) => asked.Add("folder");
+        sidebar.OpenRepositoryRequested += (_, _) => asked.Add("repository");
+        sidebar.OpenDriveFolderRequested += (_, _) => asked.Add("drive");
+
+        var buttons = sidebar.GetLogicalDescendants().OfType<Button>().Where(b => b.Content is string).ToDictionary(b => (string)b.Content!);
+        foreach (var text in new[] { "Open Folder…", "Open GitHub Repository…", "Open Google Drive Folder…" })
+        {
+            buttons[text].RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        }
+
+        Assert.Equal(["folder", "repository", "drive"], asked);
+        Assert.Contains(sidebar.GetLogicalDescendants().OfType<TextBlock>(), t => t.Text?.Contains("Google Drive folder", StringComparison.Ordinal) == true);
+        sidebar.Dispose();
+    }
 
     [AvaloniaFact(DisplayName = "New File creates an empty Markdown file in the folder and asks for it to be opened")]
     public void CreatesFile()
