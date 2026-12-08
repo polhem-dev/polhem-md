@@ -160,7 +160,8 @@ internal sealed partial class DocumentView
         {
             // The tab shows another document now. Once uploaded, this one's draft goes; otherwise it is offered again
             // when the file is next opened.
-            if (result.Saved is not null && document.Text == text.Text)
+            // The file may be open again elsewhere with a draft of its own, so only the draft of the text uploaded goes.
+            if (result.Saved is not null && _appSession.DriveDrafts.Load(original.File.Id) is { } left && left.Text == text.Text)
             {
                 DeleteDriveDraft(original.File.Id);
             }
