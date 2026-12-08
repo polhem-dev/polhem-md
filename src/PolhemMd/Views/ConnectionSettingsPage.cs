@@ -31,6 +31,7 @@ internal sealed class ConnectionSettingsPage : UserControl
     private readonly TextBlock _account;
     private readonly ItemsControl _installations;
     private readonly TextBlock _installationsStatus;
+    private readonly DriveConnectionCard _drive;
     private CancellationTokenSource? _signingIn;
     private int _activation;
 
@@ -93,35 +94,22 @@ internal sealed class ConnectionSettingsPage : UserControl
         };
         _signedIn = new StackPanel { Spacing = AppTheme.Space3, IsVisible = false, Children = { Section(accountRow), Section(app) } };
 
-        var icon = new IconGlyph(AppIcons.GitHub, 24) { VerticalAlignment = VerticalAlignment.Top };
-        var title = new StackPanel
+        _drive = new DriveConnectionCard(appSession);
+        Content = new ScrollViewer
         {
-            Spacing = 2,
-            Children =
+            Content = new StackPanel
             {
-                new TextBlock { Text = "GitHub", FontSize = 15, FontWeight = FontWeight.SemiBold },
-                Loc.Bind(AppTheme.Secondary(new TextBlock { FontSize = 12, TextWrapping = TextWrapping.Wrap }), TextBlock.TextProperty, nameof(Strings.Connections_GitHubHint)),
+                Spacing = AppTheme.Space4,
+                Children = { Card(AppIcons.GitHub, "GitHub", nameof(Strings.Connections_GitHubHint), _signedOut, _signedIn, _error), _drive },
             },
+            HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled,
         };
-        var heading = new DockPanel();
-        DockPanel.SetDock(icon, Dock.Left);
-        icon.Margin = new Thickness(0, 0, AppTheme.Space3, 0);
-        heading.Children.Add(icon);
-        heading.Children.Add(title);
-        var card = AppTheme.Bind(
-            new Border
-            {
-                BorderThickness = new Thickness(1),
-                CornerRadius = AppTheme.MediumRadius,
-                Padding = new Thickness(AppTheme.Space4),
-                Child = new StackPanel { Spacing = AppTheme.Space4, Children = { heading, _signedOut, _signedIn, _error } },
-            },
-            Border.BorderBrushProperty,
-            AppTheme.Divider);
-        Content = new ScrollViewer { Content = card, HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled };
 
         _appSession.GitHubSession.Changed += OnSessionChanged;
     }
+
+    /// <summary>The Google Drive card.</summary>
+    internal DriveConnectionCard Drive => _drive;
 
     /// <summary>Whether the card offers to connect GitHub; for tests.</summary>
     internal bool ShowsConnect => _signedOut.IsVisible;
@@ -143,6 +131,12 @@ internal sealed class ConnectionSettingsPage : UserControl
 
     /// <summary>Brings the card up to date: the connect button, or the account and where the app is installed.</summary>
     public async Task ActivateAsync()
+    {
+        _ = _drive.ActivateAsync();
+        await ActivateGitHubAsync();
+    }
+
+    private async Task ActivateGitHubAsync()
     {
         var activation = ++_activation;
         var signedIn = await _appSession.GitHubSession.IsSignedInAsync();
@@ -244,6 +238,7 @@ internal sealed class ConnectionSettingsPage : UserControl
     {
         _appSession.GitHubSession.Changed -= OnSessionChanged;
         _signingIn?.Cancel();
+        _drive.Detach();
     }
 
     private async Task OpenGitHubAsync(GitHubDeviceCode device)
@@ -260,7 +255,7 @@ internal sealed class ConnectionSettingsPage : UserControl
         _waiting.IsVisible = true;
     }
 
-    private void OnSessionChanged(object? sender, EventArgs e) => Dispatcher.UIThread.Post(() => _ = ActivateAsync());
+    private void OnSessionChanged(object? sender, EventArgs e) => Dispatcher.UIThread.Post(() => _ = ActivateGitHubAsync());
 
     private static Grid InstallationRow(GitHubInstallation? installation)
     {
@@ -294,8 +289,39 @@ internal sealed class ConnectionSettingsPage : UserControl
         return row;
     }
 
+    /// <summary>A service's card: its icon, its name and what connecting it does, above <paramref name="body"/>.</summary>
+    internal static Border Card(Avalonia.Media.Geometry icon, string name, string hintKey, params Control[] body)
+    {
+        var glyph = new IconGlyph(icon, 24) { VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(0, 0, AppTheme.Space3, 0) };
+        var title = new StackPanel
+        {
+            Spacing = 2,
+            Children =
+            {
+                new TextBlock { Text = name, FontSize = 15, FontWeight = FontWeight.SemiBold },
+                Loc.Bind(AppTheme.Secondary(new TextBlock { FontSize = 12, TextWrapping = TextWrapping.Wrap }), TextBlock.TextProperty, hintKey),
+            },
+        };
+        var heading = new DockPanel();
+        DockPanel.SetDock(glyph, Dock.Left);
+        heading.Children.Add(glyph);
+        heading.Children.Add(title);
+        var content = new StackPanel { Spacing = AppTheme.Space4, Children = { heading } };
+        content.Children.AddRange(body);
+        return AppTheme.Bind(
+            new Border
+            {
+                BorderThickness = new Thickness(1),
+                CornerRadius = AppTheme.MediumRadius,
+                Padding = new Thickness(AppTheme.Space4),
+                Child = content,
+            },
+            Border.BorderBrushProperty,
+            AppTheme.Divider);
+    }
+
     /// <summary>The check that marks what is set up.</summary>
-    private static IconGlyph Checked()
+    internal static IconGlyph Checked()
     {
         var glyph = new IconGlyph(AppIcons.CircleCheck, 16) { VerticalAlignment = VerticalAlignment.Center };
         TextElement.SetForeground(glyph, AppTheme.AccentForeground);
@@ -303,7 +329,7 @@ internal sealed class ConnectionSettingsPage : UserControl
     }
 
     /// <summary>A shaded part of the card.</summary>
-    private static Border Section(Control content) => AppTheme.Bind(
+    internal static Border Section(Control content) => AppTheme.Bind(
         new Border { CornerRadius = AppTheme.MediumRadius, Padding = new Thickness(AppTheme.Space3), Child = content },
         Border.BackgroundProperty,
         AppTheme.PanelBackground);

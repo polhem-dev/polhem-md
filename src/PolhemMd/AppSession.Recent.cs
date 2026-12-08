@@ -136,6 +136,14 @@ internal sealed partial class AppSession
     /// </summary>
     public async Task OpenRecentAsync(RecentDocument recent, DocumentWindow window)
     {
+        if (recent.DriveFileId is { } fileId)
+        {
+            if (!ShowOpenDriveDocument(fileId) && await window.OpenDriveFileAsync(fileId) == GoogleDrive.DriveFailure.NotFound)
+            {
+                ForgetRecent(recent);
+            }
+            return;
+        }
         if (recent.GitHubFile is { } file)
         {
             if (!ShowOpenDocument(file) && await window.OpenGitHubFileAsync(file) == GitHubFailure.NotFound)

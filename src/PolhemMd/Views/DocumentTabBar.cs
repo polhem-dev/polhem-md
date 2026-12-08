@@ -125,7 +125,8 @@ internal sealed class DocumentTabBar : UserControl
     /// <summary>The tab's tooltip: the document's front matter title, when it has one, above where the document is.</summary>
     internal static string? Tip(Documents.MarkdownDocument document)
     {
-        var place = document.Path ?? document.GitHub?.File.WebAddress.ToString() ?? document.Address?.ToString();
+        var place = document.Path ?? document.GitHub?.File.WebAddress.ToString()
+            ?? (document.Drive is { } drive ? $"Google Drive: {drive.File.Name}" : null) ?? document.Address?.ToString();
         if (document.Title is not { } title)
         {
             return place;

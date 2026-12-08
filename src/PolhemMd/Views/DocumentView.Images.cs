@@ -146,7 +146,18 @@ internal sealed partial class DocumentView
     /// <param name="images">Each image's own file name, or <see langword="null"/> for one without, and its bytes.</param>
     internal async Task AddImagesAsync(IReadOnlyList<(string? Name, byte[] Data)> images)
     {
-        if (!CanAddImages || images.Count == 0 || !await ConfirmLargeImagesAsync(images))
+        if (!CanAddImages || images.Count == 0)
+        {
+            return;
+        }
+        if (_document.Drive is not null)
+        {
+            // Images beside a Drive file come with Drive folders as workspaces (polhem-dev/polhem-md#159). Saving the
+            // document first, as for a new one, would turn it into a file on this computer.
+            await MessageDialog.ShowAsync(_window, Loc.T(nameof(Strings.Image_AddFailed)), Loc.T(nameof(Strings.Drive_ImagesNotYet)), Loc.T(nameof(Strings.Action_OK)));
+            return;
+        }
+        if (!await ConfirmLargeImagesAsync(images))
         {
             return;
         }

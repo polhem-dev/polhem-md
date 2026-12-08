@@ -35,6 +35,7 @@ internal sealed partial class DocumentWindow
         {
             _active.FlushAutoSave();
             _active = view;
+            _ = view.CheckDriveFileAsync();
         }
         foreach (var tab in _tabs)
         {
@@ -214,7 +215,7 @@ internal sealed partial class DocumentWindow
         if (_mode == DocumentMode.Read)
         {
             var document = _active.Document;
-            replaced = document.Path is not null || document.GitHub is not null || document.Address is not null ? _active : null;
+            replaced = document.Path is not null || document.GitHub is not null || document.Drive is not null || document.Address is not null ? _active : null;
         }
         else if (preview)
         {

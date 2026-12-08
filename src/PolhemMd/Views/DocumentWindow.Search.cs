@@ -38,6 +38,14 @@ internal sealed partial class DocumentWindow
         return panel;
     }
 
+    /// <summary>The icon and the detail that name where a GitHub file is from in the search panel.</summary>
+    private static (Avalonia.Media.Geometry Icon, string Detail) GitHubOrigin(Documents.MarkdownDocument document, GitHub.GitHubFile file, Workspaces.Workspace? workspace)
+    {
+        var otherBranch = DocumentTabBar.OtherBranch(document, workspace) is not null;
+        var inWorkspace = workspace is RepositoryWorkspace repository && repository.IsRepository(file);
+        return (otherBranch ? AppIcons.GitBranch : AppIcons.GitHub, inWorkspace ? file.Branch : $"{file.FullName} · {file.Branch}");
+    }
+
     /// <summary>The window's tabs as the search panel searches them, each with where its document is from.</summary>
     private List<SearchedTab> SearchedTabs()
     {
@@ -50,10 +58,12 @@ internal sealed partial class DocumentWindow
             string? detail;
             if (document.GitHub?.File is { } file)
             {
-                var otherBranch = DocumentTabBar.OtherBranch(document, workspace) is not null;
-                var inWorkspace = workspace is RepositoryWorkspace repository && repository.IsRepository(file);
-                icon = otherBranch ? AppIcons.GitBranch : AppIcons.GitHub;
-                detail = inWorkspace ? file.Branch : $"{file.FullName} · {file.Branch}";
+                (icon, detail) = GitHubOrigin(document, file, workspace);
+            }
+            else if (document.Drive is not null)
+            {
+                icon = AppIcons.Cloud;
+                detail = "Google Drive";
             }
             else if (document.Address is { } address)
             {
@@ -71,7 +81,7 @@ internal sealed partial class DocumentWindow
                 names[i],
                 icon,
                 detail,
-                document.GitHub is not null && document.IsDirty,
+                (document.GitHub is not null || document.Drive is not null) && document.IsDirty,
                 DocumentTabBar.Tip(document),
                 document.Text);
         })];

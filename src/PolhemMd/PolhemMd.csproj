@@ -32,6 +32,14 @@
     <PackageReference Include="Polhem.OAuth2" Version="[1.6,1.7)" />
   </ItemGroup>
 
+  <!-- Google requires the Desktop client's secret to connect to Google Drive (polhem-dev/polhem-md#157). It never goes into
+       the repository: the release workflow passes it from an Actions secret in the environment variable of the same
+       name, which MSBuild reads as this property, and DriveApp reads it back from the assembly. A build without it
+       cannot connect, unless the variable is set when the app runs. -->
+  <ItemGroup Condition="'$(POLHEM_MD_GOOGLE_CLIENT_SECRET)' != ''">
+    <AssemblyMetadata Include="POLHEM_MD_GOOGLE_CLIENT_SECRET" Value="$(POLHEM_MD_GOOGLE_CLIENT_SECRET)" />
+  </ItemGroup>
+
   <PropertyGroup>
     <ApplicationIcon>Assets\AppIcon.ico</ApplicationIcon>
   </PropertyGroup>
