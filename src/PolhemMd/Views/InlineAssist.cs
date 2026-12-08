@@ -31,6 +31,7 @@ internal sealed class InlineAssist
     private readonly MarkdownEditor _editor;
     private readonly Canvas _overlay;
     private readonly Func<string> _documentName;
+    private readonly Func<bool> _isOnGoogleDrive;
     private readonly Border _card;
     private readonly ContentControl _body;
     private readonly TextBox _input;
@@ -46,12 +47,13 @@ internal sealed class InlineAssist
     private Button? _acceptButton;
     private int? _noticeOffset;
 
-    public InlineAssist(AppSession appSession, MarkdownEditor editor, Canvas overlay, Func<string> documentName)
+    public InlineAssist(AppSession appSession, MarkdownEditor editor, Canvas overlay, Func<string> documentName, Func<bool>? isOnGoogleDrive = null)
     {
         _appSession = appSession;
         _editor = editor;
         _overlay = overlay;
         _documentName = documentName;
+        _isOnGoogleDrive = isOnGoogleDrive ?? (() => false);
 
         _input = Loc.Bind(new TextBox(), TextBox.PlaceholderTextProperty, nameof(Strings.Inline_Placeholder));
         _input.PropertyChanged += (_, e) =>
@@ -225,6 +227,10 @@ internal sealed class InlineAssist
         {
             using var client = await _appSession.ConnectAsync(model);
             var messages = InlineEdit.Request(instruction, _passage, _documentName());
+            if (_isOnGoogleDrive() && TopLevel.GetTopLevel(_editor) is Window owner)
+            {
+                _appSession.NoteAiOnDriveDocument(owner);
+            }
             await foreach (var update in client.GetStreamingResponseAsync(messages, new ChatOptions(), running.Token))
             {
                 reply.Append(update.Text);

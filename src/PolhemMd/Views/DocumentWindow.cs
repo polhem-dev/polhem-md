@@ -170,6 +170,8 @@ internal sealed partial class DocumentWindow : Window, IDisposable
         Loc.Follow(this, () => ShowDocumentState(_active));
 
         Deactivated += (_, _) => _active.FlushAutoSave();
+        // A Drive file shown may have changed elsewhere while the user was away.
+        Activated += (_, _) => _ = _active.CheckDriveFileAsync();
         AcceptDrops();
         Closing += OnClosing;
         Closed += (_, _) => Dispose();

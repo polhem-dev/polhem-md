@@ -407,4 +407,31 @@
   <data name="Welcome_Recent" xml:space="preserve"><value>最近使用</value></data>
   <data name="Welcome_More" xml:space="preserve"><value>更多…</value></data>
   <data name="Repository_SignInHint" xml:space="preserve"><value>連線 GitHub 即可開啟 repository 中的 Markdown 檔案。請在 GitHub 頁面輸入顯示的代碼。</value></data>
+  <data name="MenuItem_OpenDriveFile" xml:space="preserve"><value>開啟雲端硬碟檔案…</value></data>
+  <data name="Connections_DriveHint" xml:space="preserve"><value>連線 Google 雲端硬碟後，可以用「檔案 &gt; 開啟雲端硬碟檔案…」開啟其中的 Markdown 檔，修改會存回雲端硬碟。Polhem MD 只能存取你挑選的檔案，也不會看到你的密碼。</value></data>
+  <data name="Drive_Connect" xml:space="preserve"><value>連線</value></data>
+  <data name="Drive_Reconnect" xml:space="preserve"><value>重新連線</value></data>
+  <data name="Drive_ReconnectNeeded" xml:space="preserve"><value>與 Google 雲端硬碟的連線已失效。重新連線後就能再把修改存回雲端硬碟；在那之前修改會保留在這台電腦上。</value></data>
+  <data name="Drive_Disconnect" xml:space="preserve"><value>中斷連線</value></data>
+  <data name="Drive_Connected" xml:space="preserve"><value>已連線：{0}</value></data>
+  <data name="Drive_ConnectedNoAccount" xml:space="preserve"><value>已連線</value></data>
+  <data name="Drive_WaitingForBrowser" xml:space="preserve"><value>請在瀏覽器中繼續：在 Google 的頁面上允許 Polhem MD。</value></data>
+  <data name="Drive_Unavailable" xml:space="preserve"><value>這個版本的 Polhem MD 無法連線 Google 雲端硬碟。</value></data>
+  <data name="Drive_ConnectFailed" xml:space="preserve"><value>無法連線 Google 雲端硬碟：{0}</value></data>
+  <data name="Drive_DisconnectedTitle" xml:space="preserve"><value>已中斷 Google 雲端硬碟</value></data>
+  <data name="Drive_DisconnectedMessage" xml:space="preserve"><value>Polhem MD 已不再在這台電腦上保留你的 Google 雲端硬碟連線。若要完全收回它的存取權，請在 Google 帳戶中移除 Polhem MD；這會讓所有電腦一起中斷連線。</value></data>
+  <data name="Drive_OpenGoogleAccount" xml:space="preserve"><value>開啟 Google 帳戶</value></data>
+  <data name="Drive_AiNoticeTitle" xml:space="preserve"><value>AI 與雲端硬碟檔案</value></data>
+  <data name="Drive_AiNoticeMessage" xml:space="preserve"><value>對雲端硬碟檔案使用 AI 時，檔案內容會送到你在設定中設定的模型，與其他文件相同。</value></data>
+  <data name="Drive_ImagesNotYet" xml:space="preserve"><value>目前還不能在雲端硬碟檔案中加入圖片，之後的版本會提供。</value></data>
+  <data name="Drive_Loading" xml:space="preserve"><value>正在從雲端硬碟開啟…</value></data>
+  <data name="Drive_ReadFailed" xml:space="preserve"><value>無法開啟雲端硬碟檔案</value></data>
+  <data name="Drive_UploadFailed" xml:space="preserve"><value>無法存回雲端硬碟</value></data>
+  <data name="Drive_ConflictTitle" xml:space="preserve"><value>雲端硬碟上的檔案已變更</value></data>
+  <data name="Drive_ConflictMessage" xml:space="preserve"><value>你開啟 {0} 之後，它在雲端硬碟上被修改了。你的內容已存成備份，視窗中現在是雲端硬碟上的最新版本，請在上面重新修改。</value></data>
+  <data name="Drive_StatusReconnect" xml:space="preserve"><value>需要在設定中重新連線雲端硬碟；你的修改保留在這台電腦上。</value></data>
+  <data name="Drive_StatusOffline" xml:space="preserve"><value>尚未存回雲端硬碟（{0}）；你的修改保留在這台電腦上。</value></data>
+  <data name="Drive_ReconnectMessage" xml:space="preserve"><value>與 Google 雲端硬碟的連線已失效。請在設定的「連線」頁重新連線；在那之前你的修改保留在這台電腦上。</value></data>
+  <data name="Drive_NotFoundMessage" xml:space="preserve"><value>這個檔案已不在雲端硬碟上，或 Polhem MD 已無法存取它。請用「檔案 &gt; 開啟雲端硬碟檔案…」重新挑選。</value></data>
+  <data name="Drive_DraftFailed" xml:space="preserve"><value>無法保留尚未存回雲端硬碟的修改：{0}</value></data>
 </root>

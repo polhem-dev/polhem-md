@@ -30,6 +30,14 @@ internal abstract class SavedDocument
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? GitHubPath { get; set; }
 
+    /// <summary>The ID of the document's Google Drive file, or <see langword="null"/> for a document not from Drive.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? DriveFileId { get; set; }
+
+    /// <summary>The name of the document's Google Drive file when it was last opened, which the menu shows it by.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? DriveFileName { get; set; }
+
     /// <summary>The document's web address, or <see langword="null"/>.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public Uri? Address { get; set; }
@@ -45,7 +53,7 @@ internal abstract class SavedDocument
     }
 
     /// <summary>
-    /// Takes the document's place: its GitHub file, or else its file, or else its web address. Returns
+    /// Takes the document's place: its GitHub or Google Drive file, or else its file, or else its web address. Returns
     /// <see langword="false"/> for a new document never saved, which has none.
     /// </summary>
     public bool TrySetPlace(MarkdownDocument document)
@@ -53,6 +61,11 @@ internal abstract class SavedDocument
         if (document.GitHub is { } gitHub)
         {
             GitHubFile = gitHub.File;
+        }
+        else if (document.Drive is { } drive)
+        {
+            DriveFileId = drive.File.Id;
+            DriveFileName = drive.File.Name;
         }
         else if (document.Path is { } path)
         {
@@ -71,10 +84,19 @@ internal abstract class SavedDocument
 
     /// <summary>
     /// Whether the two name the same document: the same file, compared as the file system compares paths; the same
-    /// GitHub file, with the owner and repository compared ignoring case as GitHub does; or the same web address.
+    /// GitHub file, with the owner and repository compared ignoring case as GitHub does; the same Google Drive file, by
+    /// its ID; or the same web address.
     /// </summary>
     public bool IsSamePlace(SavedDocument other)
     {
+        if (DriveFileId is { } id)
+        {
+            return string.Equals(id, other.DriveFileId, StringComparison.Ordinal);
+        }
+        if (other.DriveFileId is not null)
+        {
+            return false;
+        }
         if (GitHubFile is { } file)
         {
             return other.GitHubFile is { } otherFile

@@ -6,9 +6,9 @@ namespace PolhemMd.Views;
 internal sealed partial class DocumentWindow
 {
     /// <summary>
-    /// The window's mode, its workspace, and the tabs that have a document to open again: a file, a GitHub file or a web
-    /// address. A new document never saved has none. Returns <see langword="null"/> when there is neither a workspace nor
-    /// a tab with one.
+    /// The window's mode, its workspace, and the tabs that have a document to open again: a file, a GitHub or Google
+    /// Drive file, or a web address. A new document never saved has none. Returns <see langword="null"/> when there is
+    /// neither a workspace nor a tab with one.
     /// </summary>
     internal SavedWindow? Save()
     {
@@ -65,6 +65,10 @@ internal sealed partial class DocumentWindow
         if (savedTab.GitHubFile is { } file)
         {
             await view.OpenGitHubFileAsync(file, quiet: true);
+        }
+        else if (savedTab.DriveFileId is { } fileId)
+        {
+            await view.OpenDriveFileAsync(fileId, quiet: true);
         }
         else if (savedTab.Path is { } path && File.Exists(path))
         {

@@ -1,5 +1,6 @@
 using Polhem.Markdown;
 using PolhemMd.GitHub;
+using PolhemMd.GoogleDrive;
 
 namespace PolhemMd.Documents;
 
@@ -34,6 +35,12 @@ internal sealed class MarkdownDocument
     public GitHubFileContent? GitHub { get; private set; }
 
     /// <summary>
+    /// The Google Drive file the document was read from, as it was read or last uploaded; <see langword="null"/> for any
+    /// other document. Such a document is changed here and uploaded to Drive, not saved to a file.
+    /// </summary>
+    public DriveFileContent? Drive { get; private set; }
+
+    /// <summary>
     /// Whether the document is one read from the web to read, which is not changed until saved as a file. A GitHub file
     /// read to edit is not.
     /// </summary>
@@ -65,6 +72,10 @@ internal sealed class MarkdownDocument
             if (Path is not null)
             {
                 return System.IO.Path.GetFileName(Path);
+            }
+            if (Drive is { } drive)
+            {
+                return drive.File.Name;
             }
             return Address is not null ? RemoteAddress.DisplayName(Address) : Localization.Loc.T(nameof(Localization.Strings.Document_Untitled));
         }
@@ -131,6 +142,27 @@ internal sealed class MarkdownDocument
         _pendingImages.Clear();
     }
 
+    /// <summary>
+    /// A Google Drive file read to edit, with <paramref name="text"/> as the user's text when they had changed it before;
+    /// the document reads as changed until the text is uploaded.
+    /// </summary>
+    public static MarkdownDocument FromDrive(DriveFileContent content, string? text = null) =>
+        new(null, content.Text) { Drive = content, Text = text ?? content.Text.Text };
+
+    /// <summary>Takes the Drive file as it is after the text was uploaded, or after it was read again.</summary>
+    public void TakeDrive(DriveFileContent content)
+    {
+        Drive = content;
+        Saved = content.Text;
+    }
+
+    /// <summary>Takes the Drive file read again after it changed elsewhere, its text in place of the user's.</summary>
+    public void ReloadDrive(DriveFileContent content)
+    {
+        TakeDrive(content);
+        Text = content.Text.Text;
+    }
+
     /// <summary>Keeps an image pasted into a GitHub file until the text is submitted.</summary>
     public void AddPendingImage(PastedImage image) => _pendingImages.Add(image);
 
@@ -177,6 +209,7 @@ internal sealed class MarkdownDocument
         // Saved as a file, the document is the user's own to change; links and images now resolve beside the file.
         Address = null;
         GitHub = null;
+        Drive = null;
         _pendingImages.Clear();
     }
 

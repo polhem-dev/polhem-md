@@ -33,6 +33,11 @@ internal sealed partial class DocumentView
         {
             return await SubmitToGitHubAsync();
         }
+        // A Drive file is not saved here either; its changes are uploaded.
+        if (_document.Drive is not null)
+        {
+            return await UploadToDriveAsync(quiet: false);
+        }
         if (_document.Path is null)
         {
             return await SaveAsAsync();
@@ -62,6 +67,7 @@ internal sealed partial class DocumentView
             return false;
         }
         var gitHub = _document.GitHub?.File;
+        var drive = _document.Drive?.File;
         var pendingImages = _document.PendingImages.ToList();
         if (!await TrySaveAsync(() => _document.SaveAs(path)))
         {
@@ -72,6 +78,12 @@ internal sealed partial class DocumentView
             // The changes are in the file now, its images beside it, so the draft kept for GitHub is not needed.
             WritePendingImagesBeside(pendingImages, _document.Path!);
             DeleteGitHubDraft(gitHub);
+        }
+        if (drive is not null)
+        {
+            // The changes are in a file on this computer now, which is the user's to upload again if they want.
+            _driveUploadTimer.Cancel();
+            DeleteDriveDraft(drive.Id);
         }
         WatchFile();
         UpdateViewerBase();
@@ -85,6 +97,7 @@ internal sealed partial class DocumentView
     private void SetDocument(MarkdownDocument document)
     {
         _autoSave.Cancel();
+        _driveUploadTimer.Cancel();
         _review.Clear();
         _inline.Close();
         RememberLeaving(document);
@@ -127,11 +140,12 @@ internal sealed partial class DocumentView
 
     private void ScheduleAutoSave()
     {
-        // A GitHub file's draft is kept whatever the auto save setting, and dropped once the changes are undone.
-        if ((CanAutoSave && _document.IsDirty) || _document.GitHub is not null)
+        // A GitHub or Drive file's draft is kept whatever the auto save setting, and dropped once the changes are undone.
+        if ((CanAutoSave && _document.IsDirty) || _document.GitHub is not null || _document.Drive is not null)
         {
             _autoSave.Trigger();
         }
+        ScheduleDriveUpload();
     }
 
     /// <summary>Writes at once what auto save was about to, as when the window loses the focus.</summary>
@@ -142,6 +156,11 @@ internal sealed partial class DocumentView
             _autoSave.Cancel();
             AutoSaveNow();
         }
+        if (_document.Drive is not null && _document.IsDirty && _appSession.Settings.AutoSave)
+        {
+            // Losing the focus or switching tabs uploads at once what was waiting for typing to pause.
+            _ = UploadToDriveAsync(quiet: true);
+        }
     }
 
     private void AutoSaveNow()
@@ -149,6 +168,12 @@ internal sealed partial class DocumentView
         if (_document.GitHub is not null)
         {
             KeepGitHubDraft();
+            ShowState();
+            return;
+        }
+        if (_document.Drive is not null)
+        {
+            KeepDriveDraft();
             ShowState();
             return;
         }
@@ -406,6 +431,12 @@ internal sealed partial class DocumentView
         if (_document.GitHub is not null)
         {
             return await ConfirmCloseGitHubFileAsync();
+        }
+        if (_document.Drive is not null)
+        {
+            // Closing uploads the changes. When that fails they stay in the draft, which comes back with the file.
+            await UploadToDriveAsync(quiet: true);
+            return true;
         }
         var choice = await MessageDialog.ShowAsync(
             _window,

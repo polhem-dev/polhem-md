@@ -24,6 +24,9 @@ internal interface IDocumentHost
     /// </summary>
     bool IsReading { get; }
 
+    /// <summary>Whether the document is a Google Drive file, whose content the user is told once goes to the model.</summary>
+    bool IsOnGoogleDrive { get; }
+
     /// <summary>The other documents the user included in the chat, with their text as it is now.</summary>
     IReadOnlyList<ReferenceDocument> ReferenceDocuments();
 

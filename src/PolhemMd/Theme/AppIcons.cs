@@ -84,6 +84,8 @@ internal static class AppIcons
     public static Geometry CircleCheck { get; } = StreamGeometry.Parse("M22 12a10 10 0 1 1-20 0a10 10 0 1 1 20 0 M9 12l2 2l4-4");
 
     /// <summary>Lucide "globe": a document opened from a web address.</summary>
+    public static Geometry Cloud { get; } = StreamGeometry.Parse("M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z");
+
     public static Geometry Globe { get; } = StreamGeometry.Parse("M22 12a10 10 0 1 1-20 0a10 10 0 1 1 20 0 M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20 M2 12h20");
 
     /// <summary>Lucide "search": finding text in the open folder.</summary>

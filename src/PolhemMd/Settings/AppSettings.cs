@@ -98,6 +98,12 @@ internal sealed class AppSettings : IJsonOnDeserialized
     /// <summary>The windows open when the app last quit, with their tabs, which the next run opens again.</summary>
     public List<SavedWindow> OpenWindows { get; set; } = [];
 
+    /// <summary>
+    /// Whether the user was told, the first time they used AI on a Google Drive document, that its content goes to the
+    /// model they set up.
+    /// </summary>
+    public bool DriveAiNoticeShown { get; set; }
+
     /// <summary>The documents opened lately, the latest first, which File > Open Recent lists.</summary>
     public List<RecentDocument> RecentDocuments { get; set; } = [];
 

@@ -64,7 +64,8 @@ Settings > General turns the daily check off. A new version is installed the sam
   is shown to read; Save As keeps a copy to edit. Images from the document's own site load at once; those from other
   sites wait until you choose to load them, so they cannot tell other sites that you read it.
 - **File > Open Recent** lists the last ten workspaces you opened, then the last ten documents you opened or saved under
-  a new name, the latest first in each: files on this computer, GitHub files and web documents, however you opened them.
+  a new name, the latest first in each: files on this computer, GitHub and Google Drive files and web documents, however
+  you opened them.
   A workspace is named by its folder or repository, with its parent folder, or its owner and branch, in grey. It is the
   same in every window, kept between runs, and Clear Menu at its bottom empties it. A file or folder gone since is said
   so and taken off the list. The welcome page lists the latest workspaces too.
@@ -126,6 +127,23 @@ Settings > General turns the daily check off. A new version is installed the sam
   are kept until you submit them. A GitHub file opened by its address stays read only.
 - The repository's own images show in the preview and in exports, a private repository's too: they are read with your
   GitHub account, which is never sent to any other site.
+
+## Edit on Google Drive
+
+- **Open a Markdown file on Google Drive** with File > Open Google Drive File…. Google's page opens in your browser:
+  allow Polhem MD, then pick one or more files, and each opens to edit in a tab of its own. The first time, this also
+  connects your Google account; Settings > Connections shows the account, and can connect, reconnect or disconnect it.
+  Polhem MD can reach only the files you picked, and never sees your password.
+- Your changes are kept on this computer as you type, and uploaded once you stop typing for half a minute, when you
+  switch tabs or windows, and when you close the file; Cmd+S uploads them at once. With auto save off in Settings, they
+  are uploaded only with Cmd+S and when you close the file. The file's encoding and line ends stay as they were.
+- When the file changed on Drive since you opened it, your changes go to a backup file and Drive's version opens; you are
+  told where the backup is. A file that changed on Drive and not here shows Drive's version when you come back to it.
+- Offline, or when the connection stops working, your changes stay on this computer and come back with the file.
+  Polhem MD never opens the browser by itself: you reconnect in Settings > Connections. Disconnecting forgets the
+  connection on this computer only; Google's account page, which it offers, takes Polhem MD's access away everywhere.
+- Images cannot be added to a Google Drive file yet. The first time you use AI on one, Polhem MD reminds you that its
+  content goes to the model you set up.
 
 ## Write with AI
 

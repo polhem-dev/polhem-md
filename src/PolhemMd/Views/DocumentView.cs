@@ -49,6 +49,7 @@ internal sealed partial class DocumentView : UserControl, IDocumentHost, IDispos
     private readonly Panel _root;
     private readonly Control _editorArea;
     private readonly Debouncer _autoSave;
+    private readonly Debouncer _driveUploadTimer;
     private readonly EditReview _review;
     private readonly InlineAssist _inline;
     private readonly AiTextMarks _aiText;
@@ -74,6 +75,7 @@ internal sealed partial class DocumentView : UserControl, IDocumentHost, IDispos
         // was made on. Looking up `Dispatcher.UIThread` there instead would, while no UI thread is set, as between two
         // headless tests, make the timer thread the UI thread.
         _autoSave = new Debouncer(s_autoSaveDelay, () => Dispatcher.Post(AutoSaveNow));
+        _driveUploadTimer = new Debouncer(DriveUploadDelay, () => Dispatcher.Post(() => _ = UploadToDriveAsync(quiet: true)));
 
         // The Edit menu's Find and Replace take the find keys, so the editor leaves them to it.
         _editor = new MarkdownEditor { WordWrap = true, ShowToolbar = appSession.Settings.ShowFormattingBar, HandleFindShortcuts = false, LineSpacing = ProseLineSpacing, TextMaxWidth = PreviewColumn.TextMaxWidth };
@@ -119,7 +121,7 @@ internal sealed partial class DocumentView : UserControl, IDocumentHost, IDispos
 
         var overlay = new Canvas();
         _review = new EditReview(_editor, overlay);
-        _inline = new InlineAssist(appSession, _editor, overlay, () => _document.DisplayName);
+        _inline = new InlineAssist(appSession, _editor, overlay, () => _document.DisplayName, () => _document.Drive is not null);
         _aiText = new AiTextMarks(_editor, () => _appSession.Settings.MarkAiText);
         _review.Applied += (_, ranges) =>
         {
@@ -173,7 +175,7 @@ internal sealed partial class DocumentView : UserControl, IDocumentHost, IDispos
     public string? DocumentPath => _document.Path;
 
     /// <summary>Whether the view holds only a new document that nothing was typed into, so a file can take its place.</summary>
-    public bool IsBlank => _document.Path is null && _document.Address is null && _document.Text.Length == 0;
+    public bool IsBlank => _document.Path is null && _document.Address is null && _document.Drive is null && _document.Text.Length == 0;
 
     /// <summary>
     /// Whether the tab is the window's preview tab, its name in italics: one a click in the sidebar or on a link opened,
@@ -219,6 +221,8 @@ internal sealed partial class DocumentView : UserControl, IDocumentHost, IDispos
     bool IDocumentHost.IsReadOnly => _document.IsReadOnly;
 
     bool IDocumentHost.IsReading => _window.Mode == DocumentMode.Read;
+
+    bool IDocumentHost.IsOnGoogleDrive => _document.Drive is not null;
 
     IReadOnlyList<ReferenceDocument> IDocumentHost.ReferenceDocuments()
     {
@@ -380,6 +384,9 @@ internal sealed partial class DocumentView : UserControl, IDocumentHost, IDispos
         else
         {
             _autoSave.Cancel();
+            _driveUploadTimer.Cancel();
+            // A Drive file's draft is kept whatever the setting; only its upload waits for Save.
+            KeepDriveDraft();
         }
     }
 
@@ -393,5 +400,6 @@ internal sealed partial class DocumentView : UserControl, IDocumentHost, IDispos
         _fileWatcher?.Dispose();
         _fileWatcher = null;
         _autoSave.Dispose();
+        _driveUploadTimer.Dispose();
     }
 }

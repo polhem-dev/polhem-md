@@ -501,6 +501,10 @@ internal sealed class ChatPanel : UserControl
     private void OnMessageSending(ChatSession session, ChatRunner runner, MessageSendingEventArgs e)
     {
         AddContext(session, e);
+        if (session.Host.IsOnGoogleDrive && TopLevel.GetTopLevel(this) is Window owner)
+        {
+            _appSession.NoteAiOnDriveDocument(owner);
+        }
         // Only what the user typed counts, not the documents sent with it, so a page cannot lead to another.
         session.WebPages.Allow(runner.Conversation.Entries.OfType<UserPromptEntry>().Select(p => p.Text).Append(e.Text));
         // A document shown to read only takes no edits, and one being read in Read is only summarized and discussed, so

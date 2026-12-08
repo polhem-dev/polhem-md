@@ -114,7 +114,8 @@ internal sealed partial class DocumentView
     }
 
     /// <summary>
-    /// Readies the document to leave the tab: a GitHub file's changes are kept as a draft, and a file's are saved.
+    /// Readies the document to leave the tab: a GitHub file's changes are kept as a draft, a Drive file's uploaded, and a
+    /// file's saved.
     /// Returns whether it may leave.
     /// </summary>
     internal async Task<bool> LeaveAsync()
@@ -122,6 +123,12 @@ internal sealed partial class DocumentView
         if (_document.GitHub is not null)
         {
             KeepGitHubDraftNow();
+            return true;
+        }
+        if (_document.Drive is not null)
+        {
+            // The changes are uploaded as the file leaves; when that fails they stay in the draft.
+            await UploadToDriveAsync(quiet: true);
             return true;
         }
         return !_document.IsDirty || await SaveAsync();

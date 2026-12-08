@@ -407,4 +407,31 @@
   <data name="Welcome_Recent" xml:space="preserve"><value>Recent</value></data>
   <data name="Welcome_More" xml:space="preserve"><value>More…</value></data>
   <data name="Repository_SignInHint" xml:space="preserve"><value>Connect GitHub to open the Markdown files of your repositories. GitHub shows a code to type in its page.</value></data>
+  <data name="MenuItem_OpenDriveFile" xml:space="preserve"><value>Open Google Drive File…</value></data>
+  <data name="Connections_DriveHint" xml:space="preserve"><value>Connect Google Drive to open Markdown files from it with File &gt; Open Google Drive File… and save your changes back to it. Polhem MD can reach only the files you pick, and never sees your password.</value></data>
+  <data name="Drive_Connect" xml:space="preserve"><value>Connect</value></data>
+  <data name="Drive_Reconnect" xml:space="preserve"><value>Reconnect</value></data>
+  <data name="Drive_ReconnectNeeded" xml:space="preserve"><value>The connection to Google Drive stopped working. Reconnect to save your changes to it again; until then they are kept on this computer.</value></data>
+  <data name="Drive_Disconnect" xml:space="preserve"><value>Disconnect</value></data>
+  <data name="Drive_Connected" xml:space="preserve"><value>Connected as {0}</value></data>
+  <data name="Drive_ConnectedNoAccount" xml:space="preserve"><value>Connected</value></data>
+  <data name="Drive_WaitingForBrowser" xml:space="preserve"><value>Continue in your browser: allow Polhem MD on Google's page.</value></data>
+  <data name="Drive_Unavailable" xml:space="preserve"><value>This build of Polhem MD cannot connect to Google Drive.</value></data>
+  <data name="Drive_ConnectFailed" xml:space="preserve"><value>Could not connect to Google Drive: {0}</value></data>
+  <data name="Drive_DisconnectedTitle" xml:space="preserve"><value>Google Drive disconnected</value></data>
+  <data name="Drive_DisconnectedMessage" xml:space="preserve"><value>Polhem MD no longer keeps your Google Drive connection on this computer. To take back its access altogether, remove Polhem MD in your Google Account; that disconnects it on every computer.</value></data>
+  <data name="Drive_OpenGoogleAccount" xml:space="preserve"><value>Open Google Account</value></data>
+  <data name="Drive_AiNoticeTitle" xml:space="preserve"><value>AI and Google Drive files</value></data>
+  <data name="Drive_AiNoticeMessage" xml:space="preserve"><value>The content of a Google Drive file you use AI on is sent to the model you set up in Settings, as for any other document.</value></data>
+  <data name="Drive_ImagesNotYet" xml:space="preserve"><value>Images cannot be added to a Google Drive file yet. They come in a later version.</value></data>
+  <data name="Drive_Loading" xml:space="preserve"><value>Opening from Google Drive…</value></data>
+  <data name="Drive_ReadFailed" xml:space="preserve"><value>Could not open the Google Drive file</value></data>
+  <data name="Drive_UploadFailed" xml:space="preserve"><value>Could not save to Google Drive</value></data>
+  <data name="Drive_ConflictTitle" xml:space="preserve"><value>Changed on Google Drive</value></data>
+  <data name="Drive_ConflictMessage" xml:space="preserve"><value>{0} was changed on Google Drive after you opened it. Your text is kept in a backup, and the file as it is on Google Drive now is open, to make your changes to again.</value></data>
+  <data name="Drive_StatusReconnect" xml:space="preserve"><value>Google Drive needs reconnecting in Settings; your changes are kept on this computer.</value></data>
+  <data name="Drive_StatusOffline" xml:space="preserve"><value>Not yet saved to Google Drive ({0}); your changes are kept on this computer.</value></data>
+  <data name="Drive_ReconnectMessage" xml:space="preserve"><value>The connection to Google Drive stopped working. Reconnect on the Connections page of Settings; your changes are kept on this computer meanwhile.</value></data>
+  <data name="Drive_NotFoundMessage" xml:space="preserve"><value>The file is no longer on Google Drive, or Polhem MD may no longer reach it. Pick it again with File &gt; Open Google Drive File….</value></data>
+  <data name="Drive_DraftFailed" xml:space="preserve"><value>Changes not yet saved to Google Drive could not be kept: {0}</value></data>
 </root>

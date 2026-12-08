@@ -55,6 +55,11 @@ internal sealed partial class DocumentWindow
                 icon = otherBranch ? AppIcons.GitBranch : AppIcons.GitHub;
                 detail = inWorkspace ? file.Branch : $"{file.FullName} · {file.Branch}";
             }
+            else if (document.Drive is not null)
+            {
+                icon = AppIcons.Cloud;
+                detail = "Google Drive";
+            }
             else if (document.Address is { } address)
             {
                 icon = AppIcons.Globe;
@@ -71,7 +76,7 @@ internal sealed partial class DocumentWindow
                 names[i],
                 icon,
                 detail,
-                document.GitHub is not null && document.IsDirty,
+                (document.GitHub is not null || document.Drive is not null) && document.IsDirty,
                 DocumentTabBar.Tip(document),
                 document.Text);
         })];

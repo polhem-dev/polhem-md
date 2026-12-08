@@ -57,7 +57,8 @@ public sealed class ConnectionSettingsPageTests : IDisposable
 
         var signingIn = page.SignInAsync();
         await UntilAsync(() => page.Code == "ABCD-1234");
-        Dialogs.Click(Dialogs.All<Button>(page).Single(b => b.Content as string == Loc.T(nameof(Strings.Action_Cancel))));
+        // The Google Drive card below has buttons of the same names, hidden while it is not connecting or connected.
+        Dialogs.Click(Dialogs.All<Button>(page).Single(b => b.IsEffectivelyVisible && b.Content as string == Loc.T(nameof(Strings.Action_Cancel))));
         await signingIn;
 
         Assert.Null(page.Code);
@@ -85,7 +86,7 @@ public sealed class ConnectionSettingsPageTests : IDisposable
         await appSession.GitHubSession.SignedInAsync(new GitHubToken("t", null, null, null));
         await UntilAsync(() => page.Installations.Any());
 
-        Dialogs.Click(Dialogs.Button(_window!, Loc.T(nameof(Strings.GitHub_Disconnect))));
+        Dialogs.Click(Dialogs.All<Button>(page).Single(b => b.IsEffectivelyVisible && b.Content as string == Loc.T(nameof(Strings.GitHub_Disconnect))));
         var message = await Dialogs.NextAsync(_window!);
         await Dialogs.ClickAsync(_window!, message, Loc.T(nameof(Strings.Action_OK)));
 

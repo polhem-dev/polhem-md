@@ -83,6 +83,9 @@ jobs:
           MACOS_SIGNING_IDENTITY: ${{ runner.os == 'macOS' && env.HAS_APPLE_SIGNING == 'true' && secrets.MACOS_SIGNING_IDENTITY || '' }}
           NOTARY_KEY_ID: ${{ runner.os == 'macOS' && env.HAS_APPLE_SIGNING == 'true' && secrets.NOTARY_KEY_ID || '' }}
           NOTARY_ISSUER_ID: ${{ secrets.NOTARY_ISSUER_ID }}
+          # The Google Drive client's secret, which the build puts in the app (see DriveApp). Without it, as in a fork,
+          # the app is built without the Google Drive connection.
+          POLHEM_MD_GOOGLE_CLIENT_SECRET: ${{ secrets.POLHEM_MD_GOOGLE_CLIENT_SECRET }}
         run: tools/package/package.sh ${{ matrix.rid }} ${{ steps.version.outputs.version }} artifacts
 
       - name: Remove the signing keychain
