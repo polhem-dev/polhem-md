@@ -2,6 +2,22 @@
 
 **English** | [繁體中文](CHANGELOG.zh-TW.md)
 
+## [0.5.0] - 2026-12-08
+
+- **Google Drive.** File > Open Google Drive File… and Open Google Drive Folder… open Markdown files and folders on
+  Google Drive; a folder opens as a workspace, like a folder on this computer. Changes are kept as a draft on this
+  computer and uploaded when typing pauses, when the window or tab is left, on Cmd+S and on closing. A file changed on
+  Google Drive meanwhile keeps your text in a backup and opens Google Drive's version. Polhem MD reaches only the files
+  and folders you pick and the ones it makes.
+- **Connections.** Settings > Connections lists each service (GitHub, Google Drive) with its status, and a row opens
+  that service's details. The GitHub row names the account as soon as GitHub returns it.
+- **Attach files in the AI chat**, with the attach button or by dropping them. Apple Intelligence takes the files its
+  model reads: text files, and pictures on macOS 27 or later.
+- **Apple Intelligence.** When the model changes a reply it has already shown, the app now says so and asks you to try
+  again.
+- The light theme's text is darker and easier to read.
+- The download site has a privacy policy.
+
 ## [0.4.1] - 2026-12-06
 
 - **Apple Intelligence.** A request too long for the model now shows the advice to send a selection or start a new
