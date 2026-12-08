@@ -40,6 +40,7 @@ internal sealed class SettingsWindow : Window
     private readonly CheckBox _loadRemoteImages;
     private readonly CheckBox _showFrontMatter;
     private readonly CheckBox _checkForUpdates;
+    private readonly SelectableTextBlock _version;
     private readonly ModelSettingsPage _models;
     private readonly CommandSettingsPage _commands;
     private readonly ConnectionSettingsPage _connections;
@@ -97,6 +98,8 @@ internal sealed class SettingsWindow : Window
         _showFrontMatter.IsCheckedChanged += (_, _) => ApplyGeneral();
         _checkForUpdates = Loc.Bind(new CheckBox { IsChecked = settings.CheckForUpdates }, ContentProperty, nameof(Strings.Settings_CheckForUpdates));
         _checkForUpdates.IsCheckedChanged += (_, _) => ApplyGeneral();
+        // Selectable, so the version can be copied into a bug report.
+        _version = new SelectableTextBlock { Text = Updates.AppVersion.Text, VerticalAlignment = VerticalAlignment.Center };
         _theme.SelectionChanged += (_, _) => ApplyGeneral();
         _autoSave.IsCheckedChanged += (_, _) => ApplyGeneral();
         _markAiText.IsCheckedChanged += (_, _) => ApplyGeneral();
@@ -120,6 +123,7 @@ internal sealed class SettingsWindow : Window
                     (string.Empty, _markAiText),
                     (string.Empty, _loadRemoteImages),
                     (string.Empty, _showFrontMatter),
+                    (nameof(Strings.Settings_Version), _version),
                     (string.Empty, new StackPanel { Spacing = AppTheme.Space1, Children = { _checkForUpdates, SettingsLayout.Note(nameof(Strings.Settings_CheckForUpdatesNote)) } })),
                 SettingsLayout.Note(nameof(Strings.Settings_AppliesAtOnce)),
             },
@@ -193,6 +197,9 @@ internal sealed class SettingsWindow : Window
     internal ConnectionSettingsPage Connections => _connections;
 
     internal int PageCount => _pages.Length;
+
+    /// <summary>The version of the running app the General page shows; for tests.</summary>
+    internal string? VersionText => _version.Text;
 
     /// <summary>The check box that turns the daily check for a new version on and off; for tests.</summary>
     internal CheckBox CheckForUpdates => _checkForUpdates;
