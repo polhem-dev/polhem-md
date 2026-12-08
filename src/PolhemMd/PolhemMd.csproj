@@ -27,6 +27,9 @@
     <PackageReference Include="HtmlAgilityPack" Version="1.13.1" />
     <!-- Apple's on-device model on macOS, behind the same IChatClient as the services above. -->
     <PackageReference Include="Polhem.AI.Apple" Version="0.4.1" />
+    <!-- Google Drive sign-in: the system browser, a loopback redirect and PKCE. The range stops before 1.7 because
+         Polhem.OAuth2's 1.x minor versions may contain breaking changes. -->
+    <PackageReference Include="Polhem.OAuth2" Version="[1.6,1.7)" />
   </ItemGroup>
 
   <PropertyGroup>
