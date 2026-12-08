@@ -12,7 +12,8 @@ namespace PolhemMd.Theme;
 /// </summary>
 /// <remarks>
 /// The colors are those of VS Code's "Dark (Visual Studio)" and "Light (Visual Studio)" themes, the same ones
-/// Polhem's DefineEditor uses: <see cref="CreateFluentTheme"/> gives them to the Fluent theme's controls, and the
+/// Polhem's DefineEditor uses, with the light theme's text a step darker (polhem-dev/polhem-md#167):
+/// <see cref="CreateFluentTheme"/> gives them to the Fluent theme's controls, and the
 /// resources below to the app's own views.
 /// </remarks>
 internal static class AppTheme
@@ -66,11 +67,12 @@ internal static class AppTheme
         ["ControlContentThemeFontSize"] = FontSize,
         ThemeDictionaries =
         {
-            // sideBar.background, descriptionForeground, panel.border and errorForeground of each theme.
+            // sideBar.background, descriptionForeground, panel.border and errorForeground of each theme. The light
+            // secondary text is darker than VS Code's #717171, which reads faint on white at this size.
             [ThemeVariant.Light] = new ResourceDictionary
             {
                 [PanelBackground] = Brush(0xFF, 0xF3, 0xF3, 0xF3),
-                [SecondaryText] = Brush(0xFF, 0x71, 0x71, 0x71),
+                [SecondaryText] = Brush(0xFF, 0x55, 0x55, 0x55),
                 [Divider] = Brush(0x59, 0x80, 0x80, 0x80),
                 [ErrorText] = Brush(0xFF, 0xE5, 0x14, 0x00),
             },
@@ -109,10 +111,12 @@ internal static class AppTheme
             ChromeDisabledHigh = Color.FromRgb(0x3C, 0x3C, 0x3C),
             ErrorText = Color.FromRgb(0xF4, 0x87, 0x71),
         };
+        // NOTE: The light text is darker than VS Code's #3B3B3B. Dark text of normal weight renders thin on white at
+        // 13 px, so the copied value reads fainter than the dark theme's text.
         theme.Palettes[ThemeVariant.Light] = new ColorPaletteResources
         {
             Accent = accent,
-            BaseHigh = Color.FromRgb(0x3B, 0x3B, 0x3B),
+            BaseHigh = Color.FromRgb(0x1F, 0x1F, 0x1F),
             ErrorText = Color.FromRgb(0xE5, 0x14, 0x00),
         };
         return theme;
