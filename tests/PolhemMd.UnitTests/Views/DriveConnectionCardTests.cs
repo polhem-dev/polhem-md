@@ -100,6 +100,14 @@ public sealed class DriveConnectionCardTests : IDisposable
         Assert.False(VisibleButton(card, Loc.T(nameof(Strings.Drive_Connect))).IsEnabled);
     }
 
+    [AvaloniaFact(DisplayName = "The Google Drive card links to the privacy policy")]
+    public void LinksToPrivacyPolicy()
+    {
+        var (_, card) = Open(new InMemoryCredentialStore());
+
+        Assert.Contains(Dialogs.All<HyperlinkButton>(card), b => b.IsEffectivelyVisible && b.Content as string == Loc.T(nameof(Strings.Drive_PrivacyPolicy)));
+    }
+
     private (AppSession AppSession, DriveConnectionCard Card) Open(InMemoryCredentialStore store, bool signIn = true)
     {
         var credentials = Task.FromResult<ICredentialStore>(store);

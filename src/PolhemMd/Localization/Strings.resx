@@ -408,7 +408,7 @@
   <data name="Welcome_More" xml:space="preserve"><value>More…</value></data>
   <data name="Repository_SignInHint" xml:space="preserve"><value>Connect GitHub to open the Markdown files of your repositories. GitHub shows a code to type in its page.</value></data>
   <data name="MenuItem_OpenDriveFile" xml:space="preserve"><value>Open Google Drive File…</value></data>
-  <data name="Connections_DriveHint" xml:space="preserve"><value>Connect Google Drive to open Markdown files from it with File &gt; Open Google Drive File… and save your changes back to it. Polhem MD can reach only the files you pick, and never sees your password.</value></data>
+  <data name="Connections_DriveHint" xml:space="preserve"><value>Connect Google Drive to open Markdown files from it with File &gt; Open Google Drive File… and save your changes back to it. Polhem MD can reach only the files and folders you pick and the ones it makes, and never sees your password.</value></data>
   <data name="Connections_Back" xml:space="preserve"><value>All connections</value></data>
   <data name="Connections_NotConnected" xml:space="preserve"><value>Not connected</value></data>
   <data name="Connections_Connecting" xml:space="preserve"><value>Connecting…</value></data>
@@ -423,6 +423,7 @@
   <data name="Drive_WaitingForBrowser" xml:space="preserve"><value>Continue in your browser: allow Polhem MD on Google's page.</value></data>
   <data name="Drive_Unavailable" xml:space="preserve"><value>This build of Polhem MD cannot connect to Google Drive.</value></data>
   <data name="Drive_ConnectFailed" xml:space="preserve"><value>Could not connect to Google Drive: {0}</value></data>
+  <data name="Drive_PrivacyPolicy" xml:space="preserve"><value>Privacy Policy</value></data>
   <data name="Drive_DisconnectedTitle" xml:space="preserve"><value>Google Drive disconnected</value></data>
   <data name="Drive_DisconnectedMessage" xml:space="preserve"><value>Polhem MD no longer keeps your Google Drive connection on this computer. To take back its access altogether, remove Polhem MD in your Google Account; that disconnects it on every computer.</value></data>
   <data name="Drive_OpenGoogleAccount" xml:space="preserve"><value>Open Google Account</value></data>

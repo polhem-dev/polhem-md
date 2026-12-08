@@ -140,9 +140,10 @@ Settings > General turns the daily check off. A new version is installed the sam
   in, or cancel to put it in My Drive, then name it. The explorer lists its Markdown files and subfolders, and is listed
   again with Refresh and when you come back to the window; New File there makes a file on Drive. Drive folders show in
   the recent list, and the search panel searches their files, read from Drive once each time they change.
-- Polhem MD sees only what it made and what you picked, so the files already in the folder are not listed until you pick
-  them: Import Existing Files… in the explorer opens Google's page, where you pick them or their subfolders. Google's
-  page cannot open in the folder; a file you pick elsewhere, or in a subfolder you did not pick, opens in a tab, and you
+- Polhem MD asks Google only for the `drive.file` permission, which lets it see what it made and what you picked, and
+  nothing else in your Drive. So the files already in the folder are not listed until you pick them: Import Existing
+  Files… in the explorer opens Google's page, where you pick them or their subfolders. Google's page cannot open in the
+  folder; a file you pick elsewhere, or in a subfolder you did not pick, opens in a tab, and you
   are told which folder to pick to list it.
 - Your changes are kept on this computer as you type, and uploaded once you stop typing for half a minute, when you
   switch tabs or windows, and when you close the file; Cmd+S uploads them at once. With auto save off in Settings, they
@@ -156,6 +157,9 @@ Settings > General turns the daily check off. A new version is installed the sam
   Polhem MD did not make and you did not pick cannot be seen, so another of that name is made. Images beside the file
   that Polhem MD may read show in the preview; the others show their alternative text.
 - The first time you use AI on a Google Drive file, Polhem MD reminds you that its content goes to the model you set up.
+- What Polhem MD reads and writes on Drive, and what it keeps on this computer, is in the
+  [privacy policy](https://polhem-dev.github.io/polhem-md/privacy.html), which Settings > Connections > Google Drive
+  links to.
 
 ## Write with AI
 

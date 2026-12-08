@@ -408,7 +408,7 @@
   <data name="Welcome_More" xml:space="preserve"><value>更多…</value></data>
   <data name="Repository_SignInHint" xml:space="preserve"><value>连接 GitHub 即可打开仓库中的 Markdown 文件。请在 GitHub 页面输入显示的代码。</value></data>
   <data name="MenuItem_OpenDriveFile" xml:space="preserve"><value>打开 Google 云端硬盘文件…</value></data>
-  <data name="Connections_DriveHint" xml:space="preserve"><value>连接 Google 云端硬盘后，可以用“文件 &gt; 打开 Google 云端硬盘文件…”打开其中的 Markdown 文件，修改会保存回云端硬盘。Polhem MD 只能访问你挑选的文件，也不会看到你的密码。</value></data>
+  <data name="Connections_DriveHint" xml:space="preserve"><value>连接 Google 云端硬盘后，可以用“文件 &gt; 打开 Google 云端硬盘文件…”打开其中的 Markdown 文件，修改会保存回云端硬盘。Polhem MD 只能访问你挑选的文件和文件夹，以及它自己创建的，也不会看到你的密码。</value></data>
   <data name="Connections_Back" xml:space="preserve"><value>所有连接</value></data>
   <data name="Connections_NotConnected" xml:space="preserve"><value>未连接</value></data>
   <data name="Connections_Connecting" xml:space="preserve"><value>正在连接…</value></data>
@@ -423,6 +423,7 @@
   <data name="Drive_WaitingForBrowser" xml:space="preserve"><value>请在浏览器中继续：在 Google 的页面上允许 Polhem MD。</value></data>
   <data name="Drive_Unavailable" xml:space="preserve"><value>这个版本的 Polhem MD 无法连接 Google 云端硬盘。</value></data>
   <data name="Drive_ConnectFailed" xml:space="preserve"><value>无法连接 Google 云端硬盘：{0}</value></data>
+  <data name="Drive_PrivacyPolicy" xml:space="preserve"><value>隐私政策</value></data>
   <data name="Drive_DisconnectedTitle" xml:space="preserve"><value>已断开 Google 云端硬盘</value></data>
   <data name="Drive_DisconnectedMessage" xml:space="preserve"><value>Polhem MD 已不再在这台电脑上保留你的 Google 云端硬盘连接。若要完全收回它的访问权限，请在 Google 账号中移除 Polhem MD；这会让所有电脑一起断开连接。</value></data>
   <data name="Drive_OpenGoogleAccount" xml:space="preserve"><value>打开 Google 账号</value></data>
