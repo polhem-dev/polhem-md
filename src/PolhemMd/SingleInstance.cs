@@ -103,7 +103,7 @@ internal sealed partial class SingleInstance : IDisposable
     /// pool, and the start is told they arrived once it returns.
     /// </summary>
     public void Listen(Func<IReadOnlyList<string>, Task> started) =>
-        _listening ??= Task.Run(() => ListenAsync(started, _stopping.Token));
+        _listening ??= Task.Run(() => ListenAsync(started, _stopping.Token), _stopping.Token);
 
     /// <summary>Sends <paramref name="paths"/> to the app that has the claim, and returns whether it took them.</summary>
     internal static bool TryHandOff(string name, IReadOnlyList<string> paths, TimeSpan timeout)
@@ -224,7 +224,7 @@ internal sealed partial class SingleInstance : IDisposable
         if (_listening is not null)
         {
             // How the listener ended, or whether it ended in time, does not matter once the app quits.
-            _listening.WaitAsync(TimeSpan.FromSeconds(1)).ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing).GetAwaiter().GetResult();
+            _listening.WaitAsync(TimeSpan.FromSeconds(1), CancellationToken.None).ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing).GetAwaiter().GetResult();
         }
         _stopping.Dispose();
         _mutex.ReleaseMutex();

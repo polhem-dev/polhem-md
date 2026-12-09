@@ -33,7 +33,16 @@ public sealed class SingleInstanceTests
         Assert.Equal((true, false), next);
     }
 
-    private static (bool HandedOff, IReadOnlyList<string>? Received) HandOff(string name, string[] paths)
+    [Fact(DisplayName = "The app drops a start that sends something else, and takes the next one")]
+    public async Task DropsABadStart()
+    {
+        var (handedOff, received) = await Task.Run(() => HandOff(UniqueName(), ["/docs/a.md"], sendBadStartFirst: true), TestContext.Current.CancellationToken);
+
+        Assert.True(handedOff);
+        Assert.Equal(["/docs/a.md"], received);
+    }
+
+    private static (bool HandedOff, IReadOnlyList<string>? Received) HandOff(string name, string[] paths, bool sendBadStartFirst = false)
     {
         using var first = SingleInstance.Start(name, [], out var firstHandedOff);
         Assert.NotNull(first);
@@ -44,6 +53,14 @@ public sealed class SingleInstanceTests
             received.TrySetResult(p);
             return Task.CompletedTask;
         });
+        if (sendBadStartFirst)
+        {
+            using var bad = new System.IO.Pipes.NamedPipeClientStream(".", name, System.IO.Pipes.PipeDirection.InOut, System.IO.Pipes.PipeOptions.CurrentUserOnly);
+            bad.Connect(Wait);
+            bad.Write([99, 0, 0, 0, 0]);
+            bad.Flush();
+            Assert.Equal(-1, bad.ReadByte());
+        }
         // A thread of its own: waiting on a task may run it on this thread, which owns the mutex already and would take it
         // again.
         SingleInstance? later = null;
@@ -66,6 +83,17 @@ public sealed class SingleInstanceTests
         using var stream = new MemoryStream(SingleInstance.Encode(paths));
 
         Assert.Equal(paths, await SingleInstance.ReadAsync(stream, TestContext.Current.CancellationToken));
+    }
+
+    [Fact(DisplayName = "Paths past the most a message carries are left out")]
+    public async Task LimitsPaths()
+    {
+        using var stream = new MemoryStream(SingleInstance.Encode([.. Enumerable.Range(0, 2000).Select(i => $"/{i}.md")]));
+
+        var paths = await SingleInstance.ReadAsync(stream, TestContext.Current.CancellationToken);
+
+        Assert.Equal(1024, paths.Count);
+        Assert.Equal("/1023.md", paths[^1]);
     }
 
     [Fact(DisplayName = "A message of another version is refused")]
