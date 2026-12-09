@@ -2,6 +2,13 @@
 
 **English** | [繁體中文](CHANGELOG.zh-TW.md)
 
+## [0.5.2] - 2026-12-09
+
+- **Make Polhem MD the default app for Markdown files** in Settings > General. On macOS, confirm it in the dialog
+  Finder shows; on Windows, choose Polhem MD on the page of Windows Settings that opens; on Linux it applies at once.
+- On Windows and Linux, a Markdown file opened from the file manager while Polhem MD runs opens in a tab of the running
+  app instead of starting another one, and starting the app again brings its window to the front.
+
 ## [0.5.1] - 2026-12-09
 
 - **The download site moved to https://md.polhem.dev/**, with a new design and far less text. The welcome page, About
