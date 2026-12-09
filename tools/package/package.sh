@@ -18,25 +18,21 @@ trap 'rm -rf "$work"' EXIT
 mkdir -p "$out"
 out=$(cd "$out" && pwd)
 
-# On macOS the native libraries stay beside the executable instead of inside it: notarization needs every piece of
-# code signed, and a library unpacked at run time would carry no signature.
+# The macOS app is built by macos-app.sh, which the Mac App Store package shares.
 case "$rid" in
-  osx-*) self_extract=false ;;
-  *) self_extract=true ;;
+  osx-*) ;;
+  *)
+    dotnet publish "$root/src/PolhemMd/PolhemMd.csproj" -c Release -r "$rid" --self-contained true \
+      -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true \
+      -p:DebugType=none -p:GenerateDocumentationFile=false -p:Version="$version" -o "$work/publish"
+    ;;
 esac
-dotnet publish "$root/src/PolhemMd/PolhemMd.csproj" -c Release -r "$rid" --self-contained true \
-  -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=$self_extract -p:EnableCompressionInSingleFile=true \
-  -p:DebugType=none -p:GenerateDocumentationFile=false -p:Version="$version" -o "$work/publish"
 
 name="PolhemMD-$version-$rid"
 case "$rid" in
   osx-*)
     app="$work/Polhem MD.app"
-    mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
-    cp "$work/publish/PolhemMd" "$app/Contents/MacOS/PolhemMd"
-    cp "$work/publish/"*.dylib "$app/Contents/MacOS/"
-    cp "$root/src/PolhemMd/Assets/AppIcon.icns" "$app/Contents/Resources/AppIcon.icns"
-    sed "s/@VERSION@/$version/g" "$root/tools/package/Info.plist" > "$app/Contents/Info.plist"
+    "$root/tools/package/macos-app.sh" "$rid" "$version" "$app"
     if [[ -n "${MACOS_SIGNING_IDENTITY:-}" ]]; then
       # The libraries are signed before the app, whose signature covers them. The hardened runtime that notarization
       # requires lets .NET compile code at run time only with the entitlements in entitlements.plist.

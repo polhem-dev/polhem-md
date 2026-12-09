@@ -1,3 +1,4 @@
+using System.Runtime.Versioning;
 using System.Text;
 using PolhemMd.Documents;
 
@@ -95,6 +96,30 @@ public sealed class MarkdownDocumentTests : IDisposable
         document.Save();
 
         Assert.Equal(["a.md"], Directory.GetFiles(_temp.Path).Select(Path.GetFileName));
+    }
+
+    [Fact(DisplayName = "A file whose folder takes no new files is saved in place, as the App Sandbox has it for a file opened alone")]
+    [UnsupportedOSPlatform("windows")]
+    public void SaveInFolderThatTakesNoNewFiles()
+    {
+        Assert.SkipWhen(OperatingSystem.IsWindows(), "The test locks the folder with Unix permissions.");
+        var folder = Path.Combine(_temp.Path, "locked");
+        var path = _temp.File(Path.Combine("locked", "a.md"), "x");
+        var document = MarkdownDocument.Load(path);
+        document.Text = "saved in place";
+        File.SetUnixFileMode(folder, UnixFileMode.UserRead | UnixFileMode.UserExecute);
+        try
+        {
+            document.Save();
+        }
+        finally
+        {
+            File.SetUnixFileMode(folder, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
+        }
+
+        Assert.Equal("saved in place", File.ReadAllText(path));
+        Assert.False(document.IsDirty);
+        Assert.Equal(["a.md"], Directory.GetFiles(folder).Select(Path.GetFileName));
     }
 
     [Fact(DisplayName = "The document's own save is not taken for a change on disk")]
