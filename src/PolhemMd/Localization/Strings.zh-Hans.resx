@@ -368,6 +368,13 @@
   <data name="MenuItem_CheckForUpdates" xml:space="preserve"><value>检查更新…</value></data>
   <data name="Settings_CheckForUpdates" xml:space="preserve"><value>自动检查新版本</value></data>
   <data name="Settings_CheckForUpdatesNote" xml:space="preserve"><value>每天向 GitHub 查询一次 Polhem MD 的最新版本，不会发送任何关于你或你的文档的信息。</value></data>
+  <data name="Settings_DefaultApp" xml:space="preserve"><value>Markdown 文件</value></data>
+  <data name="Settings_DefaultApp_IsDefault" xml:space="preserve"><value>由 Polhem MD 打开</value></data>
+  <data name="Settings_DefaultApp_Other" xml:space="preserve"><value>目前由其他应用打开</value></data>
+  <data name="Settings_DefaultApp_Make" xml:space="preserve"><value>设为默认</value></data>
+  <data name="Settings_DefaultApp_Choose" xml:space="preserve"><value>请在打开的 Windows 设置中，将 .md 文件的打开方式选为 Polhem MD。</value></data>
+  <data name="Settings_DefaultApp_Confirm" xml:space="preserve"><value>macOS 会弹出对话框请你确认，请在其中选择 Polhem MD。</value></data>
+  <data name="Settings_DefaultApp_Failed" xml:space="preserve"><value>系统没有接受此更改，请改从文件管理器的“打开方式”选择 Polhem MD。</value></data>
   <data name="Status_UpdateAvailable" xml:space="preserve"><value>有新版本 {0}</value></data>
   <data name="Status_UpdateTip" xml:space="preserve"><value>查看新版内容并下载</value></data>
   <data name="Update_Title" xml:space="preserve"><value>软件更新</value></data>
