@@ -53,6 +53,10 @@ fi
 
 # The libraries are signed before the app, whose signature covers them. Only the app carries the entitlements; the
 # libraries run in its process, under its sandbox.
+# App Store Connect rejects a package with any file marked com.apple.quarantine, which a profile downloaded with a
+# browser carries.
+xattr -cr "$app"
+
 identity=${MAS_APP_IDENTITY:--}
 timestamp=()
 if [[ "$identity" != "-" ]]; then
