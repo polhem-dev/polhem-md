@@ -1,5 +1,6 @@
 using System.Runtime.CompilerServices;
 using System.Text.Json;
+using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Headless.XUnit;
 using Avalonia.Threading;
@@ -187,6 +188,49 @@ public sealed class DocumentTabsTests : IDisposable
         Assert.Single(appSession.Windows);
         Assert.Equal(["a.md", "b.md"], window.TabNames);
         Assert.Equal(Path.GetFullPath(a), window.ActiveDocument.DocumentPath);
+        CloseAll(appSession);
+    }
+
+    [AvaloniaFact(DisplayName = "Files a later start of the app hands over open in tabs, and the minimized window comes back to the front")]
+    public async Task OpensFilesFromLaterStart()
+    {
+        var a = _temp.File("a.md", "a");
+        var appSession = NewAppSession();
+        var window = appSession.NewWindow();
+        window.WindowState = WindowState.Minimized;
+
+        await appSession.OnStartedAgainAsync([a]);
+
+        Assert.Single(appSession.Windows);
+        Assert.Equal(["a.md"], window.TabNames);
+        Assert.Equal(WindowState.Normal, window.WindowState);
+        CloseAll(appSession);
+    }
+
+    [AvaloniaFact(DisplayName = "A later start of the app without files brings the minimized window back and opens nothing")]
+    public async Task LaterStartWithoutFiles()
+    {
+        var appSession = NewAppSession();
+        var window = appSession.NewWindow();
+        var tabs = window.TabNames.ToList();
+        window.WindowState = WindowState.Minimized;
+
+        await appSession.OnStartedAgainAsync([Path.Combine(_temp.Path, "missing.md")]);
+
+        Assert.Single(appSession.Windows);
+        Assert.Equal(tabs, window.TabNames);
+        Assert.Equal(WindowState.Normal, window.WindowState);
+        CloseAll(appSession);
+    }
+
+    [AvaloniaFact(DisplayName = "A later start of the app opens a window when none is open")]
+    public async Task LaterStartWithoutWindows()
+    {
+        var appSession = NewAppSession();
+
+        await appSession.OnStartedAgainAsync([]);
+
+        Assert.Single(appSession.Windows);
         CloseAll(appSession);
     }
 
