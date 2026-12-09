@@ -3,6 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Controls.Primitives;
 using Avalonia.Styling;
+using Avalonia.Threading;
 using Polhem.Chat.Avalonia;
 using PolhemMd.Credentials;
 using PolhemMd.Localization;
@@ -15,6 +16,9 @@ namespace PolhemMd;
 public sealed class PolhemMdApp : Application
 {
     private AppSession? _appSession;
+
+    /// <summary>The app's claim to be the user's only running app, which later starts hand their files to.</summary>
+    internal SingleInstance? SingleInstance { get; init; }
 
     public override void Initialize()
     {
@@ -65,6 +69,11 @@ public sealed class PolhemMdApp : Application
                 _ = Task.Run(defaultApp.Refresh);
             }
             _appSession.StartUpdateChecks();
+            SingleInstance?.Listen(paths =>
+            {
+                Dispatcher.UIThread.Post(() => _ = _appSession.OnStartedAgainAsync(paths));
+                return Task.CompletedTask;
+            });
             if (TryGetFeature(typeof(IActivatableLifetime)) is IActivatableLifetime activatable)
             {
                 activatable.Activated += (sender, e) => _ = _appSession.OnActivatedAsync(e);
