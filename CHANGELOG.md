@@ -2,6 +2,16 @@
 
 **English** | [繁體中文](CHANGELOG.zh-TW.md)
 
+## [0.5.1] - 2026-12-09
+
+- **The download site moved to https://md.polhem.dev/**, with a new design and far less text. The welcome page, About
+  and the Google Drive privacy policy link there; the old address forwards to it.
+- **Check for Updates shows what changed in the interface language**, starting with the notes of this version. The
+  release page on GitHub has them in English and Traditional Chinese.
+- Saving a file into a folder that does not let new files be added, such as a shared folder you may only edit, now
+  writes into the file instead of failing.
+- A tab whose file was renamed or moved since the app last quit opens again on macOS, at the file's new place.
+
 ## [0.5.0] - 2026-12-08
 
 - **Google Drive.** File > Open Google Drive File… and Open Google Drive Folder… open Markdown files and folders on
