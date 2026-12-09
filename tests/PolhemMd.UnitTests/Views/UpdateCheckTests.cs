@@ -2,6 +2,7 @@ using System.Net;
 using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
 using PolhemMd.Credentials;
+using PolhemMd.Localization;
 using PolhemMd.Settings;
 using PolhemMd.Updates;
 using PolhemMd.UnitTests.Updates;
@@ -125,6 +126,41 @@ public sealed class UpdateCheckTests : IDisposable
         await appSession.CheckForUpdatesIfDueAsync();
         Assert.Equal("Version 0.5.0 available", window.UpdateText);
         window.Close();
+    }
+
+    [AvaloniaFact(DisplayName = "A build the store updates never asks GitHub, and has no Check for Updates item or setting")]
+    public async Task StoreBuildLeavesUpdatesToTheStore()
+    {
+        Publish("v0.4.0", "");
+        var appSession = NewAppSession();
+        appSession.OffersUpdates = false;
+
+        appSession.StartUpdateChecks();
+        await appSession.CheckForUpdatesIfDueAsync();
+        var applicationMenu = AppMenu.CreateApplicationMenu(appSession);
+        var settings = new SettingsWindow(appSession);
+        settings.Show();
+
+        Assert.Empty(_http.Requests);
+        Assert.Null(appSession.AvailableUpdate);
+        Assert.DoesNotContain(applicationMenu.Items.OfType<NativeMenuItem>(), i => i.Header == Loc.T(nameof(Strings.MenuItem_CheckForUpdates)));
+        Assert.Null(TopLevel.GetTopLevel(settings.CheckForUpdates));
+        settings.Close();
+    }
+
+    [AvaloniaFact(DisplayName = "The app's own build offers Check for Updates in the menu and the setting")]
+    public void DownloadBuildOffersUpdates()
+    {
+        var appSession = NewAppSession();
+
+        var applicationMenu = AppMenu.CreateApplicationMenu(appSession);
+        var settings = new SettingsWindow(appSession);
+        settings.Show();
+
+        Assert.True(appSession.OffersUpdates);
+        Assert.Contains(applicationMenu.Items.OfType<NativeMenuItem>(), i => i.Header == Loc.T(nameof(Strings.MenuItem_CheckForUpdates)));
+        Assert.NotNull(TopLevel.GetTopLevel(settings.CheckForUpdates));
+        settings.Close();
     }
 
     [AvaloniaFact(DisplayName = "Check for Updates shows a newer version even when it was skipped or the setting is off")]

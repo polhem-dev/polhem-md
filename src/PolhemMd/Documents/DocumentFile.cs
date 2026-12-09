@@ -46,6 +46,10 @@ internal static class DocumentFile
     public static void Write(string path, DocumentText content) => Write(path, Encode(content));
 
     /// <summary>Writes <paramref name="bytes"/> to <paramref name="path"/> the same way, through a temporary file beside it.</summary>
+    /// <remarks>
+    /// Where the folder does not let a file be added but the file itself may be written, the bytes go straight into the
+    /// file. That is the App Sandbox's case for a file the user opened by itself, whose folder stays closed to the app.
+    /// </remarks>
     public static void Write(string path, ReadOnlySpan<byte> bytes)
     {
         var directory = Path.GetDirectoryName(path) ?? throw new ArgumentException("The path has no directory.", nameof(path));
@@ -53,10 +57,20 @@ internal static class DocumentFile
         var temporary = Path.Combine(directory, $".{Path.GetFileName(path)}.{Guid.NewGuid():N}.tmp");
         try
         {
-            using (var stream = new FileStream(temporary, FileMode.CreateNew, FileAccess.Write, FileShare.None))
+            FileStream created;
+            try
             {
-                stream.Write(bytes);
-                stream.Flush(flushToDisk: true);
+                created = new FileStream(temporary, FileMode.CreateNew, FileAccess.Write, FileShare.None);
+            }
+            catch (UnauthorizedAccessException)
+            {
+                WriteInPlace(path, bytes);
+                return;
+            }
+            using (created)
+            {
+                created.Write(bytes);
+                created.Flush(flushToDisk: true);
             }
             File.Move(temporary, path, overwrite: true);
         }
@@ -67,5 +81,12 @@ internal static class DocumentFile
                 File.Delete(temporary);
             }
         }
+    }
+
+    private static void WriteInPlace(string path, ReadOnlySpan<byte> bytes)
+    {
+        using var stream = new FileStream(path, FileMode.Create, FileAccess.Write, FileShare.None);
+        stream.Write(bytes);
+        stream.Flush(flushToDisk: true);
     }
 }

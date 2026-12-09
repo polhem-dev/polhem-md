@@ -24,6 +24,12 @@ internal sealed partial class AppSession
     /// <summary>The clock the daily check goes by; tests put a manual one here.</summary>
     internal TimeProvider Clock { get; set; } = TimeProvider.System;
 
+    /// <summary>
+    /// Whether the app looks for its own updates: not in the Mac App Store build, which the store updates (see
+    /// <see cref="AppDistribution"/>). Without it there is no daily check, no menu item and no setting. Tests set it.
+    /// </summary>
+    internal bool OffersUpdates { get; set; } = !AppDistribution.IsMacAppStore;
+
     /// <summary>The version of the app running, which a release must be newer than; tests set another.</summary>
     internal Version RunningVersion { get; set; } = AppVersion.Current;
 
@@ -36,6 +42,10 @@ internal sealed partial class AppSession
     /// <summary>Checks now if the daily check is due, and then looks again every hour while the app runs.</summary>
     public void StartUpdateChecks()
     {
+        if (!OffersUpdates)
+        {
+            return;
+        }
         _ = CheckForUpdatesIfDueAsync();
         _updateTimer ??= Clock.CreateTimer(
             _ => Dispatcher.UIThread.Post(() => _ = CheckForUpdatesIfDueAsync()),
@@ -50,7 +60,7 @@ internal sealed partial class AppSession
     /// </summary>
     internal async Task CheckForUpdatesIfDueAsync()
     {
-        if (!Settings.CheckForUpdates || (Settings.LastUpdateCheck is { } last && Clock.GetUtcNow() - last < UpdateCheckInterval))
+        if (!OffersUpdates || !Settings.CheckForUpdates || (Settings.LastUpdateCheck is { } last && Clock.GetUtcNow() - last < UpdateCheckInterval))
         {
             return;
         }

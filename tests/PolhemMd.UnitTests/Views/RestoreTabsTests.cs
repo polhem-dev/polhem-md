@@ -92,6 +92,24 @@ public sealed class RestoreTabsTests : IDisposable
         CloseAll(appSession);
     }
 
+    [AvaloniaFact(DisplayName = "A file's tab keeps a bookmark on macOS, which opens the file again after it was renamed")]
+    public async Task RenamedFileFoundThroughBookmark()
+    {
+        Assert.SkipUnless(OperatingSystem.IsMacOS(), "Only macOS has bookmarks.");
+        var a = _temp.File("a.md", "a");
+        var appSession = NewAppSession();
+        await appSession.OpenFileAsync(a, appSession.NewWindow());
+
+        Quit(appSession);
+        Assert.NotNull(Assert.Single(Assert.Single(appSession.Settings.OpenWindows).Tabs).Bookmark);
+        File.Move(a, Path.Combine(_temp.Path, "renamed.md"));
+        var next = NewAppSession();
+        await next.RestoreWindowsAsync();
+
+        Assert.Equal(["renamed.md"], Assert.Single(next.Windows).TabNames);
+        CloseAll(next);
+    }
+
     [AvaloniaFact(DisplayName = "Nothing is opened again when no tab had a document to open")]
     public void NothingToRestore()
     {

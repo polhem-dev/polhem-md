@@ -14,6 +14,13 @@ internal abstract class SavedDocument
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? Path { get; set; }
 
+    /// <summary>
+    /// The bookmark of <see cref="Path"/> on macOS, which finds the file after it is moved or renamed, and lets a
+    /// sandboxed app read it again in a later run; <see langword="null"/> elsewhere.
+    /// </summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? Bookmark { get; set; }
+
     /// <summary>The owner of the document's GitHub repository, or <see langword="null"/> for a document not from GitHub.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? GitHubOwner { get; set; }
