@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Polhem MD — Markdown reader and editor</title>
   <meta name="description" content="A free, open-source Markdown reader and editor for macOS, Windows and Linux, with AI help from a model you choose.">
-  <meta name="color-scheme" content="light dark">
+  <meta name="color-scheme" content="light">
   <link rel="icon" type="image/png" href="icon.png">
   <link rel="alternate" hreflang="en" href="https://md.polhem.dev/">
   <link rel="alternate" hreflang="zh-Hant-TW" href="https://md.polhem.dev/zh-TW/">
@@ -22,11 +22,8 @@
     <div class="wrap">
       <a class="brand" href="./"><img src="icon.png" alt="">Polhem MD</a>
       <nav>
-        <a href="#read">Read</a>
-        <a href="#write">Write</a>
-        <a href="#export">Export</a>
-        <a href="#ai">AI</a>
-        <a href="#download">Download</a>
+        <a href="#features">Features</a>
+        <a class="nav-download" href="#download">Download</a>
         <a href="https://github.com/polhem-dev/polhem-md">GitHub</a>
         <details class="lang">
           <summary>English</summary>
@@ -42,263 +39,118 @@
   </header>
 
   <main>
-    <div class="hero wrap">
-      <img class="icon" src="icon.png" alt="">
-      <h1>Read and write Markdown,<br>with AI on your terms</h1>
-      <p class="lead">Polhem MD is a free, open-source Markdown reader and editor for macOS, Windows and Linux. Read a
-        <code>.md</code> file with its table of contents, edit it beside a live preview, on your computer or straight from a
-        GitHub repository or Google Drive, ask an AI model you choose to help with the writing (on a Mac, Apple Intelligence works too),
-        and export it as a PDF or a web page.</p>
-      <div class="actions">
-        <a class="button primary" href="#download">Download</a>
-        <a class="button" href="https://github.com/polhem-dev/polhem-md">
-          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 .25a.75.75 0 0 1 .673.418l1.882 3.815 4.21.612a.75.75 0 0 1 .416 1.279l-3.046 2.97.719 4.192a.75.75 0 0 1-1.088.791L8 12.347l-3.766 1.98a.75.75 0 0 1-1.088-.79l.72-4.194L.818 6.374a.75.75 0 0 1 .416-1.28l4.21-.611L7.327.668A.75.75 0 0 1 8 .25Z"/></svg>
-          Star on GitHub
-        </a>
+    <div class="hero">
+      <div class="wrap">
+        <p class="badge">Free and open source · MIT licensed</p>
+        <h1>Read and write Markdown,<br>with AI on your terms</h1>
+        <p class="lead">A Markdown reader and editor for macOS, Windows and Linux.</p>
+        <div class="actions">
+          <a class="button primary" href="#download"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0-5-5m5 5 5-5M5 21h14"/></svg>Download</a>
+          <a class="button" href="https://github.com/polhem-dev/polhem-md"><svg viewBox="0 0 16 16" aria-hidden="true" fill="currentColor"><path d="M8 .25a.75.75 0 0 1 .673.418l1.882 3.815 4.21.612a.75.75 0 0 1 .416 1.279l-3.046 2.97.719 4.192a.75.75 0 0 1-1.088.791L8 12.347l-3.766 1.98a.75.75 0 0 1-1.088-.79l.72-4.194L.818 6.374a.75.75 0 0 1 .416-1.28l4.21-.611L7.327.668A.75.75 0 0 1 8 .25Z"/></svg>Star on GitHub</a>
+        </div>
+        <p class="platforms">macOS · Windows · Linux</p>
+        <img class="shot" src="images/reading.png" width="1200" height="800"
+             alt="Reading an article in Read, with its table of contents pinned beside the text">
       </div>
-      <p class="platforms">macOS · Windows · Linux · MIT licensed</p>
-      <img class="shot" src="images/reading.png" width="1200" height="800"
-           alt="Reading an article in Read, with its table of contents pinned beside the text">
     </div>
 
-    <section id="read">
-      <div class="wrap">
-        <h2>Read</h2>
-        <p class="section-lead">Read shows the document alone, in a column of a comfortable reading width.</p>
-        <div class="grid">
-          <div class="card">
-            <h3>Table of contents</h3>
-            <p>A rail along the edge marks each heading and the section you are reading. Point at it, or pin the table
-              beside the text.</p>
-          </div>
-          <div class="card">
-            <h3>Drawn as on GitHub</h3>
-            <p>Images, code with syntax colors, tables, task lists, footnotes, math and diagrams.</p>
-          </div>
-          <div class="card">
-            <h3>Find and follow</h3>
-            <p>Search the preview with regular expressions, and open linked Markdown files in the app.</p>
-          </div>
-          <div class="card">
-            <h3>From the web</h3>
-            <p>Open a document by its address, or a GitHub file page or gist; a repository's page opens it as the
-              workspace. The address shows in the status bar, and images from other sites wait until you load them.</p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section id="write" class="alt">
-      <div class="wrap feature reverse">
+    <section id="features" class="highlights wrap">
+      <div class="highlight">
         <div class="text">
-          <h2>Write</h2>
-          <p class="section-lead">An editor and a preview that keep in step as you type and scroll.</p>
-          <ul>
-            <li>Switch between Read and Edit with a keystroke, and show the preview beside the editor or not, tab by tab.</li>
-            <li>Markdown is colored as you write, in a centred column with room between the lines.</li>
-            <li>A formatting bar, and find and replace.</li>
-            <li>Each window works in a <strong>workspace</strong>: a folder on your computer, a GitHub repository or a
-              folder on Google Drive, opened
-              from the File menu, the welcome page or by dropping it on the window. The explorer lists its Markdown files,
-              and files from elsewhere still open in tabs of their own.</li>
-            <li>Search the workspace's files or the open tabs, changes not yet saved included.</li>
-            <li>Changes save on their own, or when you save, as you prefer.</li>
-            <li>Export a document as one web page, with its images inside, in the preview's font and theme.</li>
-            <li>Export a document as a PDF that looks as Read does, with text you can search and copy and links you can click.</li>
-            <li>Paste or drop an image into the editor, and it is saved beside the document and linked where you are.</li>
-            <li>Tabs keep several documents in one window, and each window opens again with its workspace and tabs the
-              next time the app starts.</li>
-          </ul>
+          <p class="eyebrow">Read and write</p>
+          <h2>Write beside a live preview,<br>drawn as on GitHub</h2>
+          <p>The editor and the preview scroll together. Code, tables, math and diagrams look as they do on GitHub, with a table of contents beside the text.</p>
         </div>
-        <img class="shot" src="images/editing.png" width="1200" height="800" loading="lazy"
-             alt="Editing beside the live preview, with a folder's files in the explorer and the formatting bar">
-      </div>
-    </section>
-
-    <section id="export">
-      <div class="wrap">
-        <h2>Export</h2>
-        <p class="section-lead">Save a document as a PDF or a web page, to print, share or keep.</p>
-        <div class="grid">
-          <div class="card">
-            <h3>PDF as you read it</h3>
-            <p>A PDF that looks as Read does, with text you can search and copy, links you can click, and code and tables wrapped to the page.</p>
-          </div>
-          <div class="card">
-            <h3>One web page</h3>
-            <p>An HTML file with its images inside, in the preview's font and theme, to open or pass on on its own.</p>
-          </div>
-          <div class="card">
-            <h3>Images included</h3>
-            <p>Images from your folder, the web and private GitHub repositories are written in; those you held back are left out.</p>
-          </div>
-          <div class="card">
-            <h3>Ready for paper</h3>
-            <p>A4 or Letter by your region, in light colors whatever theme you use, with pages that end between lines and blocks.</p>
-          </div>
+        <div class="media">
+          <img class="shot" src="images/editing.png" width="1200" height="800" loading="lazy"
+               alt="Editing beside the live preview, with a folder's files in the explorer and the formatting bar">
         </div>
       </div>
-    </section>
-
-        <section id="github" class="alt">
-      <div class="wrap feature">
+      <div class="highlight reverse">
         <div class="text">
-          <h2>Edit on GitHub</h2>
-          <p class="section-lead">Open a repository's Markdown files and commit your changes, with nothing to clone.</p>
-          <ul>
-            <li>Open a repository as the window's workspace with File &gt; Open GitHub Repository…, or from the welcome
-              page. The first time, connect your GitHub account right there with the code GitHub shows.</li>
-            <li>The explorer lists the Markdown files of its branch. Switch branches under the repository's name or in the
-              status bar: tabs without changes follow, and changes not yet submitted stay on their branch.</li>
-            <li><strong>Submit…</strong> commits your changes to the branch. When the branch takes changes through pull
-              requests, or you cannot write to it, they go to a new branch with a pull request.</li>
-            <li>Changes not yet submitted are kept until you submit them.</li>
-            <li>The repository's own images show in the preview and in exports, even in a private repository.</li>
-          </ul>
+          <p class="eyebrow">GitHub and Google Drive</p>
+          <h2>Nothing to clone,<br>nothing to sync</h2>
+          <p>Open a repository or a Drive folder and edit in place. Commit or open a pull request in one step; Drive files are saved back as you write.</p>
         </div>
-        <img class="shot" src="images/github.png" width="1200" height="800" loading="lazy"
-             alt="A GitHub repository open as the workspace: its Markdown files in the explorer under the branch picker, one of them open to edit, and the repository and branch in the status bar">
-      </div>
-    </section>
-
-    <section id="drive">
-      <div class="wrap">
-        <h2>Edit on Google Drive</h2>
-        <p class="section-lead">Open Markdown files and folders on Google Drive, and your changes are saved back to it.</p>
-        <div class="grid">
-          <div class="card">
-            <h3>Files and folders</h3>
-            <p>File &gt; Open Google Drive File… opens files to edit; Open Google Drive Folder… opens a folder as the
-              window's workspace, with its Markdown files in the explorer.</p>
-          </div>
-          <div class="card">
-            <h3>Saved as you write</h3>
-            <p>Changes are kept on your computer as you type and uploaded when you pause, switch tabs or close the file,
-              or at once with Cmd+S.</p>
-          </div>
-          <div class="card">
-            <h3>Nothing lost</h3>
-            <p>When a file changed on Drive meanwhile, your text goes to a backup and Drive's version opens. Offline,
-              changes wait on your computer.</p>
-          </div>
-          <div class="card">
-            <h3>Only what you pick</h3>
-            <p>Polhem MD reaches only the files and folders you pick and the ones it makes, never the rest of your
-              Drive, and never sees your password. See the <a href="privacy.html">privacy policy</a>.</p>
-          </div>
+        <div class="media">
+          <img class="shot" src="images/github.png" width="1200" height="800" loading="lazy"
+               alt="A GitHub repository open as the workspace, with its Markdown files in the explorer and one of them open to edit">
         </div>
       </div>
-    </section>
-
-    <section id="ai" class="alt">
-      <div class="wrap feature reverse">
+      <div class="highlight">
         <div class="text">
-          <h2>Write with AI</h2>
-          <p class="section-lead">Help from a model you choose: your own API key, a model running on your computer, or
-            Apple Intelligence on a Mac. There is no Polhem MD server in between.</p>
-          <ul>
-            <li><strong>AI chat</strong> beside the document sends the selection, the whole document or nothing with
-              your question, as you choose.</li>
-            <li>Attach files to a question, or drop them on the chat, for a model that reads them.</li>
-            <li>Write a web address in the chat and the model reads that page. Only addresses you write are read.</li>
-            <li>Proposed edits show in the editor, struck through with the new text below. Nothing changes until you
-              accept them.</li>
-            <li><strong>Edit with AI</strong> rewrites a selection in place: polish, shorten, expand, translate, or your
-              own saved commands.</li>
-            <li>Text the AI wrote stays <span class="violet">violet</span> until you change it.</li>
-            <li>Works with any OpenAI-compatible service, with templates for OpenAI, Claude, OpenRouter, Ollama
-              and LM Studio.</li>
-            <li>On a Mac with Apple Intelligence, use the model built into macOS: nothing to install and no key.</li>
-          </ul>
+          <p class="eyebrow ai">AI help</p>
+          <h2>Your model,<br>your call</h2>
+          <p>Use your own API key, a model on your computer, or Apple Intelligence on a Mac. Proposed edits wait until you accept them.</p>
         </div>
-        <img class="shot" src="images/ai-edits.png" width="1200" height="800" loading="lazy"
-             alt="The AI chat proposing an edit, shown in the editor to accept or reject">
+        <div class="media">
+          <img class="shot" src="images/ai-edits.png" width="1200" height="800" loading="lazy"
+               alt="The AI chat proposing an edit, shown in the editor to accept or reject">
+        </div>
       </div>
     </section>
 
-    <section id="more">
+    <section class="extras wrap">
+      <div class="row">
+        <div>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 14h6M9 17h4"/></svg>
+          <h3>PDF and web pages</h3>
+          <p>Exported as you read them.</p>
+        </div>
+        <div>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>
+          <h3>Four languages</h3>
+          <p>English, 繁體中文, 简体中文 and 日本語.</p>
+        </div>
+        <div>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10z"/></svg>
+          <h3>Light and dark</h3>
+          <p>Or follow the system.</p>
+        </div>
+        <div>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+          <h3>No server in between</h3>
+          <p>API keys stay in the system's credential store.</p>
+        </div>
+      </div>
+      <p class="more">Every feature and the keyboard shortcuts are in the <a href="https://github.com/polhem-dev/polhem-md#readme">README</a>.</p>
+    </section>
+
+    <section id="download" class="download-band">
       <div class="wrap">
-        <h2>And more</h2>
-        <p class="section-lead">Made to feel at home on your desktop.</p>
-        <div class="grid">
-          <div class="card">
-            <h3>Four languages</h3>
-            <p>English, Traditional Chinese, Simplified Chinese and Japanese, switched at once.</p>
-          </div>
-          <div class="card">
-            <h3>Light and dark</h3>
-            <p>Pick a theme, or follow the system's.</p>
-          </div>
-          <div class="card">
-            <h3>Your fonts</h3>
-            <p>Sans-serif, serif or monospaced text, at the size you like.</p>
-          </div>
-          <div class="card">
-            <h3>Keys stay safe</h3>
-            <p>API keys live in the system's credential store, never in the settings file.</p>
-          </div>
+        <img class="icon" src="icon.png" alt="">
+        <h2>Download Polhem MD for free</h2>
+        <p class="sub">Version <span data-version>of the latest release</span> · .NET included, nothing else to install</p>
+        <div class="downloads">
+        <div class="download" data-os="mac">
+          <h3>macOS</h3>
+          <p>macOS 13 or later. Signed and notarized by Apple.</p>
+          <a class="button" data-asset="osx-arm64" href="https://github.com/polhem-dev/polhem-md/releases/latest">Apple silicon</a>
+          <a class="other" data-asset="osx-x64" href="https://github.com/polhem-dev/polhem-md/releases/latest">Intel version</a>
         </div>
-        <img class="shot more-shot" src="images/welcome.png" width="1200" height="800" loading="lazy"
-             alt="The welcome page of a new window, with Open Folder…, Open GitHub Repository…, Open Google Drive Folder…, Open File…, the recent workspaces and the version">
-        <p class="more-link">Every feature and the keyboard shortcuts are described in the
-          <a href="https://github.com/polhem-dev/polhem-md#readme">README</a>.</p>
-      </div>
-    </section>
-
-    <section id="download">
-      <div class="wrap">
-        <h2>Download</h2>
-        <p class="section-lead">Version <span data-version>of the latest release</span>, for macOS, Windows and Linux. Each
-          download is a single program with .NET included, so there is nothing else to install.</p>
-        <div class="grid downloads">
-          <div class="card download" data-os="mac">
-            <h3>macOS</h3>
-            <a class="button primary" data-asset="osx-arm64" href="https://github.com/polhem-dev/polhem-md/releases/latest">Apple silicon</a>
-            <a class="button" data-asset="osx-x64" href="https://github.com/polhem-dev/polhem-md/releases/latest">Intel</a>
-            <p>macOS 13 or later. Signed and notarized by Apple: unzip it, move Polhem MD to Applications and open it.</p>
-          </div>
-          <div class="card download" data-os="windows">
-            <h3>Windows</h3>
-            <a class="button primary" data-asset="win-x64" href="https://github.com/polhem-dev/polhem-md/releases/latest">x64</a>
-            <a class="button" data-asset="win-arm64" href="https://github.com/polhem-dev/polhem-md/releases/latest">Arm</a>
-            <p>Unzip it and run Polhem MD.exe. It is not signed yet: if Windows says it protected your PC, choose More info
-              &gt; Run anyway.</p>
-          </div>
-          <div class="card download" data-os="linux">
-            <h3>Linux</h3>
-            <a class="button primary" data-asset="linux-x64" href="https://github.com/polhem-dev/polhem-md/releases/latest">x64</a>
-            <a class="button" data-asset="linux-arm64" href="https://github.com/polhem-dev/polhem-md/releases/latest">Arm</a>
-            <p>Extract it and run <code>./polhem-md</code>.</p>
-          </div>
+        <div class="download" data-os="windows">
+          <h3>Windows</h3>
+          <p>Not signed yet: if Windows warns you, choose More info &gt; Run anyway.</p>
+          <a class="button" data-asset="win-x64" href="https://github.com/polhem-dev/polhem-md/releases/latest">x64</a>
+          <a class="other" data-asset="win-arm64" href="https://github.com/polhem-dev/polhem-md/releases/latest">Arm version</a>
         </div>
-        <p class="more-link">What changed in each version is on <a href="https://github.com/polhem-dev/polhem-md/releases">GitHub
-          Releases</a>.</p>
-      </div>
-    </section>
-
-    <section class="alt">
-      <div class="wrap star">
-        <h2>Free and open source</h2>
-        <p>Polhem MD is free and open source. If you find it useful, a star on GitHub helps others find it.</p>
-        <p>Found a bug, or have an idea? <a href="https://github.com/polhem-dev/polhem-md/issues">Open an issue</a>, or choose
-          Help &gt; Report an Issue in the app.</p>
-        <a class="button primary" href="https://github.com/polhem-dev/polhem-md">
-          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 .25a.75.75 0 0 1 .673.418l1.882 3.815 4.21.612a.75.75 0 0 1 .416 1.279l-3.046 2.97.719 4.192a.75.75 0 0 1-1.088.791L8 12.347l-3.766 1.98a.75.75 0 0 1-1.088-.79l.72-4.194L.818 6.374a.75.75 0 0 1 .416-1.28l4.21-.611L7.327.668A.75.75 0 0 1 8 .25Z"/></svg>
-          Star Polhem MD on GitHub
-        </a>
+        <div class="download" data-os="linux">
+          <h3>Linux</h3>
+          <p>Extract it and run <code>./polhem-md</code>.</p>
+          <a class="button" data-asset="linux-x64" href="https://github.com/polhem-dev/polhem-md/releases/latest">x64</a>
+          <a class="other" data-asset="linux-arm64" href="https://github.com/polhem-dev/polhem-md/releases/latest">Arm version</a>
+        </div>
+        </div>
+        <p class="after">What changed: <a href="https://github.com/polhem-dev/polhem-md/releases">GitHub Releases</a> · Found a bug? <a href="https://github.com/polhem-dev/polhem-md/issues">Open an issue</a></p>
       </div>
     </section>
   </main>
 
   <footer>
     <div class="wrap">
-      <p>Built with <a href="https://github.com/polhem-dev/polhem-markdown">Polhem.Markdown</a> and
-        <a href="https://github.com/polhem-dev/polhem-chat">Polhem.Chat</a>.
-        <a href="https://github.com/polhem-dev/polhem-md/blob/main/LICENSE">MIT licensed</a>.</p>
-      <p><a href="privacy.html">Privacy Policy</a> · <a href="https://github.com/polhem-dev/polhem-md">github.com/polhem-dev/polhem-md</a> ·
-        <a href="zh-TW/" hreflang="zh-Hant-TW" lang="zh-Hant-TW">繁體中文</a> ·
-        <a href="zh-CN/" hreflang="zh-Hans" lang="zh-Hans">简体中文</a> ·
-        <a href="ja/" hreflang="ja" lang="ja">日本語</a></p>
+      <span>Polhem MD · <a href="https://github.com/polhem-dev/polhem-md/blob/main/LICENSE">MIT licensed</a> · Built with <a href="https://github.com/polhem-dev/polhem-markdown">Polhem.Markdown</a> and <a href="https://github.com/polhem-dev/polhem-chat">Polhem.Chat</a></span>
+      <a href="privacy.html">Privacy Policy</a>
+      <a href="https://github.com/polhem-dev/polhem-md">GitHub</a>
     </div>
   </footer>
   <script src="download.js" defer></script>
