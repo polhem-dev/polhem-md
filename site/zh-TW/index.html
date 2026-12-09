@@ -5,16 +5,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Polhem MD — Markdown 閱讀器與編輯器</title>
   <meta name="description" content="免費、開源的 Markdown 閱讀器與編輯器，支援 macOS、Windows 與 Linux，並可請你自己選的 AI 模型協助寫作。">
-  <meta name="color-scheme" content="light dark">
+  <meta name="color-scheme" content="light">
   <link rel="icon" type="image/png" href="../icon.png">
-  <link rel="alternate" hreflang="en" href="https://polhem-dev.github.io/polhem-md/">
-  <link rel="alternate" hreflang="zh-Hant-TW" href="https://polhem-dev.github.io/polhem-md/zh-TW/">
-  <link rel="alternate" hreflang="zh-Hans" href="https://polhem-dev.github.io/polhem-md/zh-CN/">
-  <link rel="alternate" hreflang="ja" href="https://polhem-dev.github.io/polhem-md/ja/">
-  <link rel="alternate" hreflang="x-default" href="https://polhem-dev.github.io/polhem-md/">
+  <link rel="alternate" hreflang="en" href="https://md.polhem.dev/">
+  <link rel="alternate" hreflang="zh-Hant-TW" href="https://md.polhem.dev/zh-TW/">
+  <link rel="alternate" hreflang="zh-Hans" href="https://md.polhem.dev/zh-CN/">
+  <link rel="alternate" hreflang="ja" href="https://md.polhem.dev/ja/">
+  <link rel="alternate" hreflang="x-default" href="https://md.polhem.dev/">
   <meta property="og:title" content="Polhem MD">
   <meta property="og:description" content="免費、開源的 Markdown 閱讀器與編輯器，支援 macOS、Windows 與 Linux，並可請你自己選的 AI 模型協助寫作。">
-  <meta property="og:image" content="https://polhem-dev.github.io/polhem-md/images/reading.zh-TW.png">
+  <meta property="og:image" content="https://md.polhem.dev/images/reading.zh-TW.png">
   <link rel="stylesheet" href="../style.css">
 </head>
 <body>
@@ -22,11 +22,8 @@
     <div class="wrap">
       <a class="brand" href="./"><img src="../icon.png" alt="">Polhem MD</a>
       <nav>
-        <a href="#read">閱讀</a>
-        <a href="#write">寫作</a>
-        <a href="#export">匯出</a>
-        <a href="#ai">AI</a>
-        <a href="#download">下載</a>
+        <a href="#features">功能</a>
+        <a class="nav-download" href="#download">下載</a>
         <a href="https://github.com/polhem-dev/polhem-md">GitHub</a>
         <details class="lang">
           <summary>繁體中文</summary>
@@ -42,241 +39,118 @@
   </header>
 
   <main>
-    <div class="hero wrap">
-      <img class="icon" src="../icon.png" alt="">
-      <h1>閱讀與撰寫 Markdown，<br>AI 由你來選</h1>
-      <p class="lead">Polhem MD 是免費、開源的 Markdown 閱讀器與編輯器，支援 macOS、Windows 與 Linux。
-        打開 <code>.md</code> 檔，可以搭配目錄閱讀，也可以在你的電腦上，或直接在 GitHub repository 或 Google 雲端硬碟裡一邊編輯一邊預覽，請你自己選的 AI 模型（在 Mac 上也能用 Apple Intelligence）協助寫作，還能匯出成 PDF 或網頁。</p>
-      <div class="actions">
-        <a class="button primary" href="#download">下載</a>
-        <a class="button" href="https://github.com/polhem-dev/polhem-md">
-          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 .25a.75.75 0 0 1 .673.418l1.882 3.815 4.21.612a.75.75 0 0 1 .416 1.279l-3.046 2.97.719 4.192a.75.75 0 0 1-1.088.791L8 12.347l-3.766 1.98a.75.75 0 0 1-1.088-.79l.72-4.194L.818 6.374a.75.75 0 0 1 .416-1.28l4.21-.611L7.327.668A.75.75 0 0 1 8 .25Z"/></svg>
-          到 GitHub 按星星
-        </a>
+    <div class="hero">
+      <div class="wrap">
+        <p class="badge">免費開源 · MIT 授權</p>
+        <h1>閱讀與撰寫 Markdown，<br>AI 由你來選</h1>
+        <p class="lead">給 macOS、Windows 與 Linux 的 Markdown 閱讀器與編輯器。</p>
+        <div class="actions">
+          <a class="button primary" href="#download"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0-5-5m5 5 5-5M5 21h14"/></svg>下載</a>
+          <a class="button" href="https://github.com/polhem-dev/polhem-md"><svg viewBox="0 0 16 16" aria-hidden="true" fill="currentColor"><path d="M8 .25a.75.75 0 0 1 .673.418l1.882 3.815 4.21.612a.75.75 0 0 1 .416 1.279l-3.046 2.97.719 4.192a.75.75 0 0 1-1.088.791L8 12.347l-3.766 1.98a.75.75 0 0 1-1.088-.79l.72-4.194L.818 6.374a.75.75 0 0 1 .416-1.28l4.21-.611L7.327.668A.75.75 0 0 1 8 .25Z"/></svg>到 GitHub 按星星</a>
+        </div>
+        <p class="platforms">macOS · Windows · Linux</p>
+        <img class="shot" src="../images/reading.zh-TW.png" width="1200" height="800"
+             alt="以「閱讀」模式閱讀文章，目錄固定在內文旁">
       </div>
-      <p class="platforms">macOS · Windows · Linux · MIT 授權</p>
-      <img class="shot" src="../images/reading.zh-TW.png" width="1200" height="800"
-           alt="以「閱讀」模式閱讀文章，目錄固定在內文旁">
     </div>
 
-    <section id="read">
-      <div class="wrap">
-        <h2>閱讀</h2>
-        <p class="section-lead">「閱讀」只顯示文件，文字維持舒適的閱讀欄寬。</p>
-        <div class="grid">
-          <div class="card">
-            <h3>目錄</h3>
-            <p>邊緣的目錄軌標出每個標題與正在閱讀的段落。指向它就會展開目錄，也可以把目錄固定在內文旁。</p>
-          </div>
-          <div class="card">
-            <h3>照 GitHub 的方式呈現</h3>
-            <p>圖片、有語法上色的程式碼、表格、工作清單、註腳、數學式與圖表。</p>
-          </div>
-          <div class="card">
-            <h3>搜尋與連結</h3>
-            <p>在預覽中用規則運算式搜尋；連到其他 Markdown 檔的連結會在 App 裡開啟。</p>
-          </div>
-          <div class="card">
-            <h3>網路上的文件</h3>
-            <p>用網址開啟文件，也能開啟 GitHub 檔案頁面或 gist；repository 的頁面則會開成工作區。網址會顯示在狀態列；其他網站的圖片要等你選擇載入才會顯示。</p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section id="write" class="alt">
-      <div class="wrap feature reverse">
+    <section id="features" class="highlights wrap">
+      <div class="highlight">
         <div class="text">
-          <h2>寫作</h2>
-          <p class="section-lead">編輯器與預覽會隨輸入與捲動保持同步。</p>
-          <ul>
-            <li>一個按鍵就能切換「閱讀」與「編輯」，每個分頁可各自決定是否在編輯器旁顯示預覽。</li>
-            <li>邊寫邊為 Markdown 上色，文字維持在置中的欄內、行距寬鬆。</li>
-            <li>格式列，以及尋找與取代。</li>
-            <li>每個視窗開一個<strong>工作區</strong>：本機資料夾、GitHub repository 或 Google 雲端硬碟上的資料夾，可從「檔案」選單、歡迎頁開啟，或直接拖到視窗上。檔案總管列出其中的 Markdown 檔，工作區以外的檔案照樣能開，開在自己的分頁。</li>
-            <li>在工作區的檔案或已開啟的分頁中搜尋，尚未儲存的修改也算在內。</li>
-            <li>變更可以自動儲存，也可以由你自己儲存。</li>
-            <li>把文件匯出成一個網頁，圖片也包在裡面，字型與主題和預覽相同。</li>
-            <li>把文件匯出成和閱讀模式一樣的 PDF，文字可以搜尋、拷貝，連結可以點。</li>
-            <li>把圖片貼上或拖進編輯器，就會存到文件旁，並在游標處插入連結。</li>
-            <li>分頁讓一個視窗容納多份文件；下次啟動時，每個視窗會帶著它的工作區與分頁重新開啟。</li>
-          </ul>
+          <p class="eyebrow">閱讀與編輯</p>
+          <h2>邊寫邊看，<br>和 GitHub 上一樣</h2>
+          <p>編輯器與即時預覽同步捲動。程式碼、表格、數學式與圖表都照 GitHub 的樣子呈現，目錄就在內文旁。</p>
         </div>
-        <img class="shot" src="../images/editing.zh-TW.png" width="1200" height="800" loading="lazy"
-             alt="一邊編輯一邊預覽，檔案總管列出資料夾的檔案，上方是格式列">
-      </div>
-    </section>
-
-    <section id="export">
-      <div class="wrap">
-        <h2>匯出</h2>
-        <p class="section-lead">把文件存成 PDF 或網頁，方便列印、分享或保存。</p>
-        <div class="grid">
-          <div class="card">
-            <h3>和閱讀時一樣的 PDF</h3>
-            <p>外觀和閱讀模式相同，文字可以搜尋、拷貝，連結可以點，程式碼與表格在紙寬內折行。</p>
-          </div>
-          <div class="card">
-            <h3>一個網頁就帶走</h3>
-            <p>匯出成一個 HTML 檔，圖片包在裡面，字型與主題和預覽相同，單獨開啟或轉寄都行。</p>
-          </div>
-          <div class="card">
-            <h3>圖片一起帶上</h3>
-            <p>資料夾裡、網路上與私有 GitHub repository 的圖片都會寫進去；你擋下的圖片則不會。</p>
-          </div>
-          <div class="card">
-            <h3>適合列印</h3>
-            <p>依地區用 A4 或 Letter，不管你用哪個主題都以淺色呈現，換頁落在行與區塊之間。</p>
-          </div>
+        <div class="media">
+          <img class="shot" src="../images/editing.zh-TW.png" width="1200" height="800" loading="lazy"
+               alt="在即時預覽旁編輯，檔案總管列出資料夾裡的檔案，上方是格式列">
         </div>
       </div>
-    </section>
-
-        <section id="github" class="alt">
-      <div class="wrap feature">
+      <div class="highlight reverse">
         <div class="text">
-          <h2>在 GitHub 上編輯</h2>
-          <p class="section-lead">不必 clone，就能打開 repository 裡的 Markdown 檔並提交修改。</p>
-          <ul>
-            <li>用「檔案 &gt; 開啟 GitHub Repository…」或從歡迎頁，把 repository 開成視窗的工作區。第一次使用時直接在那裡連線 GitHub 帳號，輸入 GitHub 顯示的代碼即可。</li>
-            <li>檔案總管列出該分支的 Markdown 檔。從 repository 名稱下方或狀態列切換分支：沒有修改的分頁跟著換，尚未提交的修改留在原分支。</li>
-            <li><strong>提交…</strong>會把修改 commit 到該分支；分支規定以 pull request 修改、或你沒有寫入權限時，會改送到新分支並開 pull request。</li>
-            <li>尚未提交的修改會保留，直到你提交為止。</li>
-            <li>repository 自己的圖片會顯示在預覽與匯出中，私有 repository 也一樣。</li>
-          </ul>
+          <p class="eyebrow">GitHub 與 Google 雲端硬碟</p>
+          <h2>不用 clone，<br>也不用同步</h2>
+          <p>打開 repository 或雲端硬碟資料夾就能直接編輯。一步提交或開 pull request；雲端硬碟的檔案邊寫邊存回去。</p>
         </div>
-        <img class="shot" src="../images/github.zh-TW.png" width="1200" height="800" loading="lazy"
-             alt="GitHub repository 開成工作區：檔案總管在分支選單下列出它的 Markdown 檔，其中一個開啟編輯，狀態列顯示 repository 與分支">
-      </div>
-    </section>
-
-    <section id="drive">
-      <div class="wrap">
-        <h2>在 Google 雲端硬碟上編輯</h2>
-        <p class="section-lead">打開 Google 雲端硬碟上的 Markdown 檔與資料夾，修改直接存回雲端硬碟。</p>
-        <div class="grid">
-          <div class="card">
-            <h3>檔案與資料夾</h3>
-            <p>「檔案 &gt; 開啟雲端硬碟檔案…」開啟檔案編輯；「開啟雲端硬碟資料夾…」把資料夾開成視窗的工作區，檔案總管列出其中的 Markdown 檔。</p>
-          </div>
-          <div class="card">
-            <h3>邊寫邊存</h3>
-            <p>修改邊打字邊存在你的電腦，停下來、切換分頁或關閉檔案時上傳，按 Cmd+S 則立即上傳。</p>
-          </div>
-          <div class="card">
-            <h3>不會遺失</h3>
-            <p>檔案若在這期間於雲端硬碟上被修改，你的文字會存成備份，並開啟雲端硬碟上的版本。離線時，修改留在你的電腦等待上傳。</p>
-          </div>
-          <div class="card">
-            <h3>只碰你挑的檔案</h3>
-            <p>Polhem MD 只能存取你挑選的檔案與資料夾，以及它自己建立的檔案，碰不到雲端硬碟的其他內容，也看不到你的密碼。詳見<a href="privacy.html">隱私權政策</a>。</p>
-          </div>
+        <div class="media">
+          <img class="shot" src="../images/github.zh-TW.png" width="1200" height="800" loading="lazy"
+               alt="以 GitHub repository 作為工作區，檔案總管列出它的 Markdown 檔，其中一個開著編輯">
         </div>
       </div>
-    </section>
-
-    <section id="ai" class="alt">
-      <div class="wrap feature reverse">
+      <div class="highlight">
         <div class="text">
-          <h2>與 AI 一起寫</h2>
-          <p class="section-lead">由你選的模型協助：用你自己的 API key、在你電腦上執行的本機模型，或 Mac 上的 Apple Intelligence。
-            中間沒有 Polhem MD 的伺服器。</p>
-          <ul>
-            <li>文件旁的 <strong>AI 對話</strong>，提問時附上選取的文字、整份文件或什麼都不附，由你決定。</li>
-            <li>提問時可以附加檔案，或把檔案拖進對話，交給讀得懂的模型。</li>
-            <li>在對話中寫出網址，模型就會讀取那個網頁；只會讀你寫出的網址。</li>
-            <li>模型提出的修改直接顯示在編輯器裡：原文劃上刪除線，下方是新的文字。在你接受之前文件不會變動。</li>
-            <li><strong>用 AI 編輯</strong>直接改寫選取的文字：潤飾、縮短、擴寫、翻譯，或你自己存的指令。</li>
-            <li>AI 寫的文字會以<span class="violet">紫色</span>顯示，直到你修改為止。</li>
-            <li>支援任何 OpenAI 相容的服務，並有 OpenAI、Claude、OpenRouter、Ollama、LM Studio 的範本。</li>
-            <li>在有 Apple Intelligence 的 Mac 上，可直接使用 macOS 內建的模型：不用安裝，也不用 key。</li>
-          </ul>
+          <p class="eyebrow ai">AI 協助寫作</p>
+          <h2>模型你選，<br>改不改你決定</h2>
+          <p>用自己的 API 金鑰、電腦上的模型，或 Mac 上的 Apple Intelligence。AI 提議的修改要你接受才會套用。</p>
         </div>
-        <img class="shot" src="../images/ai-edits.zh-TW.png" width="1200" height="800" loading="lazy"
-             alt="AI 對話提出修改，顯示在編輯器裡等你接受或拒絕">
+        <div class="media">
+          <img class="shot" src="../images/ai-edits.zh-TW.png" width="1200" height="800" loading="lazy"
+               alt="AI 對話提議的修改顯示在編輯器裡，可以接受或拒絕">
+        </div>
       </div>
     </section>
 
-    <section id="more">
+    <section class="extras wrap">
+      <div class="row">
+        <div>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 14h6M9 17h4"/></svg>
+          <h3>匯出 PDF 與網頁</h3>
+          <p>和閱讀時一樣的版面。</p>
+        </div>
+        <div>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>
+          <h3>四種語言</h3>
+          <p>English、繁體中文、简体中文、日本語。</p>
+        </div>
+        <div>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10z"/></svg>
+          <h3>淺色與深色</h3>
+          <p>也可以跟著系統。</p>
+        </div>
+        <div>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+          <h3>中間沒有伺服器</h3>
+          <p>API 金鑰存在系統的憑證儲存區。</p>
+        </div>
+      </div>
+      <p class="more">所有功能與快速鍵都寫在 <a href="https://github.com/polhem-dev/polhem-md/blob/main/README.zh-TW.md">README</a>。</p>
+    </section>
+
+    <section id="download" class="download-band">
       <div class="wrap">
-        <h2>其他</h2>
-        <p class="section-lead">在你的桌面上用起來就像原生 App。</p>
-        <div class="grid">
-          <div class="card">
-            <h3>四種語言</h3>
-            <p>英文、繁體中文、簡體中文與日文，切換後立即生效。</p>
-          </div>
-          <div class="card">
-            <h3>淺色與深色</h3>
-            <p>自選主題，或跟隨系統。</p>
-          </div>
-          <div class="card">
-            <h3>自選字型</h3>
-            <p>無襯線、襯線或等寬字型，字級隨你調整。</p>
-          </div>
-          <div class="card">
-            <h3>金鑰安全保存</h3>
-            <p>API key 存在系統的憑證庫，不會寫進設定檔。</p>
-          </div>
+        <img class="icon" src="../icon.png" alt="">
+        <h2>免費下載 Polhem MD</h2>
+        <p class="sub"><span data-version>最新</span> 版 · 已包含 .NET，不需要另外安裝</p>
+        <div class="downloads">
+        <div class="download" data-os="mac">
+          <h3>macOS</h3>
+          <p>macOS 13 以上。已經過 Apple 簽章與公證。</p>
+          <a class="button" data-asset="osx-arm64" href="https://github.com/polhem-dev/polhem-md/releases/latest">Apple 晶片</a>
+          <a class="other" data-asset="osx-x64" href="https://github.com/polhem-dev/polhem-md/releases/latest">Intel 版</a>
         </div>
-        <img class="shot more-shot" src="../images/welcome.zh-TW.png" width="1200" height="800" loading="lazy"
-             alt="新視窗的歡迎頁，有「開啟資料夾…」、「開啟 GitHub Repository…」、「開啟雲端硬碟資料夾…」、「開啟檔案…」、最近的工作區與版本">
-        <p class="more-link">完整功能與快速鍵請見
-          <a href="https://github.com/polhem-dev/polhem-md/blob/main/README.zh-TW.md">README</a>。</p>
-      </div>
-    </section>
-
-    <section id="download">
-      <div class="wrap">
-        <h2>下載</h2>
-        <p class="section-lead"><span data-version>最新</span> 版，支援 macOS、Windows 與 Linux。每個下載檔都是已包含 .NET 的單一程式，
-          不需要另外安裝任何東西。</p>
-        <div class="grid downloads">
-          <div class="card download" data-os="mac">
-            <h3>macOS</h3>
-            <a class="button primary" data-asset="osx-arm64" href="https://github.com/polhem-dev/polhem-md/releases/latest">Apple 晶片</a>
-            <a class="button" data-asset="osx-x64" href="https://github.com/polhem-dev/polhem-md/releases/latest">Intel</a>
-            <p>macOS 13 以上。已經過 Apple 簽章與公證：解壓縮後把 Polhem MD 移到「應用程式」，就能直接打開。</p>
-          </div>
-          <div class="card download" data-os="windows">
-            <h3>Windows</h3>
-            <a class="button primary" data-asset="win-x64" href="https://github.com/polhem-dev/polhem-md/releases/latest">x64</a>
-            <a class="button" data-asset="win-arm64" href="https://github.com/polhem-dev/polhem-md/releases/latest">Arm</a>
-            <p>解壓縮後執行 Polhem MD.exe。目前還沒有簽章：Windows 說已保護你的電腦時，選「其他資訊 &gt; 仍要執行」。</p>
-          </div>
-          <div class="card download" data-os="linux">
-            <h3>Linux</h3>
-            <a class="button primary" data-asset="linux-x64" href="https://github.com/polhem-dev/polhem-md/releases/latest">x64</a>
-            <a class="button" data-asset="linux-arm64" href="https://github.com/polhem-dev/polhem-md/releases/latest">Arm</a>
-            <p>解壓縮後執行 <code>./polhem-md</code>。</p>
-          </div>
+        <div class="download" data-os="windows">
+          <h3>Windows</h3>
+          <p>目前還沒有簽章：Windows 跳出警告時，選「其他資訊 &gt; 仍要執行」。</p>
+          <a class="button" data-asset="win-x64" href="https://github.com/polhem-dev/polhem-md/releases/latest">x64</a>
+          <a class="other" data-asset="win-arm64" href="https://github.com/polhem-dev/polhem-md/releases/latest">Arm 版</a>
         </div>
-        <p class="more-link">每一版的變更請看 <a href="https://github.com/polhem-dev/polhem-md/releases">GitHub Releases</a>。</p>
-      </div>
-    </section>
-
-    <section class="alt">
-      <div class="wrap star">
-        <h2>免費且開源</h2>
-        <p>Polhem MD 免費且開源。覺得好用的話，歡迎到 GitHub 按個星星，讓更多人發現它。</p>
-        <p>發現 bug 或有建議？歡迎<a href="https://github.com/polhem-dev/polhem-md/issues">開 issue</a>，或在 App 裡選「說明 &gt; 回報問題」。</p>
-        <a class="button primary" href="https://github.com/polhem-dev/polhem-md">
-          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 .25a.75.75 0 0 1 .673.418l1.882 3.815 4.21.612a.75.75 0 0 1 .416 1.279l-3.046 2.97.719 4.192a.75.75 0 0 1-1.088.791L8 12.347l-3.766 1.98a.75.75 0 0 1-1.088-.79l.72-4.194L.818 6.374a.75.75 0 0 1 .416-1.28l4.21-.611L7.327.668A.75.75 0 0 1 8 .25Z"/></svg>
-          到 GitHub 為 Polhem MD 按星星
-        </a>
+        <div class="download" data-os="linux">
+          <h3>Linux</h3>
+          <p>解壓縮後執行 <code>./polhem-md</code>。</p>
+          <a class="button" data-asset="linux-x64" href="https://github.com/polhem-dev/polhem-md/releases/latest">x64</a>
+          <a class="other" data-asset="linux-arm64" href="https://github.com/polhem-dev/polhem-md/releases/latest">Arm 版</a>
+        </div>
+        </div>
+        <p class="after">每一版的變更：<a href="https://github.com/polhem-dev/polhem-md/releases">GitHub Releases</a> · 發現 bug？<a href="https://github.com/polhem-dev/polhem-md/issues">開 issue</a></p>
       </div>
     </section>
   </main>
 
   <footer>
     <div class="wrap">
-      <p>以 <a href="https://github.com/polhem-dev/polhem-markdown">Polhem.Markdown</a> 與
-        <a href="https://github.com/polhem-dev/polhem-chat">Polhem.Chat</a> 打造。
-        <a href="https://github.com/polhem-dev/polhem-md/blob/main/LICENSE">MIT 授權</a>。</p>
-      <p><a href="privacy.html">隱私權政策</a> · <a href="https://github.com/polhem-dev/polhem-md">github.com/polhem-dev/polhem-md</a> ·
-        <a href="../" hreflang="en" lang="en">English</a> ·
-        <a href="../zh-CN/" hreflang="zh-Hans" lang="zh-Hans">简体中文</a> ·
-        <a href="../ja/" hreflang="ja" lang="ja">日本語</a></p>
+      <span>Polhem MD · <a href="https://github.com/polhem-dev/polhem-md/blob/main/LICENSE">MIT 授權</a> · 以 <a href="https://github.com/polhem-dev/polhem-markdown">Polhem.Markdown</a> 與 <a href="https://github.com/polhem-dev/polhem-chat">Polhem.Chat</a> 打造</span>
+      <a href="privacy.html">隱私權政策</a>
+      <a href="https://github.com/polhem-dev/polhem-md">GitHub</a>
     </div>
   </footer>
   <script src="../download.js" defer></script>
