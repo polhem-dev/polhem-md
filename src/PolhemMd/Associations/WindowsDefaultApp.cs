@@ -32,8 +32,9 @@ internal sealed partial class WindowsDefaultApp(string softwareKey, string execu
         try
         {
             var fileExts = $@"{softwareKey}\Microsoft\Windows\CurrentVersion\Explorer\FileExts\{s_extensions[0]}";
-            // NOTE: Windows 11 keeps the choice in UserChoiceLatest since 24H2, and in UserChoice before.
-            var choice = ReadProgId($@"{fileExts}\UserChoiceLatest") ?? ReadProgId($@"{fileExts}\UserChoice");
+            // NOTE: Windows 11 keeps the choice in the ProgId subkey of UserChoiceLatest since 24H2, and leaves the
+            // UserChoice of before as it was, so the newer key must be read first. Seen on Windows 11 25H2.
+            var choice = ReadProgId($@"{fileExts}\UserChoiceLatest\ProgId") ?? ReadProgId($@"{fileExts}\UserChoice");
             return string.Equals(choice, ProgId, StringComparison.OrdinalIgnoreCase)
                 || string.Equals(choice, $@"Applications\{Path.GetFileName(executable)}", StringComparison.OrdinalIgnoreCase);
         }
