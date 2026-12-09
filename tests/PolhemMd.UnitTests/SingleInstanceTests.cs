@@ -59,7 +59,17 @@ public sealed class SingleInstanceTests
             bad.Connect(Wait);
             bad.Write([99, 0, 0, 0, 0]);
             bad.Flush();
-            Assert.Equal(-1, bad.ReadByte());
+            // The app closes the pipe without an answer: Unix and Windows report that as a broken pipe, macOS as its end.
+            int answer;
+            try
+            {
+                answer = bad.ReadByte();
+            }
+            catch (IOException)
+            {
+                answer = -1;
+            }
+            Assert.Equal(-1, answer);
         }
         // A thread of its own: waiting on a task may run it on this thread, which owns the mutex already and would take it
         // again.
