@@ -368,6 +368,13 @@
   <data name="MenuItem_CheckForUpdates" xml:space="preserve"><value>アップデートを確認…</value></data>
   <data name="Settings_CheckForUpdates" xml:space="preserve"><value>新しいバージョンを自動で確認する</value></data>
   <data name="Settings_CheckForUpdatesNote" xml:space="preserve"><value>1 日に 1 回、GitHub に Polhem MD の最新バージョンを問い合わせます。あなたや文書に関する情報は送信されません。</value></data>
+  <data name="Settings_DefaultApp" xml:space="preserve"><value>Markdown ファイル</value></data>
+  <data name="Settings_DefaultApp_IsDefault" xml:space="preserve"><value>Polhem MD で開きます</value></data>
+  <data name="Settings_DefaultApp_Other" xml:space="preserve"><value>別のアプリで開きます</value></data>
+  <data name="Settings_DefaultApp_Make" xml:space="preserve"><value>デフォルトに設定</value></data>
+  <data name="Settings_DefaultApp_Choose" xml:space="preserve"><value>開いた Windows の設定で、.md ファイルを開くアプリに Polhem MD を選んでください。</value></data>
+  <data name="Settings_DefaultApp_Confirm" xml:space="preserve"><value>macOS が確認のダイアログを表示します。その中で Polhem MD を選んでください。</value></data>
+  <data name="Settings_DefaultApp_Failed" xml:space="preserve"><value>システムが変更を受け付けませんでした。ファイルマネージャーの「このアプリケーションで開く」から Polhem MD を選んでください。</value></data>
   <data name="Status_UpdateAvailable" xml:space="preserve"><value>バージョン {0} があります</value></data>
   <data name="Status_UpdateTip" xml:space="preserve"><value>新しい内容を見てダウンロード</value></data>
   <data name="Update_Title" xml:space="preserve"><value>ソフトウェア・アップデート</value></data>

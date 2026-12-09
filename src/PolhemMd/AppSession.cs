@@ -27,6 +27,12 @@ internal sealed partial class AppSession(SettingsStore settingsStore, Task<ICred
 
     public IReadOnlyList<DocumentWindow> Windows => _windows;
 
+    /// <summary>
+    /// The way to make the app the default for Markdown files, or <see langword="null"/> where it cannot, which hides
+    /// the setting. The desktop app sets it at start; tests set their own.
+    /// </summary>
+    internal Associations.IDefaultAppRegistration? DefaultApp { get; set; }
+
     /// <summary>The documents' conversations, kept in a folder beside the settings file.</summary>
     public AI.ChatHistoryStore ChatHistory { get; } =
         new(Path.Combine(Path.GetDirectoryName(settingsStore.Path) ?? ".", "Chats"));

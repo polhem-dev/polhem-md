@@ -58,6 +58,12 @@ public sealed class PolhemMdApp : Application
             desktop.ShutdownRequested += (_, _) => _appSession.OnQuitting();
 
             _ = _appSession.StartAsync(desktop.Args ?? []);
+            _appSession.DefaultApp = Associations.DefaultApps.ForCurrentPlatform();
+            if (_appSession.DefaultApp is { } defaultApp)
+            {
+                // An app made the default earlier and moved since is registered at its new path, off the UI thread.
+                _ = Task.Run(defaultApp.Refresh);
+            }
             _appSession.StartUpdateChecks();
             if (TryGetFeature(typeof(IActivatableLifetime)) is IActivatableLifetime activatable)
             {
