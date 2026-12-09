@@ -114,17 +114,7 @@ internal sealed class SettingsWindow : Window
             Spacing = AppTheme.Space3,
             Children =
             {
-                SettingsLayout.Form(
-                    (nameof(Strings.Settings_Language), _language),
-                    (nameof(Strings.Settings_Theme), _theme),
-                    (nameof(Strings.Settings_DocumentFont), _font),
-                    (nameof(Strings.Settings_FontSize), _fontSize),
-                    (string.Empty, _autoSave),
-                    (string.Empty, _markAiText),
-                    (string.Empty, _loadRemoteImages),
-                    (string.Empty, _showFrontMatter),
-                    (nameof(Strings.Settings_Version), _version),
-                    (string.Empty, new StackPanel { Spacing = AppTheme.Space1, Children = { _checkForUpdates, SettingsLayout.Note(nameof(Strings.Settings_CheckForUpdatesNote)) } })),
+                SettingsLayout.Form(GeneralRows()),
                 SettingsLayout.Note(nameof(Strings.Settings_AppliesAtOnce)),
             },
         };
@@ -289,6 +279,28 @@ internal sealed class SettingsWindow : Window
         _appSession.Settings.Language = language;
         _appSession.SaveSettings();
         Loc.SetCulture(Loc.Resolve(language));
+    }
+
+    /// <summary>The rows of the General page; the update check's only where the app looks for its own updates.</summary>
+    private (string Label, Control Control)[] GeneralRows()
+    {
+        List<(string Label, Control Control)> rows =
+        [
+            (nameof(Strings.Settings_Language), _language),
+            (nameof(Strings.Settings_Theme), _theme),
+            (nameof(Strings.Settings_DocumentFont), _font),
+            (nameof(Strings.Settings_FontSize), _fontSize),
+            (string.Empty, _autoSave),
+            (string.Empty, _markAiText),
+            (string.Empty, _loadRemoteImages),
+            (string.Empty, _showFrontMatter),
+            (nameof(Strings.Settings_Version), _version),
+        ];
+        if (_appSession.OffersUpdates)
+        {
+            rows.Add((string.Empty, new StackPanel { Spacing = AppTheme.Space1, Children = { _checkForUpdates, SettingsLayout.Note(nameof(Strings.Settings_CheckForUpdatesNote)) } }));
+        }
+        return [.. rows];
     }
 
     private void ApplyGeneral()

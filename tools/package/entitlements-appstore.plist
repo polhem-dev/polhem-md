@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <!-- The Mac App Store build. package-appstore.sh adds the application and team identifiers from the provisioning
+       profile. Keep what the app may do the same as the Developer ID build (entitlements.plist), which has no sandbox. -->
+  <key>com.apple.security.app-sandbox</key>
+  <true/>
+  <!-- .NET compiles methods at run time, which the hardened runtime allows only with these. -->
+  <key>com.apple.security.cs.allow-jit</key>
+  <true/>
+  <key>com.apple.security.cs.allow-unsigned-executable-memory</key>
+  <true/>
+  <!-- The model services (Ollama on localhost too), GitHub, Google Drive and the web pages the AI chat reads. -->
+  <key>com.apple.security.network.client</key>
+  <true/>
+  <!-- Google Drive sign-in listens on 127.0.0.1 for the browser's redirect. -->
+  <key>com.apple.security.network.server</key>
+  <true/>
+  <!-- Files and folders the user picks, opens from Finder or drops on the app, to read and to save. -->
+  <key>com.apple.security.files.user-selected.read-write</key>
+  <true/>
+  <!-- Bookmarks that let a later run read the folders the user picked (FolderBookmarks). -->
+  <key>com.apple.security.files.bookmarks.app-scope</key>
+  <true/>
+</dict>
+</plist>

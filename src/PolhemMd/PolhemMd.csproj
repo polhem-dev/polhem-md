@@ -40,6 +40,12 @@
     <AssemblyMetadata Include="POLHEM_MD_GOOGLE_CLIENT_SECRET" Value="$(POLHEM_MD_GOOGLE_CLIENT_SECRET)" />
   </ItemGroup>
 
+  <!-- Where the build is distributed, which AppDistribution reads back: tools/package/package-appstore.sh passes
+       MacAppStore. A build without it is the download from the project's site. -->
+  <ItemGroup Condition="'$(PolhemMdDistribution)' != ''">
+    <AssemblyMetadata Include="PolhemMdDistribution" Value="$(PolhemMdDistribution)" />
+  </ItemGroup>
+
   <PropertyGroup>
     <ApplicationIcon>Assets\AppIcon.ico</ApplicationIcon>
   </PropertyGroup>
