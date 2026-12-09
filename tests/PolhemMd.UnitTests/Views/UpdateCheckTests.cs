@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Net;
 using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
@@ -39,6 +40,30 @@ public sealed class UpdateCheckTests : IDisposable
         window.ShowUpdate();
         Assert.NotNull(UpdateWindow.Open);
         Assert.Equal(new Version(0, 4, 0), appSession.AvailableUpdate!.Version);
+        window.Close();
+    }
+
+    [AvaloniaFact(DisplayName = "What changed shows in the interface language when the release has it, and in English otherwise")]
+    public async Task NotesInInterfaceLanguage()
+    {
+        Publish("v0.4.0", "- Something new\n\n## 繁體中文\n\n- 新功能\n");
+        var appSession = NewAppSession();
+        var window = appSession.NewWindow();
+        await appSession.CheckForUpdatesIfDueAsync();
+        try
+        {
+            Loc.SetCulture(CultureInfo.GetCultureInfo("zh-TW"));
+            window.ShowUpdate();
+            Assert.Equal("- 新功能", Notes(UpdateWindow.Open!));
+            UpdateWindow.Open!.Close();
+            Loc.SetCulture(CultureInfo.GetCultureInfo("ja-JP"));
+            window.ShowUpdate();
+            Assert.Equal("- Something new", Notes(UpdateWindow.Open!));
+        }
+        finally
+        {
+            Loc.SetCulture(CultureInfo.GetCultureInfo("en-US"));
+        }
         window.Close();
     }
 
@@ -221,6 +246,9 @@ public sealed class UpdateCheckTests : IDisposable
         Clock = _clock,
         RunningVersion = new Version(0, 3, 0),
     };
+
+    private static string? Notes(Window window) =>
+        Avalonia.VisualTree.VisualExtensions.GetVisualDescendants(window).OfType<Polhem.Markdown.Avalonia.MarkdownViewer>().Single().Markdown;
 
     private static List<string?> Texts(Window window) =>
         [.. Avalonia.VisualTree.VisualExtensions.GetVisualDescendants(window).OfType<TextBlock>().Select(t => t.Text)];

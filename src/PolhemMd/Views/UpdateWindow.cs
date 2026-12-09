@@ -39,7 +39,7 @@ internal static class UpdateWindow
                 HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled,
                 Content = new Polhem.Markdown.Avalonia.MarkdownViewer
                 {
-                    Markdown = release.Notes,
+                    Markdown = ReleaseNotes.For(release.Notes, Loc.LanguageName),
                     CodeFontFamily = AppFonts.Code,
                     CjkFontFamily = AppFonts.Cjk(Loc.Culture),
                 },
