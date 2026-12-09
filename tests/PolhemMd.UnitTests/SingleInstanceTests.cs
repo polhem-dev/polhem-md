@@ -55,21 +55,7 @@ public sealed class SingleInstanceTests
         });
         if (sendBadStartFirst)
         {
-            using var bad = new System.IO.Pipes.NamedPipeClientStream(".", name, System.IO.Pipes.PipeDirection.InOut, System.IO.Pipes.PipeOptions.CurrentUserOnly);
-            bad.Connect(Wait);
-            bad.Write([99, 0, 0, 0, 0]);
-            bad.Flush();
-            // The app closes the pipe without an answer: Unix and Windows report that as a broken pipe, macOS as its end.
-            int answer;
-            try
-            {
-                answer = bad.ReadByte();
-            }
-            catch (IOException)
-            {
-                answer = -1;
-            }
-            Assert.Equal(-1, answer);
+            SendBadStart(name);
         }
         // A thread of its own: waiting on a task may run it on this thread, which owns the mutex already and would take it
         // again.
@@ -80,6 +66,28 @@ public sealed class SingleInstanceTests
         start.Join();
         Assert.Null(later);
         return (handedOff, received.Task.Wait(Wait) ? received.Task.Result : null);
+    }
+
+    /// <summary>
+    /// Sends a message of another version. The app drops it and closes the pipe, which each system reports at its own
+    /// moment: as the end of the answer, or as a broken pipe on the write or the read. What matters is the next start.
+    /// </summary>
+    private static void SendBadStart(string name)
+    {
+        using var bad = new System.IO.Pipes.NamedPipeClientStream(".", name, System.IO.Pipes.PipeDirection.InOut, System.IO.Pipes.PipeOptions.CurrentUserOnly);
+        bad.Connect(Wait);
+        int answer;
+        try
+        {
+            bad.Write([99, 0, 0, 0, 0]);
+            bad.Flush();
+            answer = bad.ReadByte();
+        }
+        catch (IOException)
+        {
+            answer = -1;
+        }
+        Assert.Equal(-1, answer);
     }
 
     [Fact(DisplayName = "A start that finds no app listening does not hand off, and runs as an app of its own")]
