@@ -269,10 +269,33 @@ internal sealed partial class AppSession(SettingsStore settingsStore, Task<ICred
             await OpenFileAsync(path, null);
             opened = true;
         }
-        if (opened)
+        if (opened && LastWindow is { } window)
         {
-            LastWindow?.Activate();
+            BringToFront(window);
         }
+    }
+
+    /// <summary>
+    /// Opens the files a later start of the app handed over, as <see cref="OpenFromSystemAsync"/> does, or brings the
+    /// window used last to the front when it handed over none: starting the app again shows the running one.
+    /// </summary>
+    public Task OnStartedAgainAsync(IReadOnlyList<string> paths)
+    {
+        if (paths.Any(File.Exists))
+        {
+            return OpenFromSystemAsync(paths);
+        }
+        BringToFront(LastWindow ?? NewWindow());
+        return Task.CompletedTask;
+    }
+
+    private static void BringToFront(Avalonia.Controls.Window window)
+    {
+        if (window.WindowState == Avalonia.Controls.WindowState.Minimized)
+        {
+            window.WindowState = Avalonia.Controls.WindowState.Normal;
+        }
+        window.Activate();
     }
 
     /// <summary>

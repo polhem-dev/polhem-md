@@ -4,7 +4,20 @@ using Avalonia.Media;
 using PolhemMd;
 using PolhemMd.Theme;
 
-AppBuilder.Configure<PolhemMdApp>()
+// Windows and Linux start a new process for each file opened from the file manager; it hands the file to the app that
+// runs already and ends. macOS hands the file to the running app itself.
+SingleInstance? claim = null;
+if (!OperatingSystem.IsMacOS())
+{
+    claim = SingleInstance.Start(SingleInstance.NameForCurrentUser(), [.. args.Where(File.Exists).Select(Path.GetFullPath)], out var handedOff);
+    if (handedOff)
+    {
+        return 0;
+    }
+}
+using var singleInstance = claim;
+
+return AppBuilder.Configure(() => new PolhemMdApp { SingleInstance = singleInstance })
     .UsePlatformDetect()
     .WithInterFont()
     // Inter has no CJK glyphs; these are the fonts the interface falls back to for them, the language's own first, and
