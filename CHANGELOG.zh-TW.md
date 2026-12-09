@@ -2,6 +2,13 @@
 
 [English](CHANGELOG.md) | **繁體中文**
 
+## [0.5.2] - 2026-12-09
+
+- **可在「設定 > 一般」把 Polhem MD 設為 Markdown 檔案的預設開啟程式。** macOS 會由 Finder 跳出對話框請你確認；
+  Windows 會開啟系統設定頁，請在其中選擇 Polhem MD；Linux 會直接生效。
+- Windows 與 Linux 上，Polhem MD 執行中時從檔案管理員開啟 Markdown 檔案，會在執行中的 App 開新分頁，不再另外啟動一個；
+  再次啟動 App 則會把它的視窗帶到最前面。
+
 ## [0.5.1] - 2026-12-09
 
 - **下載網站搬到 https://md.polhem.dev/**，改用新設計，文字大幅精簡。歡迎頁、「關於」與 Google 雲端硬碟的隱私權政策
