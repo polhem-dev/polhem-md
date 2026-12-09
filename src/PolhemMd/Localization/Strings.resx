@@ -368,6 +368,13 @@
   <data name="MenuItem_CheckForUpdates" xml:space="preserve"><value>Check for Updates…</value></data>
   <data name="Settings_CheckForUpdates" xml:space="preserve"><value>Check for new versions automatically</value></data>
   <data name="Settings_CheckForUpdatesNote" xml:space="preserve"><value>Once a day, asks GitHub for the latest version of Polhem MD. Nothing about you or your documents is sent.</value></data>
+  <data name="Settings_DefaultApp" xml:space="preserve"><value>Markdown files</value></data>
+  <data name="Settings_DefaultApp_IsDefault" xml:space="preserve"><value>Polhem MD opens them</value></data>
+  <data name="Settings_DefaultApp_Other" xml:space="preserve"><value>Another app opens them</value></data>
+  <data name="Settings_DefaultApp_Make" xml:space="preserve"><value>Make Default</value></data>
+  <data name="Settings_DefaultApp_Choose" xml:space="preserve"><value>In the Windows Settings that opened, choose Polhem MD for .md files.</value></data>
+  <data name="Settings_DefaultApp_Confirm" xml:space="preserve"><value>macOS asks you to confirm: choose Polhem MD in the dialog it shows.</value></data>
+  <data name="Settings_DefaultApp_Failed" xml:space="preserve"><value>The system did not take the change. Choose Polhem MD with Open With in your file manager instead.</value></data>
   <data name="Status_UpdateAvailable" xml:space="preserve"><value>Version {0} available</value></data>
   <data name="Status_UpdateTip" xml:space="preserve"><value>See what's new and download it</value></data>
   <data name="Update_Title" xml:space="preserve"><value>Software Update</value></data>

@@ -11,6 +11,7 @@
   <!-- The Visual Studio XML reports that "dotnet test -collect "Code Coverage;Format=xml"" writes. -->
   <Property Name="sonar.cs.vscoveragexml.reportsPaths">TestResults/sonar/**/*.xml</Property>
 
-  <!-- Tests, tools and the download site are analyzed but not measured for coverage. -->
-  <Property Name="sonar.coverage.exclusions">tests/**,tools/**,site/**</Property>
+  <!-- Tests, tools and the download site are analyzed but not measured for coverage. So is code that runs only on
+       Windows: coverage is measured on macOS, and its tests run in the Windows job of build-ci.yml instead. -->
+  <Property Name="sonar.coverage.exclusions">tests/**,tools/**,site/**,src/PolhemMd/Associations/WindowsDefaultApp.cs</Property>
 </SonarQubeAnalysisProperties>
