@@ -15,7 +15,7 @@ internal static class ProjectLinks
 
     /// <summary>The download site, whose pages are in each language of the interface.</summary>
     [SuppressMessage("Minor Code Smell", "S1075:URIs should not be hardcoded", Justification = "The project's own address, shown to people as a link.")]
-    public static Uri Site { get; } = new("https://polhem-dev.github.io/polhem-md/");
+    public static Uri Site { get; } = new("https://md.polhem.dev/");
 
     /// <summary>
     /// The privacy policy on the download site, in <paramref name="language"/> (one of <see cref="Localization.Loc.Language"/>'s

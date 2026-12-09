@@ -158,7 +158,7 @@ Settings > General turns the daily check off. A new version is installed the sam
   that Polhem MD may read show in the preview; the others show their alternative text.
 - The first time you use AI on a Google Drive file, Polhem MD reminds you that its content goes to the model you set up.
 - What Polhem MD reads and writes on Drive, and what it keeps on this computer, is in the
-  [privacy policy](https://polhem-dev.github.io/polhem-md/privacy.html), which Settings > Connections > Google Drive
+  [privacy policy](https://md.polhem.dev/privacy.html), which Settings > Connections > Google Drive
   links to.
 
 ## Write with AI

@@ -130,7 +130,7 @@
   資料夾，這時會另外建立一個同名資料夾。檔案旁 Polhem MD 能讀取的圖片會顯示在預覽中，其他圖片則顯示替代文字。
 - 第一次對雲端硬碟檔案使用 AI 時，Polhem MD 會提醒你內容會送到你設定的模型。
 - Polhem MD 在雲端硬碟上讀寫哪些資料、在這台電腦上保留什麼，寫在
-  [隱私權政策](https://polhem-dev.github.io/polhem-md/zh-TW/privacy.html)中；「設定 > 連線 > Google Drive」也有它的連結。
+  [隱私權政策](https://md.polhem.dev/zh-TW/privacy.html)中；「設定 > 連線 > Google Drive」也有它的連結。
 
 ## 與 AI 一起寫
 
