@@ -98,6 +98,43 @@ public sealed class LinuxDefaultAppTests : IDisposable
         Assert.False(File.Exists(app.DesktopEntryPath));
     }
 
+    [Fact(DisplayName = "When the files cannot be written, making the app the default fails and changes nothing")]
+    public void FailsWhenUnwritable()
+    {
+        // The data folder is a file, so nothing can be made inside it.
+        _temp.File("data", "not a folder");
+
+        Assert.Equal(DefaultAppResult.Failed, App().MakeDefault());
+
+        Assert.False(File.Exists(Path.Combine(ConfigHome, "mimeapps.list")));
+    }
+
+    [Fact(DisplayName = "A desktop entry that cannot be rewritten after a move is left as it is")]
+    public void RefreshWhenUnwritable()
+    {
+        App().MakeDefault();
+        var moved = App("/home/u/Apps/polhem-md");
+        File.SetAttributes(moved.DesktopEntryPath, FileAttributes.ReadOnly);
+        try
+        {
+            moved.Refresh();
+
+            Assert.Contains($"Exec=\"{Executable}\" %F", File.ReadAllText(moved.DesktopEntryPath), StringComparison.Ordinal);
+        }
+        finally
+        {
+            File.SetAttributes(moved.DesktopEntryPath, FileAttributes.Normal);
+        }
+    }
+
+    [Fact(DisplayName = "The registration for the current user starts the app's own executable")]
+    public void ForCurrentUser()
+    {
+        var app = LinuxDefaultApp.ForCurrentUser(() => new MemoryStream());
+
+        Assert.Equal(DefaultApps.Executable() is null, app is null);
+    }
+
     [Theory(DisplayName = "The executable is quoted and escaped as the Exec key requires")]
     [InlineData("/opt/polhem-md", "\"/opt/polhem-md\"")]
     [InlineData("/opt/100%/md", "\"/opt/100%%/md\"")]

@@ -16,6 +16,7 @@ internal sealed partial class MacDefaultApp(string bundleIdentifier) : IDefaultA
     private const string CoreFoundationLibrary = "/System/Library/Frameworks/CoreFoundation.framework/CoreFoundation";
     private const string CoreServicesLibrary = "/System/Library/Frameworks/CoreServices.framework/CoreServices";
     private const uint AllRoles = 0xFFFFFFFF;
+    private const uint Utf8Encoding = 0x08000100;
 
     public Uri? SystemSettingsPage => null;
 
@@ -26,29 +27,26 @@ internal sealed partial class MacDefaultApp(string bundleIdentifier) : IDefaultA
         return identifier is null ? null : new MacDefaultApp(identifier);
     }
 
-    public bool IsDefault()
+    public bool IsDefault() => string.Equals(DefaultHandler(), bundleIdentifier, StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>The bundle identifier of the app that opens Markdown files now, or <see langword="null"/> when none does.</summary>
+    internal static string? DefaultHandler()
     {
         using var type = new CFString(MarkdownType);
         var application = LSCopyDefaultApplicationURLForContentType(type.Handle, AllRoles, out var error);
         ReleaseIfSet(error);
         if (application == IntPtr.Zero)
         {
-            return false;
+            return null;
         }
+        var bundle = CFBundleCreate(IntPtr.Zero, application);
         try
         {
-            var bundle = CFBundleCreate(IntPtr.Zero, application);
-            try
-            {
-                return string.Equals(BundleIdentifier(bundle), bundleIdentifier, StringComparison.OrdinalIgnoreCase);
-            }
-            finally
-            {
-                ReleaseIfSet(bundle);
-            }
+            return BundleIdentifier(bundle);
         }
         finally
         {
+            ReleaseIfSet(bundle);
             CFRelease(application);
         }
     }
@@ -86,16 +84,11 @@ internal sealed partial class MacDefaultApp(string bundleIdentifier) : IDefaultA
         {
             return null;
         }
-        var length = CFStringGetLength(identifier);
-        var chars = new char[length];
-        unsafe
-        {
-            fixed (char* buffer = chars)
-            {
-                CFStringGetCharacters(identifier, new CFRange(0, length), buffer);
-            }
-        }
-        return new string(chars);
+        var size = CFStringGetMaximumSizeForEncoding(CFStringGetLength(identifier), Utf8Encoding) + 1;
+        var buffer = new byte[size];
+        return CFStringGetCString(identifier, buffer, size, Utf8Encoding) != 0
+            ? System.Text.Encoding.UTF8.GetString(buffer, 0, Array.IndexOf(buffer, (byte)0))
+            : null;
     }
 
     private static void ReleaseIfSet(IntPtr cf)
@@ -116,13 +109,6 @@ internal sealed partial class MacDefaultApp(string bundleIdentifier) : IDefaultA
         public void Dispose() => ReleaseIfSet(Handle);
     }
 
-    [StructLayout(LayoutKind.Sequential)]
-    private readonly struct CFRange(nint location, nint length)
-    {
-        public readonly nint Location = location;
-        public readonly nint Length = length;
-    }
-
     [LibraryImport(CoreFoundationLibrary, StringMarshalling = StringMarshalling.Utf16)]
     private static partial IntPtr CFStringCreateWithCharacters(IntPtr allocator, string chars, nint length);
 
@@ -130,7 +116,10 @@ internal sealed partial class MacDefaultApp(string bundleIdentifier) : IDefaultA
     private static partial nint CFStringGetLength(IntPtr text);
 
     [LibraryImport(CoreFoundationLibrary)]
-    private static unsafe partial void CFStringGetCharacters(IntPtr text, CFRange range, char* buffer);
+    private static partial nint CFStringGetMaximumSizeForEncoding(nint length, uint encoding);
+
+    [LibraryImport(CoreFoundationLibrary)]
+    private static partial byte CFStringGetCString(IntPtr text, [Out] byte[] buffer, nint bufferSize, uint encoding);
 
     [LibraryImport(CoreFoundationLibrary)]
     private static partial IntPtr CFBundleGetMainBundle();

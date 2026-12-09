@@ -19,9 +19,18 @@ internal static class DefaultApps
         }
         if (OperatingSystem.IsLinux())
         {
-            return LinuxDefaultApp.ForCurrentUser(() => Avalonia.Platform.AssetLoader.Open(new Uri("avares://PolhemMd/Assets/AppIcon.png")));
+            return LinuxDefaultApp.ForCurrentUser(AppIconPng);
         }
         return null;
+    }
+
+    /// <summary>The app's icon as a PNG file, for the desktop entry.</summary>
+    internal static MemoryStream AppIconPng()
+    {
+        var png = new MemoryStream();
+        Theme.AppTheme.AppIcon.Save(png, Avalonia.Media.Imaging.PngBitmapEncoderOptions.Default);
+        png.Position = 0;
+        return png;
     }
 
     /// <summary>The app's own executable, or <see langword="null"/> when it runs through the <c>dotnet</c> host.</summary>
