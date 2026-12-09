@@ -44,11 +44,14 @@ public sealed class SingleInstanceTests
             received.TrySetResult(p);
             return Task.CompletedTask;
         });
-        var handedOff = Task.Run(() =>
-        {
-            Assert.Null(SingleInstance.Start(name, paths, out var h));
-            return h;
-        }).GetAwaiter().GetResult();
+        // A thread of its own: waiting on a task may run it on this thread, which owns the mutex already and would take it
+        // again.
+        SingleInstance? later = null;
+        var handedOff = false;
+        var start = new Thread(() => later = SingleInstance.Start(name, paths, out handedOff));
+        start.Start();
+        start.Join();
+        Assert.Null(later);
         return (handedOff, received.Task.Wait(Wait) ? received.Task.Result : null);
     }
 

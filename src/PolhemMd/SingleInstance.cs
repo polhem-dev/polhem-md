@@ -223,8 +223,8 @@ internal sealed partial class SingleInstance : IDisposable
         _stopping.Cancel();
         if (_listening is not null)
         {
-            // WhenAny never throws: how the listener ended does not matter once the app quits.
-            Task.WhenAny(_listening, Task.Delay(TimeSpan.FromSeconds(1))).Wait();
+            // How the listener ended, or whether it ended in time, does not matter once the app quits.
+            _listening.WaitAsync(TimeSpan.FromSeconds(1)).ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing).GetAwaiter().GetResult();
         }
         _stopping.Dispose();
         _mutex.ReleaseMutex();
