@@ -22,6 +22,11 @@
   <string>13.0</string>
   <key>NSHighResolutionCapable</key>
   <true/>
+  <key>LSApplicationCategoryType</key>
+  <string>public.app-category.productivity</string>
+  <!-- The app uses no encryption beyond the system's HTTPS and Keychain, which export rules exempt. -->
+  <key>ITSAppUsesNonExemptEncryption</key>
+  <false/>
   <key>CFBundleDocumentTypes</key>
   <array>
     <dict>

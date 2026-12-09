@@ -28,13 +28,13 @@ internal static class AppMenu
     /// <summary>The application menu that macOS shows under the app's name.</summary>
     public static NativeMenu CreateApplicationMenu(AppSession appSession)
     {
-        NativeMenu menu =
-        [
-            Item(nameof(Strings.MenuItem_About), () => AboutWindow.Show(null)),
-            Item(nameof(Strings.MenuItem_CheckForUpdates), () => _ = appSession.CheckForUpdatesNowAsync(null)),
-            new NativeMenuItemSeparator(),
-            Item(nameof(Strings.MenuItem_Settings), () => appSession.ShowSettings(null), Shortcuts.Command(Key.OemComma)),
-        ];
+        NativeMenu menu = [Item(nameof(Strings.MenuItem_About), () => AboutWindow.Show(null))];
+        if (appSession.OffersUpdates)
+        {
+            menu.Add(Item(nameof(Strings.MenuItem_CheckForUpdates), () => _ = appSession.CheckForUpdatesNowAsync(null)));
+        }
+        menu.Add(new NativeMenuItemSeparator());
+        menu.Add(Item(nameof(Strings.MenuItem_Settings), () => appSession.ShowSettings(null), Shortcuts.Command(Key.OemComma)));
         // NOTE: Avalonia appends Services, Hide, Hide Others, Show All and Quit to this menu once it shows it, with
         // English headers. Their actions are internal to Avalonia, so the items are kept and only renamed here.
         if (menu.Items is INotifyCollectionChanged items)
@@ -161,15 +161,17 @@ internal static class AppMenu
         };
         var report = Item(nameof(Strings.MenuItem_ReportIssue), () => _ = window.Launcher.LaunchUriAsync(ProjectLinks.Issues));
         // On macOS, About and Check for Updates are in the application menu.
-        NativeMenu help = OperatingSystem.IsMacOS()
-            ? [report]
-            :
-            [
-                Item(nameof(Strings.MenuItem_About), () => AboutWindow.Show(window)),
-                Item(nameof(Strings.MenuItem_CheckForUpdates), () => _ = appSession.CheckForUpdatesNowAsync(window)),
-                new NativeMenuItemSeparator(),
-                report,
-            ];
+        NativeMenu help = [];
+        if (!OperatingSystem.IsMacOS())
+        {
+            help.Add(Item(nameof(Strings.MenuItem_About), () => AboutWindow.Show(window)));
+            if (appSession.OffersUpdates)
+            {
+                help.Add(Item(nameof(Strings.MenuItem_CheckForUpdates), () => _ = appSession.CheckForUpdatesNowAsync(window)));
+            }
+            help.Add(new NativeMenuItemSeparator());
+        }
+        help.Add(report);
         menu.Add(Item(nameof(Strings.Menu_Help), help));
         return menu;
     }

@@ -20,6 +20,10 @@ internal sealed partial class DocumentWindow
             {
                 continue;
             }
+            if (savedTab.Path is { } path)
+            {
+                savedTab.Bookmark = Folders.FolderBookmarks.Create(path);
+            }
             if (tab == _active)
             {
                 saved.ActiveTab = saved.Tabs.Count;
@@ -70,14 +74,24 @@ internal sealed partial class DocumentWindow
         {
             await view.OpenDriveFileAsync(fileId, quiet: true);
         }
-        else if (savedTab.Path is { } path && File.Exists(path))
+        else if (savedTab.Path is { } path && FindSavedFile(path, savedTab.Bookmark) is { } found)
         {
-            await view.LoadFileAsync(path);
+            await view.LoadFileAsync(found);
         }
         else if (savedTab.Path is null && savedTab.Address is { } address)
         {
             await view.LoadAddressAsync(address, quiet: true);
         }
+    }
+
+    /// <summary>
+    /// The saved file where it is now, or <see langword="null"/> when it is gone. Its bookmark gives a sandboxed app its
+    /// access again, as a file opened by itself is not in a folder the app may read, and finds the file once it moved.
+    /// </summary>
+    private static string? FindSavedFile(string path, string? bookmark)
+    {
+        var found = bookmark is null ? null : Folders.FolderBookmarks.Resolve(bookmark, out _);
+        return File.Exists(path) ? path : found is not null && File.Exists(found) ? found : null;
     }
 
     private async Task RestoreTabsAsync(SavedWindow saved)
