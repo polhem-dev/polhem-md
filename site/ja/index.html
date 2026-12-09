@@ -5,16 +5,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Polhem MD — Markdown リーダー＆エディタ</title>
   <meta name="description" content="macOS、Windows、Linux で使える無料・オープンソースの Markdown リーダー＆エディタ。自分で選んだ AI モデルが執筆を手伝います。">
-  <meta name="color-scheme" content="light dark">
+  <meta name="color-scheme" content="light">
   <link rel="icon" type="image/png" href="../icon.png">
-  <link rel="alternate" hreflang="en" href="https://polhem-dev.github.io/polhem-md/">
-  <link rel="alternate" hreflang="zh-Hant-TW" href="https://polhem-dev.github.io/polhem-md/zh-TW/">
-  <link rel="alternate" hreflang="zh-Hans" href="https://polhem-dev.github.io/polhem-md/zh-CN/">
-  <link rel="alternate" hreflang="ja" href="https://polhem-dev.github.io/polhem-md/ja/">
-  <link rel="alternate" hreflang="x-default" href="https://polhem-dev.github.io/polhem-md/">
+  <link rel="alternate" hreflang="en" href="https://md.polhem.dev/">
+  <link rel="alternate" hreflang="zh-Hant-TW" href="https://md.polhem.dev/zh-TW/">
+  <link rel="alternate" hreflang="zh-Hans" href="https://md.polhem.dev/zh-CN/">
+  <link rel="alternate" hreflang="ja" href="https://md.polhem.dev/ja/">
+  <link rel="alternate" hreflang="x-default" href="https://md.polhem.dev/">
   <meta property="og:title" content="Polhem MD">
   <meta property="og:description" content="macOS、Windows、Linux で使える無料・オープンソースの Markdown リーダー＆エディタ。自分で選んだ AI モデルが執筆を手伝います。">
-  <meta property="og:image" content="https://polhem-dev.github.io/polhem-md/images/reading.png">
+  <meta property="og:image" content="https://md.polhem.dev/images/reading.png">
   <link rel="stylesheet" href="../style.css">
 </head>
 <body>
@@ -22,11 +22,8 @@
     <div class="wrap">
       <a class="brand" href="./"><img src="../icon.png" alt="">Polhem MD</a>
       <nav>
-        <a href="#read">読む</a>
-        <a href="#write">書く</a>
-        <a href="#export">書き出し</a>
-        <a href="#ai">AI</a>
-        <a href="#download">ダウンロード</a>
+        <a href="#features">機能</a>
+        <a class="nav-download" href="#download">ダウンロード</a>
         <a href="https://github.com/polhem-dev/polhem-md">GitHub</a>
         <details class="lang">
           <summary>日本語</summary>
@@ -42,241 +39,118 @@
   </header>
 
   <main>
-    <div class="hero wrap">
-      <img class="icon" src="../icon.png" alt="">
-      <h1>Markdown を読む、書く。<br>AI は自分で選ぶ</h1>
-      <p class="lead">Polhem MD は macOS、Windows、Linux で使える無料・オープンソースの Markdown リーダー＆エディタです。
-        <code>.md</code> ファイルを目次付きで読み、手元のファイルでも、GitHub リポジトリや Google ドライブのファイルでも、ライブプレビューを見ながら編集し、自分で選んだ AI モデル（Mac なら Apple Intelligence も）に執筆を手伝ってもらえます。PDF や Web ページへの書き出しもできます。</p>
-      <div class="actions">
-        <a class="button primary" href="#download">ダウンロード</a>
-        <a class="button" href="https://github.com/polhem-dev/polhem-md">
-          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 .25a.75.75 0 0 1 .673.418l1.882 3.815 4.21.612a.75.75 0 0 1 .416 1.279l-3.046 2.97.719 4.192a.75.75 0 0 1-1.088.791L8 12.347l-3.766 1.98a.75.75 0 0 1-1.088-.79l.72-4.194L.818 6.374a.75.75 0 0 1 .416-1.28l4.21-.611L7.327.668A.75.75 0 0 1 8 .25Z"/></svg>
-          GitHub でスターを付ける
-        </a>
+    <div class="hero">
+      <div class="wrap">
+        <p class="badge">無料・オープンソース · MIT ライセンス</p>
+        <h1>Markdown を読む、書く。<br>AI は自分で選ぶ</h1>
+        <p class="lead">macOS、Windows、Linux で使える Markdown リーダー＆エディタ。</p>
+        <div class="actions">
+          <a class="button primary" href="#download"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0-5-5m5 5 5-5M5 21h14"/></svg>ダウンロード</a>
+          <a class="button" href="https://github.com/polhem-dev/polhem-md"><svg viewBox="0 0 16 16" aria-hidden="true" fill="currentColor"><path d="M8 .25a.75.75 0 0 1 .673.418l1.882 3.815 4.21.612a.75.75 0 0 1 .416 1.279l-3.046 2.97.719 4.192a.75.75 0 0 1-1.088.791L8 12.347l-3.766 1.98a.75.75 0 0 1-1.088-.79l.72-4.194L.818 6.374a.75.75 0 0 1 .416-1.28l4.21-.611L7.327.668A.75.75 0 0 1 8 .25Z"/></svg>GitHub でスターを付ける</a>
+        </div>
+        <p class="platforms">macOS · Windows · Linux</p>
+        <img class="shot" src="../images/reading.png" width="1200" height="800"
+             alt="「閲覧」で記事を読み、本文の横に目次を固定した画面">
       </div>
-      <p class="platforms">macOS · Windows · Linux · MIT ライセンス</p>
-      <img class="shot" src="../images/reading.png" width="1200" height="800"
-           alt="「閲覧」で記事を読み、本文の横に目次を固定した画面">
     </div>
 
-    <section id="read">
-      <div class="wrap">
-        <h2>読む</h2>
-        <p class="section-lead">「閲覧」では文書だけを、読みやすい幅の段組みで表示します。</p>
-        <div class="grid">
-          <div class="card">
-            <h3>目次</h3>
-            <p>端に沿ったレールが各見出しと今読んでいる節を示します。ポインタを合わせると目次が開き、本文の横に固定することもできます。</p>
-          </div>
-          <div class="card">
-            <h3>GitHub と同じ表示</h3>
-            <p>画像、構文の色分け付きコード、表、タスクリスト、脚注、数式、ダイアグラム。</p>
-          </div>
-          <div class="card">
-            <h3>検索とリンク</h3>
-            <p>プレビューを正規表現で検索できます。ほかの Markdown ファイルへのリンクはアプリ内で開きます。</p>
-          </div>
-          <div class="card">
-            <h3>Web 上の文書</h3>
-            <p>URL で文書を開けます。GitHub のファイルページや gist も開け、リポジトリのページはワークスペースとして開きます。URL はステータスバーに表示され、ほかのサイトの画像は、読み込むことを選ぶまで表示されません。</p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section id="write" class="alt">
-      <div class="wrap feature reverse">
+    <section id="features" class="highlights wrap">
+      <div class="highlight">
         <div class="text">
-          <h2>書く</h2>
-          <p class="section-lead">エディタとプレビューは、入力にもスクロールにも合わせて連動します。</p>
-          <ul>
-            <li>「閲覧」と「編集」をキー操作ひとつで切り替え、エディタの横にプレビューを出すかはタブごとに選べます。</li>
-            <li>書きながら Markdown を色分けし、行間にゆとりのある中央寄せの段組みで表示します。</li>
-            <li>書式バー、検索と置換。</li>
-            <li>ウインドウごとに 1 つの<strong>ワークスペース</strong>で作業します。手元のフォルダ、GitHub リポジトリ、Google ドライブのフォルダのいずれかを、「ファイル」メニューやウェルカム画面から、またはウインドウにドロップして開きます。エクスプローラーにその Markdown ファイルが並び、ワークスペース外のファイルもそれぞれのタブで開けます。</li>
-            <li>ワークスペースのファイルか開いているタブを対象に検索できます。未保存の変更も含みます。</li>
-            <li>変更は自動で保存することも、自分で保存することもできます。</li>
-            <li>文書を画像ごと 1 つの Web ページとして書き出せます。フォントとテーマはプレビューと同じです。</li>
-            <li>文書を閲覧モードと同じ見た目の PDF として書き出せます。文字は検索やコピーができ、リンクはクリックできます。</li>
-            <li>画像をエディターに貼り付けるかドロップすると、文書の隣に保存され、カーソルの位置にリンクが入ります。</li>
-            <li>タブで 1 つのウインドウに複数の文書を開けます。次に起動したときは、各ウインドウがそのワークスペースとタブごとまた開きます。</li>
-          </ul>
+          <p class="eyebrow">読む・書く</p>
+          <h2>プレビューを見ながら書く。<br>表示は GitHub と同じ</h2>
+          <p>エディタとプレビューは一緒にスクロールします。コード、表、数式、ダイアグラムは GitHub と同じ見た目で、本文の横に目次も出せます。</p>
         </div>
-        <img class="shot" src="../images/editing.png" width="1200" height="800" loading="lazy"
-             alt="エクスプローラーにフォルダのファイルを、上に書式バーを表示し、ライブプレビューを見ながら編集している画面">
-      </div>
-    </section>
-
-    <section id="export">
-      <div class="wrap">
-        <h2>書き出し</h2>
-        <p class="section-lead">文書を PDF や Web ページとして保存し、印刷したり共有したり残したりできます。</p>
-        <div class="grid">
-          <div class="card">
-            <h3>読んだままの PDF</h3>
-            <p>閲覧モードと同じ見た目で、文字は検索やコピーができ、リンクはクリックでき、コードと表は紙の幅で折り返します。</p>
-          </div>
-          <div class="card">
-            <h3>1 つの Web ページに</h3>
-            <p>画像を埋め込んだ 1 つの HTML ファイルに、プレビューと同じフォントとテーマで書き出します。単体で開いたり渡したりできます。</p>
-          </div>
-          <div class="card">
-            <h3>画像もいっしょに</h3>
-            <p>フォルダー、Web、プライベートな GitHub リポジトリの画像も書き込みます。読み込みを止めた画像は含めません。</p>
-          </div>
-          <div class="card">
-            <h3>印刷向き</h3>
-            <p>地域に合わせて A4 か Letter、どのテーマでも明るい色で、改ページは行やブロックの間に入ります。</p>
-          </div>
+        <div class="media">
+          <img class="shot" src="../images/editing.png" width="1200" height="800" loading="lazy"
+               alt="ライブプレビューの横で編集し、エクスプローラーにフォルダのファイル、上に書式バーがある画面">
         </div>
       </div>
-    </section>
-
-        <section id="github" class="alt">
-      <div class="wrap feature">
+      <div class="highlight reverse">
         <div class="text">
-          <h2>GitHub で編集</h2>
-          <p class="section-lead">クローンしなくても、リポジトリの Markdown ファイルを開いて変更をコミットできます。</p>
-          <ul>
-            <li>「ファイル &gt; GitHub リポジトリを開く…」またはウェルカム画面から、リポジトリをウインドウのワークスペースとして開きます。初回は、その場で GitHub に表示されるコードを入力してアカウントを接続します。</li>
-            <li>エクスプローラーにそのブランチの Markdown ファイルが並びます。リポジトリ名の下かステータスバーでブランチを切り替えると、変更のないタブは新しいブランチに移り、未送信の変更は元のブランチに残ります。</li>
-            <li><strong>送信…</strong>で変更をそのブランチにコミットします。ブランチがプルリクエスト経由の変更を求めるときや書き込み権限がないときは、新しいブランチに送ってプルリクエストを作ります。</li>
-            <li>まだ送信していない変更は、送信するまで保持されます。</li>
-            <li>リポジトリ内の画像はプレビューと書き出しに表示されます。プライベートリポジトリでも同じです。</li>
-          </ul>
+          <p class="eyebrow">GitHub と Google ドライブ</p>
+          <h2>クローンも同期も<br>いらない</h2>
+          <p>リポジトリやドライブのフォルダを開いてそのまま編集。コミットやプルリクエストは 1 ステップで、ドライブのファイルは書きながら保存されます。</p>
         </div>
-        <img class="shot" src="../images/github.png" width="1200" height="800" loading="lazy"
-             alt="GitHub リポジトリをワークスペースとして開き、エクスプローラーのブランチ選択の下に Markdown ファイルが並び、その 1 つを編集中で、ステータスバーにリポジトリとブランチが表示されている画面">
-      </div>
-    </section>
-
-    <section id="drive">
-      <div class="wrap">
-        <h2>Google ドライブで編集</h2>
-        <p class="section-lead">Google ドライブの Markdown ファイルやフォルダを開き、変更はそのままドライブに保存されます。</p>
-        <div class="grid">
-          <div class="card">
-            <h3>ファイルとフォルダ</h3>
-            <p>「ファイル &gt; Google ドライブのファイルを開く…」でファイルを編集し、「Google ドライブのフォルダを開く…」でフォルダをウインドウのワークスペースとして開きます。エクスプローラーにその Markdown ファイルが並びます。</p>
-          </div>
-          <div class="card">
-            <h3>書きながら保存</h3>
-            <p>変更は入力しながら手元に保存され、手を止めたとき、タブを切り替えたとき、ファイルを閉じたときにアップロードされます。Cmd+S ですぐにアップロードもできます。</p>
-          </div>
-          <div class="card">
-            <h3>失われない</h3>
-            <p>その間にドライブでファイルが変更されていたら、あなたの文章はバックアップに残し、ドライブの版を開きます。オフラインのときは変更が手元で待ちます。</p>
-          </div>
-          <div class="card">
-            <h3>選んだものだけ</h3>
-            <p>Polhem MD が触れるのは、あなたが選んだファイルとフォルダ、そして自分で作ったファイルだけです。ドライブのほかの内容には触れず、パスワードも見ません。詳しくは<a href="privacy.html">プライバシーポリシー</a>をご覧ください。</p>
-          </div>
+        <div class="media">
+          <img class="shot" src="../images/github.png" width="1200" height="800" loading="lazy"
+               alt="GitHub リポジトリをワークスペースとして開き、エクスプローラーに Markdown ファイルが並び、その 1 つを編集している画面">
         </div>
       </div>
-    </section>
-
-    <section id="ai" class="alt">
-      <div class="wrap feature reverse">
+      <div class="highlight">
         <div class="text">
-          <h2>AI と書く</h2>
-          <p class="section-lead">手伝うのは自分で選んだモデルです。自分の API キーでも、自分のコンピュータで動くローカルモデルでも、Mac の Apple Intelligence でも使えます。
-            間に Polhem MD のサーバーはありません。</p>
-          <ul>
-            <li>文書の横の <strong>AI チャット</strong>では、質問と一緒に選択範囲、文書全体、または何も送らないかを選べます。</li>
-            <li>質問にファイルを添付したり、チャットにドロップしたりして、それを読めるモデルに渡せます。</li>
-            <li>チャットに URL を書くと、モデルがそのページを読みます。読まれるのは自分で書いた URL だけです。</li>
-            <li>提案された修正はエディタに表示され、元の文に取り消し線、その下に新しい文が示されます。採用するまで文書は変わりません。</li>
-            <li><strong>AI で編集</strong>は選択範囲をその場で書き直します。推敲、短縮、詳細化、翻訳、または自分で保存したコマンド。</li>
-            <li>AI が書いた文は、手を加えるまで<span class="violet">紫色</span>で表示されます。</li>
-            <li>OpenAI 互換のサービスならどれでも使え、OpenAI、Claude、OpenRouter、Ollama、LM Studio のテンプレートを用意しています。</li>
-            <li>Apple Intelligence に対応した Mac では、macOS に内蔵されたモデルをそのまま使えます。インストールもキーも不要です。</li>
-          </ul>
+          <p class="eyebrow ai">AI の手助け</p>
+          <h2>モデルも、採用するかも<br>自分で決める</h2>
+          <p>自分の API キー、手元のモデル、Mac なら Apple Intelligence。AI が提案した変更は、承認するまで反映されません。</p>
         </div>
-        <img class="shot" src="../images/ai-edits.png" width="1200" height="800" loading="lazy"
-             alt="AI チャットが修正を提案し、エディタに表示して採用か却下を選ぶ画面">
+        <div class="media">
+          <img class="shot" src="../images/ai-edits.png" width="1200" height="800" loading="lazy"
+               alt="AI チャットが提案した変更がエディタに表示され、承認か却下を選べる画面">
+        </div>
       </div>
     </section>
 
-    <section id="more">
+    <section class="extras wrap">
+      <div class="row">
+        <div>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 14h6M9 17h4"/></svg>
+          <h3>PDF と Web ページ</h3>
+          <p>読んでいるときと同じレイアウトで書き出し。</p>
+        </div>
+        <div>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>
+          <h3>4 つの言語</h3>
+          <p>English、繁體中文、简体中文、日本語。</p>
+        </div>
+        <div>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10z"/></svg>
+          <h3>ライトとダーク</h3>
+          <p>システムに合わせることも。</p>
+        </div>
+        <div>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+          <h3>間にサーバーなし</h3>
+          <p>API キーはシステムの資格情報ストアに保存。</p>
+        </div>
+      </div>
+      <p class="more">すべての機能とキーボードショートカットは <a href="https://github.com/polhem-dev/polhem-md#readme">README</a>（英語）にあります。</p>
+    </section>
+
+    <section id="download" class="download-band">
       <div class="wrap">
-        <h2>そのほか</h2>
-        <p class="section-lead">デスクトップになじむように作られています。</p>
-        <div class="grid">
-          <div class="card">
-            <h3>4 つの言語</h3>
-            <p>英語、繁体字中国語、簡体字中国語、日本語。切り替えはすぐに反映されます。</p>
-          </div>
-          <div class="card">
-            <h3>ライトとダーク</h3>
-            <p>テーマを選ぶか、システムの設定に合わせます。</p>
-          </div>
-          <div class="card">
-            <h3>好みのフォント</h3>
-            <p>サンセリフ、セリフ、等幅のフォントを、好きな文字サイズで。</p>
-          </div>
-          <div class="card">
-            <h3>キーは安全に</h3>
-            <p>API キーはシステムの資格情報ストアに保存され、設定ファイルには書き込まれません。</p>
-          </div>
+        <img class="icon" src="../icon.png" alt="">
+        <h2>Polhem MD を無料でダウンロード</h2>
+        <p class="sub">バージョン <span data-version>最新版</span> · .NET を含むので、ほかのインストールは不要</p>
+        <div class="downloads">
+        <div class="download" data-os="mac">
+          <h3>macOS</h3>
+          <p>macOS 13 以降。Apple による署名と公証済み。</p>
+          <a class="button" data-asset="osx-arm64" href="https://github.com/polhem-dev/polhem-md/releases/latest">Apple シリコン</a>
+          <a class="other" data-asset="osx-x64" href="https://github.com/polhem-dev/polhem-md/releases/latest">Intel 版</a>
         </div>
-        <img class="shot more-shot" src="../images/welcome.png" width="1200" height="800" loading="lazy"
-             alt="新しいウインドウのウェルカム画面。「フォルダを開く…」「GitHub リポジトリを開く…」「Google ドライブのフォルダを開く…」「ファイルを開く…」、最近のワークスペースとバージョンが並ぶ">
-        <p class="more-link">すべての機能とキーボードショートカットは
-          <a href="https://github.com/polhem-dev/polhem-md#readme">README</a>（英語）で説明しています。</p>
-      </div>
-    </section>
-
-    <section id="download">
-      <div class="wrap">
-        <h2>ダウンロード</h2>
-        <p class="section-lead">バージョン <span data-version>最新版</span>、macOS、Windows、Linux 用。どのダウンロードも .NET を含む単一のプログラムなので、
-          ほかに何もインストールする必要はありません。</p>
-        <div class="grid downloads">
-          <div class="card download" data-os="mac">
-            <h3>macOS</h3>
-            <a class="button primary" data-asset="osx-arm64" href="https://github.com/polhem-dev/polhem-md/releases/latest">Apple シリコン</a>
-            <a class="button" data-asset="osx-x64" href="https://github.com/polhem-dev/polhem-md/releases/latest">Intel</a>
-            <p>macOS 13 以降。Apple による署名と公証済みです。展開して Polhem MD を「アプリケーション」に移動し、開いてください。</p>
-          </div>
-          <div class="card download" data-os="windows">
-            <h3>Windows</h3>
-            <a class="button primary" data-asset="win-x64" href="https://github.com/polhem-dev/polhem-md/releases/latest">x64</a>
-            <a class="button" data-asset="win-arm64" href="https://github.com/polhem-dev/polhem-md/releases/latest">Arm</a>
-            <p>展開して Polhem MD.exe を実行します。まだ署名されていないため、Windows が PC を保護したと表示した場合は「詳細情報 &gt; 実行」を選んでください。</p>
-          </div>
-          <div class="card download" data-os="linux">
-            <h3>Linux</h3>
-            <a class="button primary" data-asset="linux-x64" href="https://github.com/polhem-dev/polhem-md/releases/latest">x64</a>
-            <a class="button" data-asset="linux-arm64" href="https://github.com/polhem-dev/polhem-md/releases/latest">Arm</a>
-            <p>展開して <code>./polhem-md</code> を実行します。</p>
-          </div>
+        <div class="download" data-os="windows">
+          <h3>Windows</h3>
+          <p>まだ署名されていません。Windows の警告が出たら「詳細情報 &gt; 実行」を選んでください。</p>
+          <a class="button" data-asset="win-x64" href="https://github.com/polhem-dev/polhem-md/releases/latest">x64</a>
+          <a class="other" data-asset="win-arm64" href="https://github.com/polhem-dev/polhem-md/releases/latest">Arm 版</a>
         </div>
-        <p class="more-link">各バージョンの変更点は <a href="https://github.com/polhem-dev/polhem-md/releases">GitHub Releases</a> にあります。</p>
-      </div>
-    </section>
-
-    <section class="alt">
-      <div class="wrap star">
-        <h2>無料でオープンソース</h2>
-        <p>Polhem MD は無料でオープンソースです。役に立ったら、GitHub でスターを付けてもらえると、ほかの人にも見つけてもらいやすくなります。</p>
-        <p>バグを見つけた、アイデアがある、という場合は <a href="https://github.com/polhem-dev/polhem-md/issues">issue を作成</a>するか、アプリの「ヘルプ &gt; 問題を報告」を選んでください。</p>
-        <a class="button primary" href="https://github.com/polhem-dev/polhem-md">
-          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 .25a.75.75 0 0 1 .673.418l1.882 3.815 4.21.612a.75.75 0 0 1 .416 1.279l-3.046 2.97.719 4.192a.75.75 0 0 1-1.088.791L8 12.347l-3.766 1.98a.75.75 0 0 1-1.088-.79l.72-4.194L.818 6.374a.75.75 0 0 1 .416-1.28l4.21-.611L7.327.668A.75.75 0 0 1 8 .25Z"/></svg>
-          GitHub で Polhem MD にスターを付ける
-        </a>
+        <div class="download" data-os="linux">
+          <h3>Linux</h3>
+          <p>展開して <code>./polhem-md</code> を実行します。</p>
+          <a class="button" data-asset="linux-x64" href="https://github.com/polhem-dev/polhem-md/releases/latest">x64</a>
+          <a class="other" data-asset="linux-arm64" href="https://github.com/polhem-dev/polhem-md/releases/latest">Arm 版</a>
+        </div>
+        </div>
+        <p class="after">各バージョンの変更点：<a href="https://github.com/polhem-dev/polhem-md/releases">GitHub Releases</a> · バグを見つけたら <a href="https://github.com/polhem-dev/polhem-md/issues">issue を作成</a></p>
       </div>
     </section>
   </main>
 
   <footer>
     <div class="wrap">
-      <p><a href="https://github.com/polhem-dev/polhem-markdown">Polhem.Markdown</a> と
-        <a href="https://github.com/polhem-dev/polhem-chat">Polhem.Chat</a> で作られています。
-        <a href="https://github.com/polhem-dev/polhem-md/blob/main/LICENSE">MIT ライセンス</a>。</p>
-      <p><a href="privacy.html">プライバシーポリシー</a> · <a href="https://github.com/polhem-dev/polhem-md">github.com/polhem-dev/polhem-md</a> ·
-        <a href="../" hreflang="en" lang="en">English</a> ·
-        <a href="../zh-TW/" hreflang="zh-Hant-TW" lang="zh-Hant-TW">繁體中文</a> ·
-        <a href="../zh-CN/" hreflang="zh-Hans" lang="zh-Hans">简体中文</a></p>
+      <span>Polhem MD · <a href="https://github.com/polhem-dev/polhem-md/blob/main/LICENSE">MIT ライセンス</a> · <a href="https://github.com/polhem-dev/polhem-markdown">Polhem.Markdown</a> と <a href="https://github.com/polhem-dev/polhem-chat">Polhem.Chat</a> で作られています</span>
+      <a href="privacy.html">プライバシーポリシー</a>
+      <a href="https://github.com/polhem-dev/polhem-md">GitHub</a>
     </div>
   </footer>
   <script src="../download.js" defer></script>
