@@ -17,6 +17,7 @@ internal sealed record ModelPreset(string Name, string BaseUrl, string ModelName
     [
         new("OpenAI", "https://api.openai.com/v1", ""),
         new("Claude", "https://api.anthropic.com/v1", "claude-opus-5-5"),
+        new("Meta", "https://api.meta.ai/v1", ""),
         new("OpenRouter", "https://openrouter.ai/api/v1", ""),
         new("Ollama", "http://localhost:11434/v1", "llama3.2"),
         new("LM Studio", "http://localhost:1234/v1", "local-model"),
