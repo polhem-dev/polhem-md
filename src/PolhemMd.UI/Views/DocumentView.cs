@@ -85,12 +85,14 @@ internal sealed partial class DocumentView : UserControl, IDocumentHost, IDispos
         _editor.Resources["ButtonBorderBrushDisabled"] = Brushes.Transparent;
         _viewer = new MarkdownViewer { CjkFontFamily = AppFonts.Cjk(CultureInfo.CurrentUICulture), CodeFontFamily = AppFonts.Code, ZoomImages = true };
         _viewer.LinkActivated += OnLinkActivated;
-        // The preview's text stays in a column of a comfortable reading width, centred in a wide pane.
+        // The preview's text stays in a column of a comfortable reading width, centred in a wide pane. The column takes
+        // that width however short the text is (Stretch, not Center, which would shrink it to the text), so the text always
+        // starts at the same left edge.
         _viewerColumn = new Border
         {
             Padding = new Thickness(PreviewColumn.SidePadding, PreviewColumn.TopPadding, PreviewColumn.SidePadding, PreviewColumn.BottomPadding),
             MaxWidth = PreviewColumn.MaxWidth,
-            HorizontalAlignment = HorizontalAlignment.Center,
+            HorizontalAlignment = HorizontalAlignment.Stretch,
             Child = _viewer,
         };
         _viewerScroll = new ScrollViewer { Content = _viewerColumn, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled };

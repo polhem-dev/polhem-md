@@ -60,6 +60,26 @@ public sealed class DocumentModeTests : IDisposable
         window.Close();
     }
 
+    [AvaloniaFact(DisplayName = "Beside the editor, a short document's preview takes the whole reading column, centred in a wide pane, so its text starts where a long one's does")]
+    public void ShortPreviewKeepsColumn()
+    {
+        var appSession = NewAppSession();
+        appSession.Settings.SplitPreview = true;
+        var window = appSession.NewWindow();
+        window.Width = 2400;
+        window.SetMode(DocumentMode.Edit);
+        window.ActiveDocument.Editor.Markdown = "# Hi\n\nOne line.\n";
+        Dispatcher.UIThread.RunJobs();
+        window.UpdateLayout();
+
+        var viewer = window.ActiveDocument.Viewer;
+        var pane = Avalonia.VisualTree.VisualExtensions.FindAncestorOfType<Avalonia.Controls.ScrollViewer>(viewer)!;
+        var left = Avalonia.VisualExtensions.TranslatePoint(viewer, default, pane)!.Value.X;
+        Assert.Equal(PolhemMd.Theme.PreviewColumn.TextMaxWidth, viewer.Bounds.Width, 0.5);
+        Assert.Equal((pane.Bounds.Width - viewer.Bounds.Width) / 2, left, 0.5);
+        window.Close();
+    }
+
     [AvaloniaFact(DisplayName = "Moving the preview into the reader and back keeps the place being read")]
     public async Task PreviewKeepsPlace()
     {
