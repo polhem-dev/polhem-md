@@ -45,7 +45,7 @@ internal sealed partial class FolderSidebar
         item.Children.Add(icon);
         if (!entry.IsDirectory)
         {
-            var newTab = Loc.Bind(new MenuItem(), Avalonia.Controls.Primitives.HeaderedSelectingItemsControl.HeaderProperty, nameof(Strings.Sidebar_OpenInNewTab));
+            var newTab = LocBindings.Bind(new MenuItem(), Avalonia.Controls.Primitives.HeaderedSelectingItemsControl.HeaderProperty, nameof(Strings.Sidebar_OpenInNewTab));
             newTab.Click += (_, _) => Activate(entry, inNewTab: true);
             item.ContextMenu = new ContextMenu { Items = { newTab } };
         }
@@ -53,15 +53,15 @@ internal sealed partial class FolderSidebar
         if (!entry.IsDirectory && _folder is not null)
         {
             var included = IsIncluded(entry.FullPath);
-            var toggle = Loc.Bind(new MenuItem(), Avalonia.Controls.Primitives.HeaderedSelectingItemsControl.HeaderProperty, included ? nameof(Strings.Sidebar_Exclude) : nameof(Strings.Sidebar_Include));
+            var toggle = LocBindings.Bind(new MenuItem(), Avalonia.Controls.Primitives.HeaderedSelectingItemsControl.HeaderProperty, included ? nameof(Strings.Sidebar_Exclude) : nameof(Strings.Sidebar_Include));
             toggle.Click += (_, _) => SetIncluded(entry.FullPath, !included);
             item.ContextMenu!.Items.Add(toggle);
             if (included)
             {
                 var tag = new IconGlyph(AppIcons.Sparkles, 12) { Margin = new Thickness(6, 0, 2, 0), VerticalAlignment = VerticalAlignment.Center };
                 TextElement.SetForeground(tag, AppTheme.AccentForeground);
-                Loc.Bind(tag, ToolTip.TipProperty, nameof(Strings.Sidebar_IncludedTip));
-                Loc.Bind(tag, Avalonia.Automation.AutomationProperties.NameProperty, nameof(Strings.Sidebar_Included));
+                LocBindings.Bind(tag, ToolTip.TipProperty, nameof(Strings.Sidebar_IncludedTip));
+                LocBindings.Bind(tag, Avalonia.Automation.AutomationProperties.NameProperty, nameof(Strings.Sidebar_Included));
                 DockPanel.SetDock(tag, Dock.Right);
                 item.Children.Add(tag);
             }

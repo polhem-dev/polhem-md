@@ -67,7 +67,7 @@ internal sealed partial class DocumentWindow
             VerticalContentAlignment = VerticalAlignment.Center,
             Content = new StackPanel { Orientation = Orientation.Horizontal, Spacing = AppTheme.Space1, Children = { glyph, _gitHubPlaceText } },
         };
-        Loc.Bind(_gitHubPlace, ToolTip.TipProperty, nameof(Strings.GitHub_OpenOnGitHub));
+        LocBindings.Bind(_gitHubPlace, ToolTip.TipProperty, nameof(Strings.GitHub_OpenOnGitHub));
         _gitHubPlace.Click += (_, _) =>
         {
             if (CurrentGitHubFile is { } file)
@@ -93,12 +93,12 @@ internal sealed partial class DocumentWindow
             VerticalContentAlignment = VerticalAlignment.Center,
             Content = new StackPanel { Orientation = Orientation.Horizontal, Spacing = AppTheme.Space1, Children = { branchGlyph, _gitHubBranchText } },
         };
-        Loc.Bind(_gitHubBranch, ToolTip.TipProperty, nameof(Strings.GitHub_SwitchBranch));
-        Loc.Bind(_gitHubBranch, Avalonia.Automation.AutomationProperties.NameProperty, nameof(Strings.GitHub_SwitchBranch));
+        LocBindings.Bind(_gitHubBranch, ToolTip.TipProperty, nameof(Strings.GitHub_SwitchBranch));
+        LocBindings.Bind(_gitHubBranch, Avalonia.Automation.AutomationProperties.NameProperty, nameof(Strings.GitHub_SwitchBranch));
         // A menu with no items does not open, so its items are kept up to date rather than made as it opens.
         _gitHubBranchMenu = new MenuFlyout { Placement = PlacementMode.TopEdgeAlignedLeft };
         _gitHubBranch.Flyout = _gitHubBranchMenu;
-        _gitHubSubmit = Loc.Bind(new Button { IsVisible = false, VerticalAlignment = VerticalAlignment.Center, Padding = new Thickness(AppTheme.Space3, 2), FontSize = 12 }, ContentControl.ContentProperty, nameof(Strings.GitHub_Submit));
+        _gitHubSubmit = LocBindings.Bind(new Button { IsVisible = false, VerticalAlignment = VerticalAlignment.Center, Padding = new Thickness(AppTheme.Space3, 2), FontSize = 12 }, ContentControl.ContentProperty, nameof(Strings.GitHub_Submit));
         _gitHubSubmit.Classes.Add("accent");
         _gitHubSubmit.Click += (_, _) => _ = _active.SubmitToGitHubAsync();
     }

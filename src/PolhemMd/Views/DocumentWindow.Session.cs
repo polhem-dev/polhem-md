@@ -22,7 +22,7 @@ internal sealed partial class DocumentWindow
             }
             if (savedTab.Path is { } path)
             {
-                savedTab.Bookmark = Folders.FolderBookmarks.Create(path);
+                savedTab.Bookmark = Folders.FolderBookmarks.Shared.Create(path);
             }
             if (tab == _active)
             {
@@ -32,7 +32,7 @@ internal sealed partial class DocumentWindow
         }
         if (saved.Workspace?.Folder is { } folder)
         {
-            saved.Workspace.Bookmark = Folders.FolderBookmarks.Create(folder);
+            saved.Workspace.Bookmark = Folders.FolderBookmarks.Shared.Create(folder);
         }
         return saved.Tabs.Count == 0 && saved.Workspace is null ? null : saved;
     }
@@ -90,7 +90,7 @@ internal sealed partial class DocumentWindow
     /// </summary>
     private static string? FindSavedFile(string path, string? bookmark)
     {
-        var found = bookmark is null ? null : Folders.FolderBookmarks.Resolve(bookmark, out _);
+        var found = bookmark is null ? null : Folders.FolderBookmarks.Shared.Resolve(bookmark, out _);
         return File.Exists(path) ? path : found is not null && File.Exists(found) ? found : null;
     }
 

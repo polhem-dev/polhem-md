@@ -48,7 +48,7 @@ internal sealed partial class DocumentWindow
     private async Task OpenNewFileAsync(string path)
     {
         await OpenFileHereAsync(path, preview: false);
-        if (_active.DocumentPath is { } current && AppSession.PathsEqual(current, path))
+        if (_active.DocumentPath is { } current && FilePaths.AreEqual(current, path))
         {
             // A new file is made to write in, so the editor shows beside the preview when only the preview did.
             _active.ShowEditor();

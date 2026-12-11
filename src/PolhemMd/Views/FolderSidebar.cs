@@ -57,9 +57,9 @@ internal sealed partial class FolderSidebar : UserControl, IDisposable
         _newFile.Click += (_, _) => BeginNewFile();
         var refresh = new IconButton(AppIcons.RefreshCw, nameof(Strings.Sidebar_Refresh));
         refresh.Click += (_, _) => RequestRefresh();
-        var collapse = Loc.Bind(new MenuItem { Icon = new IconGlyph(AppIcons.ChevronsDownUp, 14) }, HeaderedSelectingItemsControl.HeaderProperty, nameof(Strings.Sidebar_Collapse));
+        var collapse = LocBindings.Bind(new MenuItem { Icon = new IconGlyph(AppIcons.ChevronsDownUp, 14) }, HeaderedSelectingItemsControl.HeaderProperty, nameof(Strings.Sidebar_Collapse));
         collapse.Click += (_, _) => CollapseAll();
-        var close = Loc.Bind(new MenuItem { Icon = new IconGlyph(AppIcons.X, 14) }, HeaderedSelectingItemsControl.HeaderProperty, nameof(Strings.Workspace_Close));
+        var close = LocBindings.Bind(new MenuItem { Icon = new IconGlyph(AppIcons.X, 14) }, HeaderedSelectingItemsControl.HeaderProperty, nameof(Strings.Workspace_Close));
         close.Click += (_, _) => CloseWorkspaceRequested?.Invoke(this, EventArgs.Empty);
         var more = new IconButton(AppIcons.Ellipsis, nameof(Strings.Sidebar_More))
         {
@@ -88,7 +88,7 @@ internal sealed partial class FolderSidebar : UserControl, IDisposable
         };
 
 
-        _truncated = Loc.Bind(
+        _truncated = LocBindings.Bind(
             AppTheme.Secondary(new TextBlock { FontSize = 11, TextWrapping = TextWrapping.Wrap, IsVisible = false, Margin = new Thickness(AppTheme.Space3, 0, AppTheme.Space3, AppTheme.Space2) }),
             TextBlock.TextProperty,
             nameof(Strings.Sidebar_Truncated));
@@ -140,12 +140,12 @@ internal sealed partial class FolderSidebar : UserControl, IDisposable
         };
 
         // The empty explorer's actions keep their words, so it is clear what to do first.
-        var openButton = Loc.Bind(new Button { HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Center }, ContentProperty, nameof(Strings.MenuItem_OpenFolder));
+        var openButton = LocBindings.Bind(new Button { HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Center }, ContentProperty, nameof(Strings.MenuItem_OpenFolder));
         openButton.Classes.Add("accent");
         openButton.Click += (_, _) => OpenFolderRequested?.Invoke(this, EventArgs.Empty);
-        var openRepository = Loc.Bind(new Button { HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Center }, ContentProperty, nameof(Strings.MenuItem_OpenGitHubRepository));
+        var openRepository = LocBindings.Bind(new Button { HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Center }, ContentProperty, nameof(Strings.MenuItem_OpenGitHubRepository));
         openRepository.Click += (_, _) => OpenRepositoryRequested?.Invoke(this, EventArgs.Empty);
-        var openDriveFolder = Loc.Bind(new Button { HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Center }, ContentProperty, nameof(Strings.MenuItem_OpenDriveFolder));
+        var openDriveFolder = LocBindings.Bind(new Button { HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Center }, ContentProperty, nameof(Strings.MenuItem_OpenDriveFolder));
         openDriveFolder.Click += (_, _) => OpenDriveFolderRequested?.Invoke(this, EventArgs.Empty);
         var emptyIcon = AppTheme.Bind(new IconGlyph(AppIcons.FolderOpen, 32) { HorizontalAlignment = HorizontalAlignment.Center }, TextElement.ForegroundProperty, AppTheme.SecondaryText);
         _empty = new StackPanel
@@ -156,8 +156,8 @@ internal sealed partial class FolderSidebar : UserControl, IDisposable
             Children =
             {
                 emptyIcon,
-                Loc.Bind(new TextBlock { FontWeight = FontWeight.SemiBold, HorizontalAlignment = HorizontalAlignment.Center }, TextBlock.TextProperty, nameof(Strings.Sidebar_NoWorkspace)),
-                Loc.Bind(
+                LocBindings.Bind(new TextBlock { FontWeight = FontWeight.SemiBold, HorizontalAlignment = HorizontalAlignment.Center }, TextBlock.TextProperty, nameof(Strings.Sidebar_NoWorkspace)),
+                LocBindings.Bind(
                     AppTheme.Secondary(new TextBlock { FontSize = 12, TextWrapping = TextWrapping.Wrap, TextAlignment = TextAlignment.Center }),
                     TextBlock.TextProperty,
                     nameof(Strings.Sidebar_NoWorkspaceText)),
@@ -330,7 +330,7 @@ internal sealed partial class FolderSidebar : UserControl, IDisposable
         {
             return;
         }
-        var chain = FindChain(entries, path, _repository is null && _drive is null ? AppSession.PathsEqual : string.Equals);
+        var chain = FindChain(entries, path, _repository is null && _drive is null ? FilePaths.AreEqual : string.Equals);
         if (chain is null)
         {
             return;

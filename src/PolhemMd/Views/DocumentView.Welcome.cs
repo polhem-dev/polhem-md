@@ -31,18 +31,18 @@ internal sealed partial class DocumentView
     private ScrollViewer CreateWelcome()
     {
         // The hint to start typing only makes sense while the editor shows.
-        _welcomeTypingHint = Loc.Bind(
+        _welcomeTypingHint = LocBindings.Bind(
             AppTheme.Secondary(new TextBlock { FontSize = 12, HorizontalAlignment = HorizontalAlignment.Center, TextAlignment = TextAlignment.Center, TextWrapping = TextWrapping.Wrap }),
             TextBlock.TextProperty,
             nameof(Strings.Welcome_StartTyping));
-        var openFolder = Loc.Bind(new Button(), ContentProperty, nameof(Strings.Welcome_OpenFolder));
+        var openFolder = LocBindings.Bind(new Button(), ContentProperty, nameof(Strings.Welcome_OpenFolder));
         openFolder.Classes.Add("accent");
         openFolder.Click += (_, _) => _ = _window.OpenFolderAsync();
-        var openRepository = Loc.Bind(new Button(), ContentProperty, nameof(Strings.MenuItem_OpenGitHubRepository));
+        var openRepository = LocBindings.Bind(new Button(), ContentProperty, nameof(Strings.MenuItem_OpenGitHubRepository));
         openRepository.Click += (_, _) => _ = _window.OpenGitHubRepositoryAsync();
-        var openDriveFolder = Loc.Bind(new Button(), ContentProperty, nameof(Strings.MenuItem_OpenDriveFolder));
+        var openDriveFolder = LocBindings.Bind(new Button(), ContentProperty, nameof(Strings.MenuItem_OpenDriveFolder));
         openDriveFolder.Click += (_, _) => _ = _window.OpenDriveFolderAsync();
-        var openFile = Loc.Bind(new Button(), ContentProperty, nameof(Strings.Welcome_OpenFile));
+        var openFile = LocBindings.Bind(new Button(), ContentProperty, nameof(Strings.Welcome_OpenFile));
         openFile.Click += (_, _) => _ = _window.OpenAsync();
         _welcomeRecentList = new StackPanel { Spacing = 2 };
         _welcomeRecent = new StackPanel
@@ -51,7 +51,7 @@ internal sealed partial class DocumentView
             Margin = new Thickness(0, AppTheme.Space3, 0, 0),
             Children =
             {
-                Loc.Bind(AppTheme.Secondary(new TextBlock { FontSize = 12, FontWeight = FontWeight.SemiBold }), TextBlock.TextProperty, nameof(Strings.Welcome_Recent)),
+                LocBindings.Bind(AppTheme.Secondary(new TextBlock { FontSize = 12, FontWeight = FontWeight.SemiBold }), TextBlock.TextProperty, nameof(Strings.Welcome_Recent)),
                 _welcomeRecentList,
             },
         };
@@ -60,7 +60,7 @@ internal sealed partial class DocumentView
         _window.AppSession.RecentDocumentsChanged += changed;
         _unsubscribeRecent = () => _window.AppSession.RecentDocumentsChanged -= changed;
 
-        _welcomeVersion = Loc.Bind(
+        _welcomeVersion = LocBindings.Bind(
             AppTheme.Secondary(new TextBlock { FontSize = 12, HorizontalAlignment = HorizontalAlignment.Center }),
             TextBlock.TextProperty,
             () => Loc.F(nameof(Strings.About_Version), Updates.AppVersion.Text));
@@ -89,11 +89,11 @@ internal sealed partial class DocumentView
             Children =
             {
                 new Image { Source = AppTheme.AppIcon, Width = 72, Height = 72, HorizontalAlignment = HorizontalAlignment.Center },
-                Loc.Bind(
+                LocBindings.Bind(
                     new TextBlock { FontSize = 22, FontWeight = FontWeight.SemiBold, HorizontalAlignment = HorizontalAlignment.Center, TextAlignment = TextAlignment.Center },
                     TextBlock.TextProperty,
                     nameof(Strings.Welcome_Title)),
-                Loc.Bind(
+                LocBindings.Bind(
                     AppTheme.Secondary(new TextBlock { HorizontalAlignment = HorizontalAlignment.Center, TextAlignment = TextAlignment.Center, TextWrapping = TextWrapping.Wrap }),
                     TextBlock.TextProperty,
                     nameof(Strings.Welcome_Subtitle)),
@@ -109,11 +109,11 @@ internal sealed partial class DocumentView
                 _welcomeTypingHint,
                 _welcomeRecent,
                 new Border { Height = AppTheme.Space4 },
-                Loc.Bind(
+                LocBindings.Bind(
                     AppTheme.Secondary(new TextBlock { FontSize = 12, HorizontalAlignment = HorizontalAlignment.Center, TextAlignment = TextAlignment.Center, TextWrapping = TextWrapping.Wrap }),
                     TextBlock.TextProperty,
                     nameof(Strings.Welcome_Star)),
-                ProjectLinks.RepositoryButton(),
+                RepositoryLink.Create(),
                 _welcomeVersion,
             },
         };
@@ -135,7 +135,7 @@ internal sealed partial class DocumentView
         }
         if (workspaces.Count > WelcomeRecentShown)
         {
-            var more = Loc.Bind(new Button { Background = Brushes.Transparent, BorderThickness = new Thickness(0), Padding = new Thickness(AppTheme.Space1, 2) }, ContentProperty, nameof(Strings.Welcome_More));
+            var more = LocBindings.Bind(new Button { Background = Brushes.Transparent, BorderThickness = new Thickness(0), Padding = new Thickness(AppTheme.Space1, 2) }, ContentProperty, nameof(Strings.Welcome_More));
             more.Foreground = AppTheme.AccentForeground;
             var flyout = new MenuFlyout();
             for (var i = WelcomeRecentShown; i < workspaces.Count; i++)
@@ -200,8 +200,8 @@ internal sealed partial class DocumentView
             Spacing = 2,
             Children =
             {
-                Loc.Bind(new TextBlock { FontWeight = FontWeight.SemiBold }, TextBlock.TextProperty, title),
-                Loc.Bind(AppTheme.Secondary(new TextBlock { TextWrapping = TextWrapping.Wrap }), TextBlock.TextProperty, text),
+                LocBindings.Bind(new TextBlock { FontWeight = FontWeight.SemiBold }, TextBlock.TextProperty, title),
+                LocBindings.Bind(AppTheme.Secondary(new TextBlock { TextWrapping = TextWrapping.Wrap }), TextBlock.TextProperty, text),
             },
         };
         Grid.SetColumn(words, 1);

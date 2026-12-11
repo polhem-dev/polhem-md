@@ -4,7 +4,7 @@ namespace PolhemMd.GoogleDrive;
 
 /// <summary>
 /// Asks Google for the app's access in the system browser, and refreshes it. Desktop apps do it with a loopback redirect
-/// (<see cref="DriveSignIn"/>); a mobile app would do it its own way.
+/// (<c>DriveSignIn</c> in the desktop app); a mobile app would do it its own way.
 /// </summary>
 internal interface IDriveSignIn
 {

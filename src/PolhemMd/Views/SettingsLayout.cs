@@ -16,7 +16,7 @@ internal static class SettingsLayout
 
     /// <summary>A note in the secondary color whose text is worked out again whenever the language changes.</summary>
     public static TextBlock Note(Func<string> text) =>
-        Loc.Bind(AppTheme.Secondary(new TextBlock { TextWrapping = TextWrapping.Wrap, FontSize = 12 }), TextBlock.TextProperty, text);
+        LocBindings.Bind(AppTheme.Secondary(new TextBlock { TextWrapping = TextWrapping.Wrap, FontSize = 12 }), TextBlock.TextProperty, text);
 
     /// <summary>
     /// Fills a list with texts that follow the interface language, keeping the choice made. The list is filled anew on
@@ -49,7 +49,7 @@ internal static class SettingsLayout
             var (label, control) = rows[i];
             if (label.Length > 0)
             {
-                var text = Loc.Bind(new TextBlock { VerticalAlignment = VerticalAlignment.Center }, TextBlock.TextProperty, label);
+                var text = LocBindings.Bind(new TextBlock { VerticalAlignment = VerticalAlignment.Center }, TextBlock.TextProperty, label);
                 Grid.SetRow(text, i);
                 grid.Children.Add(text);
             }

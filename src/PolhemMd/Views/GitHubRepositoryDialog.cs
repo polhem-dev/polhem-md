@@ -46,18 +46,18 @@ internal sealed class GitHubRepositoryDialog : Window
         MinHeight = 320;
         ShowInTaskbar = false;
         WindowStartupLocation = WindowStartupLocation.CenterOwner;
-        Loc.Bind(this, TitleProperty, nameof(Strings.Repository_Title));
+        LocBindings.Bind(this, TitleProperty, nameof(Strings.Repository_Title));
 
-        _connect = Loc.Bind(new Button { HorizontalAlignment = HorizontalAlignment.Center }, ContentProperty, nameof(Strings.GitHub_Connect));
+        _connect = LocBindings.Bind(new Button { HorizontalAlignment = HorizontalAlignment.Center }, ContentProperty, nameof(Strings.GitHub_Connect));
         _connect.Classes.Add("accent");
         _connect.Click += (_, _) => _ = SignInAsync();
         _codeText = new SelectableTextBlock { FontSize = 22, FontWeight = FontWeight.SemiBold, FontFamily = AppFonts.Code, HorizontalAlignment = HorizontalAlignment.Center };
-        _openGitHub = Loc.Bind(new Button { IsEnabled = false }, ContentProperty, nameof(Strings.GitHub_SignInOpen));
+        _openGitHub = LocBindings.Bind(new Button { IsEnabled = false }, ContentProperty, nameof(Strings.GitHub_SignInOpen));
         _openGitHub.Classes.Add("accent");
         _openGitHub.Click += (_, _) => _ = OpenGitHubAsync();
-        var cancelSignIn = Loc.Bind(new Button(), ContentProperty, nameof(Strings.Action_Cancel));
+        var cancelSignIn = LocBindings.Bind(new Button(), ContentProperty, nameof(Strings.Action_Cancel));
         cancelSignIn.Click += (_, _) => _signingIn?.Cancel();
-        _waiting = Loc.Bind(
+        _waiting = LocBindings.Bind(
             AppTheme.Secondary(new TextBlock { FontSize = 12, TextWrapping = TextWrapping.Wrap, TextAlignment = TextAlignment.Center, IsVisible = false }),
             TextBlock.TextProperty,
             nameof(Strings.GitHub_SignInWaiting));
@@ -83,8 +83,8 @@ internal sealed class GitHubRepositoryDialog : Window
             Children =
             {
                 notConnectedIcon,
-                Loc.Bind(new TextBlock { FontWeight = FontWeight.SemiBold, HorizontalAlignment = HorizontalAlignment.Center, TextWrapping = TextWrapping.Wrap }, TextBlock.TextProperty, nameof(Strings.GitHub_NotConnected)),
-                Loc.Bind(
+                LocBindings.Bind(new TextBlock { FontWeight = FontWeight.SemiBold, HorizontalAlignment = HorizontalAlignment.Center, TextWrapping = TextWrapping.Wrap }, TextBlock.TextProperty, nameof(Strings.GitHub_NotConnected)),
+                LocBindings.Bind(
                     AppTheme.Secondary(new TextBlock { FontSize = 12, TextWrapping = TextWrapping.Wrap, TextAlignment = TextAlignment.Center }),
                     TextBlock.TextProperty,
                     nameof(Strings.Repository_SignInHint)),
@@ -95,7 +95,7 @@ internal sealed class GitHubRepositoryDialog : Window
             },
         };
 
-        _filter = Loc.Bind(new TextBox(), TextBox.PlaceholderTextProperty, nameof(Strings.GitHub_Filter));
+        _filter = LocBindings.Bind(new TextBox(), TextBox.PlaceholderTextProperty, nameof(Strings.GitHub_Filter));
         _filter.TextChanged += (_, _) => ApplyFilter();
         _filter.KeyDown += (_, e) =>
         {
@@ -120,7 +120,7 @@ internal sealed class GitHubRepositoryDialog : Window
         _list.DoubleTapped += (_, _) => OpenSelected();
         _listStatus = AppTheme.Secondary(new TextBlock { FontSize = 12, TextWrapping = TextWrapping.Wrap, IsVisible = false });
 
-        var manage = Loc.Bind(new Button { Background = Brushes.Transparent, BorderThickness = new Thickness(0), Padding = new Thickness(0), VerticalAlignment = VerticalAlignment.Center }, ContentProperty, nameof(Strings.GitHub_ManageRepositories));
+        var manage = LocBindings.Bind(new Button { Background = Brushes.Transparent, BorderThickness = new Thickness(0), Padding = new Thickness(0), VerticalAlignment = VerticalAlignment.Center }, ContentProperty, nameof(Strings.GitHub_ManageRepositories));
         manage.Foreground = AppTheme.AccentForeground;
         manage.Click += (_, _) => AskForSettings();
         var refresh = new IconButton(AppIcons.RefreshCw, nameof(Strings.Sidebar_Refresh)) { VerticalAlignment = VerticalAlignment.Center };
@@ -140,10 +140,10 @@ internal sealed class GitHubRepositoryDialog : Window
         connected.Children.Add(_list);
         _connectedView = connected;
 
-        _open = Loc.Bind(new Button { MinWidth = 84, IsDefault = true, IsEnabled = false, HorizontalContentAlignment = HorizontalAlignment.Center }, ContentProperty, nameof(Strings.Url_Open));
+        _open = LocBindings.Bind(new Button { MinWidth = 84, IsDefault = true, IsEnabled = false, HorizontalContentAlignment = HorizontalAlignment.Center }, ContentProperty, nameof(Strings.Url_Open));
         _open.Classes.Add("accent");
         _open.Click += (_, _) => OpenSelected();
-        var cancel = Loc.Bind(new Button { MinWidth = 84, IsCancel = true, HorizontalContentAlignment = HorizontalAlignment.Center }, ContentProperty, nameof(Strings.Action_Cancel));
+        var cancel = LocBindings.Bind(new Button { MinWidth = 84, IsCancel = true, HorizontalContentAlignment = HorizontalAlignment.Center }, ContentProperty, nameof(Strings.Action_Cancel));
         cancel.Click += (_, _) => Close();
         var buttons = new StackPanel
         {
@@ -153,7 +153,7 @@ internal sealed class GitHubRepositoryDialog : Window
             Margin = new Thickness(0, AppTheme.Space3, 0, 0),
             Children = { cancel, _open },
         };
-        var heading = Loc.Bind(new TextBlock { FontWeight = FontWeight.SemiBold, FontSize = 15, Margin = new Thickness(0, 0, 0, AppTheme.Space3) }, TextBlock.TextProperty, nameof(Strings.Repository_Title));
+        var heading = LocBindings.Bind(new TextBlock { FontWeight = FontWeight.SemiBold, FontSize = 15, Margin = new Thickness(0, 0, 0, AppTheme.Space3) }, TextBlock.TextProperty, nameof(Strings.Repository_Title));
         var root = new DockPanel { Margin = new Thickness(AppTheme.Space4 + AppTheme.Space1) };
         DockPanel.SetDock(heading, Dock.Top);
         root.Children.Add(heading);

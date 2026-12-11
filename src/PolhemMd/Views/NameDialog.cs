@@ -31,12 +31,12 @@ internal static class NameDialog
             ShowInTaskbar = false,
             WindowStartupLocation = WindowStartupLocation.CenterOwner,
         };
-        Loc.Bind(dialog, Window.TitleProperty, titleKey);
+        LocBindings.Bind(dialog, Window.TitleProperty, titleKey);
         var input = new TextBox();
         var error = AppTheme.Bind(new TextBlock { TextWrapping = TextWrapping.Wrap, IsVisible = false }, TextBlock.ForegroundProperty, AppTheme.ErrorText);
-        var create = Loc.Bind(new Button { MinWidth = 84, IsDefault = true, HorizontalContentAlignment = HorizontalAlignment.Center }, ContentControl.ContentProperty, createKey);
+        var create = LocBindings.Bind(new Button { MinWidth = 84, IsDefault = true, HorizontalContentAlignment = HorizontalAlignment.Center }, ContentControl.ContentProperty, createKey);
         create.Classes.Add("accent");
-        var cancel = Loc.Bind(new Button { MinWidth = 84, IsCancel = true, HorizontalContentAlignment = HorizontalAlignment.Center }, ContentControl.ContentProperty, nameof(Strings.Action_Cancel));
+        var cancel = LocBindings.Bind(new Button { MinWidth = 84, IsCancel = true, HorizontalContentAlignment = HorizontalAlignment.Center }, ContentControl.ContentProperty, nameof(Strings.Action_Cancel));
         create.Click += (_, _) =>
         {
             if (input.Text?.Trim() is { Length: > 0 } name)
@@ -57,8 +57,8 @@ internal static class NameDialog
             Spacing = AppTheme.Space2,
             Children =
             {
-                Loc.Bind(new TextBlock { FontWeight = FontWeight.SemiBold, FontSize = 15 }, TextBlock.TextProperty, titleKey),
-                Loc.Bind(AppTheme.Secondary(new TextBlock { TextWrapping = TextWrapping.Wrap }), TextBlock.TextProperty, hintKey),
+                LocBindings.Bind(new TextBlock { FontWeight = FontWeight.SemiBold, FontSize = 15 }, TextBlock.TextProperty, titleKey),
+                LocBindings.Bind(AppTheme.Secondary(new TextBlock { TextWrapping = TextWrapping.Wrap }), TextBlock.TextProperty, hintKey),
                 input,
                 error,
                 new StackPanel

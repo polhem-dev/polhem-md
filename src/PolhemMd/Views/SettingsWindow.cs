@@ -56,7 +56,7 @@ internal sealed class SettingsWindow : Window
     public SettingsWindow(AppSession appSession)
     {
         _appSession = appSession;
-        Loc.Bind(this, TitleProperty, nameof(Strings.Settings_Title));
+        LocBindings.Bind(this, TitleProperty, nameof(Strings.Settings_Title));
         Width = 680;
         Height = 620;
         CanResize = false;
@@ -90,13 +90,13 @@ internal sealed class SettingsWindow : Window
         };
         _font.SelectionChanged += (_, _) => ApplyGeneral();
         _fontSize.SelectionChanged += (_, _) => ApplyGeneral();
-        _autoSave = Loc.Bind(new CheckBox { IsChecked = settings.AutoSave }, ContentProperty, nameof(Strings.Settings_AutoSave));
-        _markAiText = Loc.Bind(new CheckBox { IsChecked = settings.MarkAiText }, ContentProperty, nameof(Strings.Settings_MarkAiText));
-        _loadRemoteImages = Loc.Bind(new CheckBox { IsChecked = settings.LoadRemoteImages }, ContentProperty, nameof(Strings.Settings_LoadRemoteImages));
+        _autoSave = LocBindings.Bind(new CheckBox { IsChecked = settings.AutoSave }, ContentProperty, nameof(Strings.Settings_AutoSave));
+        _markAiText = LocBindings.Bind(new CheckBox { IsChecked = settings.MarkAiText }, ContentProperty, nameof(Strings.Settings_MarkAiText));
+        _loadRemoteImages = LocBindings.Bind(new CheckBox { IsChecked = settings.LoadRemoteImages }, ContentProperty, nameof(Strings.Settings_LoadRemoteImages));
         _loadRemoteImages.IsCheckedChanged += (_, _) => ApplyGeneral();
-        _showFrontMatter = Loc.Bind(new CheckBox { IsChecked = settings.ShowFrontMatter }, ContentProperty, nameof(Strings.Settings_ShowFrontMatter));
+        _showFrontMatter = LocBindings.Bind(new CheckBox { IsChecked = settings.ShowFrontMatter }, ContentProperty, nameof(Strings.Settings_ShowFrontMatter));
         _showFrontMatter.IsCheckedChanged += (_, _) => ApplyGeneral();
-        _checkForUpdates = Loc.Bind(new CheckBox { IsChecked = settings.CheckForUpdates }, ContentProperty, nameof(Strings.Settings_CheckForUpdates));
+        _checkForUpdates = LocBindings.Bind(new CheckBox { IsChecked = settings.CheckForUpdates }, ContentProperty, nameof(Strings.Settings_CheckForUpdates));
         _checkForUpdates.IsCheckedChanged += (_, _) => ApplyGeneral();
         // Selectable, so the version can be copied into a bug report.
         _version = new SelectableTextBlock { Text = Updates.AppVersion.Text, VerticalAlignment = VerticalAlignment.Center };
@@ -150,10 +150,10 @@ internal sealed class SettingsWindow : Window
         _page = new ContentControl { Margin = new Thickness(AppTheme.Space4 * 2, AppTheme.Space4 + AppTheme.Space1, AppTheme.Space4 * 2, AppTheme.Space3) };
 
         _error = AppTheme.Bind(new TextBlock { TextWrapping = TextWrapping.Wrap, IsVisible = false, Margin = new Thickness(0, 0, 0, AppTheme.Space2) }, TextBlock.ForegroundProperty, AppTheme.ErrorText);
-        _save = Loc.Bind(new Button { MinWidth = 84, IsDefault = true, HorizontalContentAlignment = HorizontalAlignment.Center, IsEnabled = false }, ContentProperty, nameof(Strings.Action_Save));
+        _save = LocBindings.Bind(new Button { MinWidth = 84, IsDefault = true, HorizontalContentAlignment = HorizontalAlignment.Center, IsEnabled = false }, ContentProperty, nameof(Strings.Action_Save));
         _save.Classes.Add("accent");
         _save.Click += (_, _) => Save();
-        var cancel = Loc.Bind(new Button { MinWidth = 84, HorizontalContentAlignment = HorizontalAlignment.Center }, ContentProperty, nameof(Strings.Action_Cancel));
+        var cancel = LocBindings.Bind(new Button { MinWidth = 84, HorizontalContentAlignment = HorizontalAlignment.Center }, ContentProperty, nameof(Strings.Action_Cancel));
         cancel.Click += (_, _) => Close();
         _footer = new StackPanel
         {
@@ -228,7 +228,7 @@ internal sealed class SettingsWindow : Window
                 Children =
                 {
                     new IconGlyph(icon, 20) { HorizontalAlignment = HorizontalAlignment.Center },
-                    Loc.Bind(new TextBlock { FontSize = 11, HorizontalAlignment = HorizontalAlignment.Center }, TextBlock.TextProperty, key),
+                    LocBindings.Bind(new TextBlock { FontSize = 11, HorizontalAlignment = HorizontalAlignment.Center }, TextBlock.TextProperty, key),
                 },
             },
         };
@@ -239,7 +239,7 @@ internal sealed class SettingsWindow : Window
             button.Resources["ToggleButtonForegroundChecked" + state] = AppTheme.AccentForeground;
             button.Resources["ToggleButtonBorderBrushChecked" + state] = Brushes.Transparent;
         }
-        Loc.Bind(button, AutomationProperties.NameProperty, key);
+        LocBindings.Bind(button, AutomationProperties.NameProperty, key);
         // A click on the chosen page leaves it chosen.
         button.Click += (_, _) => SelectPage(index);
         return button;
@@ -316,13 +316,13 @@ internal sealed class SettingsWindow : Window
     /// </summary>
     private StackPanel DefaultAppControl(Associations.IDefaultAppRegistration registration)
     {
-        var isDefault = Loc.Bind(new TextBlock { VerticalAlignment = VerticalAlignment.Center }, TextBlock.TextProperty, nameof(Strings.Settings_DefaultApp_IsDefault));
-        var other = Loc.Bind(new TextBlock { VerticalAlignment = VerticalAlignment.Center }, TextBlock.TextProperty, nameof(Strings.Settings_DefaultApp_Other));
+        var isDefault = LocBindings.Bind(new TextBlock { VerticalAlignment = VerticalAlignment.Center }, TextBlock.TextProperty, nameof(Strings.Settings_DefaultApp_IsDefault));
+        var other = LocBindings.Bind(new TextBlock { VerticalAlignment = VerticalAlignment.Center }, TextBlock.TextProperty, nameof(Strings.Settings_DefaultApp_Other));
         var choose = SettingsLayout.Note(nameof(Strings.Settings_DefaultApp_Choose));
         var confirm = SettingsLayout.Note(nameof(Strings.Settings_DefaultApp_Confirm));
         var failed = SettingsLayout.Note(nameof(Strings.Settings_DefaultApp_Failed));
         choose.IsVisible = confirm.IsVisible = failed.IsVisible = false;
-        MakeDefaultButton = Loc.Bind(new Button(), ContentProperty, nameof(Strings.Settings_DefaultApp_Make));
+        MakeDefaultButton = LocBindings.Bind(new Button(), ContentProperty, nameof(Strings.Settings_DefaultApp_Make));
         void Show(bool shown)
         {
             IsDefaultApp = isDefault.IsVisible = shown;

@@ -105,7 +105,7 @@ public sealed class FolderAccessTests : IDisposable
         var settings = new AppSettings();
         settings.AllowedFolders.Add(new AllowedFolder { Path = _temp.Path, Bookmark = "not a bookmark" });
         var saved = 0;
-        var access = new FolderAccess(settings, () => saved++) { IsSandboxed = true };
+        var access = new FolderAccess(settings, FolderBookmarks.Shared, () => saved++) { IsSandboxed = true };
 
         Assert.True(access.CanRead(_temp.Path));
 
@@ -118,7 +118,7 @@ public sealed class FolderAccessTests : IDisposable
     {
         Assert.SkipUnless(OperatingSystem.IsMacOS(), "Only macOS has bookmarks.");
         var settings = new AppSettings();
-        var access = new FolderAccess(settings, () => { });
+        var access = new FolderAccess(settings, FolderBookmarks.Shared, () => { });
         var folders = Enumerable.Range(0, FolderAccess.MaxKept + 2)
             .Select(i => Path.GetDirectoryName(_temp.File(Path.Combine($"f{i}", "a.md"), "a"))!)
             .ToList();

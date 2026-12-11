@@ -153,7 +153,7 @@ internal sealed class DocumentTabBar : UserControl
             new Avalonia.Controls.Shapes.Ellipse { Width = 7, Height = 7, VerticalAlignment = VerticalAlignment.Center, IsVisible = view.ShowsUnsavedChanges },
             Avalonia.Controls.Shapes.Shape.FillProperty,
             AppTheme.SecondaryText);
-        Loc.Bind(dot, ToolTip.TipProperty, nameof(Strings.Document_Edited));
+        LocBindings.Bind(dot, ToolTip.TipProperty, nameof(Strings.Document_Edited));
         var close = new IconButton(AppIcons.X, nameof(Strings.Tab_Close), Shortcuts.Command(Key.W)) { Width = 20, Height = 20 };
         close.Content = new IconGlyph(AppIcons.X, 12);
         close.Click += (_, e) =>

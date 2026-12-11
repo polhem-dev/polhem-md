@@ -1,0 +1,13 @@
+<Project>
+
+  <Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Build.props', '$(MSBuildThisFileDirectory)../'))" />
+
+  <!-- What every project of the app shares. The version is declared only here: the app reports it, the update check
+       compares it with the releases, and the release workflow checks the tag against it. -->
+  <PropertyGroup>
+    <Version>0.5.2</Version>
+    <Product>Polhem MD</Product>
+    <NeutralLanguage>en</NeutralLanguage>
+  </PropertyGroup>
+
+</Project>

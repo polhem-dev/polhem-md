@@ -38,14 +38,14 @@ internal sealed class GitHubConnectionCard : ConnectionCard
     {
         _appSession = appSession;
 
-        _connect = Loc.Bind(new Button { HorizontalAlignment = HorizontalAlignment.Left }, ContentProperty, nameof(Strings.GitHub_Connect));
+        _connect = LocBindings.Bind(new Button { HorizontalAlignment = HorizontalAlignment.Left }, ContentProperty, nameof(Strings.GitHub_Connect));
         _connect.Classes.Add("accent");
         _connect.Click += (_, _) => _ = SignInAsync();
         _codeText = new SelectableTextBlock { FontSize = 22, FontWeight = FontWeight.SemiBold, FontFamily = AppFonts.Code };
-        _openGitHub = Loc.Bind(new Button(), ContentProperty, nameof(Strings.GitHub_SignInOpen));
+        _openGitHub = LocBindings.Bind(new Button(), ContentProperty, nameof(Strings.GitHub_SignInOpen));
         _openGitHub.Classes.Add("accent");
-        _waiting = Loc.Bind(AppTheme.Secondary(new TextBlock { FontSize = 12, TextWrapping = TextWrapping.Wrap, IsVisible = false }), TextBlock.TextProperty, nameof(Strings.GitHub_SignInWaiting));
-        var cancel = Loc.Bind(new Button(), ContentProperty, nameof(Strings.Action_Cancel));
+        _waiting = LocBindings.Bind(AppTheme.Secondary(new TextBlock { FontSize = 12, TextWrapping = TextWrapping.Wrap, IsVisible = false }), TextBlock.TextProperty, nameof(Strings.GitHub_SignInWaiting));
+        var cancel = LocBindings.Bind(new Button(), ContentProperty, nameof(Strings.Action_Cancel));
         cancel.Click += (_, _) => _signingIn?.Cancel();
         _code = new StackPanel
         {
@@ -62,7 +62,7 @@ internal sealed class GitHubConnectionCard : ConnectionCard
         _signedOut = new StackPanel { Spacing = AppTheme.Space3, Children = { _connect, _code } };
 
         _account = new TextBlock { VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis };
-        var disconnect = Loc.Bind(new Button { VerticalAlignment = VerticalAlignment.Center }, ContentProperty, nameof(Strings.GitHub_Disconnect));
+        var disconnect = LocBindings.Bind(new Button { VerticalAlignment = VerticalAlignment.Center }, ContentProperty, nameof(Strings.GitHub_Disconnect));
         disconnect.Click += (_, _) =>
         {
             if (TopLevel.GetTopLevel(this) is Window owner)
@@ -77,7 +77,7 @@ internal sealed class GitHubConnectionCard : ConnectionCard
 
         _installations = new ItemsControl { ItemTemplate = new FuncDataTemplate<GitHubInstallation>((installation, _) => InstallationRow(installation)) };
         _installationsStatus = AppTheme.Secondary(new TextBlock { FontSize = 12, TextWrapping = TextWrapping.Wrap, IsVisible = false });
-        var install = Loc.Bind(new Button { HorizontalAlignment = HorizontalAlignment.Left }, ContentProperty, nameof(Strings.GitHub_RepositoryInstall));
+        var install = LocBindings.Bind(new Button { HorizontalAlignment = HorizontalAlignment.Left }, ContentProperty, nameof(Strings.GitHub_RepositoryInstall));
         install.Click += (_, _) => _ = TopLevel.GetTopLevel(this)?.Launcher.LaunchUriAsync(GitHubApp.InstallPage);
         var app = new StackPanel
         {
@@ -85,7 +85,7 @@ internal sealed class GitHubConnectionCard : ConnectionCard
             Children =
             {
                 new TextBlock { Text = "Polhem MD GitHub App", FontWeight = FontWeight.SemiBold },
-                Loc.Bind(AppTheme.Secondary(new TextBlock { FontSize = 12, TextWrapping = TextWrapping.Wrap }), TextBlock.TextProperty, nameof(Strings.GitHub_AppHint)),
+                LocBindings.Bind(AppTheme.Secondary(new TextBlock { FontSize = 12, TextWrapping = TextWrapping.Wrap }), TextBlock.TextProperty, nameof(Strings.GitHub_AppHint)),
                 _installations,
                 _installationsStatus,
                 install,

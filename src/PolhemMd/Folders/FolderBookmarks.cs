@@ -9,8 +9,11 @@ namespace PolhemMd.Folders;
 /// renamed, and which lets a sandboxed app read it again in a later run.
 /// </summary>
 /// <remarks>Other systems have no bookmarks: <see cref="Create"/> returns <see langword="null"/> there.</remarks>
-internal static partial class FolderBookmarks
+internal sealed partial class FolderBookmarks : IFolderBookmarks
 {
+    /// <summary>The bookmarks of this computer, which the whole app shares.</summary>
+    public static FolderBookmarks Shared { get; } = new();
+
     private const string CoreFoundationLibrary = "/System/Library/Frameworks/CoreFoundation.framework/CoreFoundation";
 
     private const nuint BookmarkCreationWithSecurityScope = 1 << 11;
@@ -23,7 +26,7 @@ internal static partial class FolderBookmarks
     private static readonly Lock s_lock = new();
 
     /// <summary>Makes a bookmark of the folder or file, or returns <see langword="null"/> where the system cannot.</summary>
-    public static string? Create(string folder)
+    public string? Create(string folder)
     {
         if (!OperatingSystem.IsMacOS())
         {
@@ -63,7 +66,7 @@ internal static partial class FolderBookmarks
     /// </summary>
     /// <param name="bookmark">A bookmark <see cref="Create"/> made.</param>
     /// <param name="isStale">Whether the bookmark should be made again, because the folder has moved since.</param>
-    public static string? Resolve(string bookmark, out bool isStale)
+    public string? Resolve(string bookmark, out bool isStale)
     {
         isStale = false;
         if (!OperatingSystem.IsMacOS())

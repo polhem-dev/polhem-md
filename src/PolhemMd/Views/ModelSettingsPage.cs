@@ -48,11 +48,11 @@ internal sealed class ModelSettingsPage : UserControl
         _preset = new ComboBox { MinWidth = 200 };
         SettingsLayout.Choices(_preset, () => [Loc.T(nameof(Strings.Model_ChooseTemplate)), .. ModelPreset.All.Select(p => p.Name)], 0, _filling);
         _preset.SelectionChanged += (_, _) => ApplyPreset();
-        _name = Loc.Bind(new TextBox(), TextBox.PlaceholderTextProperty, nameof(Strings.Model_NamePlaceholder));
+        _name = LocBindings.Bind(new TextBox(), TextBox.PlaceholderTextProperty, nameof(Strings.Model_NamePlaceholder));
         _baseUrl = new TextBox { PlaceholderText = "https://api.openai.com/v1" };
         _apiKey = new TextBox { PasswordChar = '•', IsEnabled = false };
-        _modelName = Loc.Bind(new TextBox(), TextBox.PlaceholderTextProperty, nameof(Strings.Model_ModelPlaceholder));
-        _isDefault = Loc.Bind(new CheckBox(), ContentProperty, nameof(Strings.Model_UseByDefault));
+        _modelName = LocBindings.Bind(new TextBox(), TextBox.PlaceholderTextProperty, nameof(Strings.Model_ModelPlaceholder));
+        _isDefault = LocBindings.Bind(new CheckBox(), ContentProperty, nameof(Strings.Model_UseByDefault));
         _keyNote = AppTheme.Secondary(new TextBlock { TextWrapping = Avalonia.Media.TextWrapping.Wrap, FontSize = 12 });
         _appleNote = AppTheme.Secondary(new TextBlock { TextWrapping = Avalonia.Media.TextWrapping.Wrap, FontSize = 12, IsVisible = false });
         foreach (var box in new[] { _name, _baseUrl, _apiKey, _modelName })

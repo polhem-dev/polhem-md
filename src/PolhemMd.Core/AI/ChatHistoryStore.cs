@@ -21,7 +21,7 @@ internal sealed class ChatHistoryStore(string folder)
             using var stream = File.OpenRead(PathFor(documentPath));
             var root = JsonNode.Parse(stream);
             // The hash names the file; the path inside guards against the rare file of another document.
-            if (root?["documentPath"]?.GetValue<string>() is not { } saved || !AppSession.PathsEqual(saved, documentPath)
+            if (root?["documentPath"]?.GetValue<string>() is not { } saved || !FilePaths.AreEqual(saved, documentPath)
                 || root["messages"] is not JsonArray messages)
             {
                 return null;

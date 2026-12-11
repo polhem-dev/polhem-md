@@ -1,17 +1,16 @@
 using System.Globalization;
 using System.Runtime.CompilerServices;
-using Avalonia;
 
 namespace PolhemMd.Localization;
 
 /// <summary>
-/// The language of the interface: the texts of <see cref="Strings"/> in it, and bindings that put them on controls and
-/// change them as soon as the language changes, without a restart.
+/// The language of the interface: the texts of <see cref="Strings"/> in it, and texts that follow it and change as soon
+/// as the language changes, without a restart.
 /// </summary>
 /// <remarks>
-/// A binding to a text is an <see cref="IObservable{T}"/> that publishes the text again on every change, as the
-/// avalonia-i18n notes recommend: Avalonia pushes each new value to the target, also inside templates. The bindings are
-/// held weakly here, so a closed window's controls are not kept alive by the language.
+/// A text that follows the language is an <see cref="IObservable{T}"/> that publishes the text again on every change,
+/// which a front end binds to its controls. The subscriptions are held weakly here, so a closed window's controls are
+/// not kept alive by the language.
 /// </remarks>
 internal static class Loc
 {
@@ -76,18 +75,6 @@ internal static class Loc
 
     /// <summary>A text that follows the language: published now and again on every change.</summary>
     public static IObservable<string> Observe(Func<string> text) => new Text(text);
-
-    /// <summary>Binds a property to a text that follows the language. Returns the target.</summary>
-    public static TTarget Bind<TTarget>(TTarget target, AvaloniaProperty property, Func<string> text)
-        where TTarget : AvaloniaObject
-    {
-        target.Bind(property, Observe(text));
-        return target;
-    }
-
-    /// <summary>Binds a property to a key of <see cref="Strings"/>. Returns the target.</summary>
-    public static TTarget Bind<TTarget>(TTarget target, AvaloniaProperty property, string key)
-        where TTarget : AvaloniaObject => Bind(target, property, () => T(key));
 
     /// <summary>Calls an action now and again whenever the language changes, for as long as the owner lives.</summary>
     public static void Follow(object owner, Action action)

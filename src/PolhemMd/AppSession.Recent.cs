@@ -31,7 +31,7 @@ internal sealed partial class AppSession
         }
         if (recent.Path is { } path)
         {
-            recent.Bookmark = Folders.FolderBookmarks.Create(path);
+            recent.Bookmark = Folders.FolderBookmarks.Shared.Create(path);
         }
         recent.OnDefaultBranch = recent.GitHubFile is not null && onDefaultBranch;
         recent.Title = MarkdownDocument.TitleOf(document.Saved.Text);
@@ -72,7 +72,7 @@ internal sealed partial class AppSession
         }
         if (saved.Folder is { } folder)
         {
-            saved.Bookmark = Folders.FolderBookmarks.Create(folder);
+            saved.Bookmark = Folders.FolderBookmarks.Shared.Create(folder);
         }
         RecentWorkspaceList.Add(Settings.RecentWorkspaces, saved);
         SaveSettings();
@@ -176,7 +176,7 @@ internal sealed partial class AppSession
     {
         // A bookmark gives a sandboxed app its access again, and finds the file where it is now once it moved. A file
         // still where it was keeps its path as written, which may name a folder by a link the bookmark resolves.
-        if (recent.Bookmark is { } bookmark && Folders.FolderBookmarks.Resolve(bookmark, out _) is { } found && !File.Exists(path))
+        if (recent.Bookmark is { } bookmark && Folders.FolderBookmarks.Shared.Resolve(bookmark, out _) is { } found && !File.Exists(path))
         {
             // The file opens under its new path, which takes the old one's place at the top of the list.
             ForgetRecent(recent);

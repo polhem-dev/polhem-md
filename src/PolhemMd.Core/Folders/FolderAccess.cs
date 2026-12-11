@@ -7,7 +7,7 @@ namespace PolhemMd.Folders;
 /// read that file alone, so the images and linked files beside it wait until the user allows their folder; the folders
 /// allowed are kept as bookmarks, so each is asked for once. Outside a sandbox every folder is readable as it always was.
 /// </summary>
-internal sealed class FolderAccess(AppSettings settings, Action save)
+internal sealed class FolderAccess(AppSettings settings, IFolderBookmarks bookmarks, Action save)
 {
     /// <summary>How many allowed folders are kept; the one allowed longest ago goes first.</summary>
     internal const int MaxKept = 20;
@@ -46,12 +46,12 @@ internal sealed class FolderAccess(AppSettings settings, Action save)
     public void Allow(string folder)
     {
         var path = System.IO.Path.GetFullPath(folder);
-        if (FolderBookmarks.Create(path) is not { } bookmark)
+        if (bookmarks.Create(path) is not { } bookmark)
         {
             return;
         }
         var kept = settings.AllowedFolders;
-        kept.RemoveAll(f => AppSession.PathsEqual(f.Path, path));
+        kept.RemoveAll(f => FilePaths.AreEqual(f.Path, path));
         kept.Insert(0, new AllowedFolder { Path = path, Bookmark = bookmark });
         if (kept.Count > MaxKept)
         {
@@ -75,13 +75,13 @@ internal sealed class FolderAccess(AppSettings settings, Action save)
         var kept = settings.AllowedFolders;
         for (var i = kept.Count - 1; i >= 0; i--)
         {
-            if (FolderBookmarks.Resolve(kept[i].Bookmark, out var isStale) is not { } path)
+            if (bookmarks.Resolve(kept[i].Bookmark, out var isStale) is not { } path)
             {
                 kept.RemoveAt(i);
                 changed = true;
                 continue;
             }
-            if (isStale && FolderBookmarks.Create(path) is { } renewed)
+            if (isStale && bookmarks.Create(path) is { } renewed)
             {
                 kept[i].Bookmark = renewed;
                 changed = true;

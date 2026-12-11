@@ -42,13 +42,13 @@ jobs:
         with:
           dotnet-version: 10.0.x
 
-      # The version comes from the project file. A tag must name the same version, so a release never carries a
+      # The version comes from src/Directory.Build.props. A tag must name the same version, so a release never carries a
       # number the app does not report.
       - name: Version
         id: version
         shell: bash
         run: |
-          version=$(sed -n 's:.*<Version>\(.*\)</Version>.*:\1:p' src/PolhemMd/PolhemMd.csproj)
+          version=$(sed -n 's:.*<Version>\(.*\)</Version>.*:\1:p' src/Directory.Build.props)
           if [ "$GITHUB_REF_TYPE" = "tag" ] && [ "$GITHUB_REF_NAME" != "v$version" ]; then
             echo "::error::The tag $GITHUB_REF_NAME does not match the project version $version."
             exit 1

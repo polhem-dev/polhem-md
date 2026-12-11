@@ -27,7 +27,7 @@ internal sealed partial class FolderSidebar
     /// <summary>Creates the box New File names the file in, with the line that says what is wrong with the name.</summary>
     private StackPanel CreateNewFilePanel()
     {
-        _newFileName = Loc.Bind(new TextBox { FontSize = 12 }, TextBox.PlaceholderTextProperty, nameof(Strings.Sidebar_NewFilePlaceholder));
+        _newFileName = LocBindings.Bind(new TextBox { FontSize = 12 }, TextBox.PlaceholderTextProperty, nameof(Strings.Sidebar_NewFilePlaceholder));
         _newFileName.KeyDown += OnNewFileKeyDown;
         _newFileName.LostFocus += (_, _) => EndNewFile();
         _newFileError = AppTheme.Bind(new TextBlock { FontSize = 11, TextWrapping = TextWrapping.Wrap, IsVisible = false }, TextBlock.ForegroundProperty, AppTheme.ErrorText);

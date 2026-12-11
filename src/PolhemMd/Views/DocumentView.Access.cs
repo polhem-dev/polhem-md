@@ -85,7 +85,7 @@ internal sealed partial class DocumentView
     private Border CreateAccessBar()
     {
         _accessBarText = new TextBlock { TextWrapping = TextWrapping.Wrap, VerticalAlignment = VerticalAlignment.Center };
-        var allow = Loc.Bind(new Button { VerticalAlignment = VerticalAlignment.Center }, ContentControl.ContentProperty, nameof(Strings.Access_Allow));
+        var allow = LocBindings.Bind(new Button { VerticalAlignment = VerticalAlignment.Center }, ContentControl.ContentProperty, nameof(Strings.Access_Allow));
         allow.Click += (_, _) => _ = AllowHeldBackFolderAsync();
         var icon = new IconGlyph(AppIcons.Image, 16) { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, AppTheme.Space2, 0) };
         TextElement.SetForeground(icon, AppTheme.AccentForeground);

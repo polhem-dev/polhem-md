@@ -58,7 +58,7 @@ internal sealed class SavedWorkspace
             return string.Equals(DriveFolderId, other.DriveFolderId, StringComparison.Ordinal);
         }
         return Folder is not null && other.Folder is not null
-            ? AppSession.PathsEqual(Path.TrimEndingDirectorySeparator(Folder), Path.TrimEndingDirectorySeparator(other.Folder))
+            ? FilePaths.AreEqual(Path.TrimEndingDirectorySeparator(Folder), Path.TrimEndingDirectorySeparator(other.Folder))
             : FullName is { } name && string.Equals(name, other.FullName, StringComparison.OrdinalIgnoreCase);
     }
 

@@ -84,7 +84,7 @@ internal sealed partial class FolderSidebar
     /// </summary>
     private StackPanel CreateDriveEmpty()
     {
-        var import = Loc.Bind(new Button { HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Center }, ContentProperty, nameof(Strings.Sidebar_ImportDriveFiles));
+        var import = LocBindings.Bind(new Button { HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Center }, ContentProperty, nameof(Strings.Sidebar_ImportDriveFiles));
         import.Classes.Add("accent");
         import.Click += (_, _) => DriveImportRequested?.Invoke(this, EventArgs.Empty);
         var icon = AppTheme.Bind(new IconGlyph(AppIcons.Cloud, 32) { HorizontalAlignment = HorizontalAlignment.Center }, TextElement.ForegroundProperty, AppTheme.SecondaryText);
@@ -97,8 +97,8 @@ internal sealed partial class FolderSidebar
             Children =
             {
                 icon,
-                Loc.Bind(new TextBlock { FontWeight = FontWeight.SemiBold, HorizontalAlignment = HorizontalAlignment.Center, TextAlignment = TextAlignment.Center, TextWrapping = TextWrapping.Wrap }, TextBlock.TextProperty, nameof(Strings.Sidebar_DriveEmpty)),
-                Loc.Bind(
+                LocBindings.Bind(new TextBlock { FontWeight = FontWeight.SemiBold, HorizontalAlignment = HorizontalAlignment.Center, TextAlignment = TextAlignment.Center, TextWrapping = TextWrapping.Wrap }, TextBlock.TextProperty, nameof(Strings.Sidebar_DriveEmpty)),
+                LocBindings.Bind(
                     AppTheme.Secondary(new TextBlock { FontSize = 12, TextWrapping = TextWrapping.Wrap, TextAlignment = TextAlignment.Center }),
                     TextBlock.TextProperty,
                     nameof(Strings.Sidebar_DriveEmptyText)),

@@ -14,7 +14,7 @@ internal sealed partial class FolderSidebar
     /// <summary>Includes a file in the AI chat, or takes it out.</summary>
     public void SetIncluded(string path, bool include)
     {
-        var index = _included.FindIndex(p => AppSession.PathsEqual(p, path));
+        var index = _included.FindIndex(p => FilePaths.AreEqual(p, path));
         if (include == index >= 0)
         {
             return;
@@ -31,7 +31,7 @@ internal sealed partial class FolderSidebar
         IncludedChanged?.Invoke(this, EventArgs.Empty);
     }
 
-    private bool IsIncluded(string path) => _included.Exists(p => AppSession.PathsEqual(p, path));
+    private bool IsIncluded(string path) => _included.Exists(p => FilePaths.AreEqual(p, path));
 
     private void ClearIncluded()
     {
