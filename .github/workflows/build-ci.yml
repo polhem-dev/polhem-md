@@ -56,8 +56,10 @@ jobs:
       - name: Install the iOS workload
         run: dotnet workload install ios
 
-      # The workload builds against the newest Xcode it supports and asks for an older one when the runner's default is
-      # older than that, so the newest Xcode on the runner is selected.
+      # The workload carries one SDK pack for each Xcode it supports and pins that Xcode exactly. The runner image lags
+      # behind: its newest Xcode can fall between two packs, and an older Xcode that matches a pack lacks the simulator
+      # runtime its asset compiler needs. The job builds with the runner's newest Xcode and turns the pin off, because it
+      # checks that the head compiles; builds that ship use the Xcode the workload asks for.
       - name: Select the newest Xcode
         run: |
           xcode=$(ls -d /Applications/Xcode_*.app | sort -V | tail -n 1)
@@ -65,7 +67,7 @@ jobs:
           echo "DEVELOPER_DIR=$xcode/Contents/Developer" >> "$GITHUB_ENV"
 
       - name: Build
-        run: dotnet build src/PolhemMd.iOS/PolhemMd.iOS.csproj --configuration Release -p:RuntimeIdentifier=iossimulator-arm64
+        run: dotnet build src/PolhemMd.iOS/PolhemMd.iOS.csproj --configuration Release -p:RuntimeIdentifier=iossimulator-arm64 -p:ValidateXcodeVersion=false
 
   # SonarCloud analysis with test coverage. It runs apart from the build jobs above, because the scanner wraps the build
   # and turns warnings back into warnings, so the build jobs stay the gate for TreatWarningsAsErrors. Settings tied to
