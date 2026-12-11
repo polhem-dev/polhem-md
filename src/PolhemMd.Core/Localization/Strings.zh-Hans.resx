@@ -468,4 +468,11 @@
   <data name="Drive_CreatingFolder" xml:space="preserve"><value>正在 Google 云端硬盘上创建文件夹…</value></data>
   <data name="Drive_ImagesNoFolder" xml:space="preserve"><value>Polhem MD 无法访问这个 Google 云端硬盘文件所在的文件夹，没有地方放图片。请用“文件 &gt; 打开 Google 云端硬盘文件夹…”打开该文件夹，再粘贴一次。</value></data>
   <data name="Drive_UploadingImages" xml:space="preserve"><value>正在上传图片到 Google 云端硬盘…</value></data>
+  <data name="Home_Open" xml:space="preserve"><value>打开</value></data>
+  <data name="Home_Workspaces" xml:space="preserve"><value>工作区</value></data>
+  <data name="Home_Files" xml:space="preserve"><value>文件</value></data>
+  <data name="Home_Empty" xml:space="preserve"><value>还没有打开过任何项目</value></data>
+  <data name="Home_EmptyText" xml:space="preserve"><value>点击“＋”打开文件夹、文件、GitHub 仓库或 Google 云端硬盘文件夹。</value></data>
+  <data name="Workspace_FindFile" xml:space="preserve"><value>按名称查找文件</value></data>
+  <data name="Workspace_Empty" xml:space="preserve"><value>这里没有 Markdown 文件</value></data>
 </root>

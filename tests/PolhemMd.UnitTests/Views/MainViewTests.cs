@@ -78,11 +78,11 @@ public sealed class MainViewTests : IDisposable
         window.Close();
     }
 
-    [AvaloniaFact(DisplayName = "Opening a web address asks for it over Home and opens a page named after its file")]
+    [AvaloniaFact(DisplayName = "Opening a web address from the + menu asks for it over Home and opens a page named after its file")]
     public async Task Address()
     {
         var (window, main) = Show();
-        Dialogs.Click(main.Home.OpenAddressButton);
+        main.Home.OpenAddressItem.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(MenuItem.ClickEvent));
         Dispatcher.UIThread.RunJobs();
         Dialogs.All<TextBox>(main.Overlay).Single().Text = "https://example.com/docs/notes.md";
         Dialogs.Click(Dialogs.All<Button>(main.Overlay).Single(b => b.IsDefault));

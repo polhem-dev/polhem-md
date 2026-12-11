@@ -468,4 +468,11 @@
   <data name="Drive_CreatingFolder" xml:space="preserve"><value>正在 Google 雲端硬碟上建立資料夾…</value></data>
   <data name="Drive_ImagesNoFolder" xml:space="preserve"><value>Polhem MD 無法存取這個 Google 雲端硬碟檔案所在的資料夾，沒有地方放圖片。請用「檔案 &gt; 開啟 Google 雲端硬碟資料夾…」開啟該資料夾，再貼上一次。</value></data>
   <data name="Drive_UploadingImages" xml:space="preserve"><value>正在上傳圖片到 Google 雲端硬碟…</value></data>
+  <data name="Home_Open" xml:space="preserve"><value>開啟</value></data>
+  <data name="Home_Workspaces" xml:space="preserve"><value>工作區</value></data>
+  <data name="Home_Files" xml:space="preserve"><value>檔案</value></data>
+  <data name="Home_Empty" xml:space="preserve"><value>還沒有開啟過任何項目</value></data>
+  <data name="Home_EmptyText" xml:space="preserve"><value>點「＋」開啟資料夾、檔案、GitHub Repository 或 Google 雲端硬碟資料夾。</value></data>
+  <data name="Workspace_FindFile" xml:space="preserve"><value>依名稱尋找檔案</value></data>
+  <data name="Workspace_Empty" xml:space="preserve"><value>這裡沒有 Markdown 檔案</value></data>
 </root>
