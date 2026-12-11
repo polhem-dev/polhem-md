@@ -13,7 +13,7 @@
     <!-- The models of the Markdown viewer and the chat, without their views. Polhem.Markdown.Avalonia pins
          Polhem.Markdown to its own version, and Polhem.Chat.Avalonia takes Polhem.Chat at its own, so these follow the
          versions the app's views use. -->
-    <PackageReference Include="Polhem.Markdown" Version="0.11.1" />
+    <PackageReference Include="Polhem.Markdown" Version="0.12.0" />
     <PackageReference Include="Polhem.Chat" Version="0.8.0" />
     <!-- The way Polhem.Chat's README and gallery connect a model: an OpenAI-compatible client, wrapped so the model can
          call tools. -->

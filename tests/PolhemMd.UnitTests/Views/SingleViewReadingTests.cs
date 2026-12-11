@@ -5,6 +5,7 @@ using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
+using Polhem.Markdown.Avalonia;
 using PolhemMd.Credentials;
 using PolhemMd.GitHub;
 using PolhemMd.Settings;
@@ -48,7 +49,7 @@ public sealed class SingleViewReadingTests : IDisposable
         window.Close();
     }
 
-    [AvaloniaFact(DisplayName = "The reading page never pins the table of contents, and leaves the desktop's setting as it was")]
+    [AvaloniaFact(DisplayName = "The reading page offers no pin for the table of contents, and leaves the desktop's setting as it was")]
     public async Task OutlineNotPinned()
     {
         var file = Path.Combine(Folder(), "notes.md");
@@ -58,7 +59,8 @@ public sealed class SingleViewReadingTests : IDisposable
         await main.OpenLocalFileAsync(file);
         var page = await ReadAsync(main);
 
-        Assert.False(page.View.Reader.OutlinePinned);
+        Assert.False(page.View.Reader.CanPinOutline);
+        Assert.Equal(0, page.View.Reader.ScrollViewer.Bounds.X - OutlineRailWidth(page.View.Reader));
         page.View.Reader.OutlinePinned = true;
         page.View.Reader.OutlinePinned = false;
         Assert.True(appSession.Settings.PinOutline);
@@ -301,6 +303,10 @@ public sealed class SingleViewReadingTests : IDisposable
         main.Dispose();
         window.Close();
     }
+
+    /// <summary>How wide the reader's rail is: the text starts right after it unless the table of contents is pinned.</summary>
+    private static double OutlineRailWidth(MarkdownReader reader) =>
+        reader.GetVisualDescendants().OfType<Control>().Single(c => c.GetType().Name == "OutlineRail").Bounds.Width;
 
     /// <summary>Waits for the message the main view shows, and closes it.</summary>
     private static async Task AnswerAsync(MainView main)
