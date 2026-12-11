@@ -17,7 +17,7 @@ namespace PolhemMd.Views;
 /// </summary>
 internal sealed class GitHubConnectionCard : ConnectionCard
 {
-    private readonly AppSession _appSession;
+    private readonly AppSessionBase _appSession;
     private readonly Control _signedOut;
     private readonly Control _signedIn;
     private readonly Button _connect;
@@ -34,7 +34,7 @@ internal sealed class GitHubConnectionCard : ConnectionCard
     private string? _login;
     private int _activation;
 
-    public GitHubConnectionCard(AppSession appSession)
+    public GitHubConnectionCard(AppSessionBase appSession)
     {
         _appSession = appSession;
 
@@ -65,7 +65,7 @@ internal sealed class GitHubConnectionCard : ConnectionCard
         var disconnect = LocBindings.Bind(new Button { VerticalAlignment = VerticalAlignment.Center }, ContentProperty, nameof(Strings.GitHub_Disconnect));
         disconnect.Click += (_, _) =>
         {
-            if (TopLevel.GetTopLevel(this) is Window owner)
+            if (this.FindDialogHost() is { } owner)
             {
                 _ = _appSession.SignOutOfGitHubAsync(owner);
             }

@@ -134,33 +134,4 @@ internal sealed partial class DocumentWindow
     private static T OnPanelBackground<T>(T control, AvaloniaProperty property)
         where T : Control => AppTheme.Bind(control, property, AppTheme.PanelBackground);
 
-    /// <summary>
-    /// A splitter between panes, wide enough to grab but drawn as a one-pixel line in its middle, as VS Code draws its
-    /// sashes; the theme's splitter would paint its whole width.
-    /// </summary>
-    internal static GridSplitter PaneSplitter()
-    {
-        const double width = 5;
-        var line = Avalonia.Media.Color.FromArgb(0x59, 0x80, 0x80, 0x80);
-        var clear = Avalonia.Media.Colors.Transparent;
-        var (from, to) = ((width - 1) / 2 / width, (width + 1) / 2 / width);
-        return new GridSplitter
-        {
-            ResizeDirection = GridResizeDirection.Columns,
-            Width = width,
-            MinWidth = 0,
-            Background = new Avalonia.Media.LinearGradientBrush
-            {
-                StartPoint = new RelativePoint(0, 0, RelativeUnit.Relative),
-                EndPoint = new RelativePoint(1, 0, RelativeUnit.Relative),
-                GradientStops =
-                {
-                    new Avalonia.Media.GradientStop(clear, from),
-                    new Avalonia.Media.GradientStop(line, from),
-                    new Avalonia.Media.GradientStop(line, to),
-                    new Avalonia.Media.GradientStop(clear, to),
-                },
-            },
-        };
-    }
 }

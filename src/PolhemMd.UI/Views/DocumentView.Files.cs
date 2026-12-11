@@ -20,7 +20,7 @@ internal sealed partial class DocumentView
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            await MessageDialog.ShowAsync(_window, Loc.T(nameof(Strings.Dialog_CannotOpenTitle)), Loc.F(nameof(Strings.Dialog_CannotOpenMessage), Path.GetFileName(path), ex.Message), Loc.T(nameof(Strings.Action_OK)));
+            await _window.ShowMessageAsync( Loc.T(nameof(Strings.Dialog_CannotOpenTitle)), Loc.F(nameof(Strings.Dialog_CannotOpenMessage), Path.GetFileName(path), ex.Message), Loc.T(nameof(Strings.Action_OK)));
             return;
         }
         SetDocument(document);
@@ -64,7 +64,7 @@ internal sealed partial class DocumentView
     {
         if (_appSession.FindDocument(Path.GetFullPath(path)) is { } other && other != this)
         {
-            await MessageDialog.ShowAsync(_window, Loc.T(nameof(Strings.Dialog_FileOpenTitle)), Loc.F(nameof(Strings.Dialog_FileOpenMessage), Path.GetFileName(path)), Loc.T(nameof(Strings.Action_OK)));
+            await _window.ShowMessageAsync( Loc.T(nameof(Strings.Dialog_FileOpenTitle)), Loc.F(nameof(Strings.Dialog_FileOpenMessage), Path.GetFileName(path)), Loc.T(nameof(Strings.Action_OK)));
             return false;
         }
         var gitHub = _document.GitHub?.File;
@@ -211,7 +211,7 @@ internal sealed partial class DocumentView
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            await MessageDialog.ShowAsync(_window, Loc.T(nameof(Strings.Dialog_CannotSaveTitle)), ex.Message, Loc.T(nameof(Strings.Action_OK)));
+            await _window.ShowMessageAsync( Loc.T(nameof(Strings.Dialog_CannotSaveTitle)), ex.Message, Loc.T(nameof(Strings.Action_OK)));
             return false;
         }
     }
@@ -263,8 +263,7 @@ internal sealed partial class DocumentView
             case DiskState.Changed:
                 _askingAboutDiskChange = true;
                 _autoSave.Cancel();
-                var choice = await MessageDialog.ShowAsync(
-                    _window,
+                var choice = await _window.ShowMessageAsync(
                     Loc.T(nameof(Strings.Dialog_ChangedTitle)),
                     Loc.F(nameof(Strings.Dialog_ChangedMessage), _document.DisplayName),
                     Loc.T(nameof(Strings.Action_ReloadFromDisk)),
@@ -444,8 +443,7 @@ internal sealed partial class DocumentView
             // Closing uploads the changes. When that fails they stay in the draft, which comes back with the file.
             return await UploadBeforeLeavingAsync();
         }
-        var choice = await MessageDialog.ShowAsync(
-            _window,
+        var choice = await _window.ShowMessageAsync(
             Loc.T(nameof(Strings.Dialog_SaveChangesTitle)),
             Loc.F(nameof(Strings.Dialog_SaveChangesMessage), _document.DisplayName),
             Loc.T(nameof(Strings.Action_Save)),
@@ -463,8 +461,7 @@ internal sealed partial class DocumentView
     {
         _autoSave.Cancel();
         KeepGitHubDraft();
-        var choice = await MessageDialog.ShowAsync(
-            _window,
+        var choice = await _window.ShowMessageAsync(
             Loc.T(nameof(Strings.GitHub_CloseTitle)),
             Loc.F(nameof(Strings.GitHub_CloseMessage), _document.DisplayName),
             Loc.T(nameof(Strings.GitHub_Submit)),

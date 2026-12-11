@@ -13,12 +13,8 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="Avalonia" Version="12.2.0" />
     <PackageReference Include="Avalonia.Desktop" Version="12.2.0" />
-    <PackageReference Include="Avalonia.Themes.Fluent" Version="12.2.0" />
     <PackageReference Include="Avalonia.Fonts.Inter" Version="12.2.0" />
-    <PackageReference Include="Polhem.Markdown.Avalonia" Version="0.11.1" />
-    <PackageReference Include="Polhem.Chat.Avalonia" Version="0.8.0" />
   </ItemGroup>
 
   <PropertyGroup>
@@ -26,15 +22,11 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <AvaloniaResource Include="Assets\AppIcon.png" />
-  </ItemGroup>
-
-  <ItemGroup>
     <EmbeddedResource Include="..\..\THIRD-PARTY-NOTICES.md" LogicalName="THIRD-PARTY-NOTICES.md" />
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\PolhemMd.Core\PolhemMd.Core.csproj" />
+    <ProjectReference Include="..\PolhemMd.UI\PolhemMd.UI.csproj" />
   </ItemGroup>
 
   <ItemGroup>

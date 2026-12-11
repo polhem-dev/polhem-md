@@ -49,7 +49,7 @@ internal sealed partial class DocumentView
             {
                 plan = await submitter.PlanAsync(original.File, CancellationToken.None);
             }
-            if (await GitHubSubmitDialog.ShowAsync(_window, original.File, plan) is not { } answer)
+            if (await _window.ShowGitHubSubmitAsync(original.File, plan) is not { } answer)
             {
                 return false;
             }
@@ -166,7 +166,7 @@ internal sealed partial class DocumentView
                     result.WasRefusedDirectly ? nameof(Strings.GitHub_PullRequestRefused) : nameof(Strings.GitHub_PullRequestMessage),
                     original.File.Branch,
                     result.Content!.File.Branch);
-                if (await MessageDialog.ShowAsync(_window, Loc.T(nameof(Strings.GitHub_PullRequestTitle)), message, Loc.T(nameof(Strings.GitHub_OpenPullRequest)), Loc.T(nameof(Strings.Action_OK))) == 0)
+                if (await _window.ShowMessageAsync( Loc.T(nameof(Strings.GitHub_PullRequestTitle)), message, Loc.T(nameof(Strings.GitHub_OpenPullRequest)), Loc.T(nameof(Strings.Action_OK))) == 0)
                 {
                     await _window.Launcher.LaunchUriAsync(result.Page!);
                 }
@@ -174,7 +174,7 @@ internal sealed partial class DocumentView
 
             case GitHubSubmitOutcome.PullRequestToOpen:
                 TakeSubmitted(original, result.Content!);
-                if (await MessageDialog.ShowAsync(_window, Loc.T(nameof(Strings.GitHub_PullRequestToOpenTitle)), Loc.F(nameof(Strings.GitHub_PullRequestToOpenMessage), result.Content!.File.FullName, result.Content.File.Branch), Loc.T(nameof(Strings.GitHub_OpenOnGitHub)), Loc.T(nameof(Strings.Action_OK))) == 0)
+                if (await _window.ShowMessageAsync( Loc.T(nameof(Strings.GitHub_PullRequestToOpenTitle)), Loc.F(nameof(Strings.GitHub_PullRequestToOpenMessage), result.Content!.File.FullName, result.Content.File.Branch), Loc.T(nameof(Strings.GitHub_OpenOnGitHub)), Loc.T(nameof(Strings.Action_OK))) == 0)
                 {
                     await _window.Launcher.LaunchUriAsync(result.Page!);
                 }
@@ -211,7 +211,7 @@ internal sealed partial class DocumentView
 
     private async Task OfferBackupAsync(string title, string message, string backup)
     {
-        if (await MessageDialog.ShowAsync(_window, title, message, Loc.T(nameof(Strings.GitHub_OpenBackup)), Loc.T(nameof(Strings.Action_OK))) == 0)
+        if (await _window.ShowMessageAsync( title, message, Loc.T(nameof(Strings.GitHub_OpenBackup)), Loc.T(nameof(Strings.Action_OK))) == 0)
         {
             await _appSession.OpenFileAsync(backup, _window);
         }

@@ -26,7 +26,7 @@ internal sealed class ConnectionSettingsPage : UserControl
     private readonly Button _back;
     private ConnectionCard? _opened;
 
-    public ConnectionSettingsPage(AppSession appSession)
+    public ConnectionSettingsPage(AppSessionBase appSession)
     {
         GitHub = new GitHubConnectionCard(appSession);
         Drive = new DriveConnectionCard(appSession);

@@ -15,7 +15,7 @@ namespace PolhemMd;
 /// documents in tabs.
 /// </summary>
 internal sealed partial class AppSession(SettingsStore settingsStore, Task<ICredentialStore> credentialStore)
-    : AppState(settingsStore, credentialStore, Folders.FolderBookmarks.Shared)
+    : AppSessionBase(settingsStore, credentialStore, Folders.FolderBookmarks.Shared)
 {
     /// <inheritdoc/>
     protected override GoogleDrive.IDriveSignIn? CreateDriveSignIn() =>
@@ -118,10 +118,10 @@ internal sealed partial class AppSession(SettingsStore settingsStore, Task<ICred
 
     /// <summary>
     /// Shows the tab that has the file open, in any window, and keeps it if it was the preview tab; or else opens it in a
-    /// tab of its own of <paramref name="window"/>, or of the window used last when none is given, as
+    /// tab of its own of <paramref name="frame"/>, or of the window used last when none is given, as
     /// <see cref="DocumentWindow.OpenFromOutsideAsync"/> does.
     /// </summary>
-    public async Task OpenFileAsync(string path, DocumentWindow? window)
+    public override async Task OpenFileAsync(string path, IDocumentFrame? frame)
     {
         var fullPath = Path.GetFullPath(path);
         if (FindDocument(fullPath) is { } open)
@@ -130,7 +130,7 @@ internal sealed partial class AppSession(SettingsStore settingsStore, Task<ICred
             Show(open);
             return;
         }
-        var target = window ?? LastWindow ?? NewWindow();
+        var target = frame as DocumentWindow ?? LastWindow ?? NewWindow();
         await target.OpenFromOutsideAsync(fullPath);
     }
 
@@ -208,11 +208,11 @@ internal sealed partial class AppSession(SettingsStore settingsStore, Task<ICred
             : Task.CompletedTask;
 
     /// <summary>
-    /// Shows the tab that has the web document open, in any window, or else opens it in <paramref name="window"/>: in the
+    /// Shows the tab that has the web document open, in any window, or else opens it in <paramref name="frame"/>: in the
     /// preview tab when <paramref name="preview"/> is set, as for a link in a document, and else in a tab of its own, as
     /// <see cref="DocumentWindow.OpenInTabAsync"/> says.
     /// </summary>
-    public async Task OpenAddressAsync(Uri address, DocumentWindow? window, bool preview = false)
+    public override async Task OpenAddressAsync(Uri address, IDocumentFrame? frame, bool preview = false)
     {
         var file = Documents.RemoteAddress.ToFile(address);
         if (AllDocuments().FirstOrDefault(v => v.Document.Address == file) is { } open)
@@ -224,7 +224,7 @@ internal sealed partial class AppSession(SettingsStore settingsStore, Task<ICred
             Show(open);
             return;
         }
-        var target = window ?? LastWindow ?? NewWindow();
+        var target = frame as DocumentWindow ?? LastWindow ?? NewWindow();
         await target.OpenInTabAsync(preview, view => view.LoadAddressAsync(file));
     }
 
@@ -248,15 +248,15 @@ internal sealed partial class AppSession(SettingsStore settingsStore, Task<ICred
     }
 
     /// <summary>The tab that has the file open, in any window.</summary>
-    public DocumentView? FindDocument(string fullPath) =>
+    public override DocumentView? FindDocument(string fullPath) =>
         AllDocuments().FirstOrDefault(v => v.DocumentPath is { } p && FilePaths.AreEqual(p, fullPath));
 
     /// <summary>The tab that has the GitHub file open to edit, in any window.</summary>
-    public DocumentView? FindDocument(GitHub.GitHubFile file) =>
+    public override DocumentView? FindDocument(GitHub.GitHubFile file) =>
         AllDocuments().FirstOrDefault(v => v.Document.GitHub?.File == file);
 
     /// <summary>The window with a tab that has the file open.</summary>
-    public DocumentWindow? FindWindow(string fullPath) => FindDocument(fullPath)?.HostWindow;
+    public DocumentWindow? FindWindow(string fullPath) => FindDocument(fullPath)?.Frame as DocumentWindow;
 
     /// <summary>Shows the tab that has the file open, in any window, and returns whether there is one.</summary>
     public bool ShowOpenDocument(string fullPath) => Show(FindDocument(fullPath));
@@ -270,13 +270,13 @@ internal sealed partial class AppSession(SettingsStore settingsStore, Task<ICred
         {
             return false;
         }
-        view.HostWindow.ShowTab(view);
-        view.HostWindow.Activate();
+        view.Frame.ShowTab(view);
+        view.Frame.Activate();
         return true;
     }
 
     /// <summary>Shows the settings window, on <paramref name="page"/> when one is given.</summary>
-    public void ShowSettings(Avalonia.Controls.Window? owner, SettingsPage? page = null)
+    public override void ShowSettings(IDialogHost? owner, SettingsPage? page = null)
     {
         if (_settingsWindow is not null)
         {
@@ -293,9 +293,9 @@ internal sealed partial class AppSession(SettingsStore settingsStore, Task<ICred
             _settingsWindow.SelectPage(first);
         }
         _settingsWindow.Closed += (_, _) => _settingsWindow = null;
-        if (owner is not null)
+        if (owner is Avalonia.Controls.Window window)
         {
-            _settingsWindow.Show(owner);
+            _settingsWindow.Show(window);
         }
         else
         {
@@ -304,27 +304,10 @@ internal sealed partial class AppSession(SettingsStore settingsStore, Task<ICred
     }
 
     /// <summary>Shows the settings at a service's card on the Connections page, where it is connected again.</summary>
-    public void ShowConnection(Avalonia.Controls.Window? owner, ConnectionService service)
+    public override void ShowConnection(IDialogHost? owner, ConnectionService service)
     {
         ShowSettings(owner, SettingsPage.Connections);
         _settingsWindow?.Connections.Open(service);
-    }
-
-    /// <summary>Disconnects GitHub, and offers GitHub's page where the app's access can be taken back.</summary>
-    /// <param name="owner">The window the message about it shows over.</param>
-    public async Task SignOutOfGitHubAsync(Avalonia.Controls.Window owner)
-    {
-        await GitHubSession.SignOutAsync();
-        var choice = await MessageDialog.ShowAsync(
-            owner,
-            Loc.T(nameof(Strings.GitHub_SignedOutTitle)),
-            Loc.T(nameof(Strings.GitHub_SignedOutMessage)),
-            Loc.T(nameof(Strings.GitHub_OpenSettings)),
-            Loc.T(nameof(Strings.Action_OK)));
-        if (choice == 0)
-        {
-            await owner.Launcher.LaunchUriAsync(GitHub.GitHubApp.AuthorizationsPage);
-        }
     }
 
     /// <summary>Raised when a window or a tab opens or closes, or what a tab shows changes; the Window menus follow it.</summary>

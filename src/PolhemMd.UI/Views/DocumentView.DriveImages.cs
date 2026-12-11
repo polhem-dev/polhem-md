@@ -21,7 +21,7 @@ internal sealed partial class DocumentView
     {
         if (file.Parent is not { } parent)
         {
-            await MessageDialog.ShowAsync(_window, Loc.T(nameof(Strings.Image_AddFailed)), Loc.T(nameof(Strings.Drive_ImagesNoFolder)), Loc.T(nameof(Strings.Action_OK)));
+            await _window.ShowMessageAsync( Loc.T(nameof(Strings.Image_AddFailed)), Loc.T(nameof(Strings.Drive_ImagesNoFolder)), Loc.T(nameof(Strings.Action_OK)));
             return null;
         }
         var client = _appSession.DriveClient;

@@ -62,7 +62,7 @@ internal sealed partial class DocumentWindow
     /// key or a double click does. A file open in any tab of any window is shown there instead, and kept when it is not
     /// opened as a preview.
     /// </summary>
-    internal async Task OpenFileHereAsync(string path, bool preview)
+    public async Task OpenFileHereAsync(string path, bool preview)
     {
         if (_appSession.FindDocument(path) is { } open)
         {

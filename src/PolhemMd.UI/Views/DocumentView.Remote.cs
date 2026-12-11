@@ -59,7 +59,7 @@ internal sealed partial class DocumentView
                 // user signs in to GitHub for.
                 message += "\n\n" + Loc.T(nameof(Strings.GitHub_RemoteHint));
             }
-            await MessageDialog.ShowAsync(_window, Loc.T(nameof(Strings.Dialog_CannotOpenTitle)), message, Loc.T(nameof(Strings.Action_OK)));
+            await _window.ShowMessageAsync( Loc.T(nameof(Strings.Dialog_CannotOpenTitle)), message, Loc.T(nameof(Strings.Action_OK)));
             return;
         }
         _loadingBar.IsVisible = false;

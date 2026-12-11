@@ -33,8 +33,8 @@ internal sealed partial class DocumentView
         var entry = from[^1];
         if (FindOpenElsewhere(entry) is { } open)
         {
-            open.HostWindow.ShowTab(open);
-            open.HostWindow.Activate();
+            open.Frame.ShowTab(open);
+            open.Frame.Activate();
             return;
         }
         if (Place() is not { } here || !await LeaveAsync())
