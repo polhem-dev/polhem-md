@@ -47,7 +47,7 @@ internal sealed class ChatPanel : UserControl
     private readonly StackPanel _readingEmpty;
     private readonly StackPanel _readOnlyEmpty;
 
-    private readonly AppSession _appSession;
+    private readonly AppSessionBase _appSession;
     private IReadOnlyList<string> _referencePaths = [];
     private ModelSettings? _shownModel;
     private readonly Dictionary<IDocumentHost, ChatSession> _sessions = [];
@@ -66,7 +66,7 @@ internal sealed class ChatPanel : UserControl
     private readonly IconButton _newChat;
     private bool _listingModels;
 
-    public ChatPanel(AppSession appSession, IDocumentHost host)
+    public ChatPanel(AppSessionBase appSession, IDocumentHost host)
     {
         _appSession = appSession;
         _session = Session(host);
@@ -115,7 +115,7 @@ internal sealed class ChatPanel : UserControl
         // Without a model the panel's one way forward keeps its words.
         var openSettings = LocBindings.Bind(new Button { HorizontalAlignment = HorizontalAlignment.Center }, ContentProperty, nameof(Strings.Action_OpenSettings));
         openSettings.Classes.Add("accent");
-        openSettings.Click += (_, _) => _appSession.ShowSettings(TopLevel.GetTopLevel(this) as Window, SettingsPage.Models);
+        openSettings.Click += (_, _) => _appSession.ShowSettings(this.FindDialogHost(), SettingsPage.Models);
         var noModel = EmptyState(AppIcons.Sparkles, nameof(Strings.Chat_ConnectTitle), nameof(Strings.Chat_ConnectText));
         noModel.Children.Add(new Border { Height = AppTheme.Space1 });
         noModel.Children.Add(openSettings);
@@ -513,7 +513,7 @@ internal sealed class ChatPanel : UserControl
     private void OnMessageSending(ChatSession session, ChatRunner runner, MessageSendingEventArgs e)
     {
         AddContext(session, e);
-        if (session.Host.IsOnGoogleDrive && TopLevel.GetTopLevel(this) is Window owner)
+        if (session.Host.IsOnGoogleDrive && this.FindDialogHost() is { } owner)
         {
             _appSession.NoteAiOnDriveDocument(owner);
         }

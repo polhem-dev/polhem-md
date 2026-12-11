@@ -16,25 +16,25 @@ internal static class DriveFailureDialog
     /// <param name="ex">The failure.</param>
     /// <param name="titleKey">The key of the message's title, which says what failed.</param>
     /// <param name="notFoundKey">The key of what to say when the item is gone.</param>
-    public static async Task ShowAsync(Window owner, AppSession appSession, DriveException ex, string titleKey, string notFoundKey = nameof(Strings.Drive_NotFoundMessage))
+    public static async Task ShowAsync(IDialogHost owner, AppSessionBase appSession, DriveException ex, string titleKey, string notFoundKey = nameof(Strings.Drive_NotFoundMessage))
     {
         var title = Loc.T(titleKey);
         switch (ex.Failure)
         {
             case DriveFailure.ReconnectNeeded:
                 // IMPORTANT: the browser is never opened from here; the user reconnects on the Connections page.
-                if (await MessageDialog.ShowAsync(owner, title, Loc.T(nameof(Strings.Drive_ReconnectMessage)), Loc.T(nameof(Strings.Action_OpenSettings)), Loc.T(nameof(Strings.Action_Cancel))) == 0)
+                if (await owner.ShowMessageAsync( title, Loc.T(nameof(Strings.Drive_ReconnectMessage)), Loc.T(nameof(Strings.Action_OpenSettings)), Loc.T(nameof(Strings.Action_Cancel))) == 0)
                 {
                     appSession.ShowConnection(owner, ConnectionService.GoogleDrive);
                 }
                 break;
 
             case DriveFailure.NotFound:
-                await MessageDialog.ShowAsync(owner, title, Loc.T(notFoundKey), Loc.T(nameof(Strings.Action_OK)));
+                await owner.ShowMessageAsync( title, Loc.T(notFoundKey), Loc.T(nameof(Strings.Action_OK)));
                 break;
 
             default:
-                await MessageDialog.ShowAsync(owner, title, ex.Message, Loc.T(nameof(Strings.Action_OK)));
+                await owner.ShowMessageAsync( title, ex.Message, Loc.T(nameof(Strings.Action_OK)));
                 break;
         }
     }

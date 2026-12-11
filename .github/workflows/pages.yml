@@ -9,7 +9,7 @@ on:
     paths:
       - 'site/**'
       - 'docs/images/**'
-      - 'src/PolhemMd/Assets/AppIcon.png'
+      - 'src/PolhemMd.UI/Assets/AppIcon.png'
       - 'tools/site/**'
       - '.github/workflows/pages.yml'
   # A release published by hand raises this. release.yml's own release does not, so that workflow starts this one.
@@ -40,7 +40,7 @@ jobs:
           mkdir -p _site
           cp -R site/. _site/
           cp -R docs/images _site/images
-          cp src/PolhemMd/Assets/AppIcon.png _site/icon.png
+          cp src/PolhemMd.UI/Assets/AppIcon.png _site/icon.png
 
       # The download buttons point at the latest release's files. In site/ they point at the release page, so the pages
       # still work as they are; here each one gets its file, and the version is written in.

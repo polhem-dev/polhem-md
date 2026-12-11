@@ -65,4 +65,7 @@ internal static class Shortcuts
     /// <summary>Replace, as the editor itself takes it: Option+Cmd+F on macOS, Ctrl+H on Windows and Linux.</summary>
     public static KeyGesture Replace =>
         OperatingSystem.IsMacOS() ? new(Key.F, KeyModifiers.Meta | KeyModifiers.Alt) : new(Key.H, KeyModifiers.Control);
+
+    /// <summary>The keys that show or hide the preview beside the editor in the tab shown.</summary>
+    public static KeyGesture SplitPreview { get; } = new(Key.P, CommandModifier() | KeyModifiers.Alt);
 }

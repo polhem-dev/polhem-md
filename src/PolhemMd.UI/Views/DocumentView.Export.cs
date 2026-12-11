@@ -74,7 +74,7 @@ internal sealed partial class DocumentView
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            await MessageDialog.ShowAsync(_window, Loc.T(nameof(Strings.Dialog_CannotExportTitle)), ex.Message, Loc.T(nameof(Strings.Action_OK)));
+            await _window.ShowMessageAsync( Loc.T(nameof(Strings.Dialog_CannotExportTitle)), ex.Message, Loc.T(nameof(Strings.Action_OK)));
         }
     }
 

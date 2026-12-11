@@ -1,0 +1,103 @@
+using PolhemMd.Credentials;
+using PolhemMd.Folders;
+using PolhemMd.Localization;
+using PolhemMd.Settings;
+using PolhemMd.Views;
+
+namespace PolhemMd;
+
+/// <summary>
+/// The session the shared views work with: the state of <see cref="AppState"/>, and what each front end does its own way
+/// with the documents it shows, such as finding an open one or opening another.
+/// </summary>
+internal abstract class AppSessionBase(SettingsStore settingsStore, Task<ICredentialStore> credentialStore, IFolderBookmarks bookmarks)
+    : AppState(settingsStore, credentialStore, bookmarks)
+{
+    /// <summary>The view that has the file open, in any frame.</summary>
+    public abstract DocumentView? FindDocument(string fullPath);
+
+    /// <summary>The view that has the GitHub file open, in any frame.</summary>
+    public abstract DocumentView? FindDocument(GitHub.GitHubFile file);
+
+    /// <summary>
+    /// Opens a workspace of the recent list in the frame, in place of its own. A folder that is gone, or a Drive folder
+    /// Drive no longer has, is said so and taken off the list.
+    /// </summary>
+    public abstract Task OpenRecentWorkspaceAsync(SavedWorkspace workspace, IDocumentFrame frame);
+
+    /// <summary>
+    /// Shows the view that has the file open, and keeps it if it was a preview; or else opens it in
+    /// <paramref name="frame"/>, or in the frame used last when none is given.
+    /// </summary>
+    public abstract Task OpenFileAsync(string path, IDocumentFrame? frame);
+
+    /// <summary>
+    /// Shows the view that has the web document open, or else opens it in <paramref name="frame"/>: as a preview when
+    /// <paramref name="preview"/> is set, as for a link in a document.
+    /// </summary>
+    public abstract Task OpenAddressAsync(Uri address, IDocumentFrame? frame, bool preview = false);
+
+    /// <summary>Shows the settings, on <paramref name="page"/> when one is given.</summary>
+    /// <param name="owner">Where the settings were asked for, if anywhere.</param>
+    /// <param name="page">The page to show.</param>
+    public abstract void ShowSettings(IDialogHost? owner, SettingsPage? page = null);
+
+    /// <summary>Shows the settings at a service's card on the Connections page, where it is connected again.</summary>
+    /// <param name="owner">Where the settings were asked for, if anywhere.</param>
+    /// <param name="service">The service to show.</param>
+    public abstract void ShowConnection(IDialogHost? owner, ConnectionService service);
+
+    /// <summary>Disconnects GitHub, and offers GitHub's page where the app's access can be taken back.</summary>
+    /// <param name="owner">Where the message about it shows.</param>
+    public async Task SignOutOfGitHubAsync(IDialogHost owner)
+    {
+        await GitHubSession.SignOutAsync();
+        var choice = await owner.ShowMessageAsync(
+            Loc.T(nameof(Strings.GitHub_SignedOutTitle)),
+            Loc.T(nameof(Strings.GitHub_SignedOutMessage)),
+            Loc.T(nameof(Strings.GitHub_OpenSettings)),
+            Loc.T(nameof(Strings.Action_OK)));
+        if (choice == 0)
+        {
+            await owner.Launcher.LaunchUriAsync(GitHub.GitHubApp.AuthorizationsPage);
+        }
+    }
+
+    /// <summary>
+    /// Disconnects Google Drive on this computer, and offers the Google Account page where the app's access can be taken
+    /// back, which signs every computer out.
+    /// </summary>
+    /// <param name="owner">Where the message about it shows.</param>
+    public async Task DisconnectDriveAsync(IDialogHost owner)
+    {
+        await DriveSession.DisconnectAsync();
+        var choice = await owner.ShowMessageAsync(
+            Loc.T(nameof(Strings.Drive_DisconnectedTitle)),
+            Loc.T(nameof(Strings.Drive_DisconnectedMessage)),
+            Loc.T(nameof(Strings.Drive_OpenGoogleAccount)),
+            Loc.T(nameof(Strings.Action_OK)));
+        if (choice == 0)
+        {
+            await owner.Launcher.LaunchUriAsync(GoogleDrive.DriveApp.PermissionsPage);
+        }
+    }
+
+    /// <summary>
+    /// Tells the user once, the first time AI is used on a Google Drive document, that its content goes to the model
+    /// they set up. The request is not held back; the message shows beside it.
+    /// </summary>
+    /// <param name="owner">Where the message shows.</param>
+    public void NoteAiOnDriveDocument(IDialogHost owner)
+    {
+        if (Settings.DriveAiNoticeShown)
+        {
+            return;
+        }
+        Settings.DriveAiNoticeShown = true;
+        SaveSettings();
+        Post(() => _ = owner.ShowMessageAsync(
+            Loc.T(nameof(Strings.Drive_AiNoticeTitle)),
+            Loc.T(nameof(Strings.Drive_AiNoticeMessage)),
+            Loc.T(nameof(Strings.Action_OK))));
+    }
+}

@@ -20,7 +20,7 @@ namespace PolhemMd.Views;
 /// The general settings apply as soon as they change. The models and commands are edited as drafts and kept with Save,
 /// because an entry can be incomplete and Save is where what is wrong with it is shown.
 /// </remarks>
-internal sealed class SettingsWindow : Window
+internal sealed class SettingsWindow : Window, IDialogHost
 {
 
 
@@ -422,4 +422,12 @@ internal sealed class SettingsWindow : Window
         _error.Text = message;
         _error.IsVisible = true;
     }
+
+    /// <inheritdoc/>
+    public Task<int> ShowMessageAsync(string title, string message, params string[] buttons) =>
+        MessageDialog.ShowAsync(this, title, message, buttons);
+
+    /// <inheritdoc/>
+    public Task<(string Message, string Branch)?> ShowGitHubSubmitAsync(GitHub.GitHubFile file, GitHub.GitHubSubmitPlan plan) =>
+        GitHubSubmitDialog.ShowAsync(this, file, plan);
 }

@@ -16,7 +16,7 @@ namespace PolhemMd.Views;
 /// A window of documents, each a <see cref="DocumentView"/> in a tab: the activity bar and the sidebar at the left, the
 /// toolbar along the top, the tabs above the documents, the status bar along the bottom, and the AI chat at the right.
 /// </summary>
-internal sealed partial class DocumentWindow : Window, IDisposable
+internal sealed partial class DocumentWindow : Window, IDocumentFrame, IDisposable
 {
     private readonly AppSession _appSession;
     private readonly List<DocumentView> _tabs = [];
@@ -49,6 +49,8 @@ internal sealed partial class DocumentWindow : Window, IDisposable
 
     /// <summary>The app's session the window belongs to.</summary>
     internal AppSession AppSession => _appSession;
+
+    AppSessionBase IDocumentFrame.AppSession => _appSession;
 
     public DocumentWindow(AppSession appSession)
     {
@@ -95,7 +97,7 @@ internal sealed partial class DocumentWindow : Window, IDisposable
 
         _panes = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto,360") };
         _panes.Children.Add(documentArea);
-        var chatSplitter = PaneSplitter();
+        var chatSplitter = AppTheme.PaneSplitter();
         Grid.SetColumn(chatSplitter, 1);
         _panes.Children.Add(chatSplitter);
         Grid.SetColumn(_chatPanel, 2);
@@ -110,7 +112,7 @@ internal sealed partial class DocumentWindow : Window, IDisposable
         Control sidebarColumn = _panelHost;
         _body = new Grid { ColumnDefinitions = new ColumnDefinitions("240,Auto,*") };
         _body.Children.Add(_sidebarHost);
-        var sidebarSplitter = PaneSplitter();
+        var sidebarSplitter = AppTheme.PaneSplitter();
         Grid.SetColumn(sidebarSplitter, 1);
         _body.Children.Add(sidebarSplitter);
         Grid.SetColumn(_panes, 2);
@@ -188,16 +190,14 @@ internal sealed partial class DocumentWindow : Window, IDisposable
     }
 
     /// <summary>The document of the tab shown, which the menus and the toolbar act on.</summary>
-    internal DocumentView ActiveDocument => _active;
+    public DocumentView ActiveDocument => _active;
 
     /// <summary>Whether the window is for reading its document or editing its documents.</summary>
-    internal DocumentMode Mode => _mode;
+    public DocumentMode Mode => _mode;
 
     /// <summary>The keys that switch between Read and Edit.</summary>
     internal static KeyGesture ModeGesture { get; } = Shortcuts.Command(Key.E);
 
-    /// <summary>The keys that show or hide the preview beside the editor in the tab shown.</summary>
-    internal static KeyGesture SplitPreviewGesture { get; } = new(Key.P, Shortcuts.CommandModifier() | KeyModifiers.Alt);
 
     /// <summary>Whether the folder sidebar is pinned beside the document.</summary>
     internal bool ShowsSidebar => _showSidebar;
@@ -213,13 +213,13 @@ internal sealed partial class DocumentWindow : Window, IDisposable
 
     internal ChatPanel ChatPanel => _chatPanel;
 
-    internal FolderSidebar Sidebar => _sidebar;
+    public FolderSidebar Sidebar => _sidebar;
 
     /// <summary>Called by a tab before another document takes its place: the conversation goes with it.</summary>
-    internal void OnDocumentReplacing(DocumentView view, string? path) => _chatPanel.ShowDocument(view, path);
+    public void OnDocumentReplacing(DocumentView view, string? path) => _chatPanel.ShowDocument(view, path);
 
     /// <summary>Called by a tab once it shows another document.</summary>
-    internal void OnDocumentShown(DocumentView view)
+    public void OnDocumentShown(DocumentView view)
     {
         _note = null;
         if (view == _active)
@@ -233,7 +233,7 @@ internal sealed partial class DocumentWindow : Window, IDisposable
     }
 
     /// <summary>Called by a tab once its document has a file, or another after Save As.</summary>
-    internal void OnDocumentSaved(DocumentView view, string path)
+    public void OnDocumentSaved(DocumentView view, string path)
     {
         _chatPanel.OnDocumentSaved(view, path);
         RememberRecent(view);
@@ -330,7 +330,7 @@ internal sealed partial class DocumentWindow : Window, IDisposable
     public void SetMode(DocumentMode mode) => SetMode(mode, remember: true);
 
     /// <summary>Switches between Read and Edit, and keeps the mode for new windows only when <paramref name="remember"/> is set.</summary>
-    internal void SetMode(DocumentMode mode, bool remember)
+    public void SetMode(DocumentMode mode, bool remember)
     {
         _mode = mode;
         _tabBar.IsVisible = mode == DocumentMode.Edit;
@@ -366,7 +366,7 @@ internal sealed partial class DocumentWindow : Window, IDisposable
     }
 
     /// <summary>Called by the tab shown once it shows or hides its preview; the menu follows it.</summary>
-    internal void OnSplitPreviewChanged() => ViewChanged?.Invoke(this, EventArgs.Empty);
+    public void OnSplitPreviewChanged() => ViewChanged?.Invoke(this, EventArgs.Empty);
 
     /// <summary>Shows or hides the editor's formatting buttons, and remembers the choice for new windows.</summary>
     public void ToggleFormattingBar()
@@ -396,7 +396,7 @@ internal sealed partial class DocumentWindow : Window, IDisposable
     /// Shows the name and unsaved changes of <paramref name="view"/> in its tab and, when it is the tab shown, in the
     /// toolbar, with its status in the status bar.
     /// </summary>
-    internal void ShowDocumentState(DocumentView view)
+    public void ShowDocumentState(DocumentView view)
     {
         _tabBar.Show(_tabs, _active, Workspace);
         _searchPanel.OnTabsChanged();

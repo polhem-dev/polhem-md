@@ -112,7 +112,7 @@ internal static class AppMenu
         // window shows beside the document is marked with a check.
         var read = Toggle(Item(nameof(Strings.Mode_Read), () => window.SetMode(DocumentMode.Read)), MenuItemToggleType.Radio);
         var write = Toggle(Item(nameof(Strings.Mode_Edit), () => window.SetMode(DocumentMode.Edit)), MenuItemToggleType.Radio);
-        var splitPreview = Toggle(Item(nameof(Strings.View_SplitPreview), window.ToggleSplitPreview, DocumentWindow.SplitPreviewGesture), MenuItemToggleType.CheckBox);
+        var splitPreview = Toggle(Item(nameof(Strings.View_SplitPreview), window.ToggleSplitPreview, Shortcuts.SplitPreview), MenuItemToggleType.CheckBox);
         var sidebar = Toggle(Item(nameof(Strings.Action_ToggleSidebar), window.ToggleSidebar, Shortcuts.Command(Key.L, shift: true)), MenuItemToggleType.CheckBox);
         var formattingBar = Toggle(Item(nameof(Strings.Action_ToggleFormattingBar), window.ToggleFormattingBar), MenuItemToggleType.CheckBox);
         var chat = Toggle(Item(nameof(Strings.Action_ToggleChat), window.ToggleChat, Shortcuts.Command(Key.J, shift: true)), MenuItemToggleType.CheckBox);

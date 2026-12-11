@@ -262,8 +262,7 @@ internal sealed partial class DocumentView
         {
             return true;
         }
-        return await MessageDialog.ShowAsync(
-            _window,
+        return await _window.ShowMessageAsync(
             Loc.T(nameof(Strings.Drive_UploadFailed)),
             Loc.F(nameof(Strings.Drive_NotKeptMessage), original.File.Name),
             Loc.T(nameof(Strings.Action_Discard)),

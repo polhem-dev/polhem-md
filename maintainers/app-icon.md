@@ -7,7 +7,7 @@ Swift that comes with Xcode or its command line tools:
 swift tools/icon/build-icon.swift /tmp/polhem-md-icon
 iconutil -c icns /tmp/polhem-md-icon/AppIcon.iconset -o src/PolhemMd/Assets/AppIcon.icns
 cp /tmp/polhem-md-icon/AppIcon.ico src/PolhemMd/Assets/AppIcon.ico
-sips -z 512 512 /tmp/polhem-md-icon/AppIcon.png --out src/PolhemMd/Assets/AppIcon.png
+sips -z 512 512 /tmp/polhem-md-icon/AppIcon.png --out src/PolhemMd.UI/Assets/AppIcon.png
 ```
 
 - `AppIcon.icns` is the macOS bundle icon, `AppIcon.ico` the Windows executable icon, and `AppIcon.png` the window

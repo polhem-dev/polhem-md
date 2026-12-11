@@ -172,6 +172,6 @@ internal sealed partial class DocumentWindow
     /// Selects the document in the explorer when it is one of the workspace's files: a file on this computer under the
     /// folder, a Drive file in the Drive folder, or a GitHub file of the repository and branch shown.
     /// </summary>
-    internal void HighlightInSidebar(MarkdownDocument document) =>
+    public void HighlightInSidebar(MarkdownDocument document) =>
         _sidebar.Highlight(Workspace?.Contains(document) == true ? document.GitHub?.File.Path ?? document.Drive?.File.Id ?? document.Path : null);
 }

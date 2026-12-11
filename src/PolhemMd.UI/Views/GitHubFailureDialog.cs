@@ -12,13 +12,13 @@ internal static class GitHubFailureDialog
     /// <param name="ex">What GitHub answered.</param>
     /// <param name="file">The file asked for, or a file of the repository asked for, which the message names.</param>
     /// <param name="titleKey">A key of <see cref="Strings"/> for the message's title.</param>
-    public static async Task ShowAsync(Window owner, AppSession appSession, GitHubException ex, GitHubFile file, string titleKey)
+    public static async Task ShowAsync(IDialogHost owner, AppSessionBase appSession, GitHubException ex, GitHubFile file, string titleKey)
     {
         var title = Loc.T(titleKey);
         switch (ex.Failure)
         {
             case GitHubFailure.SignInNeeded:
-                if (await MessageDialog.ShowAsync(owner, title, Loc.T(nameof(Strings.GitHub_SignInAgain)), Loc.T(nameof(Strings.GitHub_Connect)), Loc.T(nameof(Strings.Action_Cancel))) == 0)
+                if (await owner.ShowMessageAsync( title, Loc.T(nameof(Strings.GitHub_SignInAgain)), Loc.T(nameof(Strings.GitHub_Connect)), Loc.T(nameof(Strings.Action_Cancel))) == 0)
                 {
                     appSession.ShowConnection(owner, ConnectionService.GitHub);
                 }
@@ -28,14 +28,14 @@ internal static class GitHubFailureDialog
             case GitHubFailure.NotFound:
             case GitHubFailure.NotInstalled:
                 var key = ex.Failure == GitHubFailure.NotFound ? nameof(Strings.GitHub_NotFoundMessage) : nameof(Strings.GitHub_NotInstalledMessage);
-                if (await MessageDialog.ShowAsync(owner, title, Loc.F(key, file.FullName, file.Path, file.Branch), Loc.T(nameof(Strings.GitHub_Install)), Loc.T(nameof(Strings.Action_Cancel))) == 0)
+                if (await owner.ShowMessageAsync( title, Loc.F(key, file.FullName, file.Path, file.Branch), Loc.T(nameof(Strings.GitHub_Install)), Loc.T(nameof(Strings.Action_Cancel))) == 0)
                 {
                     await owner.Launcher.LaunchUriAsync(GitHubApp.InstallPage);
                 }
                 break;
 
             default:
-                await MessageDialog.ShowAsync(owner, title, ex.Message, Loc.T(nameof(Strings.Action_OK)));
+                await owner.ShowMessageAsync( title, ex.Message, Loc.T(nameof(Strings.Action_OK)));
                 break;
         }
     }

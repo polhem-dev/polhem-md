@@ -71,7 +71,7 @@ case "$rid" in
   linux-*)
     mkdir -p "$work/$name"
     cp "$work/publish/PolhemMd" "$work/$name/polhem-md"
-    cp "$root/src/PolhemMd/Assets/AppIcon.png" "$work/$name/polhem-md.png"
+    cp "$root/src/PolhemMd.UI/Assets/AppIcon.png" "$work/$name/polhem-md.png"
     tar -czf "$out/$name.tar.gz" -C "$work" "$name"
     ;;
   *)

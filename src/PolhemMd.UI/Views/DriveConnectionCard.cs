@@ -15,7 +15,7 @@ namespace PolhemMd.Views;
 /// </summary>
 internal sealed class DriveConnectionCard : ConnectionCard
 {
-    private readonly AppSession _appSession;
+    private readonly AppSessionBase _appSession;
     private readonly Button _connect;
     private readonly Control _waiting;
     private readonly Control _connected;
@@ -28,7 +28,7 @@ internal sealed class DriveConnectionCard : ConnectionCard
     private bool _isAuthorizing;
     private int _activation;
 
-    public DriveConnectionCard(AppSession appSession)
+    public DriveConnectionCard(AppSessionBase appSession)
     {
         _appSession = appSession;
 
@@ -168,7 +168,7 @@ internal sealed class DriveConnectionCard : ConnectionCard
         var disconnect = LocBindings.Bind(new Button { VerticalAlignment = VerticalAlignment.Center }, ContentProperty, nameof(Strings.Drive_Disconnect));
         disconnect.Click += (_, _) =>
         {
-            if (TopLevel.GetTopLevel(this) is Window owner)
+            if (this.FindDialogHost() is { } owner)
             {
                 _ = _appSession.DisconnectDriveAsync(owner);
             }

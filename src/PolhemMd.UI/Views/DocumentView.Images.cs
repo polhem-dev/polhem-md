@@ -133,7 +133,7 @@ internal sealed partial class DocumentView
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
             {
-                await MessageDialog.ShowAsync(_window, Loc.T(nameof(Strings.Image_AddFailed)), Loc.F(nameof(Strings.Image_ReadFailed), Path.GetFileName(path), ex.Message), Loc.T(nameof(Strings.Action_OK)));
+                await _window.ShowMessageAsync( Loc.T(nameof(Strings.Image_AddFailed)), Loc.F(nameof(Strings.Image_ReadFailed), Path.GetFileName(path), ex.Message), Loc.T(nameof(Strings.Action_OK)));
                 return;
             }
         }
@@ -187,8 +187,7 @@ internal sealed partial class DocumentView
         }
         var megabytes = (large.Data.Length / (1024.0 * 1024.0)).ToString("0.#", CultureInfo.CurrentCulture);
         var name = large.Name ?? Loc.T(nameof(Strings.Image_Unnamed));
-        return await MessageDialog.ShowAsync(
-            _window,
+        return await _window.ShowMessageAsync(
             Loc.T(nameof(Strings.Image_LargeTitle)),
             Loc.F(nameof(Strings.Image_LargeMessage), name, megabytes),
             Loc.T(nameof(Strings.Image_AddAnyway)),
@@ -228,7 +227,7 @@ internal sealed partial class DocumentView
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            await MessageDialog.ShowAsync(_window, Loc.T(nameof(Strings.Image_AddFailed)), Loc.F(nameof(Strings.Image_WriteFailed), folder, ex.Message), Loc.T(nameof(Strings.Action_OK)));
+            await _window.ShowMessageAsync( Loc.T(nameof(Strings.Image_AddFailed)), Loc.F(nameof(Strings.Image_WriteFailed), folder, ex.Message), Loc.T(nameof(Strings.Action_OK)));
             return null;
         }
         return names;

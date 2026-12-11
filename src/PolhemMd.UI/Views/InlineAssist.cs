@@ -27,7 +27,7 @@ namespace PolhemMd.Views;
 /// </remarks>
 internal sealed class InlineAssist
 {
-    private readonly AppSession _appSession;
+    private readonly AppSessionBase _appSession;
     private readonly MarkdownEditor _editor;
     private readonly Canvas _overlay;
     private readonly Func<string> _documentName;
@@ -47,7 +47,7 @@ internal sealed class InlineAssist
     private Button? _acceptButton;
     private int? _noticeOffset;
 
-    public InlineAssist(AppSession appSession, MarkdownEditor editor, Canvas overlay, Func<string> documentName, Func<bool>? isOnGoogleDrive = null)
+    public InlineAssist(AppSessionBase appSession, MarkdownEditor editor, Canvas overlay, Func<string> documentName, Func<bool>? isOnGoogleDrive = null)
     {
         _appSession = appSession;
         _editor = editor;
@@ -188,7 +188,7 @@ internal sealed class InlineAssist
     /// <summary>Tells the user once that a Google Drive document's text goes to their model, as the chat does.</summary>
     private void NoteAiOnDriveDocument()
     {
-        if (_isOnGoogleDrive() && TopLevel.GetTopLevel(_editor) is Window owner)
+        if (_isOnGoogleDrive() && _editor.FindDialogHost() is { } owner)
         {
             _appSession.NoteAiOnDriveDocument(owner);
         }
@@ -360,7 +360,7 @@ internal sealed class InlineAssist
         settings.Click += (_, _) =>
         {
             Close();
-            _appSession.ShowSettings(TopLevel.GetTopLevel(_editor) as Window, SettingsPage.Models);
+            _appSession.ShowSettings(_editor.FindDialogHost(), SettingsPage.Models);
         };
         var close = new IconButton(AppIcons.X, nameof(Strings.Action_Close));
         close.Click += (_, _) => Close();

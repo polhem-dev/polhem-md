@@ -16,6 +16,7 @@ using PolhemMd.Views;
 
 namespace PolhemMd.UnitTests.Views;
 
+[Collection(nameof(PolhemMd.UnitTests.Localization.InterfaceLanguageTests))]
 public sealed class ChatPanelTests : IDisposable
 {
     private readonly TempDirectory _temp = new();

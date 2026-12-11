@@ -17,7 +17,7 @@ namespace PolhemMd.Views;
 
 /// <summary>
 /// One Markdown document and what shows it: the editor and the preview side by side, the bars above the preview, and the
-/// AI's proposed edits and command card over the editor. The <see cref="DocumentWindow"/> it is in holds the frame around
+/// AI's proposed edits and command card over the editor. The <see cref="IDocumentFrame"/> it is in holds the frame around
 /// it: the sidebar, the toolbar, the status bar and the AI chat.
 /// </summary>
 internal sealed partial class DocumentView : UserControl, IDocumentHost, IDisposable
@@ -35,8 +35,8 @@ internal sealed partial class DocumentView : UserControl, IDocumentHost, IDispos
     /// <summary>The editor's line height, as a multiple of the font's: the package's suggestion for prose.</summary>
     private const double ProseLineSpacing = 1.25;
 
-    private readonly AppSession _appSession;
-    private readonly DocumentWindow _window;
+    private readonly AppSessionBase _appSession;
+    private readonly IDocumentFrame _window;
     private readonly MarkdownEditor _editor;
     private readonly MarkdownViewer _viewer;
     private readonly ScrollViewer _viewerScroll;
@@ -66,7 +66,7 @@ internal sealed partial class DocumentView : UserControl, IDocumentHost, IDispos
     private bool _linkInNewTab;
     private string? _error;
 
-    public DocumentView(AppSession appSession, DocumentWindow window)
+    public DocumentView(AppSessionBase appSession, IDocumentFrame window)
     {
         _appSession = appSession;
         _window = window;
@@ -142,7 +142,7 @@ internal sealed partial class DocumentView : UserControl, IDocumentHost, IDispos
 
         _splitPreview = appSession.Settings.SplitPreview;
         // The tab's own choice of the preview beside the editor, at the top right of what the tab shows.
-        _splitButton = new IconToggleButton(AppIcons.Columns2, nameof(Strings.View_SplitPreview), DocumentWindow.SplitPreviewGesture)
+        _splitButton = new IconToggleButton(AppIcons.Columns2, nameof(Strings.View_SplitPreview), Shortcuts.SplitPreview)
         {
             HorizontalAlignment = HorizontalAlignment.Right,
             VerticalAlignment = VerticalAlignment.Top,
@@ -151,7 +151,7 @@ internal sealed partial class DocumentView : UserControl, IDocumentHost, IDispos
         _splitButton.Click += (_, _) => ToggleSplitPreview();
         _panes = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto,*") };
         _panes.Children.Add(editorArea);
-        var paneSplitter = DocumentWindow.PaneSplitter();
+        var paneSplitter = AppTheme.PaneSplitter();
         Grid.SetColumn(paneSplitter, 1);
         _panes.Children.Add(paneSplitter);
         Grid.SetColumn(_preview, 2);
@@ -274,8 +274,8 @@ internal sealed partial class DocumentView : UserControl, IDocumentHost, IDispos
     }
 
     /// <summary>Puts the caret in the editor once it is laid out.</summary>
-    /// <summary>The window the tab is in.</summary>
-    internal DocumentWindow HostWindow => _window;
+    /// <summary>The frame the view is in: its window on the desktop.</summary>
+    internal IDocumentFrame Frame => _window;
 
     /// <summary>Selects the document in the sidebar, while its tab is the one shown.</summary>
     private void HighlightInSidebar()

@@ -127,7 +127,7 @@ internal static class AppTheme
 
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Minor Code Smell", "S1075:URIs should not be hardcoded", Justification = "An avares URI names a resource built into this assembly, not a location that varies.")]
     private static readonly Lazy<Avalonia.Media.Imaging.Bitmap> s_appIcon =
-        new(() => new Avalonia.Media.Imaging.Bitmap(Avalonia.Platform.AssetLoader.Open(new Uri("avares://PolhemMd/Assets/AppIcon.png"))));
+        new(() => new Avalonia.Media.Imaging.Bitmap(Avalonia.Platform.AssetLoader.Open(new Uri("avares://PolhemMd.UI/Assets/AppIcon.png"))));
 
     /// <summary>Gives a property one of the colors above, following the theme. Returns the control.</summary>
     public static T Bind<T>(T control, AvaloniaProperty property, string key)
@@ -143,4 +143,34 @@ internal static class AppTheme
     private static Color WithAlpha(Color color, byte alpha) => Color.FromArgb(alpha, color.R, color.G, color.B);
 
     private static SolidColorBrush Brush(byte a, byte r, byte g, byte b) => new(Color.FromArgb(a, r, g, b));
+
+    /// <summary>
+    /// A splitter between panes, wide enough to grab but drawn as a one-pixel line in its middle, as VS Code draws its
+    /// sashes; the theme's splitter would paint its whole width.
+    /// </summary>
+    internal static GridSplitter PaneSplitter()
+    {
+        const double width = 5;
+        var line = Avalonia.Media.Color.FromArgb(0x59, 0x80, 0x80, 0x80);
+        var clear = Avalonia.Media.Colors.Transparent;
+        var (from, to) = ((width - 1) / 2 / width, (width + 1) / 2 / width);
+        return new GridSplitter
+        {
+            ResizeDirection = GridResizeDirection.Columns,
+            Width = width,
+            MinWidth = 0,
+            Background = new Avalonia.Media.LinearGradientBrush
+            {
+                StartPoint = new RelativePoint(0, 0, RelativeUnit.Relative),
+                EndPoint = new RelativePoint(1, 0, RelativeUnit.Relative),
+                GradientStops =
+                {
+                    new Avalonia.Media.GradientStop(clear, from),
+                    new Avalonia.Media.GradientStop(line, from),
+                    new Avalonia.Media.GradientStop(line, to),
+                    new Avalonia.Media.GradientStop(clear, to),
+                },
+            },
+        };
+    }
 }
