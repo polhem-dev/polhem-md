@@ -42,6 +42,9 @@ internal abstract class AppSessionBase(SettingsStore settingsStore, Task<ICreden
     /// <param name="page">The page to show.</param>
     public abstract void ShowSettings(IDialogHost? owner, SettingsPage? page = null);
 
+    /// <summary>Called after the settings changed: they are saved and every open document follows them.</summary>
+    public abstract void OnSettingsChanged();
+
     /// <summary>Shows the settings at a service's card on the Connections page, where it is connected again.</summary>
     /// <param name="owner">Where the settings were asked for, if anywhere.</param>
     /// <param name="service">The service to show.</param>

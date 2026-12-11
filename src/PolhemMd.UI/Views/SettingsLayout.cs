@@ -87,10 +87,31 @@ internal static class SettingsLayout
             new Border { BorderThickness = new Thickness(1), CornerRadius = AppTheme.SmallRadius, ClipToBounds = true, Child = inside },
             Border.BorderBrushProperty,
             AppTheme.Divider);
-        var grid = new Grid { ColumnDefinitions = new ColumnDefinitions($"170,{AppTheme.Space4 + AppTheme.Space2},*") };
+        var grid = new Grid();
         grid.Children.Add(left);
-        Grid.SetColumn(form, 2);
         grid.Children.Add(form);
+        bool? narrow = null;
+        void Arrange(double width)
+        {
+            var isNarrow = width < NarrowWidth;
+            if (isNarrow == narrow)
+            {
+                return;
+            }
+            narrow = isNarrow;
+            var gap = AppTheme.Space4 + AppTheme.Space2;
+            grid.ColumnDefinitions = isNarrow ? new ColumnDefinitions("*") : new ColumnDefinitions($"170,{gap},*");
+            grid.RowDefinitions = isNarrow ? new RowDefinitions($"160,{gap},*") : new RowDefinitions("*");
+            Grid.SetColumn(form, isNarrow ? 0 : 2);
+            Grid.SetRow(form, isNarrow ? 2 : 0);
+        }
+        Arrange(double.PositiveInfinity);
+        grid.SizeChanged += (_, e) => Arrange(e.NewSize.Width);
         return grid;
     }
+
+    /// <summary>
+    /// The width below which <see cref="ListAndForm"/> puts the list above the form rather than beside it, as on a phone.
+    /// </summary>
+    internal const double NarrowWidth = 520;
 }
