@@ -208,7 +208,7 @@ public sealed class SingleViewHomeTests : IDisposable
 
         Dialogs.Click(page.Rows.Last());
         await MainViewTests.SettledAsync(main);
-        Assert.Equal("notes.md", ((TextBlock)Assert.IsType<DocumentPage>(main.Pages.CurrentPage).Header!).Text);
+        Assert.Equal("notes.md", Assert.IsType<DocumentPage>(main.Pages.CurrentPage).Title);
         window.Close();
     }
 
@@ -249,7 +249,7 @@ public sealed class SingleViewHomeTests : IDisposable
 
         Dialogs.Click(rows[0]);
         await MainViewTests.SettledAsync(main);
-        Assert.Equal("todo.md", ((TextBlock)Assert.IsType<DocumentPage>(main.Pages.CurrentPage).Header!).Text);
+        Assert.Equal("todo.md", Assert.IsType<DocumentPage>(main.Pages.CurrentPage).Title);
         window.Close();
     }
 

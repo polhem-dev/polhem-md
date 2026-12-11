@@ -92,7 +92,7 @@ public sealed class MainViewTests : IDisposable
         }
 
         var page = Assert.IsType<DocumentPage>(main.Pages.CurrentPage);
-        Assert.Equal("notes.md", ((TextBlock)page.Header!).Text);
+        Assert.Equal("notes.md", page.Title);
         Assert.False(main.Overlay.IsShowing);
         window.Close();
     }

@@ -55,6 +55,8 @@
   <data name="Document_Untitled" xml:space="preserve"><value>Untitled</value></data>
   <data name="Document_Edited" xml:space="preserve"><value>Edited</value></data>
   <data name="Document_EditedTitle" xml:space="preserve"><value>{0} — Edited</value></data>
+  <data name="Document_Saved" xml:space="preserve"><value>Saved</value></data>
+  <data name="Document_Saving" xml:space="preserve"><value>Saving…</value></data>
   <data name="Status_Missing" xml:space="preserve"><value>The file was moved or deleted. Save to write it again.</value></data>
   <data name="Status_AutoSaveFailed" xml:space="preserve"><value>Auto save failed: {0}</value></data>
   <data name="Status_Counts" xml:space="preserve"><value>{0:N0} words  {1:N0} characters</value></data>

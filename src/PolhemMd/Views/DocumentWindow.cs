@@ -56,6 +56,10 @@ internal sealed partial class DocumentWindow : Window, IDocumentFrame, IDisposab
 
     bool IDocumentFrame.OffersWelcome => true;
 
+    bool IDocumentFrame.CanSplitPreview => true;
+
+    bool IDocumentFrame.ShowsSplitButton => false;
+
     public DocumentWindow(AppSession appSession)
     {
         _appSession = appSession;
@@ -200,7 +204,7 @@ internal sealed partial class DocumentWindow : Window, IDocumentFrame, IDisposab
     public DocumentMode Mode => _mode;
 
     /// <summary>The keys that switch between Read and Edit.</summary>
-    internal static KeyGesture ModeGesture { get; } = Shortcuts.Command(Key.E);
+    internal static KeyGesture ModeGesture => Shortcuts.ToggleMode;
 
 
     /// <summary>Whether the folder sidebar is pinned beside the document.</summary>
