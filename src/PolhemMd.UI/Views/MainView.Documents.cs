@@ -155,18 +155,14 @@ internal sealed partial class MainView : IDocumentFrame, IDisposable
     {
         if (recent.DriveFileId is { } fileId)
         {
-            DriveFailure? failure = null;
-            await ShowDocumentAsync(label, async view => failure = await view.OpenDriveFileAsync(fileId));
-            if (failure == DriveFailure.NotFound)
+            if (await ShowDocumentAsync(label, view => view.OpenDriveFileAsync(fileId)) == DriveFailure.NotFound)
             {
                 _appSession.ForgetRecent(recent);
             }
         }
         else if (recent.GitHubFile is { } file)
         {
-            GitHubFailure? failure = null;
-            await ShowDocumentAsync(label, async view => failure = await view.OpenGitHubFileAsync(file), recent.OnDefaultBranch);
-            if (failure == GitHubFailure.NotFound)
+            if (await ShowDocumentAsync(label, view => view.OpenGitHubFileAsync(file), recent.OnDefaultBranch) == GitHubFailure.NotFound)
             {
                 _appSession.ForgetRecent(recent);
             }
@@ -194,12 +190,30 @@ internal sealed partial class MainView : IDocumentFrame, IDisposable
     /// <param name="name">The name the page shows until the document is read.</param>
     /// <param name="read">Reads the document into the page's view.</param>
     /// <param name="onDefaultBranch">Whether a GitHub file is on its repository's default branch.</param>
-    private async Task ShowDocumentAsync(string name, Func<DocumentView, Task> read, bool onDefaultBranch = false)
+    private async Task ShowDocumentAsync(string name, Func<DocumentView, Task> read, bool onDefaultBranch = false) =>
+        await ShowDocumentAsync(
+            name,
+            async view =>
+            {
+                await read(view);
+                return true;
+            },
+            onDefaultBranch);
+
+    /// <summary>
+    /// Shows a page for a document and reads it there, as the other overload does, and gives back what the reading
+    /// said.
+    /// </summary>
+    /// <param name="name">The name the page shows until the document is read.</param>
+    /// <param name="read">Reads the document into the page's view.</param>
+    /// <param name="onDefaultBranch">Whether a GitHub file is on its repository's default branch.</param>
+    /// <returns>What <paramref name="read"/> gave back, such as why the file could not be read.</returns>
+    private async Task<T> ShowDocumentAsync<T>(string name, Func<DocumentView, Task<T>> read, bool onDefaultBranch = false)
     {
         var page = new DocumentPage(this, _appSession, name) { OnDefaultBranch = onDefaultBranch };
         _lastView = page.View;
         await _pages.PushAsync(page);
-        await read(page.View);
+        var result = await read(page.View);
         if (page.View.IsBlank && ReferenceEquals(_pages.CurrentPage, page))
         {
             await _pages.PopAsync();
@@ -208,6 +222,7 @@ internal sealed partial class MainView : IDocumentFrame, IDisposable
         {
             page.ShowName();
         }
+        return result;
     }
 
     /// <summary>Shows the document's name on its page, and puts it at the top of the recent list.</summary>

@@ -139,13 +139,7 @@ public sealed class SingleViewReadingTests : IDisposable
         var (window, main, appSession) = Show(a => a.Settings.RecentDocuments.Add(new RecentDocument { Path = gone }));
 
         var opening = main.OpenRecentDocumentAsync(appSession.Settings.RecentDocuments[0], "gone.md");
-        for (var i = 0; i < 200 && !main.Overlay.IsShowing; i++)
-        {
-            Dispatcher.UIThread.RunJobs();
-            await Task.Delay(5, TestContext.Current.CancellationToken);
-        }
-        Assert.True(main.Overlay.IsShowing);
-        Dialogs.Click(Dialogs.All<Button>(main.Overlay).Last());
+        await AnswerAsync(main);
         await opening;
         await MainViewTests.SettledAsync(main);
 
@@ -192,9 +186,7 @@ public sealed class SingleViewReadingTests : IDisposable
         drive.On("GET files/f1", FakeDrive.Item("f1", "plan.md", parent: "d1")).Content("f1", Text);
         var (window, main, appSession) = Show(a =>
         {
-            var credentials = Task.FromResult<ICredentialStore>(FakeDrive.ConnectedStore());
-            a.Http = new HttpClient(drive, disposeHandler: false);
-            a.DriveSession = new PolhemMd.GoogleDrive.DriveSession(credentials, new FakeDriveSignIn(), TimeProvider.System);
+            UseDrive(a, drive);
             a.Settings.RecentDocuments.Add(new RecentDocument { DriveFileId = "f1", DriveFileName = "plan.md" });
         });
 
@@ -204,6 +196,129 @@ public sealed class SingleViewReadingTests : IDisposable
         Assert.Equal("plan.md", ((TextBlock)page.Header!).Text);
         Assert.Equal(Text, page.View.Document.Text);
         window.Close();
+    }
+
+    [AvaloniaFact(DisplayName = "A recent Google Drive file that is not found any more is said so and taken off the list")]
+    public async Task GoneDriveFile()
+    {
+        using var drive = new FakeDrive();
+        var (window, main, appSession) = Show(a =>
+        {
+            UseDrive(a, drive);
+            a.Settings.RecentDocuments.Add(new RecentDocument { DriveFileId = "gone", DriveFileName = "old.md" });
+        });
+
+        var opening = main.OpenRecentDocumentAsync(appSession.Settings.RecentDocuments[0], "old.md");
+        await AnswerAsync(main);
+        await opening;
+        await MainViewTests.SettledAsync(main);
+
+        Assert.Same(main.Home, main.Pages.CurrentPage);
+        Assert.Empty(appSession.Settings.RecentDocuments);
+        window.Close();
+    }
+
+    [AvaloniaFact(DisplayName = "A recent GitHub file opens on a page of its own, and one that is not found any more is taken off the list")]
+    public async Task RecentGitHubFile()
+    {
+        using var github = new FakeGitHub();
+        var file = new GitHubFile("octo", "notes", "main", "guide.md");
+        github.Head("octo", "notes", "main", "head1").File(file, "head1", "blob1", Text);
+        var (window, main, appSession) = Show(a =>
+        {
+            a.Http = new HttpClient(github, disposeHandler: false);
+            a.GitHubImageHttp = new FakeHttpHandler().Client();
+            a.Settings.RecentDocuments.Add(new RecentDocument { GitHubOwner = "octo", GitHubRepository = "gone", GitHubBranch = "main", GitHubPath = "old.md" });
+            a.Settings.RecentDocuments.Add(new RecentDocument { GitHubOwner = "octo", GitHubRepository = "notes", GitHubBranch = "main", GitHubPath = "guide.md", OnDefaultBranch = true });
+        });
+        await appSession.GitHubSession.SignedInAsync(new GitHubToken("t", null, null, null));
+
+        var opening = main.OpenRecentDocumentAsync(appSession.Settings.RecentDocuments[0], "old.md");
+        await AnswerAsync(main);
+        await opening;
+        await MainViewTests.SettledAsync(main);
+        Assert.Same(main.Home, main.Pages.CurrentPage);
+        var recent = Assert.Single(appSession.Settings.RecentDocuments);
+
+        await main.OpenRecentDocumentAsync(recent, "guide.md");
+        var page = await ReadAsync(main);
+        Assert.Equal(Text, page.View.Document.Text);
+        Assert.True(page.OnDefaultBranch);
+        window.Close();
+    }
+
+    [AvaloniaFact(DisplayName = "Links the desktop session opens from the single view go to pages of the main view, not to a window")]
+    public async Task SessionOpensHere()
+    {
+        var file = Path.Combine(Folder(), "notes.md");
+        File.WriteAllText(file, Text);
+        var web = new FakeHttpHandler().Text("https://example.com/c.md", "# C\n", "text/markdown");
+        var (window, main, appSession) = Show(a => a.Http = web.Client());
+
+        await appSession.OpenFileAsync(file, main);
+        Assert.Equal(Text, (await ReadAsync(main)).View.Document.Text);
+        await appSession.OpenAddressAsync(new Uri("https://example.com/c.md"), main);
+        Assert.Equal("# C\n", (await ReadAsync(main)).View.Document.Text);
+
+        Assert.Empty(appSession.Windows);
+        window.Close();
+    }
+
+    [AvaloniaFact(DisplayName = "The main view answers a document view as its frame: one page per document, and nothing for what only a window has")]
+    public async Task FrameForViews()
+    {
+        var file = Path.Combine(Folder(), "notes.md");
+        File.WriteAllText(file, Text);
+        var (window, main, appSession) = Show();
+        IDocumentFrame frame = main;
+        await frame.OpenFileHereAsync(file, preview: true);
+        var page = await ReadAsync(main);
+        var view = page.View;
+
+        Assert.Same(appSession, frame.AppSession);
+        Assert.Same(view, frame.ActiveDocument);
+        Assert.False(frame.CanPinOutline);
+        Assert.False(frame.OffersWelcome);
+        Assert.NotNull(frame.StorageProvider);
+        Assert.Null(frame.Sidebar.Parent);
+        frame.SetMode(DocumentMode.Edit);
+        frame.SetMode(DocumentMode.Edit, remember: true);
+        Assert.Equal(DocumentMode.Read, frame.Mode);
+        frame.ShowTab(view);
+        frame.Activate();
+        frame.HighlightInSidebar(view.Document);
+        frame.OnSplitPreviewChanged();
+        frame.OnDocumentReplacing(view, file);
+        frame.ShowDocumentState(view);
+        frame.OnDocumentSaved(view, file);
+        Assert.Equal("notes.md", ((TextBlock)page.Header!).Text);
+
+        await frame.OpenGitHubRepositoryAsync();
+        await MainViewTests.SettledAsync(main);
+        Assert.IsType<RepositoryPage>(main.Pages.CurrentPage);
+        Assert.Same(view, frame.ActiveDocument);
+
+        main.Dispose();
+        window.Close();
+    }
+
+    /// <summary>Waits for the message the main view shows, and closes it.</summary>
+    private static async Task AnswerAsync(MainView main)
+    {
+        for (var i = 0; i < 400 && !main.Overlay.IsShowing; i++)
+        {
+            Dispatcher.UIThread.RunJobs();
+            await Task.Delay(5, TestContext.Current.CancellationToken);
+        }
+        Assert.True(main.Overlay.IsShowing);
+        Dialogs.Click(Dialogs.All<Button>(main.Overlay).Last());
+    }
+
+    private static void UseDrive(AppSession appSession, FakeDrive drive)
+    {
+        var credentials = Task.FromResult<ICredentialStore>(FakeDrive.ConnectedStore());
+        appSession.Http = new HttpClient(drive, disposeHandler: false);
+        appSession.DriveSession = new PolhemMd.GoogleDrive.DriveSession(credentials, new FakeDriveSignIn(), TimeProvider.System);
     }
 
     /// <summary>Waits until the page showing is a document's, with its document read.</summary>
