@@ -36,6 +36,14 @@ dotnet build src/PolhemMd.iOS/PolhemMd.iOS.csproj -t:Run -p:RuntimeIdentifier=io
 - A file picked in the Files app is not yet read: the app reads documents by path, and a picked file needs
   security-scoped access through its storage item. Documents from a web address open and read.
 
+## Google Drive
+
+The app signs in to Google with its own OAuth client of type iOS, `DriveApp.IosClientId` in the Polhem MD project of
+Google Cloud, registered for the bundle ID `dev.polhem.md`. An iOS client has no secret: `AppDriveSignIn` opens the
+authorization page in an `ASWebAuthenticationSession` (`WebAuthentication`) and Google sends the user back to the
+client ID's reversed form as a URI scheme, which the session catches without an entry in `Info.plist`. The Drive
+picker opens in the same session; a folder is picked with a long press.
+
 ## Fonts
 
 The head adds Inter with `WithInterFont()`. Text in Chinese, Japanese and Korean falls back to the system fonts of

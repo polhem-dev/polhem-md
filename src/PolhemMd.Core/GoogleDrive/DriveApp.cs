@@ -16,6 +16,16 @@ internal static class DriveApp
     /// <summary>The OAuth client's ID, which is public.</summary>
     public const string ClientId = "342233969311-r1flebakpp0mqdnvvh1is5r94htbi5c2.apps.googleusercontent.com";
 
+    /// <summary>The ID of the iOS OAuth client, which is public and has no secret.</summary>
+    public const string IosClientId = "342233969311-9d8742dpvk83akalfrk671en9rtb9k5b.apps.googleusercontent.com";
+
+    /// <summary>
+    /// The URI scheme Google registers for a mobile client: its ID with the parts in reverse order, such as
+    /// <c>com.googleusercontent.apps.123-abc</c> for <c>123-abc.apps.googleusercontent.com</c>.
+    /// </summary>
+    public static string ReversedClientScheme(string clientId) =>
+        string.Join('.', clientId.Split('.').Reverse());
+
     /// <summary>The only scope the app asks for: the files the user picked or the app created.</summary>
     public const string Scope = "https://www.googleapis.com/auth/drive.file";
 

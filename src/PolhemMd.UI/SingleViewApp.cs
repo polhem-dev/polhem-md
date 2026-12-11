@@ -31,7 +31,7 @@ internal class SingleViewApp : Application
     /// <summary>Starts the session in the language of the settings and returns the view it shows.</summary>
     internal Views.MainView Start()
     {
-        Session = new SingleViewSession(CreateSettingsStore(), Task.Run(CreateCredentialStore), CreateBookmarks());
+        Session = new SingleViewSession(CreateSettingsStore(), Task.Run(CreateCredentialStore), CreateBookmarks(), CreateDriveSignIn);
         // The language is set before any text is shown, so the first page is drawn in it.
         Loc.SetCulture(Loc.Resolve(Session.Settings.Language));
         return Session.Show();
@@ -45,4 +45,10 @@ internal class SingleViewApp : Application
 
     /// <summary>How folders and files are found again in a later run; by path alone, unless a front end has a way.</summary>
     protected virtual IFolderBookmarks CreateBookmarks() => NoFolderBookmarks.Instance;
+
+    /// <summary>
+    /// How the front end asks Google for access to Drive, over the session's HTTP client; none, which leaves Google Drive
+    /// out, unless a front end has a way.
+    /// </summary>
+    protected virtual GoogleDrive.IDriveSignIn? CreateDriveSignIn(HttpClient http) => null;
 }
