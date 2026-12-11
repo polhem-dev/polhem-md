@@ -12,6 +12,7 @@ using PolhemMd.Views;
 namespace PolhemMd.UnitTests.Views;
 
 /// <summary>Finding out about a newer version: the daily check, the status bar, and Check for Updates.</summary>
+[Collection(nameof(PolhemMd.UnitTests.Localization.InterfaceLanguageTests))]
 public sealed class UpdateCheckTests : IDisposable
 {
     private static readonly string s_latest = ReleaseFeed.Latest.ToString();
