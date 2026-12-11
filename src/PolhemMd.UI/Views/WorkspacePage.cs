@@ -48,7 +48,7 @@ internal sealed class WorkspacePage : ContentPage
                 SearchBox.Text = string.Empty;
             }
         };
-        NavigationPage.SetTopCommandBar(this, SearchButton);
+        MainView.SetCommandBar(this, SearchButton);
 
         _emptyTitle = new TextBlock { FontWeight = FontWeight.SemiBold, HorizontalAlignment = HorizontalAlignment.Center, TextWrapping = TextWrapping.Wrap, TextAlignment = TextAlignment.Center };
         var emptyPanel = new StackPanel { Spacing = AppTheme.Space2, Margin = new Thickness(AppTheme.Space4, AppTheme.Space4 * 2), Children = { _emptyTitle } };

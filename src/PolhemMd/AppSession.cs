@@ -36,19 +36,6 @@ internal sealed partial class AppSession(SettingsStore settingsStore, Task<ICred
     /// </summary>
     internal Associations.IDefaultAppRegistration? DefaultApp { get; set; }
 
-    public void ApplyTheme()
-    {
-        if (Application.Current is { } app)
-        {
-            app.RequestedThemeVariant = Settings.Theme switch
-            {
-                ThemePreference.Light => ThemeVariant.Light,
-                ThemePreference.Dark => ThemeVariant.Dark,
-                _ => ThemeVariant.Default,
-            };
-        }
-    }
-
     /// <summary>Opens a window with a new, empty document and no workspace.</summary>
     public DocumentWindow NewWindow()
     {

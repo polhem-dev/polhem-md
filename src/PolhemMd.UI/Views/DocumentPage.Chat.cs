@@ -41,8 +41,11 @@ internal sealed partial class DocumentPage
     /// <summary>Whether the chat shows as a panel over the lower part of the page, rather than as a column; for tests.</summary>
     internal bool ShowsChatAsSheet => _sheet.IsVisible;
 
-    /// <summary>The share of the page's height the chat panel takes on a phone; for tests.</summary>
+    /// <summary>The share of the page's height the chat panel takes on a phone, as dragged; for tests.</summary>
     internal double SheetShare => _sheetShare;
+
+    /// <summary>The height of the chat panel; for tests.</summary>
+    internal double SheetHeight => _sheet.Height;
 
     /// <summary>The handle along the top of the chat panel; for tests.</summary>
     internal Control SheetHandle { get; }
@@ -51,6 +54,7 @@ internal sealed partial class DocumentPage
     {
         var button = new IconToggleButton(AppIcons.Sparkles, nameof(Localization.Strings.Action_ToggleChat), Shortcuts.ToggleChat);
         button.Click += (_, _) => ToggleChat();
+        NotePointer(button);
         KeyBindings.Add(new KeyBinding { Gesture = Shortcuts.ToggleChat, Command = new RelayCommand(ToggleChat) });
         return button;
     }
@@ -102,7 +106,11 @@ internal sealed partial class DocumentPage
         if (_showChat)
         {
             _chat!.ShowHints();
-            _chat.FocusPrompt();
+            // On a touch screen the keyboard would cover half the page at once; it opens when the prompt is tapped.
+            if (!_lastPressByTouch)
+            {
+                _chat.FocusPrompt();
+            }
         }
     }
 
@@ -127,7 +135,7 @@ internal sealed partial class DocumentPage
         PlaceSheet();
     }
 
-    private void PlaceSheet() => _sheet.Height = Math.Max(0, _layout.Bounds.Height * _sheetShare);
+    private void PlaceSheet() => _sheet.Height = Math.Max(0, _layout.Bounds.Height * (_keyboardOpen ? MaxSheetShare : _sheetShare));
 
     private void OnHandlePressed(object? sender, PointerPressedEventArgs e)
     {

@@ -45,7 +45,7 @@ internal sealed class HomePage : ContentPage
         };
         SettingsButton = new IconButton(AppIcons.Settings, nameof(Strings.Action_Settings));
         SettingsButton.Click += (_, _) => _ = main.ShowSettingsAsync();
-        NavigationPage.SetTopCommandBar(this, new StackPanel { Orientation = Orientation.Horizontal, Children = { OpenButton, SettingsButton } });
+        MainView.SetCommandBar(this, new StackPanel { Orientation = Orientation.Horizontal, Children = { OpenButton, SettingsButton } });
 
         var emptyIcon = AppTheme.Bind(new IconGlyph(AppIcons.FolderOpen, 32) { HorizontalAlignment = HorizontalAlignment.Center }, TextElement.ForegroundProperty, AppTheme.SecondaryText);
         _empty = new StackPanel

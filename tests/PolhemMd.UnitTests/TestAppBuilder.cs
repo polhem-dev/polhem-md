@@ -34,5 +34,5 @@ public sealed class TestApp : Application
         base.RegisterServices();
     }
 
-    public override void Initialize() => PolhemMdApp.AddTheme(this);
+    public override void Initialize() => PolhemMd.Theme.AppTheme.AddTo(this);
 }

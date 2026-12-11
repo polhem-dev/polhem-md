@@ -59,7 +59,7 @@ internal sealed class RepositoryPage : ContentPage
         _status = AppTheme.Secondary(new TextBlock { FontSize = 12, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(AppTheme.Space4, AppTheme.Space2), IsVisible = false });
         var refresh = new IconButton(AppIcons.RefreshCw, nameof(Strings.Sidebar_Refresh));
         refresh.Click += (_, _) => _ = LoadAsync();
-        NavigationPage.SetTopCommandBar(this, refresh);
+        MainView.SetCommandBar(this, refresh);
         var connected = new DockPanel { IsVisible = false };
         var top = new StackPanel { Children = { Filter, _status } };
         DockPanel.SetDock(top, Dock.Top);

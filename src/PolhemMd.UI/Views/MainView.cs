@@ -87,6 +87,16 @@ internal sealed partial class MainView : UserControl, IDialogHost
     /// <inheritdoc/>
     public Task<TResult> ShowAsync<TResult>(DialogForm<TResult> form) => _overlay.ShowAsync(form);
 
+    /// <summary>
+    /// Puts <paramref name="bar"/> at the right of the page's top bar, a little in from the edge of the screen, where a
+    /// phone's rounded corners would otherwise cut into the last button.
+    /// </summary>
+    internal static void SetCommandBar(Page page, Control bar)
+    {
+        bar.Margin = new Avalonia.Thickness(0, 0, PolhemMd.Theme.AppTheme.Space2, 0);
+        NavigationPage.SetTopCommandBar(page, bar);
+    }
+
     /// <summary>The title of a page, in the top bar, set like the titles of the desktop's dialogs.</summary>
     internal static TextBlock PageTitle(string text) =>
         new() { Text = text, FontSize = 15, FontWeight = FontWeight.SemiBold, TextTrimming = TextTrimming.CharacterEllipsis, VerticalAlignment = VerticalAlignment.Center };
