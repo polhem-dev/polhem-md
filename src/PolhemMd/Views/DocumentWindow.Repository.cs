@@ -37,14 +37,12 @@ internal sealed partial class DocumentWindow
     /// </summary>
     internal async Task ListRepositoryAsync(GitHubRepository repository, string? branch, bool quiet = false)
     {
-        GitHubRepository shown;
-        IReadOnlyList<string> branches;
-        (IReadOnlyList<string> Paths, bool Truncated) files;
+        RepositoryListing listing;
         try
         {
             using (_active.ShowGitHubProgress(Loc.F(nameof(Strings.GitHub_Listing), repository.FullName)))
             {
-                (shown, branch, branches, files) = await ReadRepositoryAsync(repository, branch);
+                listing = await RepositoryListing.ReadAsync(_appSession.GitHubClient, repository, branch, CancellationToken.None);
             }
         }
         catch (GitHubException ex)
@@ -55,8 +53,9 @@ internal sealed partial class DocumentWindow
             }
             return;
         }
+        var (shown, listed) = (listing.Repository, listing.Branch);
         var before = Workspace as RepositoryWorkspace;
-        if (!new RepositoryWorkspace(shown, branch).IsSamePlace(Workspace))
+        if (!new RepositoryWorkspace(shown, listed).IsSamePlace(Workspace))
         {
             before = null;
             if (!await CloseWorkspaceTabsAsync())
@@ -64,10 +63,10 @@ internal sealed partial class DocumentWindow
                 return;
             }
         }
-        _sidebar.ShowRepository(shown, branch, branches, GitHubTree.Build(files.Paths), files.Truncated);
-        if (before is not null && before.Branch != branch)
+        _sidebar.ShowRepository(shown, listed, listing.Branches, GitHubTree.Build(listing.Paths), listing.Truncated);
+        if (before is not null && before.Branch != listed)
         {
-            await FollowBranchAsync(before, branch, files.Paths);
+            await FollowBranchAsync(before, listed, listing.Paths);
         }
         _appSession.RememberWorkspace(Workspace!);
         HighlightInSidebar(_active.Document);
@@ -76,27 +75,6 @@ internal sealed partial class DocumentWindow
         {
             ShowPanel(PanelFiles);
         }
-    }
-
-    /// <summary>
-    /// Asks GitHub for the repository, its default branch when it is not known, its branches and the Markdown files of
-    /// <paramref name="branch"/>: its default branch when none is given, or when the one given is gone since.
-    /// </summary>
-    private async Task<(GitHubRepository Shown, string Branch, IReadOnlyList<string> Branches, (IReadOnlyList<string> Paths, bool Truncated) Files)> ReadRepositoryAsync(
-        GitHubRepository repository, string? branch)
-    {
-        var client = _appSession.GitHubClient;
-        var shown = repository.DefaultBranch is null ? await client.RepositoryAsync(repository.Owner, repository.Name, CancellationToken.None) : repository;
-        var listed = branch ?? shown.DefaultBranch ?? "main";
-        var branches = await client.BranchesAsync(shown.Owner, shown.Name, CancellationToken.None);
-        if (!branches.Contains(listed, StringComparer.Ordinal) && branches.Count > 0)
-        {
-            // A branch remembered from before may be gone since.
-            listed = shown.DefaultBranch is { } fallback && branches.Contains(fallback, StringComparer.Ordinal) ? fallback : branches[0];
-        }
-        var head = await client.BranchHeadAsync(shown.Owner, shown.Name, listed, CancellationToken.None);
-        var files = await client.MarkdownPathsAsync(shown.Owner, shown.Name, head, CancellationToken.None);
-        return (shown, listed, branches, files);
     }
 
     /// <summary>

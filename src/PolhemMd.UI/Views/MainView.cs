@@ -12,7 +12,7 @@ namespace PolhemMd.Views;
 /// The root of the single-view UI for phones and the browser: a stack of pages, <see cref="HomePage"/> first, with
 /// dialogs shown over them. It has the place a document window has on the desktop.
 /// </summary>
-internal sealed class MainView : UserControl, IDialogHost
+internal sealed partial class MainView : UserControl, IDialogHost
 {
     private readonly NavigationPage _pages = new();
     private readonly OverlayLayer _overlay = new();
@@ -21,7 +21,7 @@ internal sealed class MainView : UserControl, IDialogHost
     public MainView(AppSessionBase appSession)
     {
         _appSession = appSession;
-        Home = new HomePage(this);
+        Home = new HomePage(this, appSession);
         _ = _pages.PushAsync(Home);
         Content = new Panel { Children = { _pages, _overlay } };
         // The bar's back button names itself in English, again on each move; it says it in the interface language
@@ -118,6 +118,14 @@ internal sealed class MainView : UserControl, IDialogHost
     internal static TextBlock PageTitle(string text) =>
         new() { Text = text, FontSize = 15, FontWeight = FontWeight.SemiBold, TextTrimming = TextTrimming.CharacterEllipsis, VerticalAlignment = VerticalAlignment.Center };
 
-    /// <summary>Opens the settings page.</summary>
-    internal Task ShowSettingsAsync() => _pages.PushAsync(new AppSettingsPage(this, _appSession));
+    /// <summary>Opens the settings, and the page of one kind of them when <paramref name="page"/> is given.</summary>
+    internal async Task ShowSettingsAsync(SettingsPage? page = null)
+    {
+        var settings = new AppSettingsPage(this, _appSession);
+        await _pages.PushAsync(settings);
+        if (page is { } kind)
+        {
+            await settings.OpenAsync(kind);
+        }
+    }
 }

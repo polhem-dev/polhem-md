@@ -468,4 +468,11 @@
   <data name="Drive_CreatingFolder" xml:space="preserve"><value>Creating the folder on Google Drive…</value></data>
   <data name="Drive_ImagesNoFolder" xml:space="preserve"><value>Polhem MD cannot reach the folder of this Google Drive file, so it has nowhere to put the images. Open the folder with File &gt; Open Google Drive Folder… and paste them again.</value></data>
   <data name="Drive_UploadingImages" xml:space="preserve"><value>Uploading images to Google Drive…</value></data>
+  <data name="Home_Open" xml:space="preserve"><value>Open</value></data>
+  <data name="Home_Workspaces" xml:space="preserve"><value>Workspaces</value></data>
+  <data name="Home_Files" xml:space="preserve"><value>Files</value></data>
+  <data name="Home_Empty" xml:space="preserve"><value>Nothing opened yet</value></data>
+  <data name="Home_EmptyText" xml:space="preserve"><value>Use + to open a folder, a file, a GitHub repository or a Google Drive folder.</value></data>
+  <data name="Workspace_FindFile" xml:space="preserve"><value>Find a file by name</value></data>
+  <data name="Workspace_Empty" xml:space="preserve"><value>No Markdown files here</value></data>
 </root>

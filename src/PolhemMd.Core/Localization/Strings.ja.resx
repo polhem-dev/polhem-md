@@ -468,4 +468,11 @@
   <data name="Drive_CreatingFolder" xml:space="preserve"><value>Google ドライブにフォルダを作成しています…</value></data>
   <data name="Drive_ImagesNoFolder" xml:space="preserve"><value>この Google ドライブのファイルがあるフォルダに Polhem MD がアクセスできないため、画像を置く場所がありません。「ファイル &gt; Google ドライブのフォルダを開く…」でフォルダを開き、もう一度貼り付けてください。</value></data>
   <data name="Drive_UploadingImages" xml:space="preserve"><value>Google ドライブに画像をアップロードしています…</value></data>
+  <data name="Home_Open" xml:space="preserve"><value>開く</value></data>
+  <data name="Home_Workspaces" xml:space="preserve"><value>ワークスペース</value></data>
+  <data name="Home_Files" xml:space="preserve"><value>ファイル</value></data>
+  <data name="Home_Empty" xml:space="preserve"><value>まだ何も開いていません</value></data>
+  <data name="Home_EmptyText" xml:space="preserve"><value>＋ からフォルダ、ファイル、GitHub リポジトリ、Google ドライブのフォルダを開けます。</value></data>
+  <data name="Workspace_FindFile" xml:space="preserve"><value>名前でファイルを検索</value></data>
+  <data name="Workspace_Empty" xml:space="preserve"><value>ここには Markdown ファイルがありません</value></data>
 </root>

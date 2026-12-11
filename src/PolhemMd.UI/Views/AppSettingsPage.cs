@@ -1,7 +1,5 @@
 using Avalonia;
-using Avalonia.Automation;
 using Avalonia.Controls;
-using Avalonia.Layout;
 using Avalonia.Media;
 using PolhemMd.Localization;
 using PolhemMd.Theme;
@@ -20,6 +18,7 @@ namespace PolhemMd.Views;
 internal sealed class AppSettingsPage : ContentPage
 {
     private readonly MainView _main;
+    private readonly Dictionary<SettingsPage, string> _keys = [];
 
     public AppSettingsPage(MainView main, AppSessionBase appSession)
     {
@@ -57,34 +56,14 @@ internal sealed class AppSettingsPage : ContentPage
         }
     }
 
+    /// <summary>Opens the page of one kind of settings, as tapping its row does.</summary>
+    internal Task OpenAsync(SettingsPage page) => _main.Pages.PushAsync(new SettingsKindPage(_main, Editor, page, _keys[page]));
+
     private Button Row(Geometry icon, string key, SettingsPage page)
     {
-        var chevron = new IconGlyph(AppIcons.ChevronDown, 16) { RenderTransform = new RotateTransform(-90) };
-        var label = LocBindings.Bind(new TextBlock { VerticalAlignment = VerticalAlignment.Center }, TextBlock.TextProperty, key);
-        var content = new DockPanel { LastChildFill = true };
-        DockPanel.SetDock(chevron, Dock.Right);
-        content.Children.Add(chevron);
-        var start = new StackPanel
-        {
-            Orientation = Orientation.Horizontal,
-            Spacing = AppTheme.Space3,
-            Children = { new IconGlyph(icon, 20), label },
-        };
-        content.Children.Add(start);
-        var row = new Button
-        {
-            Content = content,
-            MinHeight = 48,
-            Padding = new Thickness(AppTheme.Space4, 0),
-            CornerRadius = new CornerRadius(0),
-            BorderThickness = new Thickness(0),
-            Background = Brushes.Transparent,
-            HorizontalAlignment = HorizontalAlignment.Stretch,
-            HorizontalContentAlignment = HorizontalAlignment.Stretch,
-            VerticalContentAlignment = VerticalAlignment.Center,
-        };
-        LocBindings.Bind(row, AutomationProperties.NameProperty, key);
-        row.Click += (_, _) => _ = _main.Pages.PushAsync(new SettingsKindPage(_main, Editor, page, key));
+        _keys[page] = key;
+        var row = PageRow.Create(icon, LocBindings.Bind(new TextBlock(), TextBlock.TextProperty, key), null, opensPage: true);
+        row.Click += (_, _) => _ = OpenAsync(page);
         return row;
     }
 }
