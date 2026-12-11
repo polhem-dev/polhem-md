@@ -46,6 +46,14 @@ To try it in the simulator, use one with the iOS 27 runtime on a Mac where Apple
 iOS 26.5 simulator runtime the model reports itself available, but every answer fails inside Apple's framework; a
 plain Swift program fails the same way there, so it is not the app.
 
+## Google Drive
+
+The app signs in to Google with its own OAuth client of type iOS, `DriveApp.IosClientId` in the Polhem MD project of
+Google Cloud, registered for the bundle ID `dev.polhem.md`. An iOS client has no secret: `AppDriveSignIn` opens the
+authorization page in an `ASWebAuthenticationSession` (`WebAuthentication`) and Google sends the user back to the
+client ID's reversed form as a URI scheme, which the session catches without an entry in `Info.plist`. The Drive
+picker opens in the same session; a folder is picked with a long press.
+
 ## Fonts
 
 The head adds Inter with `WithInterFont()`. Text in Chinese, Japanese and Korean falls back to the system fonts of
