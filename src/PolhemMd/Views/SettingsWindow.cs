@@ -424,10 +424,5 @@ internal sealed class SettingsWindow : Window, IDialogHost
     }
 
     /// <inheritdoc/>
-    public Task<int> ShowMessageAsync(string title, string message, params string[] buttons) =>
-        MessageDialog.ShowAsync(this, title, message, buttons);
-
-    /// <inheritdoc/>
-    public Task<(string Message, string Branch)?> ShowGitHubSubmitAsync(GitHub.GitHubFile file, GitHub.GitHubSubmitPlan plan) =>
-        GitHubSubmitDialog.ShowAsync(this, file, plan);
+    public Task<TResult> ShowAsync<TResult>(DialogForm<TResult> form) => DialogWindow.ShowAsync(this, form);
 }

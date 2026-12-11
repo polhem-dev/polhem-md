@@ -29,8 +29,7 @@ internal sealed partial class AppSession
         if (workspace.Folder is not null && FindFolder(workspace) is null)
         {
             ForgetWorkspace(workspace);
-            await MessageDialog.ShowAsync(
-                window,
+            await window.ShowMessageAsync(
                 Loc.T(nameof(Strings.Dialog_CannotOpenTitle)),
                 Loc.F(nameof(Strings.Workspace_FolderGone), workspace.Folder),
                 Loc.T(nameof(Strings.Action_OK)));
@@ -100,8 +99,7 @@ internal sealed partial class AppSession
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
             {
                 ForgetRecent(recent);
-                await MessageDialog.ShowAsync(
-                    window,
+                await window.ShowMessageAsync(
                     Loc.T(nameof(Strings.Dialog_CannotOpenTitle)),
                     Loc.F(nameof(Strings.Dialog_CannotOpenMessage), Path.GetFileName(path), ex.Message),
                     Loc.T(nameof(Strings.Action_OK)));

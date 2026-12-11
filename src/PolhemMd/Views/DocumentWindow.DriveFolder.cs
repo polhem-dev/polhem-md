@@ -57,7 +57,7 @@ internal sealed partial class DocumentWindow
             return;
         }
         var parent = authorization.PickedFileIds.Count > 0 ? authorization.PickedFileIds[0] : null;
-        if (await NameDialog.ShowAsync(this, title, parent is null ? nameof(Strings.Drive_NewFolderAtRoot) : nameof(Strings.Drive_NewFolderHint), nameof(Strings.Action_Create), nameof(Strings.Drive_FolderNameEmpty)) is not { } name)
+        if (await this.AskNameAsync(title, parent is null ? nameof(Strings.Drive_NewFolderAtRoot) : nameof(Strings.Drive_NewFolderHint), nameof(Strings.Action_Create), nameof(Strings.Drive_FolderNameEmpty)) is not { } name)
         {
             return;
         }
@@ -220,7 +220,7 @@ internal sealed partial class DocumentWindow
         {
             await OpenDriveFileAsync(id);
         }
-        await MessageDialog.ShowAsync(this, Loc.T(title), Loc.F(nameof(Strings.Drive_ImportedOutside), outside.Count, listing.Folder.Name), Loc.T(nameof(Strings.Action_OK)));
+        await this.ShowMessageAsync(Loc.T(title), Loc.F(nameof(Strings.Drive_ImportedOutside), outside.Count, listing.Folder.Name), Loc.T(nameof(Strings.Action_OK)));
     }
 
     /// <summary>
@@ -280,7 +280,7 @@ internal sealed partial class DocumentWindow
     {
         if (!_appSession.DriveSession.IsAvailable)
         {
-            await MessageDialog.ShowAsync(this, Loc.T(titleKey), Loc.T(nameof(Strings.Drive_Unavailable)), Loc.T(nameof(Strings.Action_OK)));
+            await this.ShowMessageAsync(Loc.T(titleKey), Loc.T(nameof(Strings.Drive_Unavailable)), Loc.T(nameof(Strings.Action_OK)));
             return null;
         }
         DriveAuthorization authorization;
@@ -290,7 +290,7 @@ internal sealed partial class DocumentWindow
         }
         if (authorization.Status == DriveAuthorizationStatus.Failed)
         {
-            await MessageDialog.ShowAsync(this, Loc.T(titleKey), Loc.F(nameof(Strings.Drive_ConnectFailed), authorization.Error ?? string.Empty), Loc.T(nameof(Strings.Action_OK)));
+            await this.ShowMessageAsync(Loc.T(titleKey), Loc.F(nameof(Strings.Drive_ConnectFailed), authorization.Error ?? string.Empty), Loc.T(nameof(Strings.Action_OK)));
         }
         return authorization;
     }

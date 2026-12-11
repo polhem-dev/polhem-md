@@ -35,7 +35,7 @@ internal static class Dialogs
 
     public static IEnumerable<T> All<T>(Avalonia.Visual root) => root.GetVisualDescendants().OfType<T>();
 
-    public static Button Button(Window dialog, string text) => All<Button>(dialog).Single(b => b.Content as string == text);
+    public static Button Button(Avalonia.Visual dialog, string text) => All<Button>(dialog).Single(b => b.Content as string == text);
 
     public static void Click(Button button) => button.RaiseEvent(new RoutedEventArgs(Avalonia.Controls.Button.ClickEvent));
 

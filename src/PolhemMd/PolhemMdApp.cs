@@ -20,6 +20,20 @@ public sealed class PolhemMdApp : Application
     /// <summary>The app's claim to be the user's only running app, which later starts hand their files to.</summary>
     internal SingleInstance? SingleInstance { get; init; }
 
+    /// <summary>Whether the app opens the single-view UI in a phone-sized window; see <see cref="IsSingleViewLaunch"/>.</summary>
+    internal bool SingleView { get; init; }
+
+    /// <summary>
+    /// Whether the arguments ask for the single-view UI of phones and the browser, in a phone-sized window, to develop it
+    /// without a phone: <c>--single-view</c>, in debug builds only.
+    /// </summary>
+    internal static bool IsSingleViewLaunch(string[] args) =>
+#if DEBUG
+        args.Contains("--single-view", StringComparer.Ordinal);
+#else
+        false;
+#endif
+
     public override void Initialize()
     {
         AddTheme(this);
@@ -57,6 +71,12 @@ public sealed class PolhemMdApp : Application
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop && _appSession is not null)
         {
             _appSession.ApplyTheme();
+            if (SingleView)
+            {
+                desktop.MainWindow = new Window { Title = "Polhem MD", Width = 390, Height = 844, Content = new MainView() };
+                base.OnFrameworkInitializationCompleted();
+                return;
+            }
             desktop.ShutdownMode = ShutdownMode.OnLastWindowClose;
 
             desktop.ShutdownRequested += (_, _) => _appSession.OnQuitting();

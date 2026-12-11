@@ -1,0 +1,121 @@
+using Avalonia.Automation;
+using Avalonia.Controls;
+using Avalonia.Layout;
+using Avalonia.Media;
+using Avalonia.Input;
+using Avalonia.Platform.Storage;
+using PolhemMd.Localization;
+
+namespace PolhemMd.Views;
+
+/// <summary>
+/// The root of the single-view UI for phones and the browser: a stack of pages, <see cref="HomePage"/> first, with
+/// dialogs shown over them. It has the place a document window has on the desktop.
+/// </summary>
+internal sealed class MainView : UserControl, IDialogHost
+{
+    private readonly NavigationPage _pages = new();
+    private readonly OverlayLayer _overlay = new();
+
+    public MainView()
+    {
+        Home = new HomePage(this);
+        _ = _pages.PushAsync(Home);
+        Content = new Panel { Children = { _pages, _overlay } };
+        // The bar's back button names itself in English, again on each move; it says it in the interface language
+        // instead.
+        Button? back = null;
+        void NameBack()
+        {
+            if (back is not null)
+            {
+                AutomationProperties.SetName(back, Loc.T(nameof(Strings.MenuItem_Back)));
+                ToolTip.SetTip(back, Loc.T(nameof(Strings.MenuItem_Back)));
+            }
+        }
+        _pages.TemplateApplied += (_, e) =>
+        {
+            back = e.NameScope.Find<Button>("PART_BackButton");
+            NameBack();
+        };
+        _pages.Pushed += (_, _) => NameBack();
+        _pages.Popped += (_, _) => NameBack();
+        _pages.PoppedToRoot += (_, _) => NameBack();
+    }
+
+    /// <summary>
+    /// Listens for Escape on the whole window or browser page, since a key goes to the top level when nothing has the
+    /// focus.
+    /// </summary>
+    protected override void OnAttachedToVisualTree(Avalonia.VisualTreeAttachmentEventArgs e)
+    {
+        base.OnAttachedToVisualTree(e);
+        TopLevel.GetTopLevel(this)?.AddHandler(KeyDownEvent, OnKeyDown);
+    }
+
+    protected override void OnDetachedFromVisualTree(Avalonia.VisualTreeAttachmentEventArgs e)
+    {
+        TopLevel.GetTopLevel(this)?.RemoveHandler(KeyDownEvent, OnKeyDown);
+        base.OnDetachedFromVisualTree(e);
+    }
+
+    private void OnKeyDown(object? sender, KeyEventArgs e)
+    {
+        // A dialog takes Escape first, to close itself.
+        if (e.Key == Key.Escape && !e.Handled && !_overlay.IsShowing && _pages.CanGoBack)
+        {
+            _ = _pages.PopAsync();
+            e.Handled = true;
+        }
+    }
+
+    /// <summary>The first page.</summary>
+    internal HomePage Home { get; }
+
+    /// <summary>The pages, the one showing last.</summary>
+    internal NavigationPage Pages => _pages;
+
+    /// <summary>Where the dialogs show.</summary>
+    internal OverlayLayer Overlay => _overlay;
+
+    /// <inheritdoc/>
+    public ILauncher Launcher => TopLevel.GetTopLevel(this)?.Launcher ?? throw new InvalidOperationException("The main view is not shown.");
+
+    /// <inheritdoc/>
+    public Task<TResult> ShowAsync<TResult>(DialogForm<TResult> form) => _overlay.ShowAsync(form);
+
+    /// <summary>Asks for a Markdown file and opens its page.</summary>
+    internal async Task OpenFileAsync()
+    {
+        if (TopLevel.GetTopLevel(this)?.StorageProvider is not { } storage)
+        {
+            return;
+        }
+        var files = await storage.OpenFilePickerAsync(new FilePickerOpenOptions
+        {
+            Title = Loc.T(nameof(Strings.Picker_Open)),
+            FileTypeFilter = [DocumentView.MarkdownFiles, FilePickerFileTypes.All],
+        });
+        if (files.Count > 0)
+        {
+            await _pages.PushAsync(new DocumentPage(files[0].Name));
+        }
+    }
+
+    /// <summary>Asks for a web address and opens its page.</summary>
+    internal async Task OpenAddressAsync()
+    {
+        if (await this.AskAddressAsync(null) is { } address)
+        {
+            var name = Path.GetFileName(address.AbsolutePath);
+            await _pages.PushAsync(new DocumentPage(name.Length > 0 ? name : address.Host));
+        }
+    }
+
+    /// <summary>The title of a page, in the top bar, set like the titles of the desktop's dialogs.</summary>
+    internal static TextBlock PageTitle(string text) =>
+        new() { Text = text, FontSize = 15, FontWeight = FontWeight.SemiBold, TextTrimming = TextTrimming.CharacterEllipsis, VerticalAlignment = VerticalAlignment.Center };
+
+    /// <summary>Opens the settings page.</summary>
+    internal Task ShowSettingsAsync() => _pages.PushAsync(new AppSettingsPage());
+}
