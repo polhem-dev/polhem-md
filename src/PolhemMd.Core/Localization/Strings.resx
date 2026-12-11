@@ -259,6 +259,9 @@
   <data name="Welcome_FolderText" xml:space="preserve"><value>Open a folder, a GitHub repository or a Google Drive folder to browse its Markdown files, and give the AI other documents to read.</value></data>
   <data name="Welcome_OpenFile" xml:space="preserve"><value>Open File…</value></data>
   <data name="Welcome_OpenFolder" xml:space="preserve"><value>Open Folder…</value></data>
+  <data name="Welcome_OpenFrom" xml:space="preserve"><value>Open from the web</value></data>
+  <data name="Welcome_OpenGitHub" xml:space="preserve"><value>GitHub…</value></data>
+  <data name="Welcome_OpenDrive" xml:space="preserve"><value>Google Drive…</value></data>
   <data name="Welcome_StartTyping" xml:space="preserve"><value>Or start typing in the editor to write a new document.</value></data>
   <data name="Welcome_Star" xml:space="preserve"><value>Polhem MD is free and open source. If you find it useful, a star on GitHub helps others find it.</value></data>
   <data name="MenuItem_OpenUrl" xml:space="preserve"><value>Open Web Address…</value></data>

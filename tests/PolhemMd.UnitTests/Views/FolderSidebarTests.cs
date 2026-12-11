@@ -1,4 +1,5 @@
 using Avalonia;
+using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
 using Avalonia.Interactivity;
@@ -23,10 +24,11 @@ public sealed class FolderSidebarTests : IDisposable
         sidebar.OpenRepositoryRequested += (_, _) => asked.Add("repository");
         sidebar.OpenDriveFolderRequested += (_, _) => asked.Add("drive");
 
-        var buttons = sidebar.GetLogicalDescendants().OfType<Button>().Where(b => b.Content is string).ToDictionary(b => (string)b.Content!);
+        // The online sources' buttons show only the service's name; their accessible name keeps the whole action.
+        var buttons = sidebar.GetLogicalDescendants().OfType<Button>().ToList();
         foreach (var text in new[] { "Open Folder…", "Open GitHub Repository…", "Open Google Drive Folder…" })
         {
-            buttons[text].RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            buttons.Single(b => (AutomationProperties.GetName(b) ?? b.Content as string) == text).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
         }
 
         Assert.Equal(["folder", "repository", "drive"], asked);
