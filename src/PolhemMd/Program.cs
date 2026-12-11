@@ -6,8 +6,9 @@ using PolhemMd.Theme;
 
 // Windows and Linux start a new process for each file opened from the file manager; it hands the file to the app that
 // runs already and ends. macOS hands the file to the running app itself.
+var singleView = PolhemMdApp.IsSingleViewLaunch(args);
 SingleInstance? claim = null;
-if (!OperatingSystem.IsMacOS())
+if (!OperatingSystem.IsMacOS() && !singleView)
 {
     claim = SingleInstance.Start(SingleInstance.NameForCurrentUser(), [.. args.Where(File.Exists).Select(Path.GetFullPath)], out var handedOff);
     if (handedOff)
@@ -17,7 +18,7 @@ if (!OperatingSystem.IsMacOS())
 }
 using var singleInstance = claim;
 
-return AppBuilder.Configure(() => new PolhemMdApp { SingleInstance = singleInstance })
+return AppBuilder.Configure(() => new PolhemMdApp { SingleInstance = singleInstance, SingleView = singleView })
     .UsePlatformDetect()
     .WithInterFont()
     // Inter has no CJK glyphs; these are the fonts the interface falls back to for them, the language's own first, and
