@@ -86,7 +86,10 @@ public sealed class MainViewTests : IDisposable
         Dispatcher.UIThread.RunJobs();
         Dialogs.All<TextBox>(main.Overlay).Single().Text = "https://example.com/docs/notes.md";
         Dialogs.Click(Dialogs.All<Button>(main.Overlay).Single(b => b.IsDefault));
-        await SettledAsync(main);
+        for (var i = 0; i < 400 && main.Pages.CurrentPage is not DocumentPage { View.IsBlank: false }; i++)
+        {
+            await SettledAsync(main);
+        }
 
         var page = Assert.IsType<DocumentPage>(main.Pages.CurrentPage);
         Assert.Equal("notes.md", ((TextBlock)page.Header!).Text);
@@ -98,7 +101,11 @@ public sealed class MainViewTests : IDisposable
     {
         var appSession = new AppSession(
             new SettingsStore(Path.Combine(_temp.Path, "settings.json")),
-            Task.FromResult<ICredentialStore>(new InMemoryCredentialStore()));
+            Task.FromResult<ICredentialStore>(new InMemoryCredentialStore()))
+        {
+            // No test reaches the web: the one address read is answered here.
+            Http = new FakeHttpHandler().Text("https://example.com/docs/notes.md", "# Notes\n", "text/markdown").Client(),
+        };
         var main = new MainView(appSession);
         var window = new Window { Width = 390, Height = 844, Content = main };
         window.Show();

@@ -73,7 +73,9 @@ public sealed class PolhemMdApp : Application
             _appSession.ApplyTheme();
             if (SingleView)
             {
-                desktop.MainWindow = new Window { Title = "Polhem MD", Width = 390, Height = 844, Content = new MainView(_appSession) };
+                var main = new MainView(_appSession);
+                desktop.MainWindow = new Window { Title = "Polhem MD", Width = 390, Height = 844, Content = main };
+                desktop.MainWindow.Closed += (_, _) => main.Dispose();
                 base.OnFrameworkInitializationCompleted();
                 return;
             }
