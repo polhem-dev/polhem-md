@@ -36,6 +36,16 @@ dotnet build src/PolhemMd.iOS/PolhemMd.iOS.csproj -t:Run -p:RuntimeIdentifier=io
 - A file picked in the Files app is not yet read: the app reads documents by path, and a picked file needs
   security-scoped access through its storage item. Documents from a web address open and read.
 
+## Apple's on-device model
+
+Polhem.AI.Apple carries its native bridge as a framework for iOS devices and the simulator, which the build embeds in
+the app's `Frameworks` folder. `AppleModelSupport` offers the Apple Intelligence template on iOS as on macOS, and
+`AppleModelMessages` words its notes for an iPhone or iPad there (`*_iOS` strings).
+
+To try it in the simulator, use one with the iOS 27 runtime on a Mac where Apple Intelligence is turned on. On the
+iOS 26.5 simulator runtime the model reports itself available, but every answer fails inside Apple's framework; a
+plain Swift program fails the same way there, so it is not the app.
+
 ## Google Drive
 
 The app signs in to Google with its own OAuth client of type iOS, `DriveApp.IosClientId` in the Polhem MD project of
