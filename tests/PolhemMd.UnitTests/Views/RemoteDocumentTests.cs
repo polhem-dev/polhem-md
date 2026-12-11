@@ -304,7 +304,7 @@ public sealed class RemoteDocumentTests : IDisposable
         var owner = new Avalonia.Controls.Window();
         owner.Show();
 
-        var showing = UrlDialog.ShowAsync(owner, Raw);
+        var showing = DialogWindow.ShowAsync(owner, UrlDialog.Create(Raw));
         Dispatcher.UIThread.RunJobs();
         var dialog = Assert.Single(owner.OwnedWindows);
         var input = Avalonia.VisualTree.VisualExtensions.GetVisualDescendants(dialog).OfType<Avalonia.Controls.TextBox>().Single();
@@ -319,7 +319,7 @@ public sealed class RemoteDocumentTests : IDisposable
         open.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Avalonia.Controls.Button.ClickEvent));
         Assert.Equal(new Uri("https://example.com/notes.md"), await showing);
 
-        var cancelled = UrlDialog.ShowAsync(owner, "words");
+        var cancelled = DialogWindow.ShowAsync(owner, UrlDialog.Create("words"));
         Dispatcher.UIThread.RunJobs();
         var second = Assert.Single(owner.OwnedWindows);
         Assert.Equal(string.Empty, Avalonia.VisualTree.VisualExtensions.GetVisualDescendants(second).OfType<Avalonia.Controls.TextBox>().Single().Text);

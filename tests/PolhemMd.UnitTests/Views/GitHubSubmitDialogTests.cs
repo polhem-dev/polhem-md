@@ -19,7 +19,7 @@ public sealed class GitHubSubmitDialogTests : IDisposable
     [AvaloniaFact(DisplayName = "The submit dialog asks for a message, and commits to the branch it names")]
     public async Task SubmitsDirectly()
     {
-        var showing = GitHubSubmitDialog.ShowAsync(_owner, s_file, new GitHubSubmitPlan(Direct: true, Fork: false, "polhem-md/update-readme"));
+        var showing = DialogWindow.ShowAsync(_owner, GitHubSubmitDialog.Create(s_file, new GitHubSubmitPlan(Direct: true, Fork: false, "polhem-md/update-readme")));
         var dialog = await Dialogs.NextAsync(_owner);
         var message = Dialogs.All<TextBox>(dialog).First();
         Assert.Equal(Loc.F(nameof(Strings.GitHub_DefaultMessage), "README.md"), message.Text);
@@ -37,7 +37,7 @@ public sealed class GitHubSubmitDialogTests : IDisposable
     [AvaloniaFact(DisplayName = "The submit dialog takes a branch name Git accepts for a pull request, and returns nothing when cancelled")]
     public async Task SubmitsPullRequest()
     {
-        var showing = GitHubSubmitDialog.ShowAsync(_owner, s_file, new GitHubSubmitPlan(Direct: false, Fork: true, "polhem-md/update-readme"));
+        var showing = DialogWindow.ShowAsync(_owner, GitHubSubmitDialog.Create(s_file, new GitHubSubmitPlan(Direct: false, Fork: true, "polhem-md/update-readme")));
         var dialog = await Dialogs.NextAsync(_owner);
         var boxes = Dialogs.All<TextBox>(dialog).ToList();
         var submit = Dialogs.Button(dialog, Loc.F(nameof(Strings.GitHub_OpenPullRequestTo), "main"));
@@ -49,7 +49,7 @@ public sealed class GitHubSubmitDialogTests : IDisposable
         Dialogs.Click(submit);
         Assert.Equal(("Update README.md", "fix/title"), await showing);
 
-        var cancelled = GitHubSubmitDialog.ShowAsync(_owner, s_file, new GitHubSubmitPlan(Direct: false, Fork: false, "b"));
+        var cancelled = DialogWindow.ShowAsync(_owner, GitHubSubmitDialog.Create(s_file, new GitHubSubmitPlan(Direct: false, Fork: false, "b")));
         dialog = await Dialogs.NextAsync(_owner);
         Dialogs.Click(Dialogs.Button(dialog, Loc.T(nameof(Strings.Action_Cancel))));
         Assert.Null(await cancelled);

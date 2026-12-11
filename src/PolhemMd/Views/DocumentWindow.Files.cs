@@ -38,7 +38,7 @@ internal sealed partial class DocumentWindow
     public async Task OpenAddressAsync()
     {
         var clipboard = Clipboard is { } board ? await Avalonia.Input.Platform.ClipboardExtensions.TryGetTextAsync(board) : null;
-        if (await UrlDialog.ShowAsync(this, clipboard) is { } address)
+        if (await this.AskAddressAsync(clipboard) is { } address)
         {
             await _appSession.OpenAddressAsync(address, this);
         }
