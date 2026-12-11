@@ -108,6 +108,18 @@ public sealed class SingleViewSessionTests : IDisposable
         Assert.Equal(file, session.PathOfPicked("unknown", file));
     }
 
+    [AvaloniaFact(DisplayName = "A picked file is read at its own path where the bookmarks resolve none of its bookmark")]
+    public async Task PickedFileByPath()
+    {
+        var file = _temp.File("notes.md", "# Notes\n");
+        using var session = NewSession();
+        var window = Host(session);
+        var picked = await window.StorageProvider.TryGetFileFromPathAsync(new Uri(file));
+
+        Assert.NotNull(picked);
+        Assert.Equal(file, await session.PathOfPickedAsync(picked));
+    }
+
     [Fact(DisplayName = "A recent file is opened at its path while it is there, and where its bookmark finds it once it moved")]
     public void FindsRecentFile()
     {

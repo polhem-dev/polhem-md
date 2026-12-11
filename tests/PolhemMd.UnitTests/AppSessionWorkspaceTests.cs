@@ -18,6 +18,19 @@ public sealed class AppSessionWorkspaceTests : IDisposable
 
     public void Dispose() => _temp.Dispose();
 
+    [AvaloniaFact(DisplayName = "The desktop reads a picked file at its own path")]
+    public async Task PickedFileByPath()
+    {
+        var file = _temp.File("notes.md", "# Notes\n");
+        var window = new Window();
+        window.Show();
+        var picked = await window.StorageProvider.TryGetFileFromPathAsync(new Uri(file));
+
+        Assert.NotNull(picked);
+        Assert.Equal(file, await NewAppSession().PathOfPickedAsync(picked));
+        window.Close();
+    }
+
     [AvaloniaFact(DisplayName = "A new window opens without a workspace, whatever was opened before")]
     public void NewWindowEmpty()
     {

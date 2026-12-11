@@ -60,9 +60,9 @@ internal sealed partial class AppSession
             }
             return;
         }
-        if (recent.Path is { } path)
+        if (recent.Path is not null)
         {
-            await OpenRecentFileAsync(recent, path, window);
+            await OpenRecentFileAsync(recent, window);
             return;
         }
         if (recent.Address is { } address)
@@ -71,10 +71,10 @@ internal sealed partial class AppSession
         }
     }
 
-    private async Task OpenRecentFileAsync(RecentDocument recent, string path, DocumentWindow window)
+    private async Task OpenRecentFileAsync(RecentDocument recent, DocumentWindow window)
     {
         // A file still where it was keeps its path as written, which may name a folder by a link the bookmark resolves.
-        path = FindFile(recent);
+        var path = FindFile(recent);
         if (FindDocument(Path.GetFullPath(path)) is null)
         {
             try
