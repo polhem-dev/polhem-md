@@ -38,9 +38,9 @@ internal sealed partial class DocumentView
         var openFolder = LocBindings.Bind(new Button(), ContentProperty, nameof(Strings.Welcome_OpenFolder));
         openFolder.Classes.Add("accent");
         openFolder.Click += (_, _) => _ = _window.OpenFolderAsync();
-        var openRepository = LocBindings.Bind(new Button(), ContentProperty, nameof(Strings.MenuItem_OpenGitHubRepository));
+        var openRepository = OnlineSourceButton.Create(AppIcons.GitHub, nameof(Strings.Welcome_OpenGitHub), nameof(Strings.MenuItem_OpenGitHubRepository));
         openRepository.Click += (_, _) => _ = _window.OpenGitHubRepositoryAsync();
-        var openDriveFolder = LocBindings.Bind(new Button(), ContentProperty, nameof(Strings.MenuItem_OpenDriveFolder));
+        var openDriveFolder = OnlineSourceButton.Create(AppIcons.Cloud, nameof(Strings.Welcome_OpenDrive), nameof(Strings.MenuItem_OpenDriveFolder));
         openDriveFolder.Click += (_, _) => _ = _window.OpenDriveFolderAsync();
         var openFile = LocBindings.Bind(new Button(), ContentProperty, nameof(Strings.Welcome_OpenFile));
         openFile.Click += (_, _) => _ = _window.OpenAsync();
@@ -104,7 +104,16 @@ internal sealed partial class DocumentView
                     ItemSpacing = AppTheme.Space2,
                     LineSpacing = AppTheme.Space2,
                     HorizontalAlignment = HorizontalAlignment.Center,
-                    Children = { openFolder, openRepository, openDriveFolder, openFile },
+                    Children = { openFolder, openFile },
+                },
+                OnlineSourceButton.Caption(HorizontalAlignment.Center),
+                new WrapPanel
+                {
+                    Orientation = Orientation.Horizontal,
+                    ItemSpacing = AppTheme.Space2,
+                    LineSpacing = AppTheme.Space2,
+                    HorizontalAlignment = HorizontalAlignment.Center,
+                    Children = { openRepository, openDriveFolder },
                 },
                 _welcomeTypingHint,
                 _welcomeRecent,

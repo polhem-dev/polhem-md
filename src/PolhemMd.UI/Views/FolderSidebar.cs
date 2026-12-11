@@ -143,9 +143,13 @@ internal sealed partial class FolderSidebar : UserControl, IDisposable
         var openButton = LocBindings.Bind(new Button { HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Center }, ContentProperty, nameof(Strings.MenuItem_OpenFolder));
         openButton.Classes.Add("accent");
         openButton.Click += (_, _) => OpenFolderRequested?.Invoke(this, EventArgs.Empty);
-        var openRepository = LocBindings.Bind(new Button { HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Center }, ContentProperty, nameof(Strings.MenuItem_OpenGitHubRepository));
+        var openRepository = OnlineSourceButton.Create(AppIcons.GitHub, nameof(Strings.Welcome_OpenGitHub), nameof(Strings.MenuItem_OpenGitHubRepository));
+        openRepository.HorizontalAlignment = HorizontalAlignment.Stretch;
+        openRepository.HorizontalContentAlignment = HorizontalAlignment.Center;
         openRepository.Click += (_, _) => OpenRepositoryRequested?.Invoke(this, EventArgs.Empty);
-        var openDriveFolder = LocBindings.Bind(new Button { HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Center }, ContentProperty, nameof(Strings.MenuItem_OpenDriveFolder));
+        var openDriveFolder = OnlineSourceButton.Create(AppIcons.Cloud, nameof(Strings.Welcome_OpenDrive), nameof(Strings.MenuItem_OpenDriveFolder));
+        openDriveFolder.HorizontalAlignment = HorizontalAlignment.Stretch;
+        openDriveFolder.HorizontalContentAlignment = HorizontalAlignment.Center;
         openDriveFolder.Click += (_, _) => OpenDriveFolderRequested?.Invoke(this, EventArgs.Empty);
         var emptyIcon = AppTheme.Bind(new IconGlyph(AppIcons.FolderOpen, 32) { HorizontalAlignment = HorizontalAlignment.Center }, TextElement.ForegroundProperty, AppTheme.SecondaryText);
         _empty = new StackPanel
@@ -163,6 +167,7 @@ internal sealed partial class FolderSidebar : UserControl, IDisposable
                     nameof(Strings.Sidebar_NoWorkspaceText)),
                 new Border { Height = AppTheme.Space1 },
                 openButton,
+                OnlineSourceButton.Caption(HorizontalAlignment.Center),
                 openRepository,
                 openDriveFolder,
             },

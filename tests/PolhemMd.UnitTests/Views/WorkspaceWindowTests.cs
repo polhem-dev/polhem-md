@@ -134,7 +134,7 @@ public sealed class WorkspaceWindowTests : IDisposable
         window.Show();
         Dispatcher.UIThread.RunJobs();
 
-        var buttons = Dialogs.All<Avalonia.Controls.Button>(window.Sidebar).Where(b => b.IsEffectivelyVisible).Select(b => b.Content as string).ToList();
+        var buttons = Dialogs.All<Avalonia.Controls.Button>(window.Sidebar).Where(b => b.IsEffectivelyVisible).Select(b => Avalonia.Automation.AutomationProperties.GetName(b) ?? b.Content as string).ToList();
 
         Assert.Contains(Loc.T(nameof(Strings.MenuItem_OpenFolder)), buttons);
         Assert.Contains(Loc.T(nameof(Strings.MenuItem_OpenGitHubRepository)), buttons);
