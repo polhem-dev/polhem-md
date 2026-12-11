@@ -140,8 +140,12 @@ jobs:
         if: steps.token.outputs.enabled == 'true'
         run: dotnet build PolhemMd.slnx --configuration Release --no-incremental
 
+      # The runner's login keychain is unlocked, so the round trip through the macOS Keychain runs here, and the
+      # Keychain store is covered by it. The build jobs leave it off.
       - name: Test with coverage
         if: steps.token.outputs.enabled == 'true'
+        env:
+          POLHEM_MD_TEST_SYSTEM_CREDENTIALS: '1'
         run: dotnet test PolhemMd.slnx --configuration Release --no-build --collect "Code Coverage;Format=xml" --results-directory TestResults/sonar
 
       - name: SonarScanner end
