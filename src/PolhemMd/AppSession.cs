@@ -11,19 +11,22 @@ using PolhemMd.Views;
 namespace PolhemMd;
 
 /// <summary>
-/// What the app's windows share: the settings, the credential store, and the list of open document windows, each with
-/// its documents in tabs.
+/// The desktop app's session: the state it shares with every front end, and its document windows, each with its
+/// documents in tabs.
 /// </summary>
 internal sealed partial class AppSession(SettingsStore settingsStore, Task<ICredentialStore> credentialStore)
+    : AppState(settingsStore, credentialStore, Folders.FolderBookmarks.Shared)
 {
+    /// <inheritdoc/>
+    protected override GoogleDrive.IDriveSignIn? CreateDriveSignIn() =>
+        GoogleDrive.DriveApp.ClientSecret is { } secret ? new GoogleDrive.DriveSignIn(Http, secret) : null;
+
+    /// <inheritdoc/>
+    protected override void Post(Action action) => Dispatcher.UIThread.Post(action);
+
     private readonly List<DocumentWindow> _windows = [];
     private DocumentWindow? _lastActive;
     private SettingsWindow? _settingsWindow;
-
-    public AppSettings Settings { get; } = settingsStore.Load();
-
-    /// <summary>The credential store, found off the UI thread because the Linux keyring service may answer slowly.</summary>
-    public Task<ICredentialStore> CredentialStore { get; } = credentialStore;
 
     public IReadOnlyList<DocumentWindow> Windows => _windows;
 
@@ -32,88 +35,6 @@ internal sealed partial class AppSession(SettingsStore settingsStore, Task<ICred
     /// the setting. The desktop app sets it at start; tests set their own.
     /// </summary>
     internal Associations.IDefaultAppRegistration? DefaultApp { get; set; }
-
-    /// <summary>The documents' conversations, kept in a folder beside the settings file.</summary>
-    public AI.ChatHistoryStore ChatHistory { get; } =
-        new(Path.Combine(Path.GetDirectoryName(settingsStore.Path) ?? ".", "Chats"));
-
-    /// <summary>Which parts of the saved documents the AI wrote, kept in a folder beside the settings file.</summary>
-    public AI.AiTextStore AiText { get; } =
-        new(Path.Combine(Path.GetDirectoryName(settingsStore.Path) ?? ".", "AI Text"));
-
-    /// <summary>Makes the client for a model and its API key; tests put a scripted model here.</summary>
-    internal Func<ModelSettings, string?, Microsoft.Extensions.AI.IChatClient> CreateChatClient { get; set; } = AI.ChatClientFactory.Create;
-
-    private HttpClient? _http;
-
-    /// <summary>The client that reads documents from the web, made when first needed; tests put a fake one here.</summary>
-    internal HttpClient Http
-    {
-        get => _http ??= Documents.RemoteDocumentLoader.CreateClient();
-        set => _http = value;
-    }
-
-    private GitHub.GitHubSession? _gitHubSession;
-
-    /// <summary>The user's sign-in to GitHub, made when first needed; tests may give their own.</summary>
-    public GitHub.GitHubSession GitHubSession
-    {
-        get => _gitHubSession ??= new(CredentialStore, new GitHub.GitHubSignIn(Http, TimeProvider.System), TimeProvider.System);
-        internal set => _gitHubSession = value;
-    }
-
-    /// <summary>Calls GitHub as the signed-in user.</summary>
-    public GitHub.GitHubClient GitHubClient => new(Http, GitHubSession);
-
-    private HttpClient? _gitHubImageHttp;
-
-    /// <summary>
-    /// The client that reads a GitHub file's images, made when first needed; tests put a fake one here. It follows no
-    /// redirect itself, so <see cref="GitHub.GitHubImageReader"/> decides what goes with each one.
-    /// </summary>
-    internal HttpClient GitHubImageHttp
-    {
-        get => _gitHubImageHttp ??= new(new SocketsHttpHandler { AllowAutoRedirect = false }) { Timeout = System.Threading.Timeout.InfiniteTimeSpan };
-        set => _gitHubImageHttp = value;
-    }
-
-    /// <summary>Reads a GitHub file's images, those in its own repository as the signed-in user.</summary>
-    public GitHub.GitHubImageReader GitHubImages => new(GitHubImageHttp, GitHubSession);
-
-    /// <summary>The changes of GitHub files not yet submitted, and the copies a conflict kept, beside the settings file.</summary>
-    public GitHub.GitHubDraftStore GitHubDrafts { get; } = new(
-        Path.Combine(Path.GetDirectoryName(settingsStore.Path) ?? ".", "GitHub Drafts"),
-        Path.Combine(Path.GetDirectoryName(settingsStore.Path) ?? ".", "GitHub Backups"));
-
-    /// <summary>The changes to Drive files not yet uploaded, and the copies a conflict kept, beside the settings file.</summary>
-    public GoogleDrive.DriveDraftStore DriveDrafts { get; } = new(
-        Path.Combine(Path.GetDirectoryName(settingsStore.Path) ?? ".", "Google Drive Drafts"),
-        Path.Combine(Path.GetDirectoryName(settingsStore.Path) ?? ".", "Google Drive Backups"));
-
-    public void SaveSettings() => settingsStore.Save(Settings);
-
-    private Folders.FolderAccess? _folderAccess;
-
-    /// <summary>Which folders beside the opened files the app may read, which matters in the App Sandbox.</summary>
-    public Folders.FolderAccess FolderAccess => _folderAccess ??= new(Settings, Folders.FolderBookmarks.Shared, SaveSettings);
-
-    /// <summary>Connects a model with its API key from the credential store.</summary>
-    public async Task<Microsoft.Extensions.AI.IChatClient> ConnectAsync(ModelSettings model)
-    {
-        string? key = null;
-        try
-        {
-            var store = await CredentialStore;
-            // WARNING: reading the macOS Keychain can wait for the user to allow it in a system dialog, so it is never
-            // done on the UI thread, which would hold back every window until the dialog is answered.
-            key = await Task.Run(() => store.Get(model.CredentialAccount));
-        }
-        catch (CredentialStoreException)
-        {
-            // Without its key the request fails with the service's own message, which the app shows.
-        }
-        return CreateChatClient(model, key);
-    }
 
     public void ApplyTheme()
     {
@@ -193,55 +114,6 @@ internal sealed partial class AppSession(SettingsStore settingsStore, Task<ICred
     {
         Settings.OpenWindows = windows.Select(w => w.Save()).OfType<SavedWindow>().ToList();
         SaveSettings();
-    }
-
-    /// <summary>
-    /// Reads the folder and the repository that versions before workspaces kept for every window into the recent
-    /// workspaces, and stops keeping them that way (polhem-dev/polhem-md#138). Returns the one the first window opens:
-    /// the folder, or else the repository; <see langword="null"/> when there was neither.
-    /// </summary>
-    internal SavedWorkspace? MigrateLastWorkspace()
-    {
-        SavedWorkspace? repository = null;
-        SavedWorkspace? folder = null;
-        if (Settings.LastGitHubRepository?.Split('/') is [var owner, var name])
-        {
-            repository = new SavedWorkspace { Owner = owner, Repository = name, Branch = Settings.LastGitHubBranch };
-            RecentWorkspaceList.Add(Settings.RecentWorkspaces, repository);
-        }
-        if (Settings.LastFolder is { } path)
-        {
-            folder = new SavedWorkspace { Folder = path, Bookmark = Settings.LastFolderBookmark };
-            RecentWorkspaceList.Add(Settings.RecentWorkspaces, folder);
-        }
-        if (repository is null && folder is null && Settings.LastGitHubRepository is null)
-        {
-            return null;
-        }
-        Settings.LastFolder = null;
-        Settings.LastFolderBookmark = null;
-        Settings.LastGitHubRepository = null;
-        Settings.LastGitHubBranch = null;
-        SaveSettings();
-        return folder ?? repository;
-    }
-
-    /// <summary>
-    /// Where the folder is now: found through its bookmark, which also gives a sandboxed app its access again, or at its
-    /// path. The bookmark is renewed when stale. Returns <see langword="null"/> when the folder is gone.
-    /// </summary>
-    internal static string? FindFolder(SavedWorkspace workspace)
-    {
-        var folder = workspace.Folder;
-        if (workspace.Bookmark is { } bookmark && Folders.FolderBookmarks.Shared.Resolve(bookmark, out var isStale) is { } found)
-        {
-            folder = found;
-            if (isStale)
-            {
-                workspace.Bookmark = Folders.FolderBookmarks.Shared.Create(found) ?? bookmark;
-            }
-        }
-        return folder is not null && Directory.Exists(folder) ? folder : null;
     }
 
     /// <summary>
