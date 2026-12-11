@@ -4,6 +4,9 @@
     <OutputType>WinExe</OutputType>
     <AssemblyName>PolhemMd</AssemblyName>
     <RootNamespace>PolhemMd</RootNamespace>
+    <!-- The file description of the Windows executable, which Windows shows as the app's name when it lists apps that
+         open a file type. Left unset it would be the assembly name, PolhemMd. -->
+    <AssemblyTitle>Polhem MD</AssemblyTitle>
     <!-- The Linux keyring interop lays out a native structure by hand. -->
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
