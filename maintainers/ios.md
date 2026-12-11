@@ -41,6 +41,14 @@ dotnet build src/PolhemMd.iOS/PolhemMd.iOS.csproj -t:Run -p:RuntimeIdentifier=io
   restart.
 - iOS reports no changes to files, so a document is not reloaded when another app changes it.
 
+## Google Drive
+
+The app signs in to Google with its own OAuth client of type iOS, `DriveApp.IosClientId` in the Polhem MD project of
+Google Cloud, registered for the bundle ID `dev.polhem.md`. An iOS client has no secret: `AppDriveSignIn` opens the
+authorization page in an `ASWebAuthenticationSession` (`WebAuthentication`) and Google sends the user back to the
+client ID's reversed form as a URI scheme, which the session catches without an entry in `Info.plist`. The Drive
+picker opens in the same session; a folder is picked with a long press.
+
 ## Fonts
 
 The head adds Inter with `WithInterFont()`. Text in Chinese, Japanese and Korean falls back to the system fonts of

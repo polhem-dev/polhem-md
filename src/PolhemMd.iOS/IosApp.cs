@@ -7,8 +7,8 @@ using PolhemMd.Settings;
 namespace PolhemMd;
 
 /// <summary>
-/// The app on iPhone and iPad, which keeps credentials in the iOS Keychain and reaches the files picked in the Files
-/// app through their bookmarks.
+/// The app on iPhone and iPad, which keeps credentials in the iOS Keychain, reaches the files picked in the Files app
+/// through their bookmarks, and signs in to Google Drive in the system's browser session.
 /// </summary>
 [SupportedOSPlatform("ios")]
 internal sealed class IosApp : SingleViewApp
@@ -26,4 +26,7 @@ internal sealed class IosApp : SingleViewApp
         var support = NSFileManager.DefaultManager.GetUrls(NSSearchPathDirectory.ApplicationSupportDirectory, NSSearchPathDomain.User)[0].Path!;
         return new SettingsStore(Path.Combine(support, "Polhem MD", "settings.json"));
     }
+
+    protected override GoogleDrive.IDriveSignIn? CreateDriveSignIn(HttpClient http) =>
+        new GoogleDrive.AppDriveSignIn(http, GoogleDrive.DriveApp.IosClientId, WebAuthentication.AuthenticateAsync);
 }

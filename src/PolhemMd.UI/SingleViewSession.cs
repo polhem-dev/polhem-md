@@ -11,7 +11,18 @@ namespace PolhemMd;
 /// The session of a front end that shows one <see cref="MainView"/> and nothing else, as on a phone, a tablet or in the
 /// browser: every document opens on a page of that view, and the settings are pages of it too.
 /// </summary>
-internal sealed class SingleViewSession(SettingsStore settingsStore, Task<ICredentialStore> credentialStore, IFolderBookmarks bookmarks)
+/// <param name="settingsStore">Where the settings are kept.</param>
+/// <param name="credentialStore">Where the credentials are kept.</param>
+/// <param name="bookmarks">How folders and files are found again in a later run.</param>
+/// <param name="driveSignIn">
+/// Makes the way the front end asks Google for access to Drive over the session's HTTP client, or <see langword="null"/>
+/// where it has none and Google Drive is not offered.
+/// </param>
+internal sealed class SingleViewSession(
+    SettingsStore settingsStore,
+    Task<ICredentialStore> credentialStore,
+    IFolderBookmarks bookmarks,
+    Func<HttpClient, GoogleDrive.IDriveSignIn?>? driveSignIn = null)
     : AppSessionBase(settingsStore, credentialStore, bookmarks), IDisposable
 {
     private MainView? _main;
@@ -44,7 +55,7 @@ internal sealed class SingleViewSession(SettingsStore settingsStore, Task<ICrede
         bookmark is not null && Bookmarks.Resolve(bookmark, out _) is { } resolved ? resolved : path;
 
     /// <inheritdoc/>
-    protected override GoogleDrive.IDriveSignIn? CreateDriveSignIn() => null;
+    protected override GoogleDrive.IDriveSignIn? CreateDriveSignIn() => driveSignIn?.Invoke(Http);
 
     /// <inheritdoc/>
     protected override void Post(Action action) => Dispatcher.UIThread.Post(action);
