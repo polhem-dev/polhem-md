@@ -36,6 +36,7 @@ public sealed class SingleViewEditingTests : IDisposable
         Assert.False(page.EditButton.IsVisible);
         Assert.True(page.ReadButton.IsVisible);
         Assert.True(page.View.ShowsEditor);
+        Assert.True(page.View.Editor.ShowToolbar);
         Assert.False(page.View.ShowsOwnSplitButton);
 
         Dialogs.Click(page.ReadButton);

@@ -11,7 +11,7 @@ namespace PolhemMd.Views;
 /// <summary>
 /// The single-view UI's page for one document, with its name at the top: a <see cref="DocumentView"/> that reads it in
 /// the reader, with the table of contents on the rail along its edge, or edits it. Editing shows the editor alone on a
-/// narrow screen and the preview beside it on a wide one.
+/// narrow screen and the preview beside it on a wide one, with the formatting toolbar above it.
 /// </summary>
 internal sealed class DocumentPage : ContentPage
 {
@@ -32,6 +32,8 @@ internal sealed class DocumentPage : ContentPage
         Header = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Children = { _title, _status } };
 
         View = new DocumentView(appSession, main);
+        // A touch screen has no shortcuts to format with, so the toolbar is always there, whatever the desktop setting.
+        View.Editor.ShowToolbar = true;
         // A long press on a touch screen opens the context menu, where there is no other way to the clipboard.
         View.Editor.ContextMenu = EditorMenu();
 
