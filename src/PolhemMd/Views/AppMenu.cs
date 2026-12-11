@@ -115,7 +115,7 @@ internal static class AppMenu
         var splitPreview = Toggle(Item(nameof(Strings.View_SplitPreview), window.ToggleSplitPreview, Shortcuts.SplitPreview), MenuItemToggleType.CheckBox);
         var sidebar = Toggle(Item(nameof(Strings.Action_ToggleSidebar), window.ToggleSidebar, Shortcuts.Command(Key.L, shift: true)), MenuItemToggleType.CheckBox);
         var formattingBar = Toggle(Item(nameof(Strings.Action_ToggleFormattingBar), window.ToggleFormattingBar), MenuItemToggleType.CheckBox);
-        var chat = Toggle(Item(nameof(Strings.Action_ToggleChat), window.ToggleChat, Shortcuts.Command(Key.J, shift: true)), MenuItemToggleType.CheckBox);
+        var chat = Toggle(Item(nameof(Strings.Action_ToggleChat), window.ToggleChat, Shortcuts.ToggleChat), MenuItemToggleType.CheckBox);
 
         void ShowViewState()
         {

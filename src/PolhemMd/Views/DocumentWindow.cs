@@ -143,7 +143,7 @@ internal sealed partial class DocumentWindow : Window, IDocumentFrame, IDisposab
             button.Click += (_, _) => SetMode(mode);
             _modeButtons[mode] = button;
         }
-        _chatButton = new IconToggleButton(AppIcons.Sparkles, nameof(Strings.Action_ToggleChat), Shortcuts.Command(Avalonia.Input.Key.J, shift: true));
+        _chatButton = new IconToggleButton(AppIcons.Sparkles, nameof(Strings.Action_ToggleChat), Shortcuts.ToggleChat);
         _chatButton.Click += (_, _) => ToggleChat();
         _titleText = new TextBlock { FontWeight = FontWeight.SemiBold, FontSize = 13, VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis };
         _editedDot = AppTheme.Bind(new Avalonia.Controls.Shapes.Ellipse { Width = 7, Height = 7, VerticalAlignment = VerticalAlignment.Center, IsVisible = false }, Avalonia.Controls.Shapes.Shape.FillProperty, AppTheme.SecondaryText);

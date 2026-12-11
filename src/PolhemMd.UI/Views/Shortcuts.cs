@@ -69,6 +69,9 @@ internal static class Shortcuts
     /// <summary>The keys that switch between reading and editing.</summary>
     public static KeyGesture ToggleMode { get; } = Command(Key.E);
 
+    /// <summary>The keys that show or hide the AI chat.</summary>
+    public static KeyGesture ToggleChat { get; } = Command(Key.J, shift: true);
+
     /// <summary>The keys that save the document.</summary>
     public static KeyGesture Save { get; } = Command(Key.S);
 

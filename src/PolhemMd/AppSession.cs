@@ -287,9 +287,15 @@ internal sealed partial class AppSession(SettingsStore settingsStore, Task<ICred
         return true;
     }
 
-    /// <summary>Shows the settings window, on <paramref name="page"/> when one is given.</summary>
+    /// <summary>Shows the settings window, or the settings pages of the single-view UI, on <paramref name="page"/> when one is given.</summary>
     public override void ShowSettings(IDialogHost? owner, SettingsPage? page = null)
     {
+        // The single-view UI shows the settings on its own pages, not in a window.
+        if (owner is MainView main)
+        {
+            _ = main.ShowSettingsAsync(page);
+            return;
+        }
         if (_settingsWindow is not null)
         {
             if (page is { } shown)
