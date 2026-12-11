@@ -76,7 +76,7 @@ internal sealed class WorkspacePage : ContentPage
     internal TextBox SearchBox { get; }
 
     /// <summary>The rows listed now: the folder's content, or the files found.</summary>
-    internal IReadOnlyList<Button> Rows => [.. _list.Children.OfType<Button>()];
+    internal IEnumerable<Button> Rows => _list.Children.OfType<Button>();
 
     /// <summary>What the page says when it lists nothing, or <see langword="null"/> while it lists something.</summary>
     internal string? EmptyText => _empty.IsVisible ? _emptyTitle.Text : null;

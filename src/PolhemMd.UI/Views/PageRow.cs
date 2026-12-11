@@ -33,7 +33,7 @@ internal static class PageRow
             words.Children.Add(AppTheme.Secondary(new TextBlock { Text = detail, FontSize = 12, TextTrimming = TextTrimming.CharacterEllipsis }));
         }
         var glyph = AppTheme.Bind(new IconGlyph(icon, 20) { VerticalAlignment = VerticalAlignment.Center }, TextElement.ForegroundProperty, AppTheme.SecondaryText);
-        var content = new Grid { ColumnDefinitions = new ColumnDefinitions($"Auto,{AppTheme.Space3},*,Auto") };
+        var content = new Grid { ColumnDefinitions = ColumnDefinitions.Parse($"Auto,{AppTheme.Space3},*,Auto") };
         content.Children.Add(glyph);
         Grid.SetColumn(words, 2);
         content.Children.Add(words);

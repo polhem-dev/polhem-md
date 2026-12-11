@@ -79,7 +79,7 @@ internal sealed class RepositoryPage : ContentPage
     internal bool ShowsNotConnected => _notConnected.IsVisible;
 
     /// <summary>The rows of the repositories listed.</summary>
-    internal IReadOnlyList<Button> Rows => [.. _list.Children.OfType<Button>()];
+    internal IEnumerable<Button> Rows => _list.Children.OfType<Button>();
 
     /// <summary>The listing that showing the page started; for tests.</summary>
     internal Task Loading { get; private set; } = Task.CompletedTask;

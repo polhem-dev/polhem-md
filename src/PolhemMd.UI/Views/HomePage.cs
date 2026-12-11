@@ -86,10 +86,10 @@ internal sealed class HomePage : ContentPage
     internal IconButton SettingsButton { get; }
 
     /// <summary>The rows of the recent workspaces, the latest first.</summary>
-    internal IReadOnlyList<Button> WorkspaceRows => [.. _workspaces.Children.OfType<Button>()];
+    internal IEnumerable<Button> WorkspaceRows => _workspaces.Children.OfType<Button>();
 
     /// <summary>The rows of the recent files, the latest first.</summary>
-    internal IReadOnlyList<Button> FileRows => [.. _files.Children.OfType<Button>()];
+    internal IEnumerable<Button> FileRows => _files.Children.OfType<Button>();
 
     /// <summary>Whether the page says nothing was opened yet.</summary>
     internal bool ShowsEmpty => _empty.IsVisible;
