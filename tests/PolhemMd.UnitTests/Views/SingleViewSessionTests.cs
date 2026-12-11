@@ -120,6 +120,20 @@ public sealed class SingleViewSessionTests : IDisposable
         Assert.Equal(file, await session.PathOfPickedAsync(picked));
     }
 
+    [AvaloniaFact(DisplayName = "Nothing picked to open, as a file or a folder, leaves the view on the page it was")]
+    public async Task NothingPicked()
+    {
+        using var session = NewSession();
+        var window = Host(session);
+        var home = session.Main.Pages.CurrentPage;
+
+        await session.Main.OpenFileAsync();
+        await session.Main.OpenFolderAsync();
+
+        Assert.Same(home, session.Main.Pages.CurrentPage);
+        window.Close();
+    }
+
     [Fact(DisplayName = "A recent file is opened at its path while it is there, and where its bookmark finds it once it moved")]
     public void FindsRecentFile()
     {
