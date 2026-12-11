@@ -5,14 +5,20 @@ using Avalonia.Headless.XUnit;
 using Avalonia.Input;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
+using PolhemMd.Credentials;
 using PolhemMd.Localization;
+using PolhemMd.Settings;
 using PolhemMd.Views;
 
 namespace PolhemMd.UnitTests.Views;
 
 /// <summary>The single-view UI's frame: its pages, and the dialogs it shows over them.</summary>
-public sealed class MainViewTests
+public sealed class MainViewTests : IDisposable
 {
+    private readonly TempDirectory _temp = new();
+
+    public void Dispose() => _temp.Dispose();
+
     [AvaloniaFact(DisplayName = "The single-view UI starts on Home, opens Settings from its bar, and goes back with the back button or Escape")]
     public async Task Pages()
     {
@@ -88,16 +94,19 @@ public sealed class MainViewTests
         window.Close();
     }
 
-    private static (Window Window, MainView Main) Show()
+    private (Window Window, MainView Main) Show()
     {
-        var main = new MainView();
+        var appSession = new AppSession(
+            new SettingsStore(Path.Combine(_temp.Path, "settings.json")),
+            Task.FromResult<ICredentialStore>(new InMemoryCredentialStore()));
+        var main = new MainView(appSession);
         var window = new Window { Width = 390, Height = 844, Content = main };
         window.Show();
         Dispatcher.UIThread.RunJobs();
         return (window, main);
     }
 
-    private static async Task SettledAsync(MainView main)
+    internal static async Task SettledAsync(MainView main)
     {
         for (var i = 0; i < 400 && (main.Pages.IsNavigating || i < 2); i++)
         {

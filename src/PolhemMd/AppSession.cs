@@ -316,8 +316,8 @@ internal sealed partial class AppSession(SettingsStore settingsStore, Task<ICred
     /// <summary>Called by a window when one of its tabs opened, closed or shows something else.</summary>
     internal void OnDocumentsChanged() => DocumentsChanged?.Invoke(this, EventArgs.Empty);
 
-    /// <summary>Called by the settings window after the settings changed.</summary>
-    public void OnSettingsChanged()
+    /// <inheritdoc/>
+    public override void OnSettingsChanged()
     {
         SaveSettings();
         ApplyTheme();

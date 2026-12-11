@@ -16,9 +16,11 @@ internal sealed class MainView : UserControl, IDialogHost
 {
     private readonly NavigationPage _pages = new();
     private readonly OverlayLayer _overlay = new();
+    private readonly AppSessionBase _appSession;
 
-    public MainView()
+    public MainView(AppSessionBase appSession)
     {
+        _appSession = appSession;
         Home = new HomePage(this);
         _ = _pages.PushAsync(Home);
         Content = new Panel { Children = { _pages, _overlay } };
@@ -117,5 +119,5 @@ internal sealed class MainView : UserControl, IDialogHost
         new() { Text = text, FontSize = 15, FontWeight = FontWeight.SemiBold, TextTrimming = TextTrimming.CharacterEllipsis, VerticalAlignment = VerticalAlignment.Center };
 
     /// <summary>Opens the settings page.</summary>
-    internal Task ShowSettingsAsync() => _pages.PushAsync(new AppSettingsPage());
+    internal Task ShowSettingsAsync() => _pages.PushAsync(new AppSettingsPage(this, _appSession));
 }
