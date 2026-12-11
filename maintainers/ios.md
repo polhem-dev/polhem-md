@@ -30,7 +30,9 @@ dotnet build src/PolhemMd.iOS/PolhemMd.iOS.csproj -t:Run -p:RuntimeIdentifier=io
 
 - Settings are written where .NET puts the application data folder on iOS, `Documents/.config/Polhem MD/` in the app
   container (`xcrun simctl get_app_container <UDID> dev.polhem.md data`).
-- Credentials are kept in memory and are gone when the app quits, until they move to the Keychain.
+- Credentials are kept in the iOS Keychain by `KeychainCredentialStore`, the same class the macOS app uses. The app
+  declares no `keychain-access-groups` entitlement, so its items go to its default access group, its application
+  identifier, and no other app reads them.
 - A file picked in the Files app is not yet read: the app reads documents by path, and a picked file needs
   security-scoped access through its storage item. Documents from a web address open and read.
 

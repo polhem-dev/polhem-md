@@ -131,6 +131,7 @@
   <data name="Chat_ModelNotHere" xml:space="preserve"><value>{0}（このコンピュータでは使用不可）</value></data>
   <data name="Model_New" xml:space="preserve"><value>新しいモデル</value></data>
   <data name="Store_Keychain" xml:space="preserve"><value>macOS のキーチェーン</value></data>
+  <data name="Store_KeychainIos" xml:space="preserve"><value>iOS のキーチェーン</value></data>
   <data name="Store_CredentialManager" xml:space="preserve"><value>Windows 資格情報マネージャー</value></data>
   <data name="Store_SecretService" xml:space="preserve"><value>システムのキーリング（Secret Service）</value></data>
   <data name="Store_Memory" xml:space="preserve"><value>メモリ（今回の実行中のみ）</value></data>

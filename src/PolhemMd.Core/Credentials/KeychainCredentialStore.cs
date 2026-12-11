@@ -4,9 +4,13 @@ using System.Text;
 
 namespace PolhemMd.Credentials;
 
-/// <summary>Stores secrets as generic passwords in the macOS Keychain, through the Security framework.</summary>
+/// <summary>
+/// Stores secrets as generic passwords in the Keychain of macOS or iOS, through the Security framework, which both
+/// systems have at the same path.
+/// </summary>
 [SupportedOSPlatform("macos")]
-internal sealed partial class MacKeychainCredentialStore(string service) : ICredentialStore
+[SupportedOSPlatform("ios")]
+internal sealed partial class KeychainCredentialStore(string service) : ICredentialStore
 {
     private const string CoreFoundationLibrary = "/System/Library/Frameworks/CoreFoundation.framework/CoreFoundation";
     private const string SecurityLibrary = "/System/Library/Frameworks/Security.framework/Security";
@@ -18,7 +22,7 @@ internal sealed partial class MacKeychainCredentialStore(string service) : ICred
 
     private static readonly Lazy<Symbols> s_symbols = new(Symbols.Load);
 
-    public string Description => Localization.Loc.T(nameof(Localization.Strings.Store_Keychain));
+    public string Description => Localization.Loc.T(OperatingSystem.IsIOS() ? nameof(Localization.Strings.Store_KeychainIos) : nameof(Localization.Strings.Store_Keychain));
 
     public bool IsPersistent => true;
 

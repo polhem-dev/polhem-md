@@ -3,6 +3,9 @@ namespace PolhemMd.Credentials;
 /// <summary>Keeps secrets such as API keys out of the settings file.</summary>
 internal interface ICredentialStore
 {
+    /// <summary>The service name the secrets are filed under in every store.</summary>
+    const string ServiceName = "Polhem MD";
+
     /// <summary>Where the secrets go, in words for the settings page, such as "the macOS Keychain".</summary>
     string Description { get; }
 

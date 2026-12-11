@@ -3,9 +3,6 @@ namespace PolhemMd.Credentials;
 /// <summary>Picks the credential store of the operating system the app runs on.</summary>
 internal static class CredentialStores
 {
-    /// <summary>The service name the secrets are filed under in every store.</summary>
-    public const string ServiceName = "Polhem MD";
-
     /// <summary>
     /// The system's store, or one in memory when the system has none, such as Linux without a keyring service.
     /// </summary>
@@ -14,13 +11,13 @@ internal static class CredentialStores
     {
         if (OperatingSystem.IsMacOS())
         {
-            return new MacKeychainCredentialStore(ServiceName);
+            return new KeychainCredentialStore(ICredentialStore.ServiceName);
         }
         if (OperatingSystem.IsWindows())
         {
-            return new WindowsCredentialStore(ServiceName);
+            return new WindowsCredentialStore(ICredentialStore.ServiceName);
         }
-        if (OperatingSystem.IsLinux() && LinuxSecretServiceCredentialStore.TryCreate(ServiceName) is { } secretService)
+        if (OperatingSystem.IsLinux() && LinuxSecretServiceCredentialStore.TryCreate(ICredentialStore.ServiceName) is { } secretService)
         {
             return secretService;
         }
