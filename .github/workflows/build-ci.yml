@@ -57,15 +57,9 @@ jobs:
         run: dotnet workload install ios
 
       # The workload carries one SDK pack for each Xcode it supports and pins that Xcode exactly. The runner image lags
-      # behind: its newest Xcode can fall between two packs, and an older Xcode that matches a pack lacks the simulator
-      # runtime its asset compiler needs. The job builds with the runner's newest Xcode and turns the pin off, because it
-      # checks that the head compiles; builds that ship use the Xcode the workload asks for.
-      - name: Select the newest Xcode
-        run: |
-          xcode=$(ls -d /Applications/Xcode_*.app | sort -V | tail -n 1)
-          echo "Using $xcode"
-          echo "DEVELOPER_DIR=$xcode/Contents/Developer" >> "$GITHUB_ENV"
-
+      # behind: its default Xcode can fall between two packs, and an older Xcode that matches a pack lacks the simulator
+      # runtime its asset compiler needs. The job builds with the runner's default Xcode and turns the pin off, because
+      # it checks that the head compiles; builds that ship use the Xcode the workload asks for.
       - name: Build
         run: dotnet build src/PolhemMd.iOS/PolhemMd.iOS.csproj --configuration Release -p:RuntimeIdentifier=iossimulator-arm64 -p:ValidateXcodeVersion=false
 
