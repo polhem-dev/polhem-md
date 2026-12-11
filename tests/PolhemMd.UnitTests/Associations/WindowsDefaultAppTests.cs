@@ -40,13 +40,25 @@ public sealed class WindowsDefaultAppTests : IDisposable
 
     [Theory(DisplayName = "On Windows the app is the default once the user's choice for .md names it")]
     [InlineData("UserChoice", WindowsDefaultApp.ProgId, true)]
-    [InlineData("UserChoiceLatest", WindowsDefaultApp.ProgId, true)]
+    [InlineData(@"UserChoiceLatest\ProgId", WindowsDefaultApp.ProgId, true)]
     [InlineData("UserChoice", @"Applications\Polhem MD.exe", true)]
     [InlineData("UserChoice", "VSCode.md", false)]
     public void ReadsChoice(string key, string progId, bool expected)
     {
         Assert.SkipUnless(OperatingSystem.IsWindows(), "Only Windows has the registry.");
         Write($@"Microsoft\Windows\CurrentVersion\Explorer\FileExts\.md\{key}", "ProgId", progId);
+
+        Assert.Equal(expected, new WindowsDefaultApp(_software, Executable).IsDefault());
+    }
+
+    [Theory(DisplayName = "On Windows 11 24H2 and later the newer choice counts, whatever the older key still names")]
+    [InlineData(WindowsDefaultApp.ProgId, @"Applications\VSLauncher.exe", true)]
+    [InlineData("VSCode.md", WindowsDefaultApp.ProgId, false)]
+    public void PrefersLatestChoice(string latest, string older, bool expected)
+    {
+        Assert.SkipUnless(OperatingSystem.IsWindows(), "Only Windows has the registry.");
+        Write(@"Microsoft\Windows\CurrentVersion\Explorer\FileExts\.md\UserChoiceLatest\ProgId", "ProgId", latest);
+        Write(@"Microsoft\Windows\CurrentVersion\Explorer\FileExts\.md\UserChoice", "ProgId", older);
 
         Assert.Equal(expected, new WindowsDefaultApp(_software, Executable).IsDefault());
     }

@@ -6,6 +6,9 @@
     <RootNamespace>PolhemMd</RootNamespace>
     <NeutralLanguage>en</NeutralLanguage>
     <Product>Polhem MD</Product>
+    <!-- The file description of the Windows executable, which Windows shows as the app's name when it lists apps that
+         open a file type. Left unset it would be the assembly name, PolhemMd. -->
+    <AssemblyTitle>Polhem MD</AssemblyTitle>
     <Version>0.5.2</Version>
     <!-- The Linux keyring interop lays out a native structure by hand. -->
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
