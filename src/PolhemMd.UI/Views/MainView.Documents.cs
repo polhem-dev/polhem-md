@@ -96,14 +96,19 @@ internal sealed partial class MainView : IDocumentFrame, IDisposable
 
     void IDocumentFrame.OnSplitPreviewChanged() => (_pages.CurrentPage as DocumentPage)?.ShowState();
 
-    void IDocumentFrame.OnDocumentShown(DocumentView view) => Remember(view);
-
-    void IDocumentFrame.OnDocumentSaved(DocumentView view, string path) => Remember(view);
-
-    void IDocumentFrame.OnDocumentReplacing(DocumentView view, string? path)
+    void IDocumentFrame.OnDocumentShown(DocumentView view)
     {
-        // There is no conversation to take along yet.
+        Remember(view);
+        PageOf(view)?.OnDocumentShown();
     }
+
+    void IDocumentFrame.OnDocumentSaved(DocumentView view, string path)
+    {
+        Remember(view);
+        PageOf(view)?.OnDocumentSaved(path);
+    }
+
+    void IDocumentFrame.OnDocumentReplacing(DocumentView view, string? path) => PageOf(view)?.OnDocumentReplacing(path);
 
     /// <summary>Asks for a Markdown file and opens it.</summary>
     internal async Task OpenFileAsync()
@@ -245,7 +250,7 @@ internal sealed partial class MainView : IDocumentFrame, IDisposable
         }
         foreach (var page in _pages.NavigationStack.OfType<DocumentPage>())
         {
-            page.SetMode(page.Mode);
+            page.OnWidthChanged();
         }
     }
 

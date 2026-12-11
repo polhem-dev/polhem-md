@@ -141,7 +141,7 @@ public sealed class SingleViewEditingTests : IDisposable
         window.Close();
     }
 
-    [AvaloniaFact(DisplayName = "The editor's context menu holds Cut, Copy, Paste and Select all, and Select all selects the text")]
+    [AvaloniaFact(DisplayName = "The editor's context menu holds Edit with AI, Cut, Copy, Paste and Select all, and Select all selects the text")]
     public async Task EditorMenu()
     {
         var (window, main, _) = Show();
@@ -150,7 +150,7 @@ public sealed class SingleViewEditingTests : IDisposable
         var menu = page.View.Editor.ContextMenu!;
 
         Assert.Equal(
-            new[] { Strings.MenuItem_Cut, Strings.MenuItem_Copy, Strings.MenuItem_Paste, Strings.MenuItem_SelectAll }.Select(k => Loc.T(k)),
+            new[] { Strings.MenuItem_EditWithAi, Strings.MenuItem_Cut, Strings.MenuItem_Copy, Strings.MenuItem_Paste, Strings.MenuItem_SelectAll }.Select(k => Loc.T(k)),
             menu.Items.OfType<MenuItem>().Select(i => i.Header as string));
 
         menu.Items.OfType<MenuItem>().Last().RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(MenuItem.ClickEvent));

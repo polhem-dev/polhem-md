@@ -11,9 +11,10 @@ namespace PolhemMd.Views;
 /// <summary>
 /// The single-view UI's page for one document, with its name at the top: a <see cref="DocumentView"/> that reads it in
 /// the reader, with the table of contents on the rail along its edge, or edits it. Editing shows the editor alone on a
-/// narrow screen and the preview beside it on a wide one, with the formatting toolbar above it.
+/// narrow screen and the preview beside it on a wide one, with the formatting toolbar above it. The AI chat is about the
+/// same document.
 /// </summary>
-internal sealed class DocumentPage : ContentPage
+internal sealed partial class DocumentPage : ContentPage
 {
     private readonly MainView _main;
     private readonly AppSessionBase _appSession;
@@ -22,6 +23,7 @@ internal sealed class DocumentPage : ContentPage
     private DocumentMode _mode = DocumentMode.Read;
     private bool _mayLeave;
     private TopLevel? _topLevel;
+    private bool _lastPressByTouch;
 
     public DocumentPage(MainView main, AppSessionBase appSession, string name)
     {
@@ -36,6 +38,7 @@ internal sealed class DocumentPage : ContentPage
         View.Editor.ShowToolbar = true;
         // A long press on a touch screen opens the context menu, where there is no other way to the clipboard.
         View.Editor.ContextMenu = EditorMenu();
+        View.Editor.AddHandler(PointerPressedEvent, (_, e) => _lastPressByTouch = e.Pointer.Type == PointerType.Touch, Avalonia.Interactivity.RoutingStrategies.Tunnel, handledEventsToo: true);
 
         SaveButton = new IconButton(AppIcons.Save, nameof(Strings.Action_Save), Shortcuts.Save);
         SaveButton.Click += (_, _) => _ = SaveAsync();
@@ -45,17 +48,19 @@ internal sealed class DocumentPage : ContentPage
         EditButton.Click += (_, _) => SetMode(DocumentMode.Edit);
         ReadButton = new IconButton(AppIcons.BookOpen, nameof(Strings.Mode_Read), Shortcuts.ToggleMode);
         ReadButton.Click += (_, _) => SetMode(DocumentMode.Read);
+        ChatButton = CreateChatButton();
         NavigationPage.SetTopCommandBar(this, new StackPanel
         {
             Orientation = Orientation.Horizontal,
             Spacing = AppTheme.Space1,
-            Children = { SaveButton, SplitButton, EditButton, ReadButton },
+            Children = { SaveButton, SplitButton, ChatButton, EditButton, ReadButton },
         });
         KeyBindings.Add(new KeyBinding { Gesture = Shortcuts.ToggleMode, Command = new RelayCommand(ToggleMode) });
         KeyBindings.Add(new KeyBinding { Gesture = Shortcuts.Save, Command = new RelayCommand(() => _ = SaveAsync()) });
 
         // The on-screen keyboard takes the bottom of the screen; the page gives up that room so the text stays above it.
-        Content = new InputPaneAwareDecorator { Behavior = InputPaneAwareBehavior.Resize, Child = View };
+        (_sheet, _column, SheetHandle) = CreateChatPlaces();
+        Content = new InputPaneAwareDecorator { Behavior = InputPaneAwareBehavior.Resize, Child = _layout };
         Navigating += AskBeforeLeavingAsync;
         SetMode(DocumentMode.Read);
         Loc.Follow(this, ShowState);
@@ -98,6 +103,8 @@ internal sealed class DocumentPage : ContentPage
         var editing = mode == DocumentMode.Edit && _mode != DocumentMode.Edit;
         _mode = mode;
         View.ApplyMode(mode);
+        ApplyChat();
+        _chat?.ShowHints();
         ShowState();
         if (editing)
         {
@@ -191,6 +198,8 @@ internal sealed class DocumentPage : ContentPage
         {
             Items =
             {
+                Item(nameof(Strings.MenuItem_EditWithAi), () => View.EditWithAi(touch: _lastPressByTouch)),
+                new Separator(),
                 Item(nameof(Strings.MenuItem_Cut), View.Editor.Cut),
                 Item(nameof(Strings.MenuItem_Copy), View.Editor.Copy),
                 Item(nameof(Strings.MenuItem_Paste), () => _ = View.Editor.PasteAsync()),
@@ -249,12 +258,35 @@ internal sealed class DocumentPage : ContentPage
         }
     }
 
+    /// <summary>Connects the model again on coming back, since the settings may have changed it meanwhile.</summary>
+    protected override void OnNavigatedTo(NavigatedToEventArgs args)
+    {
+        base.OnNavigatedTo(args);
+        if (args.NavigationType == NavigationType.Pop && _chat is not null)
+        {
+            _ = _chat.UpdateModelAsync();
+        }
+    }
+
+    /// <summary>Called when the document is read, or another took its place: the chat's hints follow it.</summary>
+    internal void OnDocumentShown() => _chat?.ShowHints();
+
+    /// <summary>Called before another document takes the place of this one: the conversation goes with it.</summary>
+    internal void OnDocumentReplacing(string? path) => _chat?.ShowDocument(View, path);
+
+    /// <summary>Called once the document has a file, or another: the conversation is kept under it.</summary>
+    internal void OnDocumentSaved(string path) => _chat?.OnDocumentSaved(View, path);
+
+    /// <summary>Lays the page out again for a screen that became wide, or narrow.</summary>
+    internal void OnWidthChanged() => SetMode(_mode);
+
     /// <summary>Lets the document go once the page is left, rather than covered by another.</summary>
     protected override void OnNavigatedFrom(NavigatedFromEventArgs args)
     {
         base.OnNavigatedFrom(args);
         if (args.NavigationType != NavigationType.Push)
         {
+            _chat?.Forget(View);
             View.FlushAutoSave();
             View.Dispose();
         }

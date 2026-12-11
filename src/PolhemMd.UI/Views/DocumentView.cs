@@ -260,10 +260,11 @@ internal sealed partial class DocumentView : UserControl, IDocumentHost, IDispos
     }
 
     /// <summary>Opens the AI command card on the selection, or on the paragraph at the caret.</summary>
-    public void EditWithAi()
+    /// <param name="touch">Whether a touch opened it, so the card leaves out the hints about keys.</param>
+    public void EditWithAi(bool touch = false)
     {
         ShowEditor();
-        _inline.Open();
+        _inline.Open(touch);
     }
 
     /// <summary>Switches the window to Edit when it is in Read, for something to be done in the editor.</summary>

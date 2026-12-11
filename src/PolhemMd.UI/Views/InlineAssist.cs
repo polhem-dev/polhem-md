@@ -5,6 +5,7 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Layout;
+using Avalonia.LogicalTree;
 using Avalonia.Media;
 using Avalonia.Threading;
 using Microsoft.Extensions.AI;
@@ -46,6 +47,8 @@ internal sealed class InlineAssist
     private CancellationTokenSource? _running;
     private Button? _acceptButton;
     private int? _noticeOffset;
+    private bool _touch;
+    private readonly TextBlock _promptHint;
 
     public InlineAssist(AppSessionBase appSession, MarkdownEditor editor, Canvas overlay, Func<string> documentName, Func<bool>? isOnGoogleDrive = null)
     {
@@ -66,13 +69,22 @@ internal sealed class InlineAssist
         _input.AddHandler(InputElement.KeyDownEvent, OnInputKeyDown, RoutingStrategies.Tunnel);
         _commandList = new ListBox { MaxHeight = 220, FontSize = 13 };
         _commandList.DoubleTapped += (_, _) => RunSelectedOrTyped();
+        // A finger has no double tap to spare for this, and the list is short: one tap runs the command.
+        _commandList.Tapped += (_, _) =>
+        {
+            if (_touch)
+            {
+                RunSelectedOrTyped();
+            }
+        };
         _modelLabel = AppTheme.Secondary(new TextBlock { FontSize = 11, TextTrimming = TextTrimming.CharacterEllipsis });
         _body = new ContentControl();
+        _promptHint = Hint(nameof(Strings.Inline_PromptHint));
         // Built once: the input keeps what was typed while the card shows the model's answer, and moves back after.
         _promptPanel = new StackPanel
         {
             Spacing = 6,
-            Children = { _input, _commandList, Hint(nameof(Strings.Inline_PromptHint)) },
+            Children = { _input, _commandList, _promptHint },
         };
 
         _card = ProposalStyle.Card(new StackPanel { Spacing = 6, Children = { _body, _modelLabel } }, ProposalStyle.TargetBackground);
@@ -119,9 +131,14 @@ internal sealed class InlineAssist
     /// Opens the card for the selection, or for the paragraph at the caret. Returns whether there was text to work on;
     /// without any, the card says how to choose some.
     /// </summary>
-    public bool Open()
+    /// <param name="touch">
+    /// Whether it was opened by touch: the card then leaves out the hints about keys, and one tap on a command runs it.
+    /// </param>
+    public bool Open(bool touch = false)
     {
         Close();
+        _touch = touch;
+        _promptHint.IsVisible = !touch;
         // A document shown to read only cannot take a rewrite.
         if (_editor.IsReadOnly)
         {
@@ -558,9 +575,15 @@ internal sealed class InlineAssist
         return panel;
     }
 
-    /// <summary>A line of key hints: a key of <see cref="Strings"/>.</summary>
-    private static TextBlock Hint(string key) =>
-        LocBindings.Bind(AppTheme.Secondary(new TextBlock { FontSize = 11, TextWrapping = TextWrapping.Wrap }), TextBlock.TextProperty, key);
+    /// <summary>A line of key hints: a key of <see cref="Strings"/>. It is left out when the card was opened by touch.</summary>
+    private TextBlock Hint(string key) =>
+        LocBindings.Bind(AppTheme.Secondary(new TextBlock { FontSize = 11, TextWrapping = TextWrapping.Wrap, IsVisible = !_touch }), TextBlock.TextProperty, key);
+
+    /// <summary>Whether the card shows any hint about keys; for tests.</summary>
+    internal bool ShowsKeyHints => _card.GetLogicalDescendants().OfType<TextBlock>().Any(t => t.IsVisible && IsKeyHint(t.Text));
+
+    private static bool IsKeyHint(string? text) =>
+        text == Loc.T(nameof(Strings.Inline_PromptHint)) || text == Loc.T(nameof(Strings.Inline_StopHint)) || text == Loc.T(nameof(Strings.Inline_ResultHint));
 
     /// <summary>A command in the list, with the model it runs on when that is not the default.</summary>
     private sealed record CommandItem(AssistCommand Command, string? ModelName)

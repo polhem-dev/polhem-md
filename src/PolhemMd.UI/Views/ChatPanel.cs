@@ -66,7 +66,12 @@ internal sealed class ChatPanel : UserControl
     private readonly IconButton _newChat;
     private bool _listingModels;
 
-    public ChatPanel(AppSessionBase appSession, IDocumentHost host)
+    /// <param name="appSession">The app's settings and services.</param>
+    /// <param name="host">The document the chat is about first.</param>
+    /// <param name="closes">
+    /// Whether the panel closes rather than hides at the side, as it does over a single-view page: its button is then an X.
+    /// </param>
+    public ChatPanel(AppSessionBase appSession, IDocumentHost host, bool closes = false)
     {
         _appSession = appSession;
         _session = Session(host);
@@ -124,7 +129,9 @@ internal sealed class ChatPanel : UserControl
 
         _newChat = new IconButton(AppIcons.SquarePen, nameof(Strings.Chat_NewChat));
         _newChat.Click += (_, _) => NewChat();
-        var hide = new IconButton(AppIcons.PanelRightClose, nameof(Strings.Chat_Hide), Shortcuts.Command(Avalonia.Input.Key.J, shift: true));
+        var hide = closes
+            ? new IconButton(AppIcons.X, nameof(Strings.Action_Close), Shortcuts.ToggleChat)
+            : new IconButton(AppIcons.PanelRightClose, nameof(Strings.Chat_Hide), Shortcuts.ToggleChat);
         hide.Click += (_, _) => HideRequested?.Invoke(this, EventArgs.Empty);
         var actions = new StackPanel { Orientation = Orientation.Horizontal, Children = { _newChat, hide } };
         var header = new DockPanel { Margin = new Thickness(AppTheme.Space3, AppTheme.Space1, AppTheme.Space1, AppTheme.Space1), Height = 32 };
