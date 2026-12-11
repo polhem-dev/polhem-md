@@ -6,7 +6,7 @@ namespace PolhemMd;
 
 [Register("AppDelegate")]
 #pragma warning disable CA1711 // "Delegate" is the iOS naming convention for the application delegate.
-internal sealed partial class AppDelegate : AvaloniaAppDelegate<SingleViewApp>
+internal sealed partial class AppDelegate : AvaloniaAppDelegate<IosApp>
 #pragma warning restore CA1711
 {
     protected override AppBuilder CustomizeAppBuilder(AppBuilder builder) =>

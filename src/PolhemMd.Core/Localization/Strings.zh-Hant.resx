@@ -131,6 +131,7 @@
   <data name="Chat_ModelNotHere" xml:space="preserve"><value>{0}（這台電腦無法使用）</value></data>
   <data name="Model_New" xml:space="preserve"><value>新模型</value></data>
   <data name="Store_Keychain" xml:space="preserve"><value>macOS 鑰匙圈</value></data>
+  <data name="Store_KeychainIos" xml:space="preserve"><value>iOS 鑰匙圈</value></data>
   <data name="Store_CredentialManager" xml:space="preserve"><value>Windows 認證管理員</value></data>
   <data name="Store_SecretService" xml:space="preserve"><value>系統金鑰圈（Secret Service）</value></data>
   <data name="Store_Memory" xml:space="preserve"><value>記憶體（僅限這次執行）</value></data>
