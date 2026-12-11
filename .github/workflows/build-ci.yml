@@ -56,11 +56,13 @@ jobs:
       - name: Install the iOS workload
         run: dotnet workload install ios
 
-      # The workload builds against the newest Xcode it supports and asks for an older one when the runner's default is
-      # older than that, so the newest Xcode on the runner is selected.
-      - name: Select the newest Xcode
+      # The workload carries one SDK pack for each Xcode it supports, not one for every Xcode, and fails the build when
+      # the selected Xcode is not the one its pack asks for. The runner's default Xcode may fall between them, so the
+      # newest Xcode 27 is selected, or Xcode 26.0 where the runner has no Xcode 27.
+      - name: Select an Xcode the workload supports
         run: |
-          xcode=$(ls -d /Applications/Xcode_*.app | sort -V | tail -n 1)
+          xcode=$(ls -d /Applications/Xcode_27*.app 2>/dev/null | sort -V | tail -n 1)
+          xcode=${xcode:-$(ls -d /Applications/Xcode_26.0*.app | sort -V | tail -n 1)}
           echo "Using $xcode"
           echo "DEVELOPER_DIR=$xcode/Contents/Developer" >> "$GITHUB_ENV"
 
