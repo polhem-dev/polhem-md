@@ -24,6 +24,7 @@ internal sealed partial class DocumentPage : ContentPage
     private bool _mayLeave;
     private TopLevel? _topLevel;
     private bool _lastPressByTouch;
+    private bool _keyboardOpen;
 
     public DocumentPage(MainView main, AppSessionBase appSession, string name)
     {
@@ -38,7 +39,6 @@ internal sealed partial class DocumentPage : ContentPage
         View.Editor.ShowToolbar = true;
         // A long press on a touch screen opens the context menu, where there is no other way to the clipboard.
         View.Editor.ContextMenu = EditorMenu();
-        View.Editor.AddHandler(PointerPressedEvent, (_, e) => _lastPressByTouch = e.Pointer.Type == PointerType.Touch, Avalonia.Interactivity.RoutingStrategies.Tunnel, handledEventsToo: true);
 
         SaveButton = new IconButton(AppIcons.Save, nameof(Strings.Action_Save), Shortcuts.Save);
         SaveButton.Click += (_, _) => _ = SaveAsync();
@@ -49,7 +49,7 @@ internal sealed partial class DocumentPage : ContentPage
         ReadButton = new IconButton(AppIcons.BookOpen, nameof(Strings.Mode_Read), Shortcuts.ToggleMode);
         ReadButton.Click += (_, _) => SetMode(DocumentMode.Read);
         ChatButton = CreateChatButton();
-        NavigationPage.SetTopCommandBar(this, new StackPanel
+        MainView.SetCommandBar(this, new StackPanel
         {
             Orientation = Orientation.Horizontal,
             Spacing = AppTheme.Space1,
@@ -61,6 +61,7 @@ internal sealed partial class DocumentPage : ContentPage
         // The on-screen keyboard takes the bottom of the screen; the page gives up that room so the text stays above it.
         (_sheet, _column, SheetHandle) = CreateChatPlaces();
         Content = new InputPaneAwareDecorator { Behavior = InputPaneAwareBehavior.Resize, Child = _layout };
+        NotePointer(this);
         Navigating += AskBeforeLeavingAsync;
         SetMode(DocumentMode.Read);
         Loc.Follow(this, ShowState);
@@ -247,10 +248,24 @@ internal sealed partial class DocumentPage : ContentPage
         _topLevel = null;
     }
 
-    /// <summary>Brings the caret back into view once the on-screen keyboard has opened over the text.</summary>
-    private void OnInputPaneChanged(object? sender, InputPaneStateEventArgs e)
+    /// <summary>
+    /// Notes whether presses in <paramref name="control"/> are by touch, which some actions follow; the top bar is not
+    /// inside the page, so its buttons are noted on their own.
+    /// </summary>
+    private void NotePointer(Control control) =>
+        control.AddHandler(PointerPressedEvent, (_, e) => _lastPressByTouch = e.Pointer.Type == PointerType.Touch, Avalonia.Interactivity.RoutingStrategies.Tunnel, handledEventsToo: true);
+
+    private void OnInputPaneChanged(object? sender, InputPaneStateEventArgs e) => OnKeyboardChanged(e.NewState == InputPaneState.Open);
+
+    /// <summary>
+    /// Called when the on-screen keyboard opens or closes: the caret is brought back into view above it, and the chat
+    /// panel takes most of the room left, so the conversation still shows above the prompt.
+    /// </summary>
+    internal void OnKeyboardChanged(bool open)
     {
-        if (e.NewState == InputPaneState.Open && _mode == DocumentMode.Edit)
+        _keyboardOpen = open;
+        PlaceSheet();
+        if (open && _mode == DocumentMode.Edit)
         {
             Avalonia.Threading.Dispatcher.UIThread.Post(
                 () => View.Editor.ScrollToSourceOffset(View.Editor.CaretOffset),

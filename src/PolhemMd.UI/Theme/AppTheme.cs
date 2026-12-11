@@ -122,6 +122,23 @@ internal static class AppTheme
         return theme;
     }
 
+    /// <summary>Gives <paramref name="app"/> the app's name, styles and resources, on every front end and in the tests.</summary>
+    public static void AddTo(Application app)
+    {
+        app.Name = "Polhem MD";
+        app.Styles.Add(CreateFluentTheme());
+        app.Styles.Add(new Polhem.Chat.Avalonia.ChatTheme());
+        app.Resources.MergedDictionaries.Add(CreateResources());
+        app.Styles.Add(new Style(x => x.Is<Window>())
+        {
+            Setters =
+            {
+                new Setter(Avalonia.Controls.Primitives.TemplatedControl.FontSizeProperty, FontSize),
+                new Setter(Window.IconProperty, new WindowIcon(AppIcon)),
+            },
+        });
+    }
+
     /// <summary>The app's icon, as the windows and About show it.</summary>
     public static Avalonia.Media.Imaging.Bitmap AppIcon => s_appIcon.Value;
 

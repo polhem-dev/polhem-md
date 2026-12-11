@@ -1,6 +1,7 @@
 #!/usr/bin/env swift
 // Draws the Polhem MD app icon and writes every file the app ships it in:
-//   AppIcon.iconset/ (for iconutil, which makes the macOS .icns), AppIcon.png (1024 px), AppIcon.ico (Windows).
+//   AppIcon.iconset/ (for iconutil, which makes the macOS .icns), AppIcon.png (1024 px), AppIcon.ico (Windows),
+//   AppIcon-iOS.png (1024 px, opaque and square to the edges, as iOS masks the corners itself).
 // Usage: swift tools/icon/build-icon.swift <output folder>
 // The design is drawn on Apple's 1024-unit icon grid: a rounded square of 824 units with a soft shadow, a blue
 // gradient, a white page with a folded corner bearing the Markdown mark, and a gold four-pointed star for the AI.
@@ -43,18 +44,25 @@ func squircle(_ rect: CGRect, radius: CGFloat) -> CGPath {
     return path
 }
 
-/// Draws the icon on a 1024-unit canvas, origin at the bottom left.
-func draw(_ c: CGContext) {
+/// Draws the icon on a 1024-unit canvas, origin at the bottom left. With `fullBleed` the body fills the canvas, with
+/// no corners, shadow or edge of its own, as iOS wants.
+func draw(_ c: CGContext, fullBleed: Bool = false) {
     let body = CGRect(x: 100, y: 100, width: 824, height: 824)
-    let shape = squircle(body, radius: 185)
+    let shape = fullBleed ? CGPath(rect: body, transform: nil) : squircle(body, radius: 185)
+    if fullBleed {
+        c.scaleBy(x: 1024 / body.width, y: 1024 / body.height)
+        c.translateBy(x: -body.minX, y: -body.minY)
+    }
 
     // Shadow under the body.
+    if !fullBleed {
     c.saveGState()
     c.setShadow(offset: CGSize(width: 0, height: -14), blur: 30, color: color(0x000000, 0.32))
     c.addPath(shape)
     c.setFillColor(color(0x0B4F94))
     c.fillPath()
     c.restoreGState()
+    }
 
     // Body: a deep blue gradient, lighter at the top, with a soft highlight.
     c.saveGState()
@@ -67,12 +75,14 @@ func draw(_ c: CGContext) {
     c.restoreGState()
 
     // Inner edge, a hairline of light around the body.
+    if !fullBleed {
     c.saveGState()
     c.addPath(squircle(body.insetBy(dx: 3, dy: 3), radius: 182))
     c.setStrokeColor(color(0xFFFFFF, 0.16))
     c.setLineWidth(6)
     c.strokePath()
     c.restoreGState()
+    }
 
     // The page, with its top right corner folded down.
     let page = CGRect(x: 262, y: 196, width: 470, height: 600)
@@ -197,6 +207,17 @@ func png(_ pixels: Int) -> Data {
     return rep.representation(using: .png, properties: [:])!
 }
 
+/// The iOS icon: full bleed, and with no alpha channel, as the App Store takes no transparency in it.
+func iOSPng(_ pixels: Int) -> Data {
+    let c = CGContext(data: nil, width: pixels, height: pixels, bitsPerComponent: 8, bytesPerRow: 0,
+                      space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue)!
+    c.interpolationQuality = .high
+    c.setShouldAntialias(true)
+    c.scaleBy(x: CGFloat(pixels) / 1024, y: CGFloat(pixels) / 1024)
+    draw(c, fullBleed: true)
+    return NSBitmapImageRep(cgImage: c.makeImage()!).representation(using: .png, properties: [:])!
+}
+
 let iconsetSizes: [(String, Int)] = [
     ("icon_16x16.png", 16), ("icon_16x16@2x.png", 32), ("icon_32x32.png", 32), ("icon_32x32@2x.png", 64),
     ("icon_128x128.png", 128), ("icon_128x128@2x.png", 256), ("icon_256x256.png", 256), ("icon_256x256@2x.png", 512),
@@ -206,6 +227,7 @@ for (name, pixels) in iconsetSizes {
     try png(pixels).write(to: iconset.appendingPathComponent(name))
 }
 try png(1024).write(to: output.appendingPathComponent("AppIcon.png"))
+try iOSPng(1024).write(to: output.appendingPathComponent("AppIcon-iOS.png"))
 
 // A Windows icon holding PNG images, as Windows Vista and later read them.
 let icoSizes = [16, 24, 32, 48, 64, 128, 256]

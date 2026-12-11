@@ -99,6 +99,47 @@ public sealed class SingleViewAiTests : IDisposable
         window.Close();
     }
 
+    [AvaloniaFact(DisplayName = "While the on-screen keyboard is open the chat panel takes most of the room left, and its own share after")]
+    public async Task SheetAboveKeyboard()
+    {
+        var (window, main, _) = Show();
+        var page = await OpenAsync(main);
+        Dialogs.Click(page.ChatButton);
+        Dispatcher.UIThread.RunJobs();
+        var before = page.SheetHeight;
+
+        page.OnKeyboardChanged(open: true);
+        Assert.True(page.SheetHeight > before);
+
+        page.OnKeyboardChanged(open: false);
+        Assert.Equal(before, page.SheetHeight, 1);
+        window.Close();
+    }
+
+    [AvaloniaFact(DisplayName = "Opened by touch, the chat leaves the prompt unfocused, so no keyboard covers the page; by mouse it focuses it")]
+    public async Task FocusByPointer()
+    {
+        var (window, main, _) = Show();
+        var page = await OpenAsync(main);
+        var button = page.ChatButton;
+        var point = button.TranslatePoint(new Point(button.Bounds.Width / 2, button.Bounds.Height / 2), window)!.Value;
+        using (var touch = window.TouchBegin(point))
+        {
+            window.TouchEnd(touch, point);
+        }
+        Dispatcher.UIThread.RunJobs();
+        Assert.True(page.ShowsChat);
+        Assert.False(page.Chat!.IsKeyboardFocusWithin);
+
+        Dialogs.Click(page.ChatButton);
+        window.MouseDown(point, MouseButton.Left);
+        window.MouseUp(point, MouseButton.Left);
+        Dispatcher.UIThread.RunJobs();
+        Assert.True(page.ShowsChat);
+        Assert.True(page.Chat.IsKeyboardFocusWithin);
+        window.Close();
+    }
+
     [AvaloniaFact(DisplayName = "The chat follows the page's mode: it talks about the document in Read and proposes changes in Edit")]
     public async Task ChatFollowsMode()
     {

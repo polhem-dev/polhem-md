@@ -38,6 +38,27 @@ jobs:
       - name: Test
         run: dotnet test PolhemMd.slnx --configuration Release --no-build
 
+  # The iOS head is not in the solution, so the build jobs above do not see it. This job builds it for the simulator,
+  # which needs no signing; maintainers/ios.md describes the project.
+  ios:
+    runs-on: macos-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd  # v6.0.2
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@c2fa09f4bde5ebb9d1777cf28262a3eb3db3ced7  # v5.2.0
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Install the iOS workload
+        run: dotnet workload install ios
+
+      - name: Build
+        run: dotnet build src/PolhemMd.iOS/PolhemMd.iOS.csproj --configuration Release -p:RuntimeIdentifier=iossimulator-arm64
+
   # SonarCloud analysis with test coverage. It runs apart from the build jobs above, because the scanner wraps the build
   # and turns warnings back into warnings, so the build jobs stay the gate for TreatWarningsAsErrors. Settings tied to
   # the files of this repository are in SonarQube.Analysis.xml.

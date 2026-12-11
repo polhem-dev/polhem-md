@@ -47,7 +47,7 @@ internal sealed class SettingsKindPage : ContentPage
             SaveButton.Click += (_, _) => Save();
             editor.CanSaveChanged += OnCanSaveChanged;
             editor.KeysFailed += OnKeysFailed;
-            NavigationPage.SetTopCommandBar(this, SaveButton);
+            MainView.SetCommandBar(this, SaveButton);
         }
         editor.OnShown(page);
     }

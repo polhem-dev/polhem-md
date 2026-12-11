@@ -1,0 +1,45 @@
+# iOS build
+
+`src/PolhemMd.iOS` runs the single-view UI of `PolhemMd.UI` on iPhone and iPad: `SingleViewApp` sets `MainView` as the
+whole screen. The project is not in `PolhemMd.slnx`, so the tests and the desktop builds run on Linux and Windows
+without the iOS workload. The `ios` job of `.github/workflows/build-ci.yml` builds it on macOS.
+
+## Build and run in the simulator
+
+Install the workload once, with the .NET SDK the repository builds with:
+
+```bash
+sudo dotnet workload install ios
+```
+
+The workload asks for one Xcode version and says which when the build fails with another; select that Xcode with
+`DEVELOPER_DIR` for the build instead of switching the machine's default. After a change of SDK, workload or Xcode,
+remove `bin/` and `obj/` of the project before the next build.
+
+```bash
+dotnet build src/PolhemMd.iOS/PolhemMd.iOS.csproj -p:RuntimeIdentifier=iossimulator-arm64
+```
+
+Then install and launch the app with `-t:Run`, naming the simulator by its UDID (`xcrun simctl list devices`):
+
+```bash
+dotnet build src/PolhemMd.iOS/PolhemMd.iOS.csproj -t:Run -p:RuntimeIdentifier=iossimulator-arm64 -p:_DeviceName=:v2:udid=<UDID>
+```
+
+## Where the app keeps its data
+
+- Settings are written where .NET puts the application data folder on iOS, `Documents/.config/Polhem MD/` in the app
+  container (`xcrun simctl get_app_container <UDID> dev.polhem.md data`).
+- Credentials are kept in memory and are gone when the app quits, until they move to the Keychain.
+- A file picked in the Files app is not yet read: the app reads documents by path, and a picked file needs
+  security-scoped access through its storage item. Documents from a web address open and read.
+
+## Fonts
+
+The head adds Inter with `WithInterFont()`. Text in Chinese, Japanese and Korean falls back to the system fonts of
+iOS, so no CJK font is embedded.
+
+## App icon
+
+`tools/icon/build-icon.swift` also writes `AppIcon-iOS.png`, the full-bleed 1024-pixel icon without transparency that
+the App Store asks for; iOS rounds the corners itself. `app-icon.md` shows where it goes.

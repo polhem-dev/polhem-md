@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Polhem MD on iPhone and iPad: the single-view UI of PolhemMd.UI over the whole screen. It is not in the solution,
+    because the tests and the desktop builds run on Linux and Windows without the iOS workload; build it on a Mac as
+    maintainers/ios.md shows. Trim warnings from the dependencies are expected here, so this head does not treat
+    warnings as errors.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-ios</TargetFramework>
+    <SupportedOSPlatformVersion>15.0</SupportedOSPlatformVersion>
+    <RootNamespace>PolhemMd</RootNamespace>
+    <ApplicationTitle>Polhem MD</ApplicationTitle>
+    <ApplicationId>dev.polhem.md</ApplicationId>
+    <ApplicationDisplayVersion>$(Version)</ApplicationDisplayVersion>
+    <ApplicationVersion>$(Version)</ApplicationVersion>
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia.iOS" Version="12.2.0" />
+    <PackageReference Include="Avalonia.Fonts.Inter" Version="12.2.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\PolhemMd.UI\PolhemMd.UI.csproj" />
+  </ItemGroup>
+
+</Project>

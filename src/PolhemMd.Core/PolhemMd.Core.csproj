@@ -54,6 +54,7 @@
   <ItemGroup>
     <InternalsVisibleTo Include="PolhemMd" />
     <InternalsVisibleTo Include="PolhemMd.UI" />
+    <InternalsVisibleTo Include="PolhemMd.iOS" />
     <InternalsVisibleTo Include="PolhemMd.UnitTests" />
   </ItemGroup>
 

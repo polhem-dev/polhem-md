@@ -13,6 +13,20 @@ namespace PolhemMd;
 internal abstract class AppSessionBase(SettingsStore settingsStore, Task<ICredentialStore> credentialStore, IFolderBookmarks bookmarks)
     : AppState(settingsStore, credentialStore, bookmarks)
 {
+    /// <summary>Gives the app the light or dark theme the settings ask for, or the system's.</summary>
+    public void ApplyTheme()
+    {
+        if (Avalonia.Application.Current is { } app)
+        {
+            app.RequestedThemeVariant = Settings.Theme switch
+            {
+                ThemePreference.Light => Avalonia.Styling.ThemeVariant.Light,
+                ThemePreference.Dark => Avalonia.Styling.ThemeVariant.Dark,
+                _ => Avalonia.Styling.ThemeVariant.Default,
+            };
+        }
+    }
+
     /// <summary>The view that has the file open, in any frame.</summary>
     public abstract DocumentView? FindDocument(string fullPath);
 
