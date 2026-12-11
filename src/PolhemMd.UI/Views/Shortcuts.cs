@@ -66,6 +66,12 @@ internal static class Shortcuts
     public static KeyGesture Replace =>
         OperatingSystem.IsMacOS() ? new(Key.F, KeyModifiers.Meta | KeyModifiers.Alt) : new(Key.H, KeyModifiers.Control);
 
+    /// <summary>The keys that switch between reading and editing.</summary>
+    public static KeyGesture ToggleMode { get; } = Command(Key.E);
+
+    /// <summary>The keys that save the document.</summary>
+    public static KeyGesture Save { get; } = Command(Key.S);
+
     /// <summary>The keys that show or hide the preview beside the editor in the tab shown.</summary>
     public static KeyGesture SplitPreview { get; } = new(Key.P, CommandModifier() | KeyModifiers.Alt);
 }

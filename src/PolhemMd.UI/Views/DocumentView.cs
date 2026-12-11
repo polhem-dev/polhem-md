@@ -293,6 +293,15 @@ internal sealed partial class DocumentView : UserControl, IDocumentHost, IDispos
     /// <summary>Whether the tab shows the preview beside the editor in Edit.</summary>
     internal bool SplitPreview => _splitPreview;
 
+    /// <summary>Whether the editor shows; for tests.</summary>
+    internal bool ShowsEditor => _editorArea.IsVisible;
+
+    /// <summary>Whether the rendered text shows, alone in Read or beside the editor in Edit; for tests.</summary>
+    internal bool ShowsPreview => _preview.IsVisible;
+
+    /// <summary>Whether the split button floating over the view shows; for tests.</summary>
+    internal bool ShowsOwnSplitButton => _splitButton.IsVisible;
+
     /// <summary>Shows the preview beside the editor or not, as the tab did before, without changing the choice for new tabs.</summary>
     internal void RestoreSplitPreview(bool splitPreview)
     {
@@ -314,12 +323,14 @@ internal sealed partial class DocumentView : UserControl, IDocumentHost, IDispos
 
     /// <summary>
     /// Shows the document as the window's mode says: in Read the reader alone, and in Edit the editor, with the preview
-    /// beside it when the tab asks for it.
+    /// beside it when the tab asks for it and the frame has room for it.
     /// </summary>
     internal void ApplyMode(DocumentMode mode)
     {
         var read = mode == DocumentMode.Read;
-        var showPreview = read || _splitPreview;
+        // A frame too narrow for two columns shows the editor alone, keeping the choice for when it is wide again.
+        var split = _splitPreview && _window.CanSplitPreview;
+        var showPreview = read || split;
         var columns = _panes.ColumnDefinitions;
         columns[0].Width = read ? new GridLength(0) : GridLength.Star;
         columns[2].Width = showPreview ? GridLength.Star : new GridLength(0);
@@ -327,11 +338,11 @@ internal sealed partial class DocumentView : UserControl, IDocumentHost, IDispos
         _preview.IsVisible = showPreview;
         ShowPreviewIn(read ? _reader : _viewerScroll);
         UpdateWelcome();
-        _panes.Children[1].IsVisible = !read && _splitPreview;
-        _splitButton.IsVisible = !read;
+        _panes.Children[1].IsVisible = !read && split;
+        _splitButton.IsVisible = !read && !_window.ShowsSplitButton;
         _splitButton.IsChecked = _splitPreview;
         Control? under = null;
-        if (!read)
+        if (_splitButton.IsVisible)
         {
             under = showPreview ? _preview : _editorArea;
         }

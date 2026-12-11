@@ -55,6 +55,8 @@
   <data name="Document_Untitled" xml:space="preserve"><value>名称未設定</value></data>
   <data name="Document_Edited" xml:space="preserve"><value>編集済み</value></data>
   <data name="Document_EditedTitle" xml:space="preserve"><value>{0} — 編集済み</value></data>
+  <data name="Document_Saved" xml:space="preserve"><value>保存済み</value></data>
+  <data name="Document_Saving" xml:space="preserve"><value>保存中…</value></data>
   <data name="Status_Missing" xml:space="preserve"><value>ファイルが移動または削除されました。保存すると書き直します。</value></data>
   <data name="Status_AutoSaveFailed" xml:space="preserve"><value>自動保存に失敗しました：{0}</value></data>
   <data name="Status_Counts" xml:space="preserve"><value>{0:N0} 語　{1:N0} 文字</value></data>

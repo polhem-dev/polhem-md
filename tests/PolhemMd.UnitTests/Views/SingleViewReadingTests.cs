@@ -37,7 +37,7 @@ public sealed class SingleViewReadingTests : IDisposable
         Dialogs.Click(workspace.Rows.Single(r => AutomationProperties.GetName(r) == "readme.md"));
         var page = await ReadAsync(main);
 
-        Assert.Equal("readme.md", ((TextBlock)page.Header!).Text);
+        Assert.Equal("readme.md", page.Title);
         Assert.Equal(Text, page.View.Document.Text);
         Assert.True(page.View.PreviewHasOutline);
         Assert.Same(page.View, main.ActiveDocument);
@@ -104,7 +104,7 @@ public sealed class SingleViewReadingTests : IDisposable
         Dialogs.Click(Dialogs.All<Button>(main.Overlay).Single(b => b.IsDefault));
         var page = await ReadAsync(main);
 
-        Assert.Equal("notes.md", ((TextBlock)page.Header!).Text);
+        Assert.Equal("notes.md", page.Title);
         Assert.Equal(Text, page.View.Document.Text);
         Assert.Equal(new Uri("https://example.com/docs/notes.md"), appSession.Settings.RecentDocuments[0].Address);
         window.Close();
@@ -125,7 +125,7 @@ public sealed class SingleViewReadingTests : IDisposable
         await opening;
         var b = await ReadAsync(main);
         Assert.NotSame(a, b);
-        Assert.Equal("b.md", ((TextBlock)b.Header!).Text);
+        Assert.Equal("b.md", b.Title);
 
         Assert.True(b.View.TryOpenLink(new Uri("https://example.com/c.md"), out opening));
         await opening;
@@ -195,7 +195,7 @@ public sealed class SingleViewReadingTests : IDisposable
         await main.OpenRecentDocumentAsync(appSession.Settings.RecentDocuments[0], "plan.md");
         var page = await ReadAsync(main);
 
-        Assert.Equal("plan.md", ((TextBlock)page.Header!).Text);
+        Assert.Equal("plan.md", page.Title);
         Assert.Equal(Text, page.View.Document.Text);
         window.Close();
     }
@@ -284,7 +284,8 @@ public sealed class SingleViewReadingTests : IDisposable
         Assert.NotNull(frame.StorageProvider);
         Assert.Null(frame.Sidebar.Parent);
         frame.SetMode(DocumentMode.Edit);
-        frame.SetMode(DocumentMode.Edit, remember: true);
+        Assert.Equal(DocumentMode.Edit, frame.Mode);
+        frame.SetMode(DocumentMode.Read, remember: true);
         Assert.Equal(DocumentMode.Read, frame.Mode);
         frame.ShowTab(view);
         frame.Activate();
@@ -293,7 +294,7 @@ public sealed class SingleViewReadingTests : IDisposable
         frame.OnDocumentReplacing(view, file);
         frame.ShowDocumentState(view);
         frame.OnDocumentSaved(view, file);
-        Assert.Equal("notes.md", ((TextBlock)page.Header!).Text);
+        Assert.Equal("notes.md", page.Title);
 
         await frame.OpenGitHubRepositoryAsync();
         await MainViewTests.SettledAsync(main);

@@ -55,6 +55,8 @@
   <data name="Document_Untitled" xml:space="preserve"><value>未命名</value></data>
   <data name="Document_Edited" xml:space="preserve"><value>已編輯</value></data>
   <data name="Document_EditedTitle" xml:space="preserve"><value>{0} — 已編輯</value></data>
+  <data name="Document_Saved" xml:space="preserve"><value>已儲存</value></data>
+  <data name="Document_Saving" xml:space="preserve"><value>儲存中…</value></data>
   <data name="Status_Missing" xml:space="preserve"><value>檔案已被移動或刪除，儲存即可重新寫入。</value></data>
   <data name="Status_AutoSaveFailed" xml:space="preserve"><value>自動儲存失敗：{0}</value></data>
   <data name="Status_Counts" xml:space="preserve"><value>{0:N0} 個字詞　{1:N0} 個字元</value></data>

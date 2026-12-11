@@ -33,8 +33,14 @@ internal sealed partial class MainView : IDocumentFrame, IDisposable
         _sidebar.Dispose();
     }
 
-    /// <summary>Documents are only read here for now.</summary>
-    public DocumentMode Mode => DocumentMode.Read;
+    /// <summary>How wide the main view is at least when it shows the preview beside the editor.</summary>
+    internal const double WideWidth = 720;
+
+    /// <summary>Whether the document page showing reads its document or edits it; Read when no document page shows.</summary>
+    public DocumentMode Mode => (_pages.CurrentPage as DocumentPage)?.Mode ?? DocumentMode.Read;
+
+    /// <summary>Whether the main view is wide enough for the editor and the preview side by side, as on a tablet.</summary>
+    internal bool IsWide => Bounds.Width >= WideWidth;
 
     /// <summary>The document on the page showing, or else the one shown last.</summary>
     public DocumentView ActiveDocument =>
@@ -48,18 +54,18 @@ internal sealed partial class MainView : IDocumentFrame, IDisposable
     /// <summary>Home offers what to open, so a page waiting for its document shows nothing else.</summary>
     bool IDocumentFrame.OffersWelcome => false;
 
+    bool IDocumentFrame.CanSplitPreview => IsWide;
+
+    /// <summary>The document page has the split button in its top bar.</summary>
+    bool IDocumentFrame.ShowsSplitButton => true;
+
     IStorageProvider IDocumentFrame.StorageProvider =>
         TopLevel.GetTopLevel(this)?.StorageProvider ?? throw new InvalidOperationException("The main view is not shown.");
 
-    void IDocumentFrame.SetMode(DocumentMode mode)
-    {
-        // Editing comes to the single view later; until then documents stay in Read.
-    }
+    void IDocumentFrame.SetMode(DocumentMode mode) => (_pages.CurrentPage as DocumentPage)?.SetMode(mode);
 
-    void IDocumentFrame.SetMode(DocumentMode mode, bool remember)
-    {
-        // As above.
-    }
+    /// <summary>Each document page keeps its own mode, so there is no choice to remember for the next one.</summary>
+    void IDocumentFrame.SetMode(DocumentMode mode, bool remember) => (_pages.CurrentPage as DocumentPage)?.SetMode(mode);
 
     void IDocumentFrame.ShowTab(DocumentView view)
     {
@@ -71,7 +77,7 @@ internal sealed partial class MainView : IDocumentFrame, IDisposable
         // The main view is the whole app, always in front.
     }
 
-    void IDocumentFrame.ShowDocumentState(DocumentView view) => PageOf(view)?.ShowName();
+    void IDocumentFrame.ShowDocumentState(DocumentView view) => PageOf(view)?.ShowState();
 
     Task IDocumentFrame.OpenFileHereAsync(string path, bool preview) => OpenLocalFileAsync(path);
 
@@ -88,10 +94,7 @@ internal sealed partial class MainView : IDocumentFrame, IDisposable
         // There is no sidebar to highlight it in.
     }
 
-    void IDocumentFrame.OnSplitPreviewChanged()
-    {
-        // Nothing here follows the split.
-    }
+    void IDocumentFrame.OnSplitPreviewChanged() => (_pages.CurrentPage as DocumentPage)?.ShowState();
 
     void IDocumentFrame.OnDocumentShown(DocumentView view) => Remember(view);
 
@@ -220,7 +223,7 @@ internal sealed partial class MainView : IDocumentFrame, IDisposable
         }
         else
         {
-            page.ShowName();
+            page.ShowState();
         }
         return result;
     }
@@ -229,8 +232,21 @@ internal sealed partial class MainView : IDocumentFrame, IDisposable
     private void Remember(DocumentView view)
     {
         var page = PageOf(view);
-        page?.ShowName();
+        page?.ShowState();
         _appSession.RememberRecent(view.Document, page?.OnDefaultBranch == true);
+    }
+
+    /// <summary>Lays the document pages out again when the main view becomes wide enough for two columns, or too narrow.</summary>
+    private void OnWidthChanged(bool wasWide)
+    {
+        if (wasWide == IsWide)
+        {
+            return;
+        }
+        foreach (var page in _pages.NavigationStack.OfType<DocumentPage>())
+        {
+            page.SetMode(page.Mode);
+        }
     }
 
     private DocumentPage? PageOf(DocumentView view) => _pages.NavigationStack.OfType<DocumentPage>().FirstOrDefault(p => p.View == view);

@@ -137,7 +137,7 @@ internal sealed partial class DocumentView
         UpdateWelcome();
     }
 
-    private bool CanAutoSave => _appSession.Settings.AutoSave && _document.Path is not null && !_document.IsMissingOnDisk;
+    internal bool CanAutoSave => _appSession.Settings.AutoSave && _document.Path is not null && !_document.IsMissingOnDisk;
 
     private void ScheduleAutoSave()
     {

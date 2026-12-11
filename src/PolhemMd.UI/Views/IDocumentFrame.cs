@@ -24,6 +24,14 @@ internal interface IDocumentFrame : IDialogHost
     /// <summary>Whether the frame is wide enough to keep a document's table of contents pinned beside it.</summary>
     bool CanPinOutline { get; }
 
+    /// <summary>Whether the frame is wide enough to show the preview beside the editor.</summary>
+    bool CanSplitPreview { get; }
+
+    /// <summary>
+    /// Whether the frame shows the button that puts the preview beside the editor itself, so the view leaves out its own.
+    /// </summary>
+    bool ShowsSplitButton { get; }
+
     /// <summary>Whether a view with no document shows the welcome, with the ways to open one.</summary>
     bool OffersWelcome { get; }
 

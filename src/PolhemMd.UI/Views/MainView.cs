@@ -24,6 +24,7 @@ internal sealed partial class MainView : UserControl, IDialogHost
         Home = new HomePage(this, appSession);
         _ = _pages.PushAsync(Home);
         Content = new Panel { Children = { _pages, _overlay } };
+        SizeChanged += (_, e) => OnWidthChanged(wasWide: e.PreviousSize.Width >= WideWidth);
         // The bar's back button names itself in English, again on each move; it says it in the interface language
         // instead.
         Button? back = null;
