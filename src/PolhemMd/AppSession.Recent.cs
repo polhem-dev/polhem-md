@@ -73,14 +73,8 @@ internal sealed partial class AppSession
 
     private async Task OpenRecentFileAsync(RecentDocument recent, string path, DocumentWindow window)
     {
-        // A bookmark gives a sandboxed app its access again, and finds the file where it is now once it moved. A file
-        // still where it was keeps its path as written, which may name a folder by a link the bookmark resolves.
-        if (recent.Bookmark is { } bookmark && Folders.FolderBookmarks.Shared.Resolve(bookmark, out _) is { } found && !File.Exists(path))
-        {
-            // The file opens under its new path, which takes the old one's place at the top of the list.
-            ForgetRecent(recent);
-            path = found;
-        }
+        // A file still where it was keeps its path as written, which may name a folder by a link the bookmark resolves.
+        path = FindFile(recent);
         if (FindDocument(Path.GetFullPath(path)) is null)
         {
             try

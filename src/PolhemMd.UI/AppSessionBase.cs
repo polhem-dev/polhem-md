@@ -27,6 +27,13 @@ internal abstract class AppSessionBase(SettingsStore settingsStore, Task<ICreden
         }
     }
 
+    /// <summary>
+    /// The path of a file or folder the user picked, where it can be read by its path, with the app's access to it
+    /// started where the system asks for that.
+    /// </summary>
+    public virtual Task<string?> PathOfPickedAsync(Avalonia.Platform.Storage.IStorageItem item) =>
+        Task.FromResult(Avalonia.Platform.Storage.StorageProviderExtensions.TryGetLocalPath(item));
+
     /// <summary>The view that has the file open, in any frame.</summary>
     public abstract DocumentView? FindDocument(string fullPath);
 

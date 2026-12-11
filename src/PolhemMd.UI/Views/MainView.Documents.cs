@@ -122,7 +122,7 @@ internal sealed partial class MainView : IDocumentFrame, IDisposable
             Title = Loc.T(nameof(Strings.Picker_Open)),
             FileTypeFilter = [DocumentView.MarkdownFiles, FilePickerFileTypes.All],
         });
-        if (files.Count > 0 && files[0].TryGetLocalPath() is { } path)
+        if (files.Count > 0 && await _appSession.PathOfPickedAsync(files[0]) is { } path)
         {
             await OpenLocalFileAsync(path);
         }
@@ -179,8 +179,9 @@ internal sealed partial class MainView : IDocumentFrame, IDisposable
         {
             await OpenAddressAsync(address);
         }
-        else if (recent.Path is { } path)
+        else if (recent.Path is not null)
         {
+            var path = _appSession.FindFile(recent);
             // The view says why a file cannot be read; one that is gone leaves the list too.
             var gone = !File.Exists(path);
             await OpenLocalFileAsync(path);

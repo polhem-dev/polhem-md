@@ -59,7 +59,7 @@ internal sealed partial class DocumentView
             FileTypeChoices = [type],
             ShowOverwritePrompt = true,
         });
-        if (file?.TryGetLocalPath() is not { } path)
+        if (file is null || await _appSession.PathOfPickedAsync(file) is not { } path)
         {
             return;
         }

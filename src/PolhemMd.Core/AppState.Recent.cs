@@ -98,6 +98,22 @@ internal abstract partial class AppState
         RecentDocumentsChanged?.Invoke(this, EventArgs.Empty);
     }
 
+    /// <summary>
+    /// Where a recent file is now. Its bookmark gives the app its access to the file again where the system asks for
+    /// that, and finds the file once it moved, which then takes the old entry's place in the list. A file still where
+    /// it was keeps its path as written.
+    /// </summary>
+    internal string FindFile(RecentDocument recent)
+    {
+        var path = recent.Path ?? throw new ArgumentException("The recent document is no file.", nameof(recent));
+        if (recent.Bookmark is { } bookmark && Bookmarks.Resolve(bookmark, out _) is { } found && !File.Exists(path))
+        {
+            ForgetRecent(recent);
+            return found;
+        }
+        return path;
+    }
+
     /// <summary>Takes the document off the recent list, as when it is gone.</summary>
     internal void ForgetRecent(SavedDocument document)
     {

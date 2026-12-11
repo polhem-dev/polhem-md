@@ -94,8 +94,53 @@ public sealed class SingleViewSessionTests : IDisposable
         Assert.False(isStale);
     }
 
-    private SingleViewSession NewSession() =>
-        new(new SettingsStore(Path.Combine(_temp.Path, "settings.json")), Task.FromResult<ICredentialStore>(new InMemoryCredentialStore()), NoFolderBookmarks.Instance);
+    [Fact(DisplayName = "A picked item is read where its bookmark resolves, which starts the app's access to it")]
+    public void PickedItemThroughBookmark()
+    {
+        var file = Path.Combine(_temp.Path, "notes.md");
+        var resolved = Path.Combine(_temp.Path, "resolved.md");
+        var bookmarks = new MapBookmarks { ["picked"] = resolved };
+        using var session = NewSession(bookmarks);
+
+        Assert.Equal(resolved, session.PathOfPicked("picked", file));
+        // Where no bookmark is made, or none resolves, the item's own path is taken.
+        Assert.Equal(file, session.PathOfPicked(null, file));
+        Assert.Equal(file, session.PathOfPicked("unknown", file));
+    }
+
+    [Fact(DisplayName = "A recent file is opened at its path while it is there, and where its bookmark finds it once it moved")]
+    public void FindsRecentFile()
+    {
+        var file = Path.Combine(_temp.Path, "notes.md");
+        var moved = Path.Combine(_temp.Path, "moved.md");
+        File.WriteAllText(file, "# Notes\n");
+        var bookmarks = new MapBookmarks { ["notes"] = moved };
+        using var session = NewSession(bookmarks);
+        var recent = new RecentDocument { Path = file, Bookmark = "notes" };
+        session.Settings.RecentDocuments.Add(recent);
+
+        Assert.Equal(file, session.FindFile(recent));
+        Assert.Contains(recent, session.Settings.RecentDocuments);
+
+        File.Move(file, moved);
+        Assert.Equal(moved, session.FindFile(recent));
+        Assert.DoesNotContain(recent, session.Settings.RecentDocuments);
+        Assert.Throws<ArgumentException>(() => session.FindFile(new RecentDocument { Address = new Uri("https://example.com/a.md") }));
+    }
+
+    private SingleViewSession NewSession(IFolderBookmarks? bookmarks = null) =>
+        new(new SettingsStore(Path.Combine(_temp.Path, "settings.json")), Task.FromResult<ICredentialStore>(new InMemoryCredentialStore()), bookmarks ?? NoFolderBookmarks.Instance);
+
+    private sealed class MapBookmarks : Dictionary<string, string>, IFolderBookmarks
+    {
+        public string? Create(string folder) => null;
+
+        public string? Resolve(string bookmark, out bool isStale)
+        {
+            isStale = false;
+            return TryGetValue(bookmark, out var path) ? path : null;
+        }
+    }
 
     private static Window Host(SingleViewSession session)
     {

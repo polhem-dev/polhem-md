@@ -23,7 +23,7 @@ internal sealed partial class MainView
             return;
         }
         var folders = await storage.OpenFolderPickerAsync(new FolderPickerOpenOptions { Title = Loc.T(nameof(Strings.MenuItem_OpenFolder)) });
-        if (folders.Count > 0 && folders[0].TryGetLocalPath() is { } path)
+        if (folders.Count > 0 && await _appSession.PathOfPickedAsync(folders[0]) is { } path)
         {
             await ShowFolderAsync(path);
         }

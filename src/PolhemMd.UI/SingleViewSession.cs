@@ -1,3 +1,4 @@
+using Avalonia.Platform.Storage;
 using Avalonia.Threading;
 using PolhemMd.Credentials;
 using PolhemMd.Folders;
@@ -28,6 +29,19 @@ internal sealed class SingleViewSession(SettingsStore settingsStore, Task<ICrede
 
     /// <summary>Lets go of the view and the documents on its pages.</summary>
     public void Dispose() => _main?.Dispose();
+
+    /// <inheritdoc/>
+    /// <remarks>
+    /// On iOS a picked item is read by its path only while the app holds its security-scoped access. The item's
+    /// bookmark carries that access: resolving it starts the access, which the bookmarks keep while the app runs. Where
+    /// the bookmarks resolve none, the item's path is taken as it is.
+    /// </remarks>
+    public override async Task<string?> PathOfPickedAsync(IStorageItem item) =>
+        PathOfPicked(item is IStorageBookmarkItem { CanBookmark: true } bookmarkItem ? await bookmarkItem.SaveBookmarkAsync() : null, item.TryGetLocalPath());
+
+    /// <summary>Where the item's bookmark resolves, or its own path where it has no bookmark the bookmarks resolve.</summary>
+    internal string? PathOfPicked(string? bookmark, string? path) =>
+        bookmark is not null && Bookmarks.Resolve(bookmark, out _) is { } resolved ? resolved : path;
 
     /// <inheritdoc/>
     protected override GoogleDrive.IDriveSignIn? CreateDriveSignIn() => null;

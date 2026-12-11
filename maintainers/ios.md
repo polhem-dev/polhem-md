@@ -28,13 +28,18 @@ dotnet build src/PolhemMd.iOS/PolhemMd.iOS.csproj -t:Run -p:RuntimeIdentifier=io
 
 ## Where the app keeps its data
 
-- Settings are written where .NET puts the application data folder on iOS, `Documents/.config/Polhem MD/` in the app
-  container (`xcrun simctl get_app_container <UDID> dev.polhem.md data`).
+- Settings, and the chats, drafts and backups beside them, are written to `Library/Application Support/Polhem MD/` in
+  the app container (`xcrun simctl get_app_container <UDID> dev.polhem.md data`). `IosApp` names that folder because
+  .NET's application data folder on iOS lies under `Documents`, which the Files app shows once an app shares its
+  documents.
 - Credentials are kept in the iOS Keychain by `KeychainCredentialStore`, the same class the macOS app uses. The app
   declares no `keychain-access-groups` entitlement, so its items go to its default access group, its application
   identifier, and no other app reads them.
-- A file picked in the Files app is not yet read: the app reads documents by path, and a picked file needs
-  security-scoped access through its storage item. Documents from a web address open and read.
+- The app reads and writes documents by path, and iOS allows that for a file or folder picked in the Files app only
+  while the app holds its security-scoped access. `IosFolderBookmarks` resolves the picked item's bookmark, which starts
+  that access and keeps it while the app runs, and the recent list keeps the bookmark so the file opens again after a
+  restart.
+- iOS reports no changes to files, so a document is not reloaded when another app changes it.
 
 ## Fonts
 
