@@ -43,7 +43,7 @@ internal static class AboutWindow
                             new Run(Loc.T(nameof(Strings.About_License))),
                         ],
                     },
-                    ProjectLinks.RepositoryButton(),
+                    RepositoryLink.Create(),
                     NoticesButton(),
                 },
             },

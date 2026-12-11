@@ -95,7 +95,7 @@ internal sealed partial class AppSession(SettingsStore settingsStore, Task<ICred
     private Folders.FolderAccess? _folderAccess;
 
     /// <summary>Which folders beside the opened files the app may read, which matters in the App Sandbox.</summary>
-    public Folders.FolderAccess FolderAccess => _folderAccess ??= new(Settings, SaveSettings);
+    public Folders.FolderAccess FolderAccess => _folderAccess ??= new(Settings, Folders.FolderBookmarks.Shared, SaveSettings);
 
     /// <summary>Connects a model with its API key from the credential store.</summary>
     public async Task<Microsoft.Extensions.AI.IChatClient> ConnectAsync(ModelSettings model)
@@ -233,12 +233,12 @@ internal sealed partial class AppSession(SettingsStore settingsStore, Task<ICred
     internal static string? FindFolder(SavedWorkspace workspace)
     {
         var folder = workspace.Folder;
-        if (workspace.Bookmark is { } bookmark && Folders.FolderBookmarks.Resolve(bookmark, out var isStale) is { } found)
+        if (workspace.Bookmark is { } bookmark && Folders.FolderBookmarks.Shared.Resolve(bookmark, out var isStale) is { } found)
         {
             folder = found;
             if (isStale)
             {
-                workspace.Bookmark = Folders.FolderBookmarks.Create(found) ?? bookmark;
+                workspace.Bookmark = Folders.FolderBookmarks.Shared.Create(found) ?? bookmark;
             }
         }
         return folder is not null && Directory.Exists(folder) ? folder : null;
@@ -377,7 +377,7 @@ internal sealed partial class AppSession(SettingsStore settingsStore, Task<ICred
 
     /// <summary>The tab that has the file open, in any window.</summary>
     public DocumentView? FindDocument(string fullPath) =>
-        AllDocuments().FirstOrDefault(v => v.DocumentPath is { } p && PathsEqual(p, fullPath));
+        AllDocuments().FirstOrDefault(v => v.DocumentPath is { } p && FilePaths.AreEqual(p, fullPath));
 
     /// <summary>The tab that has the GitHub file open to edit, in any window.</summary>
     public DocumentView? FindDocument(GitHub.GitHubFile file) =>
@@ -492,8 +492,4 @@ internal sealed partial class AppSession(SettingsStore settingsStore, Task<ICred
         window.Show();
         OnDocumentsChanged();
     }
-
-    /// <summary>Compares paths as the file system does: case-insensitively on Windows and macOS.</summary>
-    public static bool PathsEqual(string a, string b) =>
-        string.Equals(a, b, OperatingSystem.IsLinux() ? StringComparison.Ordinal : StringComparison.OrdinalIgnoreCase);
 }

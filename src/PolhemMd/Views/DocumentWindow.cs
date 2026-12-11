@@ -137,7 +137,7 @@ internal sealed partial class DocumentWindow : Window, IDisposable
         _chatButton.Click += (_, _) => ToggleChat();
         _titleText = new TextBlock { FontWeight = FontWeight.SemiBold, FontSize = 13, VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis };
         _editedDot = AppTheme.Bind(new Avalonia.Controls.Shapes.Ellipse { Width = 7, Height = 7, VerticalAlignment = VerticalAlignment.Center, IsVisible = false }, Avalonia.Controls.Shapes.Shape.FillProperty, AppTheme.SecondaryText);
-        Loc.Bind(_editedDot, ToolTip.TipProperty, nameof(Strings.Document_Edited));
+        LocBindings.Bind(_editedDot, ToolTip.TipProperty, nameof(Strings.Document_Edited));
         _status = AppTheme.Bind(new TextBlock { FontSize = 11, VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis }, TextBlock.ForegroundProperty, AppTheme.ErrorText);
         _counts = AppTheme.Secondary(new TextBlock { FontSize = 11, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(AppTheme.Space3, 0, 0, 0) });
 

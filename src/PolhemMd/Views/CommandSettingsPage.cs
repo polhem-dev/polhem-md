@@ -38,8 +38,8 @@ internal sealed class CommandSettingsPage : UserControl
         var remove = new IconButton(AppIcons.Minus, nameof(Strings.Command_Remove));
         remove.Click += (_, _) => RemoveSelected();
 
-        _name = Loc.Bind(new TextBox(), TextBox.PlaceholderTextProperty, nameof(Strings.Command_NamePlaceholder));
-        _prompt = Loc.Bind(
+        _name = LocBindings.Bind(new TextBox(), TextBox.PlaceholderTextProperty, nameof(Strings.Command_NamePlaceholder));
+        _prompt = LocBindings.Bind(
             new TextBox { AcceptsReturn = true, TextWrapping = TextWrapping.Wrap, Height = 110 },
             TextBox.PlaceholderTextProperty,
             nameof(Strings.Command_PromptPlaceholder));

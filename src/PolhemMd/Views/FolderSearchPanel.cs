@@ -64,7 +64,7 @@ internal sealed partial class FolderSearchPanel : UserControl, IDisposable
     {
         _openTexts = openTexts;
         _tabs = tabs;
-        var title = Loc.Bind(
+        var title = LocBindings.Bind(
             AppTheme.Secondary(new TextBlock { FontSize = 11, FontWeight = FontWeight.SemiBold, VerticalAlignment = VerticalAlignment.Center }),
             TextBlock.TextProperty,
             nameof(Strings.Activity_Search));
@@ -80,8 +80,8 @@ internal sealed partial class FolderSearchPanel : UserControl, IDisposable
         };
         _matchCase.Content = new IconGlyph(AppIcons.CaseSensitive, 15);
         _matchCase.IsCheckedChanged += (_, _) => Search();
-        _field = Loc.Bind(new TextBox { FontSize = 12, InnerRightContent = _matchCase }, TextBox.PlaceholderTextProperty, nameof(Strings.Search_Field));
-        Loc.Bind(_field, Avalonia.Automation.AutomationProperties.NameProperty, nameof(Strings.Search_Field));
+        _field = LocBindings.Bind(new TextBox { FontSize = 12, InnerRightContent = _matchCase }, TextBox.PlaceholderTextProperty, nameof(Strings.Search_Field));
+        LocBindings.Bind(_field, Avalonia.Automation.AutomationProperties.NameProperty, nameof(Strings.Search_Field));
         _field.TextChanged += (_, _) => OnTyped();
         _field.KeyDown += OnFieldKeyDown;
         _typing = new DispatcherTimer { Interval = s_typingPause };
@@ -114,7 +114,7 @@ internal sealed partial class FolderSearchPanel : UserControl, IDisposable
             Margin = new Thickness(-AppTheme.Space1, AppTheme.Space1, 0, 0),
             Content = scopeContent,
         };
-        Loc.Bind(_scopeButton, Avalonia.Automation.AutomationProperties.NameProperty, nameof(Strings.Search_Scope));
+        LocBindings.Bind(_scopeButton, Avalonia.Automation.AutomationProperties.NameProperty, nameof(Strings.Search_Scope));
         _hint = AppTheme.Secondary(new TextBlock { FontSize = 11, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(AppTheme.Space3, AppTheme.Space2, AppTheme.Space3, AppTheme.Space3), IsVisible = false });
 
         _status = AppTheme.Secondary(new TextBlock { FontSize = 11, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(AppTheme.Space1, AppTheme.Space2, AppTheme.Space1, 0), IsVisible = false });

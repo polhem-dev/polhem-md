@@ -31,8 +31,8 @@ internal static class IconButtonLook
         button.HorizontalContentAlignment = HorizontalAlignment.Center;
         button.VerticalContentAlignment = VerticalAlignment.Center;
         // The name follows the interface language, in the tooltip and for screen readers alike.
-        Loc.Bind(button, ToolTip.TipProperty, () => Tooltip(Loc.T(name), shortcut));
-        Loc.Bind(button, AutomationProperties.NameProperty, () => Loc.T(name));
+        LocBindings.Bind(button, ToolTip.TipProperty, () => Tooltip(Loc.T(name), shortcut));
+        LocBindings.Bind(button, AutomationProperties.NameProperty, () => Loc.T(name));
     }
 
     /// <summary>The tooltip of an icon button: its name, and its keys when it has some.</summary>

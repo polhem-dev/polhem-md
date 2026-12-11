@@ -1,8 +1,6 @@
 using System.Diagnostics.CodeAnalysis;
-using Avalonia.Controls;
-using Avalonia.Layout;
 
-namespace PolhemMd.Views;
+namespace PolhemMd;
 
 /// <summary>Where the project lives, for the welcome and the About window.</summary>
 internal static class ProjectLinks
@@ -28,13 +26,4 @@ internal static class ProjectLinks
         "ja" => "ja/privacy.html",
         _ => "privacy.html",
     });
-
-    /// <summary>A link to the repository that opens it in the browser, written without its scheme.</summary>
-    public static HyperlinkButton RepositoryButton() => new()
-    {
-        Content = Repository.Host + Repository.AbsolutePath,
-        NavigateUri = Repository,
-        HorizontalAlignment = HorizontalAlignment.Center,
-        FontSize = 12,
-    };
 }

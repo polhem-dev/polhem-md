@@ -28,9 +28,9 @@ internal sealed partial class DocumentView
             OutlinePinned = _appSession.Settings.PinOutline,
             IsVisible = false,
         };
-        Loc.Bind(reader, MarkdownReader.OutlineLabelProperty, nameof(Strings.Reader_Outline));
-        Loc.Bind(reader, MarkdownReader.PinOutlineLabelProperty, nameof(Strings.Reader_PinOutline));
-        Loc.Bind(reader, MarkdownReader.UnpinOutlineLabelProperty, nameof(Strings.Reader_UnpinOutline));
+        LocBindings.Bind(reader, MarkdownReader.OutlineLabelProperty, nameof(Strings.Reader_Outline));
+        LocBindings.Bind(reader, MarkdownReader.PinOutlineLabelProperty, nameof(Strings.Reader_PinOutline));
+        LocBindings.Bind(reader, MarkdownReader.UnpinOutlineLabelProperty, nameof(Strings.Reader_UnpinOutline));
         reader.PropertyChanged += (_, e) =>
         {
             if (e.Property == MarkdownReader.OutlinePinnedProperty && _appSession.Settings.PinOutline != reader.OutlinePinned)

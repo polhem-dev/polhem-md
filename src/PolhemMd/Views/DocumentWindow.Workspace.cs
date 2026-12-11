@@ -68,7 +68,7 @@ internal sealed partial class DocumentWindow
         }
         else if (AppSession.FindFolder(saved) is { } folder)
         {
-            if (!AppSession.PathsEqual(folder, saved.Folder!))
+            if (!FilePaths.AreEqual(folder, saved.Folder!))
             {
                 // The bookmark found the folder elsewhere, moved or by its real path, which it is listed by from now on.
                 _appSession.ForgetWorkspace(saved);

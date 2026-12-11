@@ -103,7 +103,7 @@ internal sealed partial class DocumentView
     private Border CreateImagesBar()
     {
         _imagesBarText = new TextBlock { TextWrapping = TextWrapping.Wrap, VerticalAlignment = VerticalAlignment.Center };
-        var load = Loc.Bind(new Button { VerticalAlignment = VerticalAlignment.Center }, ContentControl.ContentProperty, nameof(Strings.Images_Load));
+        var load = LocBindings.Bind(new Button { VerticalAlignment = VerticalAlignment.Center }, ContentControl.ContentProperty, nameof(Strings.Images_Load));
         load.Click += (_, _) => LoadHeldBackImages();
         var icon = new IconGlyph(AppIcons.Image, 16) { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, AppTheme.Space2, 0) };
         TextElement.SetForeground(icon, AppTheme.AccentForeground);

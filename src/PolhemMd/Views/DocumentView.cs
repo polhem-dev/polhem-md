@@ -131,7 +131,7 @@ internal sealed partial class DocumentView : UserControl, IDocumentHost, IDispos
             }
         };
         _inline.Applied += (_, range) => _aiText.Add(range.Start, range.Length);
-        var editWithAi = Loc.Bind(new MenuItem { InputGesture = Shortcuts.Command(Avalonia.Input.Key.J) }, HeaderedSelectingItemsControl.HeaderProperty, nameof(Strings.MenuItem_EditWithAi));
+        var editWithAi = LocBindings.Bind(new MenuItem { InputGesture = Shortcuts.Command(Avalonia.Input.Key.J) }, HeaderedSelectingItemsControl.HeaderProperty, nameof(Strings.MenuItem_EditWithAi));
         editWithAi.Click += (_, _) => EditWithAi();
         _editor.ContextMenu = new ContextMenu { Items = { editWithAi } };
         var editorArea = new DockPanel();
@@ -249,7 +249,7 @@ internal sealed partial class DocumentView : UserControl, IDocumentHost, IDispos
 
     /// <summary>The files included in the chat from the sidebar, other than this document.</summary>
     internal List<string> OtherIncludedFiles() =>
-        [.. _window.Sidebar.IncludedFiles.Where(p => _document.Path is not { } own || !AppSession.PathsEqual(p, own))];
+        [.. _window.Sidebar.IncludedFiles.Where(p => _document.Path is not { } own || !FilePaths.AreEqual(p, own))];
 
     void IDocumentHost.ShowProposedEdits(EditPlan plan)
     {

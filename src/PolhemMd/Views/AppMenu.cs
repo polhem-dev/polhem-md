@@ -51,7 +51,7 @@ internal static class AppMenu
         {
             if (item.Header is { } header && s_standardItems.TryGetValue(header, out var key))
             {
-                Loc.Bind(item, NativeMenuItem.HeaderProperty, key);
+                LocBindings.Bind(item, NativeMenuItem.HeaderProperty, key);
             }
         }
     }
@@ -304,12 +304,12 @@ internal static class AppMenu
 
     /// <summary>A menu item whose header is a key of <see cref="Strings"/>, following the interface language.</summary>
     private static NativeMenuItem Item(string key, Action action, KeyGesture? gesture = null) =>
-        Loc.Bind(new NativeMenuItem { Gesture = gesture, Command = new RelayCommand(action) }, NativeMenuItem.HeaderProperty, key);
+        LocBindings.Bind(new NativeMenuItem { Gesture = gesture, Command = new RelayCommand(action) }, NativeMenuItem.HeaderProperty, key);
 
     /// <summary>A menu of the menu bar whose title is a key of <see cref="Strings"/>.</summary>
     /// <remarks>macOS may keep showing a menu bar title in the language the app started in; the items follow at once.</remarks>
     private static NativeMenuItem Item(string key, NativeMenu menu) =>
-        Loc.Bind(new NativeMenuItem { Menu = menu }, NativeMenuItem.HeaderProperty, key);
+        LocBindings.Bind(new NativeMenuItem { Menu = menu }, NativeMenuItem.HeaderProperty, key);
 
     private static NativeMenuItem Toggle(NativeMenuItem item, MenuItemToggleType type)
     {

@@ -108,8 +108,8 @@ public sealed partial class LocTests
     [AvaloniaFact(DisplayName = "Bound texts, menus and formatted texts change at once with the language")]
     public void SwitchesAtOnce()
     {
-        var text = Loc.Bind(new TextBlock(), TextBlock.TextProperty, nameof(Strings.Action_Save));
-        var item = Loc.Bind(new NativeMenuItem(), NativeMenuItem.HeaderProperty, nameof(Strings.Menu_File));
+        var text = LocBindings.Bind(new TextBlock(), TextBlock.TextProperty, nameof(Strings.Action_Save));
+        var item = LocBindings.Bind(new NativeMenuItem(), NativeMenuItem.HeaderProperty, nameof(Strings.Menu_File));
         var followed = 0;
         Loc.Follow(this, () => followed++);
         try

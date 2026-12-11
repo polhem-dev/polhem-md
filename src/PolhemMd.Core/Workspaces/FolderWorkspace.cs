@@ -15,14 +15,14 @@ internal sealed record FolderWorkspace(string Folder) : Workspace
         var full = System.IO.Path.GetFullPath(path);
         return full.Length > folder.Length
             && full[folder.Length] == System.IO.Path.DirectorySeparatorChar
-            && AppSession.PathsEqual(full[..folder.Length], folder);
+            && FilePaths.AreEqual(full[..folder.Length], folder);
     }
 
     public override bool Contains(MarkdownDocument document) => document.Path is { } path && ContainsPath(path);
 
     public override bool IsSamePlace(Workspace? other) =>
         other is FolderWorkspace folder
-            && AppSession.PathsEqual(
+            && FilePaths.AreEqual(
                 System.IO.Path.TrimEndingDirectorySeparator(System.IO.Path.GetFullPath(folder.Folder)),
                 System.IO.Path.TrimEndingDirectorySeparator(System.IO.Path.GetFullPath(Folder)));
 }

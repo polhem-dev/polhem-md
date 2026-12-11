@@ -4,9 +4,6 @@
     <OutputType>WinExe</OutputType>
     <AssemblyName>PolhemMd</AssemblyName>
     <RootNamespace>PolhemMd</RootNamespace>
-    <NeutralLanguage>en</NeutralLanguage>
-    <Product>Polhem MD</Product>
-    <Version>0.5.2</Version>
     <!-- The Linux keyring interop lays out a native structure by hand. -->
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
@@ -19,31 +16,6 @@
     <PackageReference Include="Avalonia.Fonts.Inter" Version="12.2.0" />
     <PackageReference Include="Polhem.Markdown.Avalonia" Version="0.11.1" />
     <PackageReference Include="Polhem.Chat.Avalonia" Version="0.8.0" />
-    <!-- The way Polhem.Chat's README and gallery connect a model: an OpenAI-compatible client, wrapped so the model can
-         call tools. -->
-    <PackageReference Include="Microsoft.Extensions.AI" Version="11.0.1" />
-    <PackageReference Include="Microsoft.Extensions.AI.OpenAI" Version="11.0.1" />
-    <!-- Parses the web pages the AI chat reads, so their text can be had without scripts, styles and navigation. -->
-    <PackageReference Include="HtmlAgilityPack" Version="1.13.1" />
-    <!-- Apple's on-device model on macOS, behind the same IChatClient as the services above. -->
-    <PackageReference Include="Polhem.AI.Apple" Version="0.4.1" />
-    <!-- Google Drive sign-in: the system browser, a loopback redirect and PKCE. The range stops before 1.7 because
-         Polhem.OAuth2's 1.x minor versions may contain breaking changes. -->
-    <PackageReference Include="Polhem.OAuth2" Version="[1.6,1.7)" />
-  </ItemGroup>
-
-  <!-- Google requires the Desktop client's secret to connect to Google Drive (polhem-dev/polhem-md#157). It never goes into
-       the repository: the release workflow passes it from an Actions secret in the environment variable of the same
-       name, which MSBuild reads as this property, and DriveApp reads it back from the assembly. A build without it
-       cannot connect, unless the variable is set when the app runs. -->
-  <ItemGroup Condition="'$(POLHEM_MD_GOOGLE_CLIENT_SECRET)' != ''">
-    <AssemblyMetadata Include="POLHEM_MD_GOOGLE_CLIENT_SECRET" Value="$(POLHEM_MD_GOOGLE_CLIENT_SECRET)" />
-  </ItemGroup>
-
-  <!-- Where the build is distributed, which AppDistribution reads back: tools/package/package-appstore.sh passes
-       MacAppStore. A build without it is the download from the project's site. -->
-  <ItemGroup Condition="'$(PolhemMdDistribution)' != ''">
-    <AssemblyMetadata Include="PolhemMdDistribution" Value="$(PolhemMdDistribution)" />
   </ItemGroup>
 
   <PropertyGroup>
@@ -55,13 +27,11 @@
   </ItemGroup>
 
   <ItemGroup>
-    <!-- Generates Strings with a property for each key, so code names keys the compiler checks. -->
-    <EmbeddedResource Update="Localization\Strings.resx"
-                      StronglyTypedLanguage="C#"
-                      StronglyTypedNamespace="PolhemMd.Localization"
-                      StronglyTypedClassName="Strings"
-                      StronglyTypedFileName="$(IntermediateOutputPath)Strings.Designer.cs" />
     <EmbeddedResource Include="..\..\THIRD-PARTY-NOTICES.md" LogicalName="THIRD-PARTY-NOTICES.md" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\PolhemMd.Core\PolhemMd.Core.csproj" />
   </ItemGroup>
 
   <ItemGroup>

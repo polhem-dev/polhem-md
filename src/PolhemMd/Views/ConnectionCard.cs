@@ -38,7 +38,7 @@ internal abstract class ConnectionCard : UserControl
     protected static StackPanel Body(string hintKey, params Control[] body)
     {
         var content = new StackPanel { Spacing = AppTheme.Space4 };
-        content.Children.Add(Loc.Bind(AppTheme.Secondary(new TextBlock { FontSize = 12, TextWrapping = TextWrapping.Wrap }), TextBlock.TextProperty, hintKey));
+        content.Children.Add(LocBindings.Bind(AppTheme.Secondary(new TextBlock { FontSize = 12, TextWrapping = TextWrapping.Wrap }), TextBlock.TextProperty, hintKey));
         content.Children.AddRange(body);
         return content;
     }

@@ -78,7 +78,7 @@ internal sealed class ChatPanel : UserControl
         _context.SelectionChanged += (_, _) => ShowContextTip();
         _modelName = new TextBlock { FontSize = 12, VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis, MaxWidth = 160, Margin = new Thickness(6, 0) };
         _modelChoice = new StatusPicker { MaxWidth = 160 };
-        Loc.Bind(_modelChoice, ToolTip.TipProperty, nameof(Strings.Chat_ModelTip));
+        LocBindings.Bind(_modelChoice, ToolTip.TipProperty, nameof(Strings.Chat_ModelTip));
         _modelChoice.SelectionChanged += (_, _) => OnModelChosen();
         _referenceCount = AppTheme.Secondary(new TextBlock { FontSize = 12, VerticalAlignment = VerticalAlignment.Center });
         var clip = AppTheme.Bind(new IconGlyph(AppIcons.Paperclip, 13) { VerticalAlignment = VerticalAlignment.Center }, TextElement.ForegroundProperty, AppTheme.SecondaryText);
@@ -113,7 +113,7 @@ internal sealed class ChatPanel : UserControl
         };
 
         // Without a model the panel's one way forward keeps its words.
-        var openSettings = Loc.Bind(new Button { HorizontalAlignment = HorizontalAlignment.Center }, ContentProperty, nameof(Strings.Action_OpenSettings));
+        var openSettings = LocBindings.Bind(new Button { HorizontalAlignment = HorizontalAlignment.Center }, ContentProperty, nameof(Strings.Action_OpenSettings));
         openSettings.Classes.Add("accent");
         openSettings.Click += (_, _) => _appSession.ShowSettings(TopLevel.GetTopLevel(this) as Window, SettingsPage.Models);
         var noModel = EmptyState(AppIcons.Sparkles, nameof(Strings.Chat_ConnectTitle), nameof(Strings.Chat_ConnectText));
@@ -130,7 +130,7 @@ internal sealed class ChatPanel : UserControl
         var header = new DockPanel { Margin = new Thickness(AppTheme.Space3, AppTheme.Space1, AppTheme.Space1, AppTheme.Space1), Height = 32 };
         DockPanel.SetDock(actions, Dock.Right);
         header.Children.Add(actions);
-        header.Children.Add(Loc.Bind(
+        header.Children.Add(LocBindings.Bind(
             AppTheme.Secondary(new TextBlock { FontSize = 11, FontWeight = FontWeight.SemiBold, VerticalAlignment = VerticalAlignment.Center }),
             TextBlock.TextProperty,
             nameof(Strings.Chat_Title)));
@@ -256,7 +256,7 @@ internal sealed class ChatPanel : UserControl
     public void OnDocumentSaved(IDocumentHost host, string path)
     {
         var session = Session(host);
-        if (session.DocumentPath is { } current && AppSession.PathsEqual(current, path))
+        if (session.DocumentPath is { } current && FilePaths.AreEqual(current, path))
         {
             return;
         }
@@ -502,8 +502,8 @@ internal sealed class ChatPanel : UserControl
         Children =
         {
             AppTheme.Bind(new IconGlyph(icon, 28) { HorizontalAlignment = HorizontalAlignment.Center }, TextElement.ForegroundProperty, AppTheme.SecondaryText),
-            Loc.Bind(new TextBlock { FontWeight = FontWeight.SemiBold, HorizontalAlignment = HorizontalAlignment.Center }, TextBlock.TextProperty, title),
-            Loc.Bind(
+            LocBindings.Bind(new TextBlock { FontWeight = FontWeight.SemiBold, HorizontalAlignment = HorizontalAlignment.Center }, TextBlock.TextProperty, title),
+            LocBindings.Bind(
                 AppTheme.Secondary(new TextBlock { FontSize = 12, TextWrapping = TextWrapping.Wrap, TextAlignment = TextAlignment.Center }),
                 TextBlock.TextProperty,
                 text),

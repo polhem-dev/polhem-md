@@ -27,7 +27,7 @@ internal static class GitHubSubmitDialog
             ShowInTaskbar = false,
             WindowStartupLocation = WindowStartupLocation.CenterOwner,
         };
-        Loc.Bind(dialog, Window.TitleProperty, nameof(Strings.GitHub_SubmitTitle));
+        LocBindings.Bind(dialog, Window.TitleProperty, nameof(Strings.GitHub_SubmitTitle));
         var where = nameof(Strings.GitHub_SubmitPullRequest);
         if (plan.Direct)
         {
@@ -46,7 +46,7 @@ internal static class GitHubSubmitDialog
             MinHeight = 72,
         };
         var branch = new TextBox { Text = plan.SuggestedBranch, IsVisible = !plan.Direct };
-        var branchLabel = Loc.Bind(new TextBlock { IsVisible = !plan.Direct }, TextBlock.TextProperty, nameof(Strings.GitHub_Branch));
+        var branchLabel = LocBindings.Bind(new TextBlock { IsVisible = !plan.Direct }, TextBlock.TextProperty, nameof(Strings.GitHub_Branch));
         var error = AppTheme.Bind(new TextBlock { TextWrapping = TextWrapping.Wrap, IsVisible = false }, TextBlock.ForegroundProperty, AppTheme.ErrorText);
         var submit = new Button
         {
@@ -57,7 +57,7 @@ internal static class GitHubSubmitDialog
             Content = Loc.F(plan.Direct ? nameof(Strings.GitHub_CommitTo) : nameof(Strings.GitHub_OpenPullRequestTo), file.Branch),
         };
         submit.Classes.Add("accent");
-        var cancel = Loc.Bind(new Button { MinWidth = 84, IsCancel = true, HorizontalContentAlignment = HorizontalAlignment.Center }, ContentControl.ContentProperty, nameof(Strings.Action_Cancel));
+        var cancel = LocBindings.Bind(new Button { MinWidth = 84, IsCancel = true, HorizontalContentAlignment = HorizontalAlignment.Center }, ContentControl.ContentProperty, nameof(Strings.Action_Cancel));
         submit.Click += (_, _) =>
         {
             var text = message.Text?.Trim() ?? string.Empty;
@@ -92,9 +92,9 @@ internal static class GitHubSubmitDialog
             Spacing = AppTheme.Space2,
             Children =
             {
-                Loc.Bind(new TextBlock { FontWeight = FontWeight.SemiBold, FontSize = 15 }, TextBlock.TextProperty, nameof(Strings.GitHub_SubmitTitle)),
+                LocBindings.Bind(new TextBlock { FontWeight = FontWeight.SemiBold, FontSize = 15 }, TextBlock.TextProperty, nameof(Strings.GitHub_SubmitTitle)),
                 explanation,
-                Loc.Bind(new TextBlock { Margin = new Thickness(0, AppTheme.Space2, 0, 0) }, TextBlock.TextProperty, nameof(Strings.GitHub_Message)),
+                LocBindings.Bind(new TextBlock { Margin = new Thickness(0, AppTheme.Space2, 0, 0) }, TextBlock.TextProperty, nameof(Strings.GitHub_Message)),
                 message,
                 branchLabel,
                 branch,

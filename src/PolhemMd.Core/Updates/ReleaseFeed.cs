@@ -1,7 +1,6 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Net;
 using PolhemMd.GitHub;
-using PolhemMd.Views;
 
 namespace PolhemMd.Updates;
 

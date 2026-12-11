@@ -27,12 +27,12 @@ internal static class UrlDialog
             ShowInTaskbar = false,
             WindowStartupLocation = WindowStartupLocation.CenterOwner,
         };
-        Loc.Bind(dialog, Window.TitleProperty, nameof(Strings.Url_Title));
+        LocBindings.Bind(dialog, Window.TitleProperty, nameof(Strings.Url_Title));
         var input = new TextBox { Text = RemoteAddress.TryParse(suggestion, out var suggested) ? suggested.ToString() : string.Empty, PlaceholderText = "https://" };
         var error = AppTheme.Bind(new TextBlock { TextWrapping = TextWrapping.Wrap, IsVisible = false }, TextBlock.ForegroundProperty, AppTheme.ErrorText);
-        var open = Loc.Bind(new Button { MinWidth = 84, IsDefault = true, HorizontalContentAlignment = HorizontalAlignment.Center }, ContentControl.ContentProperty, nameof(Strings.Url_Open));
+        var open = LocBindings.Bind(new Button { MinWidth = 84, IsDefault = true, HorizontalContentAlignment = HorizontalAlignment.Center }, ContentControl.ContentProperty, nameof(Strings.Url_Open));
         open.Classes.Add("accent");
-        var cancel = Loc.Bind(new Button { MinWidth = 84, IsCancel = true, HorizontalContentAlignment = HorizontalAlignment.Center }, ContentControl.ContentProperty, nameof(Strings.Action_Cancel));
+        var cancel = LocBindings.Bind(new Button { MinWidth = 84, IsCancel = true, HorizontalContentAlignment = HorizontalAlignment.Center }, ContentControl.ContentProperty, nameof(Strings.Action_Cancel));
         open.Click += (_, _) =>
         {
             if (RemoteAddress.TryParse(input.Text, out var address))
@@ -53,8 +53,8 @@ internal static class UrlDialog
             Spacing = AppTheme.Space2,
             Children =
             {
-                Loc.Bind(new TextBlock { FontWeight = FontWeight.SemiBold, FontSize = 15 }, TextBlock.TextProperty, nameof(Strings.Url_Title)),
-                Loc.Bind(AppTheme.Secondary(new TextBlock { TextWrapping = TextWrapping.Wrap }), TextBlock.TextProperty, nameof(Strings.Url_Hint)),
+                LocBindings.Bind(new TextBlock { FontWeight = FontWeight.SemiBold, FontSize = 15 }, TextBlock.TextProperty, nameof(Strings.Url_Title)),
+                LocBindings.Bind(AppTheme.Secondary(new TextBlock { TextWrapping = TextWrapping.Wrap }), TextBlock.TextProperty, nameof(Strings.Url_Hint)),
                 input,
                 error,
                 new StackPanel

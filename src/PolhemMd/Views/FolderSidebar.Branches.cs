@@ -36,7 +36,7 @@ internal sealed partial class FolderSidebar
         DockPanel.SetDock(branchChevron, Dock.Right);
         branchContent.Children.Add(branchChevron);
         branchContent.Children.Add(_branchText);
-        _branchFilter = Loc.Bind(new TextBox { FontSize = 12 }, TextBox.PlaceholderTextProperty, nameof(Strings.Branch_Filter));
+        _branchFilter = LocBindings.Bind(new TextBox { FontSize = 12 }, TextBox.PlaceholderTextProperty, nameof(Strings.Branch_Filter));
         _branchFilter.TextChanged += (_, _) => FilterBranches();
         _branchList = new ListBox { FontSize = 13, MaxHeight = 280 };
         _branchList.SelectionChanged += (_, _) => OnBranchPicked();
@@ -62,8 +62,8 @@ internal sealed partial class FolderSidebar
             Content = branchContent,
             Flyout = _branchFlyout,
         };
-        Loc.Bind(picker, ToolTip.TipProperty, nameof(Strings.GitHub_SwitchBranch));
-        Loc.Bind(picker, Avalonia.Automation.AutomationProperties.NameProperty, nameof(Strings.GitHub_SwitchBranch));
+        LocBindings.Bind(picker, ToolTip.TipProperty, nameof(Strings.GitHub_SwitchBranch));
+        LocBindings.Bind(picker, Avalonia.Automation.AutomationProperties.NameProperty, nameof(Strings.GitHub_SwitchBranch));
         return picker;
     }
 

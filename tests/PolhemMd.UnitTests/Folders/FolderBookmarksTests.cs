@@ -14,8 +14,8 @@ public sealed class FolderBookmarksTests : IDisposable
         Assert.SkipUnless(OperatingSystem.IsMacOS(), "Only macOS has bookmarks.");
         _temp.File(Path.Combine("notes", "a.md"), "a");
 
-        var bookmark = FolderBookmarks.Create(Path.Combine(_temp.Path, "notes"));
-        var folder = FolderBookmarks.Resolve(bookmark!, out var isStale);
+        var bookmark = FolderBookmarks.Shared.Create(Path.Combine(_temp.Path, "notes"));
+        var folder = FolderBookmarks.Shared.Resolve(bookmark!, out var isStale);
 
         Assert.NotNull(folder);
         Assert.False(isStale);
@@ -27,10 +27,10 @@ public sealed class FolderBookmarksTests : IDisposable
     {
         Assert.SkipUnless(OperatingSystem.IsMacOS(), "Only macOS has bookmarks.");
         _temp.File(Path.Combine("notes", "a.md"), "a");
-        var bookmark = FolderBookmarks.Create(Path.Combine(_temp.Path, "notes"))!;
+        var bookmark = FolderBookmarks.Shared.Create(Path.Combine(_temp.Path, "notes"))!;
 
-        var first = FolderBookmarks.Resolve(bookmark, out _);
-        var second = FolderBookmarks.Resolve(bookmark, out _);
+        var first = FolderBookmarks.Shared.Resolve(bookmark, out _);
+        var second = FolderBookmarks.Shared.Resolve(bookmark, out _);
 
         Assert.NotNull(first);
         Assert.Equal(first, second);
@@ -41,7 +41,7 @@ public sealed class FolderBookmarksTests : IDisposable
     {
         Assert.SkipWhen(OperatingSystem.IsMacOS(), "macOS has bookmarks.");
 
-        Assert.Null(FolderBookmarks.Create(_temp.Path));
+        Assert.Null(FolderBookmarks.Shared.Create(_temp.Path));
     }
 
     [Theory(DisplayName = "Text that is not a bookmark finds no folder")]
@@ -50,7 +50,7 @@ public sealed class FolderBookmarksTests : IDisposable
     [InlineData("%%%%")]
     public void NotABookmark(string bookmark)
     {
-        Assert.Null(FolderBookmarks.Resolve(bookmark, out var isStale));
+        Assert.Null(FolderBookmarks.Shared.Resolve(bookmark, out var isStale));
         Assert.False(isStale);
     }
 }

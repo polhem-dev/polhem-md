@@ -134,7 +134,7 @@ internal static class UpdateWindow
 
     private static Button Button(string key, bool accent = false)
     {
-        var button = Loc.Bind(new Button { MinWidth = 84, HorizontalContentAlignment = HorizontalAlignment.Center, IsDefault = accent }, ContentControl.ContentProperty, key);
+        var button = LocBindings.Bind(new Button { MinWidth = 84, HorizontalContentAlignment = HorizontalAlignment.Center, IsDefault = accent }, ContentControl.ContentProperty, key);
         if (accent)
         {
             button.Classes.Add("accent");

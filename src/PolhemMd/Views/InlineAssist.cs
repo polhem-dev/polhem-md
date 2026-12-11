@@ -55,7 +55,7 @@ internal sealed class InlineAssist
         _documentName = documentName;
         _isOnGoogleDrive = isOnGoogleDrive ?? (() => false);
 
-        _input = Loc.Bind(new TextBox(), TextBox.PlaceholderTextProperty, nameof(Strings.Inline_Placeholder));
+        _input = LocBindings.Bind(new TextBox(), TextBox.PlaceholderTextProperty, nameof(Strings.Inline_Placeholder));
         _input.PropertyChanged += (_, e) =>
         {
             if (e.Property == TextBox.TextProperty)
@@ -560,7 +560,7 @@ internal sealed class InlineAssist
 
     /// <summary>A line of key hints: a key of <see cref="Strings"/>.</summary>
     private static TextBlock Hint(string key) =>
-        Loc.Bind(AppTheme.Secondary(new TextBlock { FontSize = 11, TextWrapping = TextWrapping.Wrap }), TextBlock.TextProperty, key);
+        LocBindings.Bind(AppTheme.Secondary(new TextBlock { FontSize = 11, TextWrapping = TextWrapping.Wrap }), TextBlock.TextProperty, key);
 
     /// <summary>A command in the list, with the model it runs on when that is not the default.</summary>
     private sealed record CommandItem(AssistCommand Command, string? ModelName)

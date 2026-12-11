@@ -19,7 +19,7 @@ internal sealed class AiTextStore(string folder)
         {
             using var stream = File.OpenRead(PathFor(documentPath));
             var root = JsonNode.Parse(stream);
-            if (root?["documentPath"]?.GetValue<string>() is not { } saved || !AppSession.PathsEqual(saved, documentPath)
+            if (root?["documentPath"]?.GetValue<string>() is not { } saved || !FilePaths.AreEqual(saved, documentPath)
                 || root["textHash"]?.GetValue<string>() != DocumentKey.TextHash(text) || root["ranges"] is not JsonArray ranges)
             {
                 return [];
