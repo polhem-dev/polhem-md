@@ -1,0 +1,222 @@
+using Avalonia.Controls;
+using Avalonia.Platform.Storage;
+using PolhemMd.Documents;
+using PolhemMd.Folders;
+using PolhemMd.GitHub;
+using PolhemMd.GoogleDrive;
+using PolhemMd.Localization;
+using PolhemMd.Settings;
+using PolhemMd.Workspaces;
+
+namespace PolhemMd.Views;
+
+/// <summary>
+/// The single-view UI as the frame of the documents it reads: each on a <see cref="DocumentPage"/> of its own, read
+/// for now, with the table of contents on the reader's rail.
+/// </summary>
+internal sealed partial class MainView : IDocumentFrame, IDisposable
+{
+    // NOTE: the views only ask the frame's sidebar for the files included in an AI request, and the single view has
+    // no sidebar yet, so this one is never shown and lists nothing.
+    private readonly FolderSidebar _sidebar = new();
+    private DocumentView? _lastView;
+
+    AppSessionBase IDocumentFrame.AppSession => _appSession;
+
+    /// <inheritdoc/>
+    public void Dispose()
+    {
+        foreach (var page in _pages.NavigationStack.OfType<DocumentPage>())
+        {
+            page.View.Dispose();
+        }
+        _sidebar.Dispose();
+    }
+
+    /// <summary>Documents are only read here for now.</summary>
+    public DocumentMode Mode => DocumentMode.Read;
+
+    /// <summary>The document on the page showing, or else the one shown last.</summary>
+    public DocumentView ActiveDocument =>
+        (_pages.CurrentPage as DocumentPage)?.View ?? _lastView ?? throw new InvalidOperationException("No document was shown.");
+
+    FolderSidebar IDocumentFrame.Sidebar => _sidebar;
+
+    /// <summary>A page is too narrow to keep the table of contents beside the text, so it slides out from the rail.</summary>
+    bool IDocumentFrame.CanPinOutline => false;
+
+    /// <summary>Home offers what to open, so a page waiting for its document shows nothing else.</summary>
+    bool IDocumentFrame.OffersWelcome => false;
+
+    IStorageProvider IDocumentFrame.StorageProvider =>
+        TopLevel.GetTopLevel(this)?.StorageProvider ?? throw new InvalidOperationException("The main view is not shown.");
+
+    void IDocumentFrame.SetMode(DocumentMode mode)
+    {
+        // Editing comes to the single view later; until then documents stay in Read.
+    }
+
+    void IDocumentFrame.SetMode(DocumentMode mode, bool remember)
+    {
+        // As above.
+    }
+
+    void IDocumentFrame.ShowTab(DocumentView view)
+    {
+        // Each document has its page, which shows it already.
+    }
+
+    void IDocumentFrame.Activate()
+    {
+        // The main view is the whole app, always in front.
+    }
+
+    void IDocumentFrame.ShowDocumentState(DocumentView view) => PageOf(view)?.ShowName();
+
+    Task IDocumentFrame.OpenFileHereAsync(string path, bool preview) => OpenLocalFileAsync(path);
+
+    Task IDocumentFrame.OpenAsync() => OpenFileAsync();
+
+    Task IDocumentFrame.OpenGitHubRepositoryAsync() => ShowRepositoriesAsync();
+
+    Task IDocumentFrame.OpenFolderAsync() => OpenFolderAsync();
+
+    Task IDocumentFrame.OpenDriveFolderAsync() => OpenDriveFolderAsync();
+
+    void IDocumentFrame.HighlightInSidebar(MarkdownDocument document)
+    {
+        // There is no sidebar to highlight it in.
+    }
+
+    void IDocumentFrame.OnSplitPreviewChanged()
+    {
+        // Nothing here follows the split.
+    }
+
+    void IDocumentFrame.OnDocumentShown(DocumentView view) => Remember(view);
+
+    void IDocumentFrame.OnDocumentSaved(DocumentView view, string path) => Remember(view);
+
+    void IDocumentFrame.OnDocumentReplacing(DocumentView view, string? path)
+    {
+        // There is no conversation to take along yet.
+    }
+
+    /// <summary>Asks for a Markdown file and opens it.</summary>
+    internal async Task OpenFileAsync()
+    {
+        if (TopLevel.GetTopLevel(this)?.StorageProvider is not { } storage)
+        {
+            return;
+        }
+        var files = await storage.OpenFilePickerAsync(new FilePickerOpenOptions
+        {
+            Title = Loc.T(nameof(Strings.Picker_Open)),
+            FileTypeFilter = [DocumentView.MarkdownFiles, FilePickerFileTypes.All],
+        });
+        if (files.Count > 0 && files[0].TryGetLocalPath() is { } path)
+        {
+            await OpenLocalFileAsync(path);
+        }
+    }
+
+    /// <summary>Asks for a web address and opens the document there.</summary>
+    internal async Task OpenAddressAsync()
+    {
+        if (await this.AskAddressAsync(null) is { } address)
+        {
+            await OpenAddressAsync(address);
+        }
+    }
+
+    /// <summary>Opens the Markdown document at a web address on a page of its own.</summary>
+    internal Task OpenAddressAsync(Uri address) =>
+        ShowDocumentAsync(RemoteAddress.DisplayName(address), view => view.LoadAddressAsync(RemoteAddress.ToFile(address)));
+
+    /// <summary>Opens a file on this computer on a page of its own.</summary>
+    internal Task OpenLocalFileAsync(string path) => ShowDocumentAsync(Path.GetFileName(path), view => view.LoadFileAsync(path));
+
+    /// <summary>Opens a file of the workspace on a page of its own.</summary>
+    internal Task OpenWorkspaceFileAsync(WorkspaceListing listing, FolderEntry file) => listing.Workspace switch
+    {
+        RepositoryWorkspace repository => ShowDocumentAsync(
+            file.Name,
+            view => view.OpenGitHubFileAsync(new GitHubFile(repository.Repository.Owner, repository.Repository.Name, repository.Branch, file.FullPath)),
+            string.Equals(repository.Repository.DefaultBranch, repository.Branch, StringComparison.Ordinal)),
+        DriveWorkspace => ShowDocumentAsync(file.Name, view => view.OpenDriveFileAsync(file.FullPath)),
+        _ => OpenLocalFileAsync(file.FullPath),
+    };
+
+    /// <summary>
+    /// Opens a document of the recent list, shown there by <paramref name="label"/>. A file that is gone, or a GitHub or
+    /// Drive file that is not found any more, is said so and taken off the list.
+    /// </summary>
+    internal async Task OpenRecentDocumentAsync(RecentDocument recent, string label)
+    {
+        if (recent.DriveFileId is { } fileId)
+        {
+            DriveFailure? failure = null;
+            await ShowDocumentAsync(label, async view => failure = await view.OpenDriveFileAsync(fileId));
+            if (failure == DriveFailure.NotFound)
+            {
+                _appSession.ForgetRecent(recent);
+            }
+        }
+        else if (recent.GitHubFile is { } file)
+        {
+            GitHubFailure? failure = null;
+            await ShowDocumentAsync(label, async view => failure = await view.OpenGitHubFileAsync(file), recent.OnDefaultBranch);
+            if (failure == GitHubFailure.NotFound)
+            {
+                _appSession.ForgetRecent(recent);
+            }
+        }
+        else if (recent.Address is { } address)
+        {
+            await OpenAddressAsync(address);
+        }
+        else if (recent.Path is { } path)
+        {
+            // The view says why a file cannot be read; one that is gone leaves the list too.
+            var gone = !File.Exists(path);
+            await OpenLocalFileAsync(path);
+            if (gone)
+            {
+                _appSession.ForgetRecent(recent);
+            }
+        }
+    }
+
+    /// <summary>
+    /// Shows a page for a document and reads it there. A document that could not be read, which the view said, takes its
+    /// page away again.
+    /// </summary>
+    /// <param name="name">The name the page shows until the document is read.</param>
+    /// <param name="read">Reads the document into the page's view.</param>
+    /// <param name="onDefaultBranch">Whether a GitHub file is on its repository's default branch.</param>
+    private async Task ShowDocumentAsync(string name, Func<DocumentView, Task> read, bool onDefaultBranch = false)
+    {
+        var page = new DocumentPage(this, _appSession, name) { OnDefaultBranch = onDefaultBranch };
+        _lastView = page.View;
+        await _pages.PushAsync(page);
+        await read(page.View);
+        if (page.View.IsBlank && ReferenceEquals(_pages.CurrentPage, page))
+        {
+            await _pages.PopAsync();
+        }
+        else
+        {
+            page.ShowName();
+        }
+    }
+
+    /// <summary>Shows the document's name on its page, and puts it at the top of the recent list.</summary>
+    private void Remember(DocumentView view)
+    {
+        var page = PageOf(view);
+        page?.ShowName();
+        _appSession.RememberRecent(view.Document, page?.OnDefaultBranch == true);
+    }
+
+    private DocumentPage? PageOf(DocumentView view) => _pages.NavigationStack.OfType<DocumentPage>().FirstOrDefault(p => p.View == view);
+}

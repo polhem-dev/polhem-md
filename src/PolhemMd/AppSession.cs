@@ -123,6 +123,12 @@ internal sealed partial class AppSession(SettingsStore settingsStore, Task<ICred
     /// </summary>
     public override async Task OpenFileAsync(string path, IDocumentFrame? frame)
     {
+        if (frame is MainView main)
+        {
+            // The single view opens each document on a page of its own.
+            await main.OpenLocalFileAsync(path);
+            return;
+        }
         var fullPath = Path.GetFullPath(path);
         if (FindDocument(fullPath) is { } open)
         {
@@ -214,6 +220,12 @@ internal sealed partial class AppSession(SettingsStore settingsStore, Task<ICred
     /// </summary>
     public override async Task OpenAddressAsync(Uri address, IDocumentFrame? frame, bool preview = false)
     {
+        if (frame is MainView main)
+        {
+            // The single view opens each document on a page of its own.
+            await main.OpenAddressAsync(address);
+            return;
+        }
         var file = Documents.RemoteAddress.ToFile(address);
         if (AllDocuments().FirstOrDefault(v => v.Document.Address == file) is { } open)
         {

@@ -220,7 +220,7 @@ internal sealed partial class DocumentView
     /// <summary>Shows the welcome while the view holds only a new, empty document, and the document otherwise.</summary>
     private void UpdateWelcome()
     {
-        _welcome.IsVisible = IsBlank;
+        _welcome.IsVisible = IsBlank && _window.OffersWelcome;
         _previewContent.IsVisible = !IsBlank;
         _welcomeTypingHint.IsVisible = _window.Mode == DocumentMode.Edit;
     }

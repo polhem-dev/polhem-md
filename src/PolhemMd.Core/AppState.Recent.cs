@@ -98,7 +98,8 @@ internal abstract partial class AppState
         RecentDocumentsChanged?.Invoke(this, EventArgs.Empty);
     }
 
-    protected void ForgetRecent(SavedDocument document)
+    /// <summary>Takes the document off the recent list, as when it is gone.</summary>
+    internal void ForgetRecent(SavedDocument document)
     {
         if (RecentDocumentList.Remove(Settings.RecentDocuments, document))
         {

@@ -284,7 +284,11 @@ public sealed class SingleViewHomeTests : IDisposable
     {
         var appSession = new AppSession(
             new SettingsStore(Path.Combine(_temp.Path, "settings.json")),
-            Task.FromResult<ICredentialStore>(new InMemoryCredentialStore()));
+            Task.FromResult<ICredentialStore>(new InMemoryCredentialStore()))
+        {
+            // No test reaches the web.
+            Http = new FakeHttpHandler().Client(),
+        };
         setUp?.Invoke(appSession);
         var main = new MainView(appSession);
         var window = new Window { Width = 390, Height = 844, Content = main };

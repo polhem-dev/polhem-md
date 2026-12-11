@@ -137,12 +137,6 @@ internal sealed partial class MainView
         }
     }
 
-    /// <summary>Opens a file of the workspace on its page.</summary>
-    internal Task OpenWorkspaceFileAsync(FolderEntry file) => _pages.PushAsync(new DocumentPage(file.Name));
-
-    /// <summary>Opens a document of the recent list, shown by <paramref name="label"/>, on its page.</summary>
-    internal Task OpenRecentDocumentAsync(string label) => _pages.PushAsync(new DocumentPage(label));
-
     /// <summary>
     /// Puts the workspace at the top of the recent list and shows its top folder, in place of <paramref name="replacing"/>
     /// when that page is showing.

@@ -21,6 +21,12 @@ internal interface IDocumentFrame : IDialogHost
     /// <summary>The folder, repository or Drive folder beside the documents.</summary>
     FolderSidebar Sidebar { get; }
 
+    /// <summary>Whether the frame is wide enough to keep a document's table of contents pinned beside it.</summary>
+    bool CanPinOutline { get; }
+
+    /// <summary>Whether a view with no document shows the welcome, with the ways to open one.</summary>
+    bool OffersWelcome { get; }
+
     /// <summary>Opens and saves files the user picks.</summary>
     IStorageProvider StorageProvider { get; }
 

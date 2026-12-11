@@ -129,9 +129,9 @@ internal sealed class HomePage : ContentPage
         _files.Children.Clear();
         for (var i = 0; i < documents.Count; i++)
         {
-            var label = documentLabels[i];
-            var row = PageRow.Create(DocumentIcon(documents[i]), new TextBlock { Text = label }, Place(documents[i]), opensPage: true);
-            row.Click += (_, _) => _ = _main.OpenRecentDocumentAsync(label);
+            var (document, label) = (documents[i], documentLabels[i]);
+            var row = PageRow.Create(DocumentIcon(document), new TextBlock { Text = label }, Place(document), opensPage: true);
+            row.Click += (_, _) => _ = _main.OpenRecentDocumentAsync(document, label);
             _files.Children.Add(row);
         }
 

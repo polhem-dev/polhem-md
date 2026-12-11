@@ -52,6 +52,10 @@ internal sealed partial class DocumentWindow : Window, IDocumentFrame, IDisposab
 
     AppSessionBase IDocumentFrame.AppSession => _appSession;
 
+    bool IDocumentFrame.CanPinOutline => true;
+
+    bool IDocumentFrame.OffersWelcome => true;
+
     public DocumentWindow(AppSession appSession)
     {
         _appSession = appSession;

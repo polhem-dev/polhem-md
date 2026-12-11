@@ -86,34 +86,6 @@ internal sealed partial class MainView : UserControl, IDialogHost
     /// <inheritdoc/>
     public Task<TResult> ShowAsync<TResult>(DialogForm<TResult> form) => _overlay.ShowAsync(form);
 
-    /// <summary>Asks for a Markdown file and opens its page.</summary>
-    internal async Task OpenFileAsync()
-    {
-        if (TopLevel.GetTopLevel(this)?.StorageProvider is not { } storage)
-        {
-            return;
-        }
-        var files = await storage.OpenFilePickerAsync(new FilePickerOpenOptions
-        {
-            Title = Loc.T(nameof(Strings.Picker_Open)),
-            FileTypeFilter = [DocumentView.MarkdownFiles, FilePickerFileTypes.All],
-        });
-        if (files.Count > 0)
-        {
-            await _pages.PushAsync(new DocumentPage(files[0].Name));
-        }
-    }
-
-    /// <summary>Asks for a web address and opens its page.</summary>
-    internal async Task OpenAddressAsync()
-    {
-        if (await this.AskAddressAsync(null) is { } address)
-        {
-            var name = Path.GetFileName(address.AbsolutePath);
-            await _pages.PushAsync(new DocumentPage(name.Length > 0 ? name : address.Host));
-        }
-    }
-
     /// <summary>The title of a page, in the top bar, set like the titles of the desktop's dialogs.</summary>
     internal static TextBlock PageTitle(string text) =>
         new() { Text = text, FontSize = 15, FontWeight = FontWeight.SemiBold, TextTrimming = TextTrimming.CharacterEllipsis, VerticalAlignment = VerticalAlignment.Center };

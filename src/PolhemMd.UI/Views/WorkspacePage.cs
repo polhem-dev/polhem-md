@@ -112,7 +112,7 @@ internal sealed class WorkspacePage : ContentPage
         var row = PageRow.Create(entry.IsDirectory ? AppIcons.Folder : AppIcons.FileText, new TextBlock { Text = entry.Name }, folder, entry.IsDirectory);
         row.Click += (_, _) => _ = entry.IsDirectory
             ? _main.Pages.PushAsync(new WorkspacePage(_main, _listing, entry.Name, entry.Children))
-            : _main.OpenWorkspaceFileAsync(entry);
+            : _main.OpenWorkspaceFileAsync(_listing, entry);
         return row;
     }
 
