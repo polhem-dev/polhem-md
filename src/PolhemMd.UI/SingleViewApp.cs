@@ -23,13 +23,22 @@ internal class SingleViewApp : Application
     {
         if (ApplicationLifetime is ISingleViewApplicationLifetime lifetime)
         {
-            Session = new SingleViewSession(SettingsStore.ForCurrentUser(), Task.Run(CreateCredentialStore), CreateBookmarks());
-            // The language is set before any text is shown, so the first page is drawn in it.
-            Loc.SetCulture(Loc.Resolve(Session.Settings.Language));
-            lifetime.MainView = Session.Show();
+            lifetime.MainView = Start();
         }
         base.OnFrameworkInitializationCompleted();
     }
+
+    /// <summary>Starts the session in the language of the settings and returns the view it shows.</summary>
+    internal Views.MainView Start()
+    {
+        Session = new SingleViewSession(CreateSettingsStore(), Task.Run(CreateCredentialStore), CreateBookmarks());
+        // The language is set before any text is shown, so the first page is drawn in it.
+        Loc.SetCulture(Loc.Resolve(Session.Settings.Language));
+        return Session.Show();
+    }
+
+    /// <summary>Where the settings are kept; the user's settings file, unless a front end keeps them elsewhere.</summary>
+    protected virtual SettingsStore CreateSettingsStore() => SettingsStore.ForCurrentUser();
 
     /// <summary>Where the credentials are kept; in memory, for the run only, unless a front end keeps them its own way.</summary>
     protected virtual ICredentialStore CreateCredentialStore() => new InMemoryCredentialStore();
