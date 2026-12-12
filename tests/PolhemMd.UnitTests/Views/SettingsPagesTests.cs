@@ -38,4 +38,18 @@ public sealed class SettingsPagesTests
         settings.Models = [new ModelSettings { Name = "Local", BaseUrl = "http://localhost:11434/v1", ModelName = "llama" }];
         Assert.Null(new ModelSettingsPage(settings).Validate());
     }
+
+    [AvaloniaFact(DisplayName = "In a web page, a model on a local server says which address the server must allow; a hosted service, or the app outside a browser, says nothing of it")]
+    public void LocalServerNote()
+    {
+        var settings = new AppSettings { Models = [new ModelSettings { Name = "Local", BaseUrl = "http://localhost:11434/v1", ModelName = "llama" }] };
+        var note = new ModelSettingsPage(settings, "https://md.polhem.dev").LocalServerNote;
+        Assert.NotNull(note);
+        Assert.Contains("OLLAMA_ORIGINS", note, StringComparison.Ordinal);
+        Assert.Contains("https://md.polhem.dev", note, StringComparison.Ordinal);
+
+        Assert.Null(new ModelSettingsPage(settings).LocalServerNote);
+        settings.Models = [new ModelSettings { Name = "OpenAI", BaseUrl = "https://api.openai.com/v1", ModelName = "gpt" }];
+        Assert.Null(new ModelSettingsPage(settings, "https://md.polhem.dev").LocalServerNote);
+    }
 }

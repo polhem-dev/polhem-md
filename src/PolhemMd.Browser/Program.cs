@@ -28,7 +28,7 @@ using (var http = new HttpClient())
 const double wideWidth = 900;
 var wide = args.Length > 1 && double.TryParse(args[1], System.Globalization.CultureInfo.InvariantCulture, out var width) && width >= wideWidth;
 
-await AppBuilder.Configure(() => new BrowserApp { WideLayout = wide })
+await AppBuilder.Configure(() => new BrowserApp { WideLayout = wide, PageOrigin = new Uri(args[0]).GetLeftPart(UriPartial.Authority) })
     .WithInterFont()
     .With(new FontManagerOptions
     {

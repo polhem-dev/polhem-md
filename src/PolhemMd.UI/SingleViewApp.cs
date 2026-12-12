@@ -21,6 +21,9 @@ internal class SingleViewApp : Application
     /// </summary>
     public bool WideLayout { get; init; }
 
+    /// <summary>The origin of the web page the app runs in, such as <c>https://md.polhem.dev</c>; outside a browser, none.</summary>
+    public string? PageOrigin { get; init; }
+
     /// <summary>The session of the single-view UI, once the app has started without <see cref="WideLayout"/>.</summary>
     public SingleViewSession? Session { get; private set; }
 
@@ -43,12 +46,12 @@ internal class SingleViewApp : Application
     {
         if (WideLayout)
         {
-            WorkbenchSession = new WorkbenchSession(CreateSettingsStore(), Task.Run(CreateCredentialStore), CreateBookmarks(), CreateDriveSignIn, ShowTitle);
+            WorkbenchSession = new WorkbenchSession(CreateSettingsStore(), Task.Run(CreateCredentialStore), CreateBookmarks(), CreateDriveSignIn, ShowTitle) { PageOrigin = PageOrigin };
             // The language is set before any text is shown, so the first page is drawn in it.
             Loc.SetCulture(Loc.Resolve(WorkbenchSession.Settings.Language));
             return WorkbenchSession.Show();
         }
-        Session = new SingleViewSession(CreateSettingsStore(), Task.Run(CreateCredentialStore), CreateBookmarks(), CreateDriveSignIn);
+        Session = new SingleViewSession(CreateSettingsStore(), Task.Run(CreateCredentialStore), CreateBookmarks(), CreateDriveSignIn) { PageOrigin = PageOrigin };
         Loc.SetCulture(Loc.Resolve(Session.Settings.Language));
         return Session.Show();
     }

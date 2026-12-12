@@ -109,6 +109,7 @@
   <data name="Model_Empty" xml:space="preserve"><value>No model is connected. Add one with + to ask the AI for help; the editor works without one.</value></data>
   <data name="Model_KeyKept" xml:space="preserve"><value>The key is kept in {0}, not in the settings file.</value></data>
   <data name="Model_KeyInMemory" xml:space="preserve"><value>This system has no keyring, so the key is kept in memory and must be entered again after Polhem MD restarts.</value></data>
+  <data name="Model_LocalServerOrigin" xml:space="preserve"><value>A web page reaches a server on this computer only if the server allows the page's address, {0}. For Ollama, set the OLLAMA_ORIGINS environment variable to {0} and restart Ollama. For LM Studio, turn on Enable CORS in its server settings.</value></data>
   <data name="Model_KeyNotNeeded" xml:space="preserve"><value>Not needed for a local server</value></data>
   <data name="Model_BaseUrlError" xml:space="preserve"><value>Enter the base URL as a full http or https address, such as https://api.openai.com/v1.</value></data>
   <data name="Model_NameError" xml:space="preserve"><value>Enter the name of the model to use.</value></data>
