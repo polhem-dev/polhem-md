@@ -73,6 +73,27 @@ jobs:
       - name: Build
         run: dotnet build src/PolhemMd.iOS/PolhemMd.iOS.csproj --configuration Release -p:RuntimeIdentifier=iossimulator-arm64 -p:ValidateXcodeVersion=false -p:EnableCodeSigning=false
 
+  # The Android head is not in the solution either. This job builds it on Linux, where the runner image carries the
+  # Android SDK and JDK 17; maintainers/android.md describes the project.
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd  # v6.0.2
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@c2fa09f4bde5ebb9d1777cf28262a3eb3db3ced7  # v5.2.0
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Install the Android workload
+        run: dotnet workload install android
+
+      - name: Build
+        run: dotnet build src/PolhemMd.Android/PolhemMd.Android.csproj --configuration Release -p:JavaSdkDirectory="$JAVA_HOME_17_X64"
+
   # The browser head is not in the solution either, because it needs the wasm-tools workload. This job publishes it as
   # the trimmed static files a web server serves; maintainers/browser.md describes the project.
   browser:
