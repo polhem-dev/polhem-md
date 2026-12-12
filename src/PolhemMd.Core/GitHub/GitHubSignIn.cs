@@ -33,6 +33,7 @@ internal sealed class GitHubSignIn(HttpClient http, TimeProvider time, Func<Time
     }
 
     /// <summary>Waits until the user entered the code on GitHub and returns the token GitHub then gives.</summary>
+    /// <remarks>A poll that GitHub does not answer, in time or at all, is not an answer: the wait goes on to the next one.</remarks>
     /// <exception cref="GitHubException">The user declined, or the code ran out before they entered it.</exception>
     /// <exception cref="OperationCanceledException">The sign-in was cancelled.</exception>
     public async Task<GitHubToken> WaitAsync(GitHubDeviceCode code, CancellationToken cancellationToken)
@@ -45,10 +46,21 @@ internal sealed class GitHubSignIn(HttpClient http, TimeProvider time, Func<Time
             {
                 throw new GitHubException(GitHubFailure.SignInNeeded, "The sign-in code ran out before it was entered.");
             }
-            var json = await PostAsync(
-                "login/oauth/access_token",
-                [new("client_id", GitHubApp.ClientId), new("device_code", code.DeviceCode), new("grant_type", "urn:ietf:params:oauth:grant-type:device_code")],
-                cancellationToken);
+            JsonElement json;
+            try
+            {
+                json = await PostAsync(
+                    "login/oauth/access_token",
+                    [new("client_id", GitHubApp.ClientId), new("device_code", code.DeviceCode), new("grant_type", "urn:ietf:params:oauth:grant-type:device_code")],
+                    cancellationToken);
+            }
+            catch (GitHubException ex) when (ex.Failure == GitHubFailure.Other)
+            {
+                // NOTE: The user enters the code in a browser, so on iOS the app is suspended while one of these requests
+                // is under way, and it comes back timed out or with the connection lost. The code still holds, so the
+                // next poll asks again; it is the code running out that ends the wait.
+                continue;
+            }
             switch (GitHubHttp.String(json, "error"))
             {
                 case null:
