@@ -42,8 +42,8 @@ public sealed class SettingsWindowTests : IDisposable
         window.Show();
         Dispatcher.UIThread.RunJobs();
 
-        Assert.Equal(PolhemMd.Updates.AppVersion.Text, window.VersionText);
-        Assert.NotEmpty(window.VersionText!);
+        Assert.Equal(PolhemMd.Updates.AppVersion.Text, window.Sheet.VersionText);
+        Assert.NotEmpty(window.Sheet.VersionText!);
         window.Close();
     }
 
@@ -58,13 +58,13 @@ public sealed class SettingsWindowTests : IDisposable
         Dispatcher.UIThread.RunJobs();
         bool SaveShown() => window.GetVisualDescendants().OfType<Button>().Any(b => b.Content as string == "Save" && b.IsEffectivelyVisible);
 
-        Assert.Equal(SettingsPage.General, window.SelectedPage);
+        Assert.Equal(SettingsPage.General, window.Sheet.SelectedPage);
         Assert.False(SaveShown());
-        window.SelectPage(SettingsPage.Models);
+        window.Sheet.SelectPage(SettingsPage.Models);
         Dispatcher.UIThread.RunJobs();
-        Assert.Equal(SettingsPage.Models, window.SelectedPage);
+        Assert.Equal(SettingsPage.Models, window.Sheet.SelectedPage);
         Assert.True(SaveShown());
-        window.SelectPage(SettingsPage.Connections);
+        window.Sheet.SelectPage(SettingsPage.Connections);
         Dispatcher.UIThread.RunJobs();
         Assert.False(SaveShown());
         window.Close();
@@ -81,19 +81,19 @@ public sealed class SettingsWindowTests : IDisposable
         var window = new SettingsWindow(appSession);
         window.Show();
         // Save also waits for the stored keys, which are read on the thread pool.
-        await window.KeysLoaded;
+        await window.Sheet.KeysLoaded;
         Dispatcher.UIThread.RunJobs();
-        Assert.False(window.CanSave);
-        window.SelectPage(SettingsPage.Commands);
+        Assert.False(window.Sheet.CanSave);
+        window.Sheet.SelectPage(SettingsPage.Commands);
         Dispatcher.UIThread.RunJobs();
-        Assert.False(window.CanSave);
+        Assert.False(window.Sheet.CanSave);
 
         var add = window.GetVisualDescendants().OfType<CommandSettingsPage>().Single()
             .GetVisualDescendants().OfType<Button>().First(b => Avalonia.Automation.AutomationProperties.GetName(b) == "Add a command");
         add.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
         Dispatcher.UIThread.RunJobs();
 
-        Assert.True(window.CanSave);
+        Assert.True(window.Sheet.CanSave);
         window.Close();
     }
 

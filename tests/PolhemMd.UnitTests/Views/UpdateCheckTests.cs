@@ -170,7 +170,7 @@ public sealed class UpdateCheckTests : IDisposable
         Assert.Empty(_http.Requests);
         Assert.Null(appSession.AvailableUpdate);
         Assert.DoesNotContain(applicationMenu.Items.OfType<NativeMenuItem>(), i => i.Header == Loc.T(nameof(Strings.MenuItem_CheckForUpdates)));
-        Assert.Null(TopLevel.GetTopLevel(settings.CheckForUpdates));
+        Assert.Null(TopLevel.GetTopLevel(settings.Sheet.CheckForUpdates));
         settings.Close();
     }
 
@@ -185,7 +185,7 @@ public sealed class UpdateCheckTests : IDisposable
 
         Assert.True(appSession.OffersUpdates);
         Assert.Contains(applicationMenu.Items.OfType<NativeMenuItem>(), i => i.Header == Loc.T(nameof(Strings.MenuItem_CheckForUpdates)));
-        Assert.NotNull(TopLevel.GetTopLevel(settings.CheckForUpdates));
+        Assert.NotNull(TopLevel.GetTopLevel(settings.Sheet.CheckForUpdates));
         settings.Close();
     }
 
@@ -230,7 +230,7 @@ public sealed class UpdateCheckTests : IDisposable
         await appSession.CheckForUpdatesIfDueAsync();
         var settings = new SettingsWindow(appSession);
 
-        settings.CheckForUpdates.IsChecked = false;
+        settings.Sheet.CheckForUpdates.IsChecked = false;
 
         Assert.False(appSession.Settings.CheckForUpdates);
         Assert.Null(window.UpdateText);

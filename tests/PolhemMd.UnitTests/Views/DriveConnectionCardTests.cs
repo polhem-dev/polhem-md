@@ -118,10 +118,10 @@ public sealed class DriveConnectionCardTests : IDisposable
         appSession.DriveSession = new DriveSession(credentials, signIn ? _signIn : null, TimeProvider.System);
         _window = new SettingsWindow(appSession);
         _window.Show();
-        _window.SelectPage(SettingsPage.Connections);
-        _window.Connections.Open(ConnectionService.GoogleDrive);
+        _window.Sheet.SelectPage(SettingsPage.Connections);
+        _window.Sheet.Connections.Open(ConnectionService.GoogleDrive);
         Dispatcher.UIThread.RunJobs();
-        return (appSession, _window.Connections.Drive);
+        return (appSession, _window.Sheet.Connections.Drive);
     }
 
     private static Button VisibleButton(Control root, string text) =>

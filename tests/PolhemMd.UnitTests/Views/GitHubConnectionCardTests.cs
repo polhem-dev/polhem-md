@@ -117,10 +117,10 @@ public sealed class GitHubConnectionCardTests : IDisposable
         appSession.GitHubSession = new GitHubSession(credentials, new GitHubSignIn(http, TimeProvider.System, (wait, token) => _delay(wait, token)), TimeProvider.System);
         _window = new SettingsWindow(appSession);
         _window.Show();
-        _window.SelectPage(SettingsPage.Connections);
-        _window.Connections.Open(ConnectionService.GitHub);
+        _window.Sheet.SelectPage(SettingsPage.Connections);
+        _window.Sheet.Connections.Open(ConnectionService.GitHub);
         Dispatcher.UIThread.RunJobs();
-        return (appSession, _window.Connections.GitHub);
+        return (appSession, _window.Sheet.Connections.GitHub);
     }
 
     private static async Task UntilAsync(Func<bool> condition)

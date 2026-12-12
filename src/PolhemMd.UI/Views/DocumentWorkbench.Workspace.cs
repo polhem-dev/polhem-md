@@ -78,6 +78,33 @@ internal sealed partial class DocumentWorkbench
     }
 
     /// <summary>
+    /// Opens a workspace of the recent list in the workbench, in place of its own. A folder that is gone, or a Drive folder
+    /// Drive no longer has, is said so and taken off the list.
+    /// </summary>
+    internal async Task OpenRecentWorkspaceAsync(SavedWorkspace workspace)
+    {
+        if (workspace.DriveFolderId is { } folderId)
+        {
+            // The failure was said already; a folder Drive no longer has goes from the list.
+            if (await ListDriveFolderAsync(folderId) == GoogleDrive.DriveFailure.NotFound)
+            {
+                _appSession.ForgetWorkspace(workspace);
+            }
+            return;
+        }
+        if (workspace.Folder is not null && _appSession.FindFolder(workspace) is null)
+        {
+            _appSession.ForgetWorkspace(workspace);
+            await this.ShowMessageAsync(
+                Loc.T(nameof(Strings.Dialog_CannotOpenTitle)),
+                Loc.F(nameof(Strings.Workspace_FolderGone), workspace.Folder),
+                Loc.T(nameof(Strings.Action_OK)));
+            return;
+        }
+        await OpenSavedWorkspaceAsync(workspace, quiet: false);
+    }
+
+    /// <summary>
     /// Closes the workbench's workspace: its tabs close, asking about their changes first as closing each would, and the
     /// explorer offers to open another. The tabs of documents from elsewhere stay.
     /// </summary>

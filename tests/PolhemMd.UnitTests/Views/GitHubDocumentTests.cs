@@ -385,8 +385,8 @@ public sealed class GitHubDocumentTests : IDisposable
 
         Item(window, nameof(Strings.MenuItem_OpenGitHubRepository)).Command!.Execute(null);
         var dialog = (GitHubRepositoryDialog)await Dialogs.NextAsync(window);
-        await UntilAsync(() => dialog.Repositories.Any());
-        dialog.Pick(0);
+        await UntilAsync(() => dialog.Picker.Repositories.Any());
+        dialog.Picker.Pick(0);
         await UntilAsync(() => window.Workbench.Sidebar.Repository is not null);
 
         Assert.Equal("o/r", window.Workbench.Sidebar.Repository?.FullName);
