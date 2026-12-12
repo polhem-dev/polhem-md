@@ -1,0 +1,191 @@
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Headless.XUnit;
+using Avalonia.Interactivity;
+using Avalonia.Styling;
+using Avalonia.Threading;
+using Avalonia.VisualTree;
+using PolhemMd.Credentials;
+using PolhemMd.Folders;
+using PolhemMd.Localization;
+using PolhemMd.Settings;
+using PolhemMd.Views;
+
+namespace PolhemMd.UnitTests.Views;
+
+/// <summary>
+/// The session of the desktop layout over a whole page, as in a wide browser window, which shows one
+/// <see cref="WorkbenchView"/> with its dialogs as cards over it.
+/// </summary>
+public sealed class WorkbenchSessionTests : IDisposable
+{
+    private readonly TempDirectory _temp = new();
+
+    public void Dispose() => _temp.Dispose();
+
+    [AvaloniaFact(DisplayName = "A file opens in a tab of the workbench, is found again by its path, and names the page's title")]
+    public async Task OpensFileInTab()
+    {
+        var file = _temp.File("notes.md", "# Notes\n");
+        var titles = new List<string>();
+        using var session = NewSession(titles.Add);
+        Assert.Throws<InvalidOperationException>(() => session.View);
+
+        var window = Host(session);
+        await session.OpenFileAsync(file, null);
+
+        var tab = Assert.Single(session.View.Workbench.Tabs);
+        Assert.Same(tab, session.FindDocument(file));
+        Assert.Equal("notes.md", titles[^1]);
+
+        // Opened again, the file shows in the tab it has.
+        await session.OpenFileAsync(file, session.View.Workbench);
+        Assert.Single(session.View.Workbench.Tabs);
+        window.Close();
+    }
+
+    [AvaloniaFact(DisplayName = "The settings show as a card over the workbench, once, and close with Cancel")]
+    public void SettingsAsCard()
+    {
+        using var session = NewSession();
+        var window = Host(session);
+
+        session.ShowSettings(null, SettingsPage.Models);
+        Dispatcher.UIThread.RunJobs();
+        var sheet = Assert.IsType<SettingsSheet>(session.View.Settings);
+        Assert.True(session.View.Overlay.IsShowing);
+        Assert.Equal(SettingsPage.Models, sheet.SelectedPage);
+
+        // Asked for again, the settings shown go to the page asked for.
+        session.ShowConnection(null, ConnectionService.GitHub);
+        Assert.Same(sheet, session.View.Settings);
+        Assert.Equal(SettingsPage.Connections, sheet.SelectedPage);
+
+        sheet.SelectPage(SettingsPage.Models);
+        Dispatcher.UIThread.RunJobs();
+        Click(sheet, Loc.T(nameof(Strings.Action_Cancel)));
+        Dispatcher.UIThread.RunJobs();
+        Assert.Null(session.View.Settings);
+        Assert.False(session.View.Overlay.IsShowing);
+        window.Close();
+    }
+
+    [AvaloniaFact(DisplayName = "The repository picker shows as a card, which Cancel closes without a repository")]
+    public async Task RepositoryPickerAsCard()
+    {
+        using var session = NewSession();
+        var window = Host(session);
+
+        var cancelled = session.View.PickRepositoryAsync();
+        Dispatcher.UIThread.RunJobs();
+        var picker = session.View.Overlay.GetVisualDescendants().OfType<RepositoryPicker>().Single();
+        await UntilAsync(() => picker.ShowsNotConnected);
+        Click(picker, Loc.T(nameof(Strings.Action_Cancel)));
+        Assert.Null(await cancelled);
+        Assert.False(session.View.Overlay.IsShowing);
+        Assert.Null(session.View.Settings);
+        window.Close();
+    }
+
+    [AvaloniaFact(DisplayName = "A recent folder that is gone is said so and taken off the list")]
+    public async Task RecentFolderGone()
+    {
+        using var session = NewSession();
+        var window = Host(session);
+        var gone = new SavedWorkspace { Folder = Path.Combine(_temp.Path, "gone") };
+        session.Settings.RecentWorkspaces.Add(gone);
+
+        var opening = session.OpenRecentWorkspaceAsync(gone, session.View.Workbench);
+        Dispatcher.UIThread.RunJobs();
+        Assert.True(session.View.Overlay.IsShowing);
+        Click(session.View.Overlay, Loc.T(nameof(Strings.Action_OK)));
+        await opening;
+
+        Assert.DoesNotContain(gone, session.Settings.RecentWorkspaces);
+        Assert.Null(session.View.Workbench.Workspace);
+        window.Close();
+    }
+
+    [AvaloniaFact(DisplayName = "A change of settings is saved, gives the app its theme, and reaches the workbench")]
+    public void SettingsChangeAppliesTheme()
+    {
+        var app = Application.Current!;
+        try
+        {
+            using var session = NewSession();
+            var window = Host(session);
+
+            session.Settings.Theme = ThemePreference.Dark;
+            session.OnSettingsChanged();
+
+            Assert.Equal(ThemeVariant.Dark, app.RequestedThemeVariant);
+            Assert.True(File.Exists(Path.Combine(_temp.Path, "settings.json")));
+            window.Close();
+        }
+        finally
+        {
+            app.RequestedThemeVariant = ThemeVariant.Default;
+        }
+    }
+
+    [AvaloniaFact(DisplayName = "With the wide layout the app starts the workbench's session, which names the page through the app")]
+    public async Task AppStartsWideLayout()
+    {
+        var app = new TestApp(new SettingsStore(Path.Combine(_temp.Path, "settings.json"))) { WideLayout = true };
+
+        var view = Assert.IsType<WorkbenchView>(app.Start());
+
+        Assert.Null(app.Session);
+        Assert.NotNull(app.WorkbenchSession);
+        Assert.Same(app.WorkbenchSession.View, view);
+        var window = new Window { Width = 1200, Height = 800, Content = view };
+        window.Show();
+        await app.WorkbenchSession.OpenFileAsync(_temp.File("a.md", "a"), null);
+        Assert.Equal("a.md", app.Titles[^1]);
+        window.Close();
+        app.WorkbenchSession.Dispose();
+    }
+
+    /// <summary>Clicks the button inside <paramref name="root"/> that says <paramref name="text"/>.</summary>
+    private static void Click(Visual root, string text)
+    {
+        var button = root.GetVisualDescendants().OfType<Button>().First(b => b.IsEffectivelyVisible && b.Content as string == text);
+        button.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        Dispatcher.UIThread.RunJobs();
+    }
+
+    private static async Task UntilAsync(Func<bool> condition)
+    {
+        for (var i = 0; i < 200 && !condition(); i++)
+        {
+            Dispatcher.UIThread.RunJobs();
+            await Task.Delay(5);
+        }
+        Assert.True(condition());
+    }
+
+    private WorkbenchSession NewSession(Action<string>? showTitle = null) =>
+        new(new SettingsStore(Path.Combine(_temp.Path, "settings.json")), Task.FromResult<ICredentialStore>(new InMemoryCredentialStore()), NoFolderBookmarks.Instance, showTitle: showTitle);
+
+    private static Window Host(WorkbenchSession session)
+    {
+        var window = new Window { Width = 1200, Height = 800, Content = session.Show() };
+        window.Show();
+        Dispatcher.UIThread.RunJobs();
+        return window;
+    }
+
+    // The settings file names the language, so starting the app leaves the tests in English.
+    private sealed class TestApp(SettingsStore store) : SingleViewApp
+    {
+        public List<string> Titles { get; } = [];
+
+        protected override SettingsStore CreateSettingsStore()
+        {
+            store.Save(new AppSettings { Language = "en-US" });
+            return store;
+        }
+
+        protected override void ShowTitle(string title) => Titles.Add(title);
+    }
+}

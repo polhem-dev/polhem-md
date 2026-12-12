@@ -75,7 +75,7 @@ public sealed class ShortcutsTests
         var closed = 0;
         window.Closed += (_, _) => closed++;
         window.Show();
-        window.SelectPage((SettingsPage)page);
+        window.Sheet.SelectPage((SettingsPage)page);
 
         window.KeyPressQwerty(PhysicalKey.Escape, RawInputModifiers.None);
 

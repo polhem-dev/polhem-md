@@ -42,6 +42,26 @@ internal abstract partial class AppSessionBase
         return true;
     }
 
+    /// <summary>
+    /// Shows the view that has the web document open, in any frame, or else opens it in the workbench
+    /// <paramref name="target"/> gives: in the preview tab when <paramref name="preview"/> is set, as for a link in a
+    /// document, and else in a tab of its own.
+    /// </summary>
+    protected async Task OpenAddressInAsync(Uri address, Func<DocumentWorkbench> target, bool preview)
+    {
+        var file = Documents.RemoteAddress.ToFile(address);
+        if (AllDocuments().FirstOrDefault(v => v.Document.Address == file) is { } open)
+        {
+            if (!preview)
+            {
+                open.IsPreview = false;
+            }
+            Show(open);
+            return;
+        }
+        await target().OpenInTabAsync(preview, view => view.LoadAddressAsync(file));
+    }
+
     /// <summary>The texts of the files open in any frame with changes not yet saved, by full path.</summary>
     public IReadOnlyDictionary<string, string> UnsavedTexts()
     {

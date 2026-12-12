@@ -1,15 +1,18 @@
 <Project Sdk="Microsoft.NET.Sdk.WebAssembly">
 
   <!--
-    Polhem MD in the browser: the single-view UI of PolhemMd.UI drawn on a canvas by Avalonia.Browser, on WebAssembly,
-    published as static files. It is not in the solution, because building it needs the wasm-tools workload; build it
-    as maintainers/browser.md shows. Trim warnings from the dependencies are expected here, so this head does not treat
+    Polhem MD in the browser: the desktop layout of PolhemMd.UI in a wide window, its single-view UI in a narrow one,
+    drawn on a canvas by
+    Avalonia.Browser, on WebAssembly, published as static files. It is not in the solution, because building it needs
+    the wasm-tools workload; build it as maintainers/browser.md shows. Trim warnings from the dependencies are expected here, so this head does not treat
     warnings as errors.
   -->
   <PropertyGroup>
     <OutputType>Exe</OutputType>
     <TargetFramework>net10.0-browser</TargetFramework>
     <RootNamespace>PolhemMd</RootNamespace>
+    <!-- The interop that sets the tab's title is generated with pointers. -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
     <GenerateDocumentationFile>false</GenerateDocumentationFile>
   </PropertyGroup>

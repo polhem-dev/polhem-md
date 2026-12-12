@@ -1,8 +1,13 @@
 # Browser build
 
-`src/PolhemMd.Browser` runs the single-view UI of `PolhemMd.UI` in the browser: Avalonia.Browser draws it on a canvas,
-on WebAssembly, and `dotnet publish` writes it out as static files, trimmed, that any web server can serve. The app has
-no server of its own. The project is not in `PolhemMd.slnx`, because it needs the `wasm-tools` workload; the `browser`
+`src/PolhemMd.Browser` runs `PolhemMd.UI` in the browser: Avalonia.Browser draws it on a canvas, on WebAssembly, and
+`dotnet publish` writes it out as static files, trimmed, that any web server can serve. The app has no server of its
+own.
+
+A window at least 900 px wide when the app starts gets the desktop layout (`WorkbenchView`), with dialogs, the settings
+and the repository picker as cards over the page; a narrower one gets the single-view UI (`MainView`). The layout does
+not change when the window is resized afterwards; reload the page to pick again
+([#255](https://github.com/polhem-dev/polhem-md/issues/255)). The project is not in `PolhemMd.slnx`, because it needs the `wasm-tools` workload; the `browser`
 job of `.github/workflows/build-ci.yml` publishes it on Linux.
 
 The work to bring the whole app to the browser is tracked in [#197](https://github.com/polhem-dev/polhem-md/issues/197).

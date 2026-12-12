@@ -23,7 +23,12 @@ using (var http = new HttpClient())
     }
 }
 
-await AppBuilder.Configure<SingleViewApp>()
+// A window this wide or wider starts with the desktop layout (polhem-dev/polhem-md#255); args[1] is its width in CSS
+// pixels. The layout stays as it is when the window is resized afterwards.
+const double wideWidth = 900;
+var wide = args.Length > 1 && double.TryParse(args[1], System.Globalization.CultureInfo.InvariantCulture, out var width) && width >= wideWidth;
+
+await AppBuilder.Configure(() => new BrowserApp { WideLayout = wide })
     .WithInterFont()
     .With(new FontManagerOptions
     {
