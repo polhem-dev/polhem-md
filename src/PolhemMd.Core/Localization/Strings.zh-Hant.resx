@@ -141,6 +141,9 @@
   <data name="Store_CredentialManager" xml:space="preserve"><value>Windows 認證管理員</value></data>
   <data name="Store_SecretService" xml:space="preserve"><value>系統金鑰圈（Secret Service）</value></data>
   <data name="Store_Memory" xml:space="preserve"><value>記憶體（僅限這次執行）</value></data>
+  <data name="Store_Browser" xml:space="preserve"><value>這個瀏覽器的網站資料</value></data>
+  <data name="Model_KeepKeys" xml:space="preserve"><value>在這個瀏覽器保存金鑰與登入</value></data>
+  <data name="Model_KeepKeysNote" xml:space="preserve"><value>金鑰以明文存在這個瀏覽器的網站資料裡，能使用這個瀏覽器設定檔的人都讀得到。取消勾選後，金鑰只留在這個分頁，重新載入後要再輸入一次。</value></data>
   <data name="Command_DefaultModel" xml:space="preserve"><value>預設模型</value></data>
   <data name="Command_Add" xml:space="preserve"><value>新增指令</value></data>
   <data name="Command_Remove" xml:space="preserve"><value>移除指令</value></data>

@@ -1,4 +1,5 @@
 using Avalonia.Headless.XUnit;
+using PolhemMd.Credentials;
 using PolhemMd.Settings;
 using PolhemMd.Views;
 
@@ -37,5 +38,40 @@ public sealed class SettingsPagesTests
 
         settings.Models = [new ModelSettings { Name = "Local", BaseUrl = "http://localhost:11434/v1", ModelName = "llama" }];
         Assert.Null(new ModelSettingsPage(settings).Validate());
+    }
+
+    [AvaloniaFact(DisplayName = "Where the store lets the user choose, the page offers to keep the keys in place of the note, and saving applies the choice")]
+    public async Task KeepKeysChoice()
+    {
+        var settings = new AppSettings { Models = [new ModelSettings { Name = "Local", BaseUrl = "http://localhost:11434/v1", ModelName = "llama" }] };
+        var store = new SiteCredentialStore(new MapStorage());
+        var page = new ModelSettingsPage(settings);
+        var edited = 0;
+        page.Edited += (_, _) => edited++;
+
+        await page.LoadKeysAsync(store);
+        Assert.True(page.KeepKeys.IsVisible);
+        Assert.False(page.KeyNote.IsVisible);
+        Assert.True(page.KeepKeys.IsChecked);
+        Assert.Equal(0, edited);
+
+        page.KeepKeys.IsChecked = false;
+        Assert.Equal(1, edited);
+        page.Apply(settings, store);
+        Assert.False(store.KeepsSecrets);
+
+        var plain = new ModelSettingsPage(settings);
+        await plain.LoadKeysAsync(new InMemoryCredentialStore());
+        Assert.False(plain.KeepKeys.IsVisible);
+        Assert.True(plain.KeyNote.IsVisible);
+    }
+
+    private sealed class MapStorage : Dictionary<string, string>, ISiteStorage
+    {
+        public string? Get(string key) => TryGetValue(key, out var value) ? value : null;
+
+        public void Set(string key, string value) => this[key] = value;
+
+        void ISiteStorage.Remove(string key) => Remove(key);
     }
 }
