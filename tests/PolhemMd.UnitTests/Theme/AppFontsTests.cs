@@ -15,13 +15,25 @@ public sealed class AppFontsTests
     [InlineData("en-US", "PingFang TC")]
     public void CjkOrder(string culture, string first)
     {
-        var families = AppFonts.CjkFamilies(CultureInfo.GetCultureInfo(culture));
+        var families = AppFonts.CjkFamilies(CultureInfo.GetCultureInfo(culture), android: false);
 
         Assert.Equal(first, families[0]);
         Assert.Contains("PingFang TC", families);
         Assert.Contains("PingFang SC", families);
         Assert.Contains("Hiragino Sans", families);
         Assert.Equal(families.Count, families.Distinct().Count());
+    }
+
+    [Theory(DisplayName = "On Android the CJK fonts are the language's own Noto Sans CJK name alone")]
+    [InlineData("zh-TW", "Noto Sans CJK TC")]
+    [InlineData("zh-CN", "Noto Sans CJK SC")]
+    [InlineData("ja-JP", "Noto Sans CJK JP")]
+    [InlineData("en-US", "Noto Sans CJK TC")]
+    public void CjkOnAndroid(string culture, string only)
+    {
+        var families = AppFonts.CjkFamilies(CultureInfo.GetCultureInfo(culture), android: true);
+
+        Assert.Equal([only], families);
     }
 
     [Theory(DisplayName = "The document's font starts with the kind chosen and falls back to the CJK fonts")]
