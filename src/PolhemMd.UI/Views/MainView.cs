@@ -102,7 +102,16 @@ internal sealed partial class MainView : UserControl, IDialogHost
         new() { Text = text, FontSize = 15, FontWeight = FontWeight.SemiBold, TextTrimming = TextTrimming.CharacterEllipsis, VerticalAlignment = VerticalAlignment.Center };
 
     /// <summary>Opens the settings, and the page of one kind of them when <paramref name="page"/> is given.</summary>
-    internal async Task ShowSettingsAsync(SettingsPage? page = null)
+    internal Task ShowSettingsAsync(SettingsPage? page = null) => OpenSettingsAsync(page);
+
+    /// <summary>Opens the settings at a service's card on the Connections page, where it is connected again.</summary>
+    internal async Task ShowConnectionAsync(ConnectionService service)
+    {
+        var settings = await OpenSettingsAsync(SettingsPage.Connections);
+        settings.Editor.Connections.Open(service);
+    }
+
+    private async Task<AppSettingsPage> OpenSettingsAsync(SettingsPage? page)
     {
         var settings = new AppSettingsPage(this, _appSession);
         await _pages.PushAsync(settings);
@@ -110,5 +119,6 @@ internal sealed partial class MainView : UserControl, IDialogHost
         {
             await settings.OpenAsync(kind);
         }
+        return settings;
     }
 }

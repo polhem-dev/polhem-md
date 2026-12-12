@@ -1,5 +1,6 @@
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Platform;
 using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Media;
@@ -10,11 +11,78 @@ namespace PolhemMd.Views;
 
 /// <summary>
 /// Shows dialogs as cards over a dimmed page, in the single-view UI. A dialog shown while another is open goes on top
-/// of it.
+/// of it. While the on-screen keyboard is up, the dialogs are centred in the part of the screen it leaves, so the field
+/// typed in and the dialog's buttons stay in sight.
 /// </summary>
 internal sealed class OverlayLayer : Panel
 {
     private static readonly IBrush s_scrim = new SolidColorBrush(Color.FromArgb(0x66, 0, 0, 0));
+    private IInputPane? _inputPane;
+    private Rect _occluded;
+
+    /// <summary>How much of the layer's bottom the on-screen keyboard covers.</summary>
+    internal double KeyboardInset { get; private set; }
+
+    protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        base.OnAttachedToVisualTree(e);
+        _inputPane = TopLevel.GetTopLevel(this)?.InputPane;
+        if (_inputPane is not null)
+        {
+            _inputPane.StateChanged += OnInputPaneChanged;
+            _occluded = _inputPane.State == InputPaneState.Open ? _inputPane.OccludedRect : default;
+        }
+        UpdateKeyboardInset();
+    }
+
+    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        if (_inputPane is not null)
+        {
+            _inputPane.StateChanged -= OnInputPaneChanged;
+            _inputPane = null;
+        }
+        base.OnDetachedFromVisualTree(e);
+    }
+
+    protected override Size ArrangeOverride(Size finalSize)
+    {
+        var arranged = base.ArrangeOverride(finalSize);
+        if (_occluded.Height > 0)
+        {
+            // The layer's place on the screen decides how much of it the keyboard covers, as the screen turns.
+            Dispatcher.UIThread.Post(UpdateKeyboardInset, DispatcherPriority.Background);
+        }
+        return arranged;
+    }
+
+    /// <summary>Takes the area the keyboard covers, in the top level's coordinates; for tests.</summary>
+    internal void OnKeyboard(Rect occluded)
+    {
+        _occluded = occluded;
+        UpdateKeyboardInset();
+    }
+
+    private void OnInputPaneChanged(object? sender, InputPaneStateEventArgs e) =>
+        OnKeyboard(e.NewState == InputPaneState.Open ? e.EndRect : default);
+
+    private void UpdateKeyboardInset()
+    {
+        var inset = 0.0;
+        if (_occluded.Height > 0 && TopLevel.GetTopLevel(this) is { } top && this.TranslatePoint(new Point(0, Bounds.Height), top) is { } bottom)
+        {
+            inset = Math.Clamp(bottom.Y - _occluded.Y, 0, Bounds.Height);
+        }
+        if (Math.Abs(inset - KeyboardInset) < 0.5)
+        {
+            return;
+        }
+        KeyboardInset = inset;
+        foreach (var scrim in Children.OfType<Border>())
+        {
+            scrim.Padding = new Thickness(0, 0, 0, inset);
+        }
+    }
 
     /// <summary>Whether a dialog is showing.</summary>
     public bool IsShowing => Children.Count > 0;
@@ -36,7 +104,7 @@ internal sealed class OverlayLayer : Panel
         };
         AppTheme.Bind(card, Border.BackgroundProperty, "SystemControlBackgroundAltHighBrush");
         // The scrim takes the pointer, so the page under it cannot be used while the dialog is open.
-        var scrim = new Border { Background = s_scrim, Child = card };
+        var scrim = new Border { Background = s_scrim, Padding = new Thickness(0, 0, 0, KeyboardInset), Child = card };
         KeyboardNavigation.SetTabNavigation(scrim, KeyboardNavigationMode.Cycle);
         scrim.KeyDown += (_, e) =>
         {

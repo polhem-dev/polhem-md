@@ -4,6 +4,7 @@ using Avalonia.Headless.XUnit;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using PolhemMd.Credentials;
+using PolhemMd.Localization;
 using PolhemMd.Settings;
 using PolhemMd.Views;
 
@@ -91,6 +92,57 @@ public sealed class SingleViewSettingsTests : IDisposable
 
         Assert.True(form.Bounds.Top > left.Bounds.Bottom);
         Assert.Equal(left.Bounds.Width, form.Bounds.Width, 1);
+        window.Close();
+    }
+
+    [AvaloniaFact(DisplayName = "A service on the Connections page opens as a page of its own, titled with the service and saying where to open things in this UI")]
+    public async Task ConnectionOpensAsPage()
+    {
+        var (window, main, _) = Show();
+        var settings = await OpenSettingsAsync(main);
+        var connections = await OpenAsync(main, settings, SettingsPage.Connections);
+        var list = settings.Editor.Connections;
+
+        Dialogs.Click(list.RowOf(list.GitHub));
+        await MainViewTests.SettledAsync(main);
+
+        var page = Assert.IsType<ConnectionCardPage>(main.Pages.CurrentPage);
+        Assert.Same(list.GitHub, page.Card);
+        Assert.Equal("GitHub", Assert.IsType<TextBlock>(page.Header).Text);
+        Assert.Null(list.Opened);
+        // The card has no back button of its own: the top bar's is the only way back.
+        Assert.DoesNotContain(page.GetVisualDescendants().OfType<Button>(), b => AutomationProperties.GetName(b) == Loc.T(nameof(Strings.Connections_Back)));
+        var texts = page.GetVisualDescendants().OfType<TextBlock>().Select(t => t.Text).ToList();
+        Assert.Contains(Loc.T(nameof(Strings.Connections_GitHubHintSingleView)), texts);
+        Assert.DoesNotContain(Loc.T(nameof(Strings.Connections_GitHubHint)), texts);
+
+        await main.Pages.PopAsync();
+        await MainViewTests.SettledAsync(main);
+        Assert.Same(connections, main.Pages.CurrentPage);
+
+        Dialogs.Click(list.RowOf(list.Drive));
+        await MainViewTests.SettledAsync(main);
+        page = Assert.IsType<ConnectionCardPage>(main.Pages.CurrentPage);
+        Assert.Same(list.Drive, page.Card);
+        Assert.Contains(Loc.T(nameof(Strings.Connections_DriveHintSingleView)), page.GetVisualDescendants().OfType<TextBlock>().Select(t => t.Text));
+        window.Close();
+    }
+
+    [AvaloniaFact(DisplayName = "Asking for a service's connection opens its page, again after going back from it")]
+    public async Task ShowConnectionOpensPage()
+    {
+        var (window, main, appSession) = Show();
+
+        appSession.ShowConnection(main, ConnectionService.GitHub);
+        await MainViewTests.SettledAsync(main);
+        Assert.IsType<GitHubConnectionCard>(Assert.IsType<ConnectionCardPage>(main.Pages.CurrentPage).Card);
+
+        await main.Pages.PopAsync();
+        await MainViewTests.SettledAsync(main);
+        var list = Assert.IsType<SettingsKindPage>(main.Pages.CurrentPage).GetVisualDescendants().OfType<ConnectionSettingsPage>().Single();
+        Dialogs.Click(list.RowOf(list.GitHub));
+        await MainViewTests.SettledAsync(main);
+        Assert.True(Assert.IsType<ConnectionCardPage>(main.Pages.CurrentPage).Card.IsEffectivelyVisible);
         window.Close();
     }
 

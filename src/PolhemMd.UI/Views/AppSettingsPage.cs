@@ -24,7 +24,7 @@ internal sealed class AppSettingsPage : ContentPage
     {
         _main = main;
         Header = MainView.PageTitle(Loc.T(nameof(Strings.Settings_Title)));
-        Editor = new SettingsEditor(appSession, []);
+        Editor = new SettingsEditor(appSession, [], card => _main.Pages.PushAsync(new ConnectionCardPage(card)));
         Editor.LoadKeys();
         Rows =
         [

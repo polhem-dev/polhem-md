@@ -44,7 +44,11 @@ internal sealed class SettingsEditor
     /// Rows of the General page that only the front end knows about, such as the default app on the desktop; they show
     /// before the version.
     /// </param>
-    public SettingsEditor(AppSessionBase appSession, IEnumerable<(string Label, Control Control)> platformRows)
+    /// <param name="openConnection">
+    /// Shows a service's card of the Connections page as a page of its own, in the single-view UI; see
+    /// <see cref="ConnectionSettingsPage"/>.
+    /// </param>
+    public SettingsEditor(AppSessionBase appSession, IEnumerable<(string Label, Control Control)> platformRows, Func<ConnectionCard, Task>? openConnection = null)
     {
         _appSession = appSession;
         var settings = appSession.Settings;
@@ -105,7 +109,7 @@ internal sealed class SettingsEditor
         DockPanel.SetDock(modelsIntro, Dock.Top);
         models.Children.Add(modelsIntro);
         models.Children.Add(_models);
-        Connections = new ConnectionSettingsPage(appSession);
+        Connections = new ConnectionSettingsPage(appSession, openConnection);
         _pages = [general, models, _commands, Connections];
     }
 

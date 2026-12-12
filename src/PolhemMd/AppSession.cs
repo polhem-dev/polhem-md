@@ -311,6 +311,11 @@ internal sealed partial class AppSession(SettingsStore settingsStore, Task<ICred
     /// <summary>Shows the settings at a service's card on the Connections page, where it is connected again.</summary>
     public override void ShowConnection(IDialogHost? owner, ConnectionService service)
     {
+        if (owner is MainView main)
+        {
+            _ = main.ShowConnectionAsync(service);
+            return;
+        }
         ShowSettings(owner, SettingsPage.Connections);
         _settingsWindow?.Connections.Open(service);
     }

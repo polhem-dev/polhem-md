@@ -43,6 +43,10 @@ public sealed class SingleViewSessionTests : IDisposable
         session.ShowConnection(null, ConnectionService.GitHub);
         await MainViewTests.SettledAsync(session.Main);
 
+        var card = Assert.IsType<ConnectionCardPage>(session.Main.Pages.CurrentPage);
+        Assert.IsType<GitHubConnectionCard>(card.Card);
+        await session.Main.Pages.PopAsync();
+        await MainViewTests.SettledAsync(session.Main);
         var page = Assert.IsType<SettingsKindPage>(session.Main.Pages.CurrentPage);
         Assert.Equal(SettingsPage.Connections, page.Kind);
         window.Close();
