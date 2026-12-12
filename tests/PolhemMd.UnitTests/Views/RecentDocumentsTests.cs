@@ -22,12 +22,12 @@ public sealed class RecentDocumentsTests : IDisposable
         var (a, b) = (_temp.File("a.md", "a"), _temp.File("b.md", "[b](a.md)"));
         var appSession = NewAppSession();
         var window = appSession.NewWindow();
-        window.SetMode(DocumentMode.Edit);
+        window.Workbench.SetMode(DocumentMode.Edit);
 
-        await appSession.OpenFileAsync(a, window);
-        await window.OpenFileHereAsync(b, preview: false);
-        await appSession.OpenAddressAsync(new Uri(Page), window);
-        window.NewTab().Editor.Markdown = "never saved";
+        await appSession.OpenFileAsync(a, window.Workbench);
+        await window.Workbench.OpenFileHereAsync(b, preview: false);
+        await appSession.OpenAddressAsync(new Uri(Page), window.Workbench);
+        window.Workbench.NewTab().Editor.Markdown = "never saved";
 
         Assert.Equal([Page, Path.GetFullPath(b), Path.GetFullPath(a)], appSession.Settings.RecentDocuments.Select(RecentDocumentList.FullName));
         window.Close();
@@ -38,10 +38,10 @@ public sealed class RecentDocumentsTests : IDisposable
     {
         var appSession = NewAppSession();
         var window = appSession.NewWindow();
-        window.ActiveDocument.Editor.Markdown = "new";
+        window.Workbench.ActiveDocument.Editor.Markdown = "new";
         var path = Path.Combine(_temp.Path, "saved.md");
 
-        Assert.True(await window.ActiveDocument.SaveAsAsync(path));
+        Assert.True(await window.Workbench.ActiveDocument.SaveAsAsync(path));
 
         Assert.Equal(Path.GetFullPath(path), Assert.Single(appSession.Settings.RecentDocuments).Path);
         window.Close();
@@ -70,7 +70,7 @@ public sealed class RecentDocumentsTests : IDisposable
         var second = appSession.NewWindow();
         Assert.False(RecentMenu(first).IsEnabled);
 
-        await appSession.OpenFileAsync(a, second);
+        await appSession.OpenFileAsync(a, second.Workbench);
 
         foreach (var window in new[] { first, second })
         {
@@ -96,19 +96,19 @@ public sealed class RecentDocumentsTests : IDisposable
         var (a, b) = (_temp.File("a.md", "a"), _temp.File("b.md", "b"));
         var appSession = NewAppSession();
         var window = appSession.NewWindow();
-        window.SetMode(DocumentMode.Edit);
-        await appSession.OpenFileAsync(a, window);
-        await appSession.OpenFileAsync(b, window);
-        window.ShowTab(window.Tabs[1]);
+        window.Workbench.SetMode(DocumentMode.Edit);
+        await appSession.OpenFileAsync(a, window.Workbench);
+        await appSession.OpenFileAsync(b, window.Workbench);
+        window.Workbench.ShowTab(window.Workbench.Tabs[1]);
         var recentA = appSession.Settings.RecentDocuments.Single(d => d.Path == Path.GetFullPath(a));
 
-        await appSession.OpenRecentAsync(recentA, window);
-        Assert.Same(window.Tabs[0], window.ActiveDocument);
+        await appSession.OpenRecentAsync(recentA, window.Workbench);
+        Assert.Same(window.Workbench.Tabs[0], window.Workbench.ActiveDocument);
 
         var other = appSession.NewWindow();
-        await window.CloseTabAsync(window.Tabs[0]);
-        await appSession.OpenRecentAsync(recentA, other);
-        Assert.Equal(["a.md"], other.TabNames);
+        await window.Workbench.CloseTabAsync(window.Workbench.Tabs[0]);
+        await appSession.OpenRecentAsync(recentA, other.Workbench);
+        Assert.Equal(["a.md"], other.Workbench.TabNames);
         Close(appSession);
     }
 
@@ -121,7 +121,7 @@ public sealed class RecentDocumentsTests : IDisposable
         appSession.Settings.RecentDocuments = [new RecentDocument { Path = gone }];
         File.Delete(gone);
 
-        var opening = appSession.OpenRecentAsync(appSession.Settings.RecentDocuments[0], window);
+        var opening = appSession.OpenRecentAsync(appSession.Settings.RecentDocuments[0], window.Workbench);
         var dialog = await Dialogs.NextAsync(window);
         Assert.Equal(Loc.T(nameof(Strings.Dialog_CannotOpenTitle)), dialog.Title);
         await Dialogs.ClickAsync(window, dialog, Loc.T(nameof(Strings.Action_OK)));
@@ -129,7 +129,7 @@ public sealed class RecentDocumentsTests : IDisposable
 
         Assert.Empty(appSession.Settings.RecentDocuments);
         Assert.False(RecentMenu(window).IsEnabled);
-        Assert.True(window.ActiveDocument.IsBlank);
+        Assert.True(window.Workbench.ActiveDocument.IsBlank);
         Close(appSession);
     }
 
@@ -139,15 +139,15 @@ public sealed class RecentDocumentsTests : IDisposable
         var post = _temp.File("index.md", "---\ntitle: First title\n---\n\nBody\n");
         var appSession = NewAppSession();
         var window = appSession.NewWindow();
-        window.SetMode(DocumentMode.Edit);
-        await appSession.OpenFileAsync(post, window);
+        window.Workbench.SetMode(DocumentMode.Edit);
+        await appSession.OpenFileAsync(post, window.Workbench);
 
         Assert.Equal("First title", ((NativeMenuItem)RecentMenu(window).Menu!.Items[0]).Header);
         Assert.Equal(Path.GetFullPath(post), ((NativeMenuItem)RecentMenu(window).Menu!.Items[0]).ToolTip);
 
-        window.ActiveDocument.Editor.Markdown = "---\ntitle: Second title\n---\n\nBody\n";
+        window.Workbench.ActiveDocument.Editor.Markdown = "---\ntitle: Second title\n---\n\nBody\n";
         Assert.Equal("First title", ((NativeMenuItem)RecentMenu(window).Menu!.Items[0]).Header);
-        Assert.True(await window.ActiveDocument.SaveAsync());
+        Assert.True(await window.Workbench.ActiveDocument.SaveAsync());
 
         Assert.Equal("Second title", ((NativeMenuItem)RecentMenu(window).Menu!.Items[0]).Header);
         Assert.Equal("Second title", Assert.Single(appSession.Settings.RecentDocuments).Title);

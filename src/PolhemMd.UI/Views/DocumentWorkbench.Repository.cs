@@ -7,23 +7,18 @@ using PolhemMd.Workspaces;
 namespace PolhemMd.Views;
 
 /// <summary>
-/// A GitHub repository as the window's workspace, opened as a folder is: its Markdown files listed by branch, each
+/// A GitHub repository as the workbench's workspace, opened as a folder is: its Markdown files listed by branch, each
 /// opening to edit and submit. A dialog lists the repositories the app is installed on to pick from.
 /// </summary>
-internal sealed partial class DocumentWindow
+internal sealed partial class DocumentWorkbench
 {
     /// <summary>
-    /// Asks which repository to open, and opens it as the window's workspace at the branch last listed, or its default
+    /// Asks which repository to open, and opens it as the workbench's workspace at the branch last listed, or its default
     /// branch.
     /// </summary>
     public async Task OpenGitHubRepositoryAsync()
     {
-        var repository = await GitHubRepositoryDialog.ShowAsync(
-            this,
-            _appSession.GitHubSession,
-            () => _appSession.GitHubClient,
-            () => _appSession.ShowConnection(this, ConnectionService.GitHub));
-        if (repository is not null)
+        if (await _host.PickRepositoryAsync() is { } repository)
         {
             await ListRepositoryAsync(repository, _appSession.LastBranch(repository));
         }

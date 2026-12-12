@@ -7,8 +7,8 @@ using PolhemMd.Theme;
 
 namespace PolhemMd.Views;
 
-/// <summary>The window's frame: the toolbar along the top and the status bar along the bottom.</summary>
-internal sealed partial class DocumentWindow
+/// <summary>The workbench's frame: the toolbar along the top and the status bar along the bottom.</summary>
+internal sealed partial class DocumentWorkbench
 {
     /// <summary>Whether the toolbar shows the dot for unsaved changes.</summary>
     internal bool ShowsEdited => _editedDot.IsVisible;
@@ -19,6 +19,9 @@ internal sealed partial class DocumentWindow
     /// <summary>The toolbar's toggles, for tests.</summary>
     internal IEnumerable<Avalonia.Controls.Primitives.ToggleButton> ToolbarToggles => _modeButtons.Values.Append(_sidebarButton).Append(_chatButton);
 
+    /// <summary>The toolbar, which a host on macOS makes its title bar.</summary>
+    internal Border Toolbar { get; }
+
     /// <summary>Room for the window buttons that macOS draws at the left of the title bar.</summary>
     private const double MacWindowButtonsWidth = 78;
 
@@ -26,11 +29,10 @@ internal sealed partial class DocumentWindow
     /// The toolbar: the sidebar toggle and back and forward at the left, Read and Edit in the middle, Submit for a changed
     /// GitHub file and the chat toggle at the right. On macOS it is the title bar itself, with the document's name after
     /// back and forward and a dot beside it while there are unsaved changes; on Windows and Linux it sits under the
-    /// system's title bar, which shows the name.
+    /// system's title bar, which shows the name, and in a browser under the tab, which does.
     /// </summary>
-    private Border BuildToolbar()
+    private Border BuildToolbar(bool mac)
     {
-        var mac = OperatingSystem.IsMacOS();
         var modes = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 2, VerticalAlignment = VerticalAlignment.Center };
         foreach (var button in _modeButtons.Values)
         {
@@ -76,8 +78,6 @@ internal sealed partial class DocumentWindow
             };
             left.Children.Add(title);
 
-            ExtendClientAreaToDecorationsHint = true;
-            ExtendClientAreaTitleBarHeightHint = bar.Height;
             // Dragging the bar moves the window; its buttons still take clicks.
             WindowDecorationProperties.SetElementRole(bar, WindowDecorationsElementRole.TitleBar);
             foreach (Control button in _modeButtons.Values.Append(_sidebarButton).Append(_chatButton).Append<Control>(_gitHubSubmit).Append(_backButton).Append(_forwardButton))
@@ -95,11 +95,14 @@ internal sealed partial class DocumentWindow
     /// what needs attention at the left, the
     /// word and character counts at the right.
     /// </summary>
-    private Border BuildStatusBar()
+    private Border BuildStatusBar(Control? footer)
     {
         var statusBar = new DockPanel { Margin = new Thickness(AppTheme.Space3, 2), Height = 20 };
-        DockPanel.SetDock(_update, Dock.Right);
-        statusBar.Children.Add(_update);
+        if (footer is not null)
+        {
+            DockPanel.SetDock(footer, Dock.Right);
+            statusBar.Children.Add(footer);
+        }
         DockPanel.SetDock(_counts, Dock.Right);
         statusBar.Children.Add(_counts);
         DockPanel.SetDock(_folderPlace, Dock.Left);
@@ -126,7 +129,7 @@ internal sealed partial class DocumentWindow
             Margin = new Thickness(0, AppTheme.Space2),
         };
         settings.Content = new IconGlyph(AppIcons.Settings, ActivityBar.GlyphSize);
-        settings.Click += (_, _) => _appSession.ShowSettings(this);
+        settings.Click += (_, _) => _appSession.ShowSettings(_host);
         return settings;
     }
 

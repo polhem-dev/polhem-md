@@ -2,11 +2,11 @@ using PolhemMd.Settings;
 
 namespace PolhemMd.Views;
 
-/// <summary>Keeping the window's tabs when the app quits, and opening them again in the next run.</summary>
-internal sealed partial class DocumentWindow
+/// <summary>Keeping the workbench's tabs when the app quits, and opening them again in the next run.</summary>
+internal sealed partial class DocumentWorkbench
 {
     /// <summary>
-    /// The window's mode, its workspace, and the tabs that have a document to open again: a file, a GitHub or Google
+    /// The workbench's mode, its workspace, and the tabs that have a document to open again: a file, a GitHub or Google
     /// Drive file, or a web address. A new document never saved has none. Returns <see langword="null"/> when there is
     /// neither a workspace nor a tab with one.
     /// </summary>
@@ -22,7 +22,7 @@ internal sealed partial class DocumentWindow
             }
             if (savedTab.Path is { } path)
             {
-                savedTab.Bookmark = Folders.FolderBookmarks.Shared.Create(path);
+                savedTab.Bookmark = _appSession.Bookmarks.Create(path);
             }
             if (tab == _active)
             {
@@ -32,7 +32,7 @@ internal sealed partial class DocumentWindow
         }
         if (saved.Workspace?.Folder is { } folder)
         {
-            saved.Workspace.Bookmark = Folders.FolderBookmarks.Shared.Create(folder);
+            saved.Workspace.Bookmark = _appSession.Bookmarks.Create(folder);
         }
         return saved.Tabs.Count == 0 && saved.Workspace is null ? null : saved;
     }
@@ -64,7 +64,7 @@ internal sealed partial class DocumentWindow
     private bool _restoring;
 
     /// <summary>Reads the tab's document again into <paramref name="view"/>, which stays blank when it cannot be.</summary>
-    private static async Task LoadSavedTabAsync(DocumentView view, SavedTab savedTab)
+    private async Task LoadSavedTabAsync(DocumentView view, SavedTab savedTab)
     {
         if (savedTab.GitHubFile is { } file)
         {
@@ -88,9 +88,9 @@ internal sealed partial class DocumentWindow
     /// The saved file where it is now, or <see langword="null"/> when it is gone. Its bookmark gives a sandboxed app its
     /// access again, as a file opened by itself is not in a folder the app may read, and finds the file once it moved.
     /// </summary>
-    private static string? FindSavedFile(string path, string? bookmark)
+    private string? FindSavedFile(string path, string? bookmark)
     {
-        var found = bookmark is null ? null : Folders.FolderBookmarks.Shared.Resolve(bookmark, out _);
+        var found = bookmark is null ? null : _appSession.Bookmarks.Resolve(bookmark, out _);
         return File.Exists(path) ? path : found is not null && File.Exists(found) ? found : null;
     }
 

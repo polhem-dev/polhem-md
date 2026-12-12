@@ -9,7 +9,7 @@ using PolhemMd.Theme;
 namespace PolhemMd.Views;
 
 /// <summary>The web address of a document opened from one, at the left of the status bar, opening it in the browser.</summary>
-internal sealed partial class DocumentWindow
+internal sealed partial class DocumentWorkbench
 {
     private Button _webAddress = null!;
     private TextBlock _webAddressText = null!;

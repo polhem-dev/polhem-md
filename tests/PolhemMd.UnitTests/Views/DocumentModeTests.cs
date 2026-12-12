@@ -18,25 +18,25 @@ public sealed class DocumentModeTests : IDisposable
     {
         var appSession = NewAppSession();
         var window = appSession.NewWindow();
-        window.ActiveDocument.Editor.Markdown = "# One\n\ntext\n\n## Two\n\nmore\n";
-        window.SetMode(DocumentMode.Edit);
-        Assert.False(window.ActiveDocument.PreviewHasOutline);
+        window.Workbench.ActiveDocument.Editor.Markdown = "# One\n\ntext\n\n## Two\n\nmore\n";
+        window.Workbench.SetMode(DocumentMode.Edit);
+        Assert.False(window.Workbench.ActiveDocument.PreviewHasOutline);
 
-        window.SetMode(DocumentMode.Read);
-        Assert.True(window.ActiveDocument.PreviewHasOutline);
-        Assert.True(window.ActiveDocument.Reader.IsVisible);
-        Assert.Equal("Contents", window.ActiveDocument.Reader.OutlineLabel);
-        window.ActiveDocument.Reader.OutlinePinned = true;
+        window.Workbench.SetMode(DocumentMode.Read);
+        Assert.True(window.Workbench.ActiveDocument.PreviewHasOutline);
+        Assert.True(window.Workbench.ActiveDocument.Reader.IsVisible);
+        Assert.Equal("Contents", window.Workbench.ActiveDocument.Reader.OutlineLabel);
+        window.Workbench.ActiveDocument.Reader.OutlinePinned = true;
         Assert.True(appSession.Settings.PinOutline);
 
-        window.SetMode(DocumentMode.Edit);
-        Assert.False(window.ActiveDocument.PreviewHasOutline);
-        Assert.False(window.ActiveDocument.Reader.IsVisible);
+        window.Workbench.SetMode(DocumentMode.Edit);
+        Assert.False(window.Workbench.ActiveDocument.PreviewHasOutline);
+        Assert.False(window.Workbench.ActiveDocument.Reader.IsVisible);
         window.Close();
 
         var second = appSession.NewWindow();
-        second.SetMode(DocumentMode.Read);
-        Assert.True(second.ActiveDocument.Reader.OutlinePinned);
+        second.Workbench.SetMode(DocumentMode.Read);
+        Assert.True(second.Workbench.ActiveDocument.Reader.OutlinePinned);
         second.Close();
     }
 
@@ -48,15 +48,15 @@ public sealed class DocumentModeTests : IDisposable
         var window = appSession.NewWindow();
         var whole = PolhemMd.Theme.AppTheme.Space3;
 
-        window.SetMode(DocumentMode.Edit);
-        Assert.True(window.ActiveDocument.PreviewBarsRightPadding > whole + PolhemMd.Theme.IconButtonLook.Size);
+        window.Workbench.SetMode(DocumentMode.Edit);
+        Assert.True(window.Workbench.ActiveDocument.PreviewBarsRightPadding > whole + PolhemMd.Theme.IconButtonLook.Size);
 
-        window.ToggleSplitPreview();
-        Assert.Equal(whole, window.ActiveDocument.PreviewBarsRightPadding);
+        window.Workbench.ToggleSplitPreview();
+        Assert.Equal(whole, window.Workbench.ActiveDocument.PreviewBarsRightPadding);
 
-        window.ToggleSplitPreview();
-        window.SetMode(DocumentMode.Read);
-        Assert.Equal(whole, window.ActiveDocument.PreviewBarsRightPadding);
+        window.Workbench.ToggleSplitPreview();
+        window.Workbench.SetMode(DocumentMode.Read);
+        Assert.Equal(whole, window.Workbench.ActiveDocument.PreviewBarsRightPadding);
         window.Close();
     }
 
@@ -67,12 +67,12 @@ public sealed class DocumentModeTests : IDisposable
         appSession.Settings.SplitPreview = true;
         var window = appSession.NewWindow();
         window.Width = 2400;
-        window.SetMode(DocumentMode.Edit);
-        window.ActiveDocument.Editor.Markdown = "# Hi\n\nOne line.\n";
+        window.Workbench.SetMode(DocumentMode.Edit);
+        window.Workbench.ActiveDocument.Editor.Markdown = "# Hi\n\nOne line.\n";
         Dispatcher.UIThread.RunJobs();
         window.UpdateLayout();
 
-        var viewer = window.ActiveDocument.Viewer;
+        var viewer = window.Workbench.ActiveDocument.Viewer;
         var pane = Avalonia.VisualTree.VisualExtensions.FindAncestorOfType<Avalonia.Controls.ScrollViewer>(viewer)!;
         var left = Avalonia.VisualExtensions.TranslatePoint(viewer, default, pane)!.Value.X;
         Assert.Equal(PolhemMd.Theme.PreviewColumn.TextMaxWidth, viewer.Bounds.Width, 0.5);
@@ -87,25 +87,25 @@ public sealed class DocumentModeTests : IDisposable
         var appSession = NewAppSession();
         var window = appSession.NewWindow();
         window.Show();
-        await window.ActiveDocument.LoadFileAsync(path);
-        window.SetMode(DocumentMode.Edit);
+        await window.Workbench.ActiveDocument.LoadFileAsync(path);
+        window.Workbench.SetMode(DocumentMode.Edit);
         Dispatcher.UIThread.RunJobs();
         window.UpdateLayout();
-        var middle = window.ActiveDocument.Editor.Markdown!.IndexOf("## Heading 60", StringComparison.Ordinal);
-        window.ActiveDocument.ScrollPreviewTo(middle);
+        var middle = window.Workbench.ActiveDocument.Editor.Markdown!.IndexOf("## Heading 60", StringComparison.Ordinal);
+        window.Workbench.ActiveDocument.ScrollPreviewTo(middle);
         Dispatcher.UIThread.RunJobs();
 
-        window.SetMode(DocumentMode.Read);
+        window.Workbench.SetMode(DocumentMode.Read);
         Dispatcher.UIThread.RunJobs();
         window.UpdateLayout();
         Dispatcher.UIThread.RunJobs();
-        Assert.True(window.ActiveDocument.Reader.ScrollViewer!.Offset.Y > 0, "the reader starts at the top");
+        Assert.True(window.Workbench.ActiveDocument.Reader.ScrollViewer!.Offset.Y > 0, "the reader starts at the top");
 
-        window.SetMode(DocumentMode.Edit);
+        window.Workbench.SetMode(DocumentMode.Edit);
         Dispatcher.UIThread.RunJobs();
         window.UpdateLayout();
         Dispatcher.UIThread.RunJobs();
-        Assert.True(window.ActiveDocument.Editor.FirstVisibleSourceOffset > 0, "the editor went back to the top");
+        Assert.True(window.Workbench.ActiveDocument.Editor.FirstVisibleSourceOffset > 0, "the editor went back to the top");
         window.Close();
     }
 
@@ -114,15 +114,15 @@ public sealed class DocumentModeTests : IDisposable
     {
         var appSession = NewAppSession();
         var window = appSession.NewWindow();
-        Assert.True(window.ActiveDocument.ShowsWelcome);
+        Assert.True(window.Workbench.ActiveDocument.ShowsWelcome);
 
-        window.ActiveDocument.Editor.Markdown = "# Notes";
-        Assert.False(window.ActiveDocument.ShowsWelcome);
-        window.ActiveDocument.Editor.Markdown = string.Empty;
-        Assert.True(window.ActiveDocument.ShowsWelcome);
+        window.Workbench.ActiveDocument.Editor.Markdown = "# Notes";
+        Assert.False(window.Workbench.ActiveDocument.ShowsWelcome);
+        window.Workbench.ActiveDocument.Editor.Markdown = string.Empty;
+        Assert.True(window.Workbench.ActiveDocument.ShowsWelcome);
 
-        await window.ActiveDocument.LoadFileAsync(_temp.File("empty.md", string.Empty));
-        Assert.False(window.ActiveDocument.ShowsWelcome);
+        await window.Workbench.ActiveDocument.LoadFileAsync(_temp.File("empty.md", string.Empty));
+        Assert.False(window.Workbench.ActiveDocument.ShowsWelcome);
         window.Close();
     }
 
@@ -132,13 +132,13 @@ public sealed class DocumentModeTests : IDisposable
         var appSession = NewAppSession();
         var window = appSession.NewWindow();
 
-        window.SetMode(DocumentMode.Edit);
-        Assert.True(window.ActiveDocument.WelcomeAsksToType);
-        window.SetMode(DocumentMode.Read);
-        Assert.False(window.ActiveDocument.WelcomeAsksToType);
-        window.SetMode(DocumentMode.Edit);
-        window.ToggleSplitPreview();
-        Assert.True(window.ActiveDocument.WelcomeAsksToType);
+        window.Workbench.SetMode(DocumentMode.Edit);
+        Assert.True(window.Workbench.ActiveDocument.WelcomeAsksToType);
+        window.Workbench.SetMode(DocumentMode.Read);
+        Assert.False(window.Workbench.ActiveDocument.WelcomeAsksToType);
+        window.Workbench.SetMode(DocumentMode.Edit);
+        window.Workbench.ToggleSplitPreview();
+        Assert.True(window.Workbench.ActiveDocument.WelcomeAsksToType);
         window.Close();
     }
 
@@ -148,7 +148,7 @@ public sealed class DocumentModeTests : IDisposable
         var appSession = NewAppSession();
         var window = appSession.NewWindow();
 
-        Assert.Equal($"Version {PolhemMd.Updates.AppVersion.Text}", window.ActiveDocument.WelcomeVersion);
+        Assert.Equal($"Version {PolhemMd.Updates.AppVersion.Text}", window.Workbench.ActiveDocument.WelcomeVersion);
         Assert.NotEmpty(PolhemMd.Updates.AppVersion.Text);
         window.Close();
     }
@@ -159,17 +159,17 @@ public sealed class DocumentModeTests : IDisposable
         var appSession = NewAppSession();
         var window = appSession.NewWindow();
 
-        window.SetMode(DocumentMode.Read);
-        Assert.Equal(DocumentMode.Read, window.Mode);
+        window.Workbench.SetMode(DocumentMode.Read);
+        Assert.Equal(DocumentMode.Read, window.Workbench.Mode);
         Assert.Equal(DocumentMode.Read, appSession.Settings.Mode);
-        Assert.True(window.ActiveDocument.Reader.IsVisible);
-        Assert.False(window.ActiveDocument.Editor.IsEffectivelyVisible);
+        Assert.True(window.Workbench.ActiveDocument.Reader.IsVisible);
+        Assert.False(window.Workbench.ActiveDocument.Editor.IsEffectivelyVisible);
 
-        window.ToggleMode();
-        Assert.Equal(DocumentMode.Edit, window.Mode);
+        window.Workbench.ToggleMode();
+        Assert.Equal(DocumentMode.Edit, window.Workbench.Mode);
         Assert.Equal(DocumentMode.Edit, appSession.Settings.Mode);
-        Assert.True(window.ActiveDocument.Editor.IsEffectivelyVisible);
-        Assert.Contains(window.KeyBindings, b => b.Gesture == DocumentWindow.ModeGesture);
+        Assert.True(window.Workbench.ActiveDocument.Editor.IsEffectivelyVisible);
+        Assert.Contains(window.KeyBindings, b => b.Gesture == DocumentWorkbench.ModeGesture);
         window.Close();
     }
 
@@ -178,18 +178,18 @@ public sealed class DocumentModeTests : IDisposable
     {
         var appSession = NewAppSession();
         var window = appSession.NewWindow();
-        var first = window.ActiveDocument;
+        var first = window.Workbench.ActiveDocument;
         Assert.True(first.SplitPreview);
 
-        window.ToggleSplitPreview();
+        window.Workbench.ToggleSplitPreview();
         Assert.False(first.SplitPreview);
         Assert.False(appSession.Settings.SplitPreview);
-        var second = window.NewTab();
+        var second = window.Workbench.NewTab();
         Assert.False(second.SplitPreview);
 
-        window.ToggleSplitPreview();
+        window.Workbench.ToggleSplitPreview();
         Assert.True(second.SplitPreview);
-        window.ShowTab(first);
+        window.Workbench.ShowTab(first);
         Assert.False(first.SplitPreview);
         window.Close();
     }
@@ -199,12 +199,12 @@ public sealed class DocumentModeTests : IDisposable
     {
         var appSession = NewAppSession();
         var window = appSession.NewWindow();
-        window.SetMode(DocumentMode.Read);
-        var split = window.ActiveDocument.SplitPreview;
+        window.Workbench.SetMode(DocumentMode.Read);
+        var split = window.Workbench.ActiveDocument.SplitPreview;
 
-        window.ToggleSplitPreview();
-        Assert.Equal(DocumentMode.Edit, window.Mode);
-        Assert.Equal(split, window.ActiveDocument.SplitPreview);
+        window.Workbench.ToggleSplitPreview();
+        Assert.Equal(DocumentMode.Edit, window.Workbench.Mode);
+        Assert.Equal(split, window.Workbench.ActiveDocument.SplitPreview);
         window.Close();
     }
 
@@ -214,9 +214,9 @@ public sealed class DocumentModeTests : IDisposable
         var appSession = NewAppSession(firstRun: true);
         var window = appSession.NewWindow();
 
-        Assert.Equal(DocumentMode.Read, window.Mode);
-        Assert.True(window.ActiveDocument.ShowsWelcome);
-        Assert.False(window.ActiveDocument.WelcomeAsksToType);
+        Assert.Equal(DocumentMode.Read, window.Workbench.Mode);
+        Assert.True(window.Workbench.ActiveDocument.ShowsWelcome);
+        Assert.False(window.Workbench.ActiveDocument.WelcomeAsksToType);
         window.Close();
     }
 
