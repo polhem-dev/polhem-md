@@ -97,7 +97,7 @@ public sealed class SingleViewSessionTests : IDisposable
         using var session = NewSession();
         var window = Host(session);
 
-        await session.Main.OpenStoredFileAsync(new MemoryStoredFile("down.md", "# Down"u8.ToArray(), null, canWrite: false));
+        await session.Main.OpenStoredFileAsync(new MemoryStoredFile("down.md", "# Down"u8.ToArray(), null) { CanWrite = false });
         await MainViewTests.SettledAsync(session.Main);
         var page = Assert.IsType<DocumentPage>(session.Main.Pages.CurrentPage);
         page.EditButton.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));

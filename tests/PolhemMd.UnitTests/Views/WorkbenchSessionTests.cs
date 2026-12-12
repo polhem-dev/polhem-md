@@ -114,7 +114,7 @@ public sealed class WorkbenchSessionTests : IDisposable
         var window = Host(session);
         var workbench = session.View.Workbench;
 
-        await workbench.OpenInTabAsync(false, view => view.LoadStoredAsync(new MemoryStoredFile("down.md", "# Down"u8.ToArray(), null, canWrite: false)));
+        await workbench.OpenInTabAsync(false, view => view.LoadStoredAsync(new MemoryStoredFile("down.md", "# Down"u8.ToArray(), null) { CanWrite = false }));
         Assert.True(workbench.ActiveDocument.SavesByDownload);
         Assert.True(workbench.ShowsDownloadNote);
 

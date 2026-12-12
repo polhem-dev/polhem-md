@@ -146,8 +146,8 @@ internal sealed partial class DocumentPage : ContentPage
     private bool CanEdit => !View.IsBlank && !View.Document.IsReadOnly;
 
     /// <summary>
-    /// Whether saving is the user's to do: auto save is off, or the document has no file yet. A GitHub file's changes are
-    /// kept as a draft and go to GitHub from the desktop window.
+    /// Whether saving is the user's to do: auto save is off, or the document has no file yet, or one that cannot be
+    /// written in place. A GitHub file's changes are kept as a draft and go to GitHub from the desktop window.
     /// </summary>
     private bool NeedsSaveButton
     {
@@ -158,7 +158,7 @@ internal sealed partial class DocumentPage : ContentPage
             {
                 return false;
             }
-            return !_appSession.Settings.AutoSave || (document.Path is null && document.Drive is null);
+            return !_appSession.Settings.AutoSave || (document.Path is null && document.Drive is null && document.Stored is not { CanWrite: true });
         }
     }
 
@@ -184,7 +184,7 @@ internal sealed partial class DocumentPage : ContentPage
         {
             return Loc.T(nameof(Strings.Status_SavesByDownload));
         }
-        return document.Path is not null || document.Drive is not null ? Loc.T(nameof(Strings.Document_Saved)) : null;
+        return document.Path is not null || document.Drive is not null || document.Stored is not null ? Loc.T(nameof(Strings.Document_Saved)) : null;
     }
 
     private void ToggleMode() => SetMode(_mode == DocumentMode.Read ? DocumentMode.Edit : DocumentMode.Read);
