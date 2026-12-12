@@ -88,8 +88,8 @@ internal sealed partial class DocumentView
         return await SaveAsStoredAsync(await StorageItemFile.CreateAsync(file));
     }
 
-    /// <summary>Saves the document as a file the system's picker handed over without a path.</summary>
-    private async Task<bool> SaveAsStoredAsync(IStoredFile file)
+    /// <summary>Saves the document as a file the system's picker handed over without a path, which the user chose.</summary>
+    internal async Task<bool> SaveAsStoredAsync(IStoredFile file)
     {
         var gitHub = _document.GitHub?.File;
         var drive = _document.Drive?.File;

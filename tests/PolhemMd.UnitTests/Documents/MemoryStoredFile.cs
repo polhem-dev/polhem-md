@@ -9,16 +9,29 @@ internal sealed class MemoryStoredFile(string name, byte[] bytes, string? bookma
 
     public string? Bookmark => bookmark;
 
-    public bool CanWrite => true;
 
     public byte[] Bytes { get; private set; } = bytes;
 
     public int Writes { get; private set; }
 
-    public Task<byte[]> ReadAsync(CancellationToken cancellationToken = default) => Task.FromResult(Bytes);
+    /// <summary>Whether the file can be written in place.</summary>
+    public bool CanWrite { get; init; } = true;
+
+    /// <summary>Whether reading fails, as for a file that is gone.</summary>
+    public bool FailReads { get; set; }
+
+    /// <summary>Whether writing fails, as for a file the system no longer lets the app change.</summary>
+    public bool FailWrites { get; set; }
+
+    public Task<byte[]> ReadAsync(CancellationToken cancellationToken = default) =>
+        FailReads ? throw new IOException("The file is gone.") : Task.FromResult(Bytes);
 
     public Task WriteAsync(byte[] bytes, CancellationToken cancellationToken = default)
     {
+        if (FailWrites)
+        {
+            throw new IOException("Not allowed.");
+        }
         Bytes = bytes;
         Writes++;
         return Task.CompletedTask;
