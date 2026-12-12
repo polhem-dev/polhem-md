@@ -16,8 +16,8 @@ namespace PolhemMd.GoogleDrive;
 /// <remarks>
 /// Google gives the app no refresh token. <see cref="DriveSession"/> keeps <see cref="RefreshToken"/> in its place, and a
 /// refresh asks <c>AuthorizationClient</c> again, which returns a new token without showing anything while the user's
-/// grant stands. The picker of the desktop and iOS apps is not part of this flow (polhem-dev/polhem-md#263): an
-/// authorization that asks to pick only connects.
+/// grant stands. The picker of the desktop and iOS apps is not part of this flow, so an authorization that asks to pick
+/// shows <see cref="AndroidDrivePicker"/> after it (polhem-dev/polhem-md#263).
 /// </remarks>
 [SupportedOSPlatform("android26.0")]
 internal sealed class AndroidDriveSignIn : IDriveSignIn
@@ -33,9 +33,13 @@ internal sealed class AndroidDriveSignIn : IDriveSignIn
     {
         try
         {
-            return await RequestAsync(interactive: true, cancellationToken) is { } token
+            if (await RequestAsync(interactive: true, cancellationToken) is not { } token)
+            {
+                return DriveAuthorization.Cancelled;
+            }
+            return pick == DrivePick.None
                 ? new DriveAuthorization(DriveAuthorizationStatus.Authorized, token, [], null)
-                : DriveAuthorization.Cancelled;
+                : await AndroidDrivePicker.PickAsync(token.AccessToken, token, pick, cancellationToken);
         }
         catch (ApiException ex)
         {
