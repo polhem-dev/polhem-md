@@ -45,6 +45,17 @@ internal abstract class SavedDocument
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? DriveFileName { get; set; }
 
+    /// <summary>
+    /// The bookmark of the document's file that the system handed the app without a path, which opens it again; or
+    /// <see langword="null"/> for any other document.
+    /// </summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? StoredBookmark { get; set; }
+
+    /// <summary>The name of that file when it was last opened, which the menu shows it by.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? StoredName { get; set; }
+
     /// <summary>The document's web address, or <see langword="null"/>.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public Uri? Address { get; set; }
@@ -61,7 +72,8 @@ internal abstract class SavedDocument
 
     /// <summary>
     /// Takes the document's place: its GitHub or Google Drive file, or else its file, or else its web address. Returns
-    /// <see langword="false"/> for a new document never saved, which has none.
+    /// <see langword="false"/> for a new document never saved, which has none, and for a file the system handed the
+    /// app without a bookmark, which could not be found again.
     /// </summary>
     public bool TrySetPlace(MarkdownDocument document)
     {
@@ -73,6 +85,15 @@ internal abstract class SavedDocument
         {
             DriveFileId = drive.File.Id;
             DriveFileName = drive.File.Name;
+        }
+        else if (document.Stored is { } stored)
+        {
+            if (stored.Bookmark is not { } bookmark)
+            {
+                return false;
+            }
+            StoredBookmark = bookmark;
+            StoredName = stored.Name;
         }
         else if (document.Path is { } path)
         {
@@ -92,7 +113,7 @@ internal abstract class SavedDocument
     /// <summary>
     /// Whether the two name the same document: the same file, compared as the file system compares paths; the same
     /// GitHub file, with the owner and repository compared ignoring case as GitHub does; the same Google Drive file, by
-    /// its ID; or the same web address.
+    /// its ID; the same file handed without a path, by its bookmark; or the same web address.
     /// </summary>
     public bool IsSamePlace(SavedDocument other)
     {
@@ -101,6 +122,14 @@ internal abstract class SavedDocument
             return string.Equals(id, other.DriveFileId, StringComparison.Ordinal);
         }
         if (other.DriveFileId is not null)
+        {
+            return false;
+        }
+        if (StoredBookmark is { } bookmark)
+        {
+            return string.Equals(bookmark, other.StoredBookmark, StringComparison.Ordinal);
+        }
+        if (other.StoredBookmark is not null)
         {
             return false;
         }

@@ -61,6 +61,10 @@ internal static class RecentDocumentList
         {
             return $"Google Drive: {document.DriveFileName}";
         }
+        if (document.StoredBookmark is not null)
+        {
+            return document.StoredName ?? string.Empty;
+        }
         return document.Path ?? document.Address?.ToString() ?? string.Empty;
     }
 
@@ -76,6 +80,12 @@ internal static class RecentDocumentList
             // A Drive file is known by its ID, not a path, so there is no folder to tell two of the same name apart.
             exhausted = depth > 0;
             return $"{document.Title ?? document.DriveFileName} — Google Drive";
+        }
+        if (document.StoredBookmark is not null)
+        {
+            // A file handed without a path has no folder to tell two of the same name apart either.
+            exhausted = depth > 0;
+            return document.Title ?? document.StoredName ?? string.Empty;
         }
         if (document.GitHubFile is { } file)
         {

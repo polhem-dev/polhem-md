@@ -41,6 +41,12 @@ internal sealed class MarkdownDocument
     public DriveFileContent? Drive { get; private set; }
 
     /// <summary>
+    /// The file the system handed the app without a path, which the document is read from and saved to;
+    /// <see langword="null"/> for any other document.
+    /// </summary>
+    public IStoredFile? Stored { get; private set; }
+
+    /// <summary>
     /// Whether the document is one read from the web to read, which is not changed until saved as a file. A GitHub file
     /// read to edit is not.
     /// </summary>
@@ -76,6 +82,10 @@ internal sealed class MarkdownDocument
             if (Drive is { } drive)
             {
                 return drive.File.Name;
+            }
+            if (Stored is { } stored)
+            {
+                return stored.Name;
             }
             return Address is not null ? RemoteAddress.DisplayName(Address) : Localization.Loc.T(nameof(Localization.Strings.Document_Untitled));
         }
@@ -183,6 +193,39 @@ internal sealed class MarkdownDocument
         return files;
     }
 
+    /// <summary>Reads a file the system handed the app without a path.</summary>
+    public static async Task<MarkdownDocument> LoadStoredAsync(IStoredFile file, CancellationToken cancellationToken = default) =>
+        new(null, DocumentFile.Decode(await file.ReadAsync(cancellationToken))) { Stored = file };
+
+    /// <summary>Writes the text to <see cref="Stored"/>.</summary>
+    /// <exception cref="InvalidOperationException">The document has no such file.</exception>
+    public async Task SaveStoredAsync(CancellationToken cancellationToken = default)
+    {
+        if (Stored is null)
+        {
+            throw new InvalidOperationException("The document has no stored file.");
+        }
+        var written = new DocumentText(Text, Saved.HasByteOrderMark);
+        await Stored.WriteAsync(DocumentFile.Encode(written), cancellationToken);
+        Saved = written;
+    }
+
+    /// <summary>Writes the text to a new file the system handed the app without a path, which becomes the document's file.</summary>
+    public async Task SaveAsStoredAsync(IStoredFile file, CancellationToken cancellationToken = default)
+    {
+        var written = new DocumentText(Text, Saved.HasByteOrderMark);
+        await file.WriteAsync(DocumentFile.Encode(written), cancellationToken);
+        Saved = written;
+        Stored = file;
+        Path = null;
+        Address = null;
+        GitHub = null;
+        Drive = null;
+        _pendingImages.Clear();
+        IsMissingOnDisk = false;
+        _pendingDiskText = null;
+    }
+
     public static MarkdownDocument Load(string path)
     {
         var fullPath = System.IO.Path.GetFullPath(path);
@@ -206,6 +249,7 @@ internal sealed class MarkdownDocument
         var fullPath = System.IO.Path.GetFullPath(path);
         Write(fullPath);
         Path = fullPath;
+        Stored = null;
         // Saved as a file, the document is the user's own to change; links and images now resolve beside the file.
         Address = null;
         GitHub = null;
