@@ -9,6 +9,7 @@ using PolhemMd.Credentials;
 using PolhemMd.Folders;
 using PolhemMd.Localization;
 using PolhemMd.Settings;
+using PolhemMd.UnitTests.Documents;
 using PolhemMd.Views;
 
 namespace PolhemMd.UnitTests.Views;
@@ -106,6 +107,50 @@ public sealed class WorkbenchSessionTests : IDisposable
         window.Close();
     }
 
+    [AvaloniaFact(DisplayName = "The status bar says when saving the document shown downloads a new file, and only then")]
+    public async Task DownloadNote()
+    {
+        using var session = NewSession();
+        var window = Host(session);
+        var workbench = session.View.Workbench;
+
+        await workbench.OpenStoredFileAsync(new MemoryStoredFile("down.md", "# Down"u8.ToArray(), null) { CanWrite = false });
+        Assert.True(workbench.ActiveDocument.SavesByDownload);
+        Assert.True(workbench.ShowsDownloadNote);
+
+        await workbench.OpenStoredFileAsync(new MemoryStoredFile("place.md", "# Place"u8.ToArray()));
+        Assert.False(workbench.ActiveDocument.SavesByDownload);
+        Assert.False(workbench.ShowsDownloadNote);
+        window.Close();
+    }
+
+    [AvaloniaFact(DisplayName = "A picked file that has a path opens as a file of this computer, in a tab of the workbench")]
+    public async Task OpensPickedFile()
+    {
+        var path = _temp.File("local.md", "# Local\n");
+        using var session = NewSession();
+        var window = Host(session);
+        var workbench = session.View.Workbench;
+        var local = await window.StorageProvider.TryGetFileFromPathAsync(new Uri(path));
+
+        await workbench.OpenPickedAsync([local!]);
+
+        Assert.Same(workbench.ActiveDocument, session.FindDocument(path));
+        Assert.Null(workbench.ActiveDocument.Document.Stored);
+        window.Close();
+    }
+
+    [AvaloniaFact(DisplayName = "The session takes whether picked files are written in place from the app")]
+    public void PickedFilesWritableFromApp()
+    {
+        var app = new TestApp(new SettingsStore(Path.Combine(_temp.Path, "settings.json")), writable: false) { WideLayout = true };
+        app.Start();
+        Assert.False(app.WorkbenchSession!.PickedFilesWritable);
+        app.WorkbenchSession.Dispose();
+
+        Assert.True(NewSession().PickedFilesWritable);
+    }
+
     [AvaloniaFact(DisplayName = "A change of settings is saved, gives the app its theme, and reaches the workbench")]
     public void SettingsChangeAppliesTheme()
     {
@@ -176,8 +221,10 @@ public sealed class WorkbenchSessionTests : IDisposable
     }
 
     // The settings file names the language, so starting the app leaves the tests in English.
-    private sealed class TestApp(SettingsStore store) : SingleViewApp
+    private sealed class TestApp(SettingsStore store, bool writable = true) : SingleViewApp
     {
+        protected override bool PickedFilesWritable => writable;
+
         public List<string> Titles { get; } = [];
 
         protected override SettingsStore CreateSettingsStore()

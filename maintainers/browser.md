@@ -53,3 +53,9 @@ The app does not start from a `file:` address: the runtime downloads its files w
   the tab closes can be lost.
 - **Keys.** Keys and sign-ins go to `localStorage` through `SiteCredentialStore`, as plain text, which is all a browser
   offers. The Models page lets the user turn that off; the keys then stay in memory for the tab only.
+- **Files.** A picked file has no path; it is read and written through Avalonia's storage item (`StorageItemFile`). With
+  the File System Access API (Chromium browsers) saving writes the file in place. Without it (Safari, Firefox)
+  Avalonia.Browser downloads a new file instead, so `main.js` tells the app (`canSaveInPlace`), such a document is
+  never auto-saved, Save asks where to download, and the status bar says so
+  ([#241](https://github.com/polhem-dev/polhem-md/issues/241)). The wide layout has no menu, so `WorkbenchView` binds
+  Save and Save As to their keys.

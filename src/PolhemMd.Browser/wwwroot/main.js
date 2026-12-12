@@ -47,8 +47,10 @@ const runtime = await dotnet
     .withApplicationArgumentsFromQuery()
     .create();
 // The app names the document shown in the browser's tab.
+// Without the File System Access API (Safari, Firefox), a picked file cannot be written back: saving downloads one.
 runtime.setModuleImports('main.js', {
     setTitle: title => { globalThis.document.title = title; },
+    canSaveInPlace: () => 'showSaveFilePicker' in globalThis,
     ...dataImports,
 });
 const config = runtime.getConfig();
