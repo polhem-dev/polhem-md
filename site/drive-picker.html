@@ -4,14 +4,15 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
-  <meta name="referrer" content="no-referrer">
+  <!-- The Picker key only works from md.polhem.dev, which Google checks by the referrer, so the origin is sent. -->
+  <meta name="referrer" content="origin">
   <title>Polhem MD — Google Drive</title>
   <meta name="color-scheme" content="light">
   <link rel="icon" type="image/png" href="icon.png">
   <link rel="stylesheet" href="style.css">
   <style>
     .picker-status { max-width: 32rem; margin: 4rem auto; padding: 0 1.25rem; text-align: center; }
-    .picker-status[hidden] { display: none; }
+    .picker-status[hidden], .picker-status [hidden] { display: none; }
   </style>
 </head>
 <body>
