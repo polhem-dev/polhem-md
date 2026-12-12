@@ -24,6 +24,7 @@ internal sealed class ModelSettingsPage : UserControl
     private readonly TextBox _modelName;
     private readonly CheckBox _isDefault;
     private readonly TextBlock _keyNote;
+    private readonly CheckBox _keepKeys;
     private readonly TextBlock _appleNote;
     private readonly Control _form;
     private readonly TextBlock _empty;
@@ -54,6 +55,26 @@ internal sealed class ModelSettingsPage : UserControl
         _modelName = LocBindings.Bind(new TextBox(), TextBox.PlaceholderTextProperty, nameof(Strings.Model_ModelPlaceholder));
         _isDefault = LocBindings.Bind(new CheckBox(), ContentProperty, nameof(Strings.Model_UseByDefault));
         _keyNote = AppTheme.Secondary(new TextBlock { TextWrapping = Avalonia.Media.TextWrapping.Wrap, FontSize = 12 });
+        // Where the user chooses whether keys are kept at all, as in a browser, the choice stands in for the note.
+        _keepKeys = new CheckBox
+        {
+            IsVisible = false,
+            Content = new StackPanel
+            {
+                Children =
+                {
+                    LocBindings.Bind(new TextBlock { TextWrapping = Avalonia.Media.TextWrapping.Wrap }, TextBlock.TextProperty, nameof(Strings.Model_KeepKeys)),
+                    LocBindings.Bind(AppTheme.Secondary(new TextBlock { TextWrapping = Avalonia.Media.TextWrapping.Wrap, FontSize = 12 }), TextBlock.TextProperty, nameof(Strings.Model_KeepKeysNote)),
+                },
+            },
+        };
+        _keepKeys.IsCheckedChanged += (_, _) =>
+        {
+            if (!_updating)
+            {
+                Edited?.Invoke(this, EventArgs.Empty);
+            }
+        };
         _appleNote = AppTheme.Secondary(new TextBlock { TextWrapping = Avalonia.Media.TextWrapping.Wrap, FontSize = 12, IsVisible = false });
         foreach (var box in new[] { _name, _baseUrl, _apiKey, _modelName })
         {
@@ -68,6 +89,7 @@ internal sealed class ModelSettingsPage : UserControl
             (string.Empty, _appleNote),
             (nameof(Strings.Label_ApiKey), _apiKey),
             (string.Empty, _keyNote),
+            (string.Empty, _keepKeys),
             (nameof(Strings.Label_Model), _modelName),
             (string.Empty, _isDefault));
         _empty = SettingsLayout.Note(nameof(Strings.Model_Empty));
@@ -83,6 +105,12 @@ internal sealed class ModelSettingsPage : UserControl
             ShowAppleState();
         });
     }
+
+    /// <summary>Whether the keys are kept, where the store lets the user choose; hidden where it does not.</summary>
+    internal CheckBox KeepKeys => _keepKeys;
+
+    /// <summary>Says where the keys are kept, where the store does not let the user choose.</summary>
+    internal TextBlock KeyNote => _keyNote;
 
     /// <summary>Raised when a model is added, removed or renamed, for the pages that offer the models.</summary>
     public event EventHandler? ModelsChanged;
@@ -107,6 +135,12 @@ internal sealed class ModelSettingsPage : UserControl
             drafts[i].Key = keys[i] ?? string.Empty;
         }
         _store = store;
+        if (store is IOptionalCredentialStore optional)
+        {
+            _updating = true;
+            _keepKeys.IsChecked = optional.KeepsSecrets;
+            _updating = false;
+        }
         ShowKeyState();
         _apiKey.IsEnabled = true;
         ShowSelected();
@@ -158,6 +192,10 @@ internal sealed class ModelSettingsPage : UserControl
     /// <exception cref="CredentialStoreException">The store could not write or remove a key.</exception>
     public void Apply(AppSettings settings, ICredentialStore? store)
     {
+        if (store is IOptionalCredentialStore optional)
+        {
+            optional.KeepsSecrets = _keepKeys.IsChecked == true;
+        }
         var kept = _drafts.Where(d => !d.IsBlank).ToList();
         foreach (var draft in kept)
         {
@@ -280,7 +318,9 @@ internal sealed class ModelSettingsPage : UserControl
         var apple = Selected is { } draft && new ModelSettings { BaseUrl = draft.BaseUrl }.IsAppleOnDevice;
         _appleNote.IsVisible = apple;
         // The model takes no key, so where a key would be kept says nothing about it.
-        _keyNote.IsVisible = !apple;
+        var choosing = _store is IOptionalCredentialStore;
+        _keyNote.IsVisible = !apple && !choosing;
+        _keepKeys.IsVisible = choosing;
         _appleNote.Text = apple ? AppleModelMessages.Availability(AppleModelSupport.CurrentAvailability()) : string.Empty;
     }
 

@@ -47,5 +47,9 @@ The app does not start from a `file:` address: the runtime downloads its files w
   `SettingsJsonContext` and the others for the app's data, `ToolJsonContext` for the arguments of the AI tools.
 - **HTTP.** There is no `SocketsHttpHandler`; requests go through the browser's `fetch`, which follows redirects itself and
   is bound by the browser's cross-origin rules.
-- **Data.** For now the settings, drafts and credentials live in the runtime's in-memory file system and are gone after a
-  reload. Keeping them in the browser's storage is [#240](https://github.com/polhem-dev/polhem-md/issues/240).
+- **Data.** The app's data folder (settings, recent files, drafts, chat history) lives in the runtime's in-memory file
+  system. `Program.cs` puts it back from IndexedDB before the app starts, and `FolderMirror` copies what changed back
+  every second, so the code that writes those files is the same as on the desktop. The last second of changes before
+  the tab closes can be lost.
+- **Keys.** Keys and sign-ins go to `localStorage` through `SiteCredentialStore`, as plain text, which is all a browser
+  offers. The Models page lets the user turn that off; the keys then stay in memory for the tab only.
