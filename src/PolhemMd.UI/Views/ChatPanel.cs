@@ -298,8 +298,12 @@ internal sealed class ChatPanel : UserControl
             // Awaited, so the tool's result is the text for the model rather than the dispatcher's operation object.
             async ([Description("The changes, each a passage from the document and the text that replaces it.")] ProposedEdit[] edits) =>
                 await Dispatcher.UIThread.InvokeAsync(() => ProposeEdits(asking, edits)),
-            AssistantInstructions.ProposeEditsToolName,
-            AssistantInstructions.ProposeEditsDescription);
+            new AIFunctionFactoryOptions
+            {
+                Name = AssistantInstructions.ProposeEditsToolName,
+                Description = AssistantInstructions.ProposeEditsDescription,
+                SerializerOptions = ToolJsonContext.ToolOptions,
+            });
         if (_client is { } client)
         {
             session.Runner = NewRunner(session, client);
