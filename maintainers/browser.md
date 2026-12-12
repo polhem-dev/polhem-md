@@ -49,3 +49,9 @@ The app does not start from a `file:` address: the runtime downloads its files w
   is bound by the browser's cross-origin rules.
 - **Data.** For now the settings, drafts and credentials live in the runtime's in-memory file system and are gone after a
   reload. Keeping them in the browser's storage is [#240](https://github.com/polhem-dev/polhem-md/issues/240).
+- **Files.** A picked file has no path; it is read and written through Avalonia's storage item (`StorageItemFile`). With
+  the File System Access API (Chromium browsers) saving writes the file in place. Without it (Safari, Firefox)
+  Avalonia.Browser downloads a new file instead, so `main.js` tells the app (`canSaveInPlace`), such a document is
+  never auto-saved, Save asks where to download, and the status bar says so
+  ([#241](https://github.com/polhem-dev/polhem-md/issues/241)). The wide layout has no menu, so `WorkbenchView` binds
+  Save and Save As to their keys.

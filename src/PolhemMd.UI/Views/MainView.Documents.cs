@@ -133,7 +133,7 @@ internal sealed partial class MainView : IDocumentFrame, IDisposable
         else
         {
             // A file the system hands over without a path, as Android's Storage Access Framework does, is read through it.
-            await OpenStoredFileAsync(await StorageItemFile.CreateAsync(files[0]));
+            await OpenStoredFileAsync(await StorageItemFile.CreateAsync(files[0], _appSession.PickedFilesWritable));
         }
     }
 
@@ -217,7 +217,7 @@ internal sealed partial class MainView : IDocumentFrame, IDisposable
     /// </summary>
     private async Task OpenRecentStoredFileAsync(RecentDocument recent, string bookmark, string label)
     {
-        if (TopLevel.GetTopLevel(this)?.StorageProvider is { } storage && await StorageItemFile.OpenAsync(storage, bookmark) is { } stored)
+        if (TopLevel.GetTopLevel(this)?.StorageProvider is { } storage && await StorageItemFile.OpenAsync(storage, bookmark, _appSession.PickedFilesWritable) is { } stored)
         {
             // The view says why the file cannot be read.
             if (!await OpenStoredFileAsync(stored, label))
