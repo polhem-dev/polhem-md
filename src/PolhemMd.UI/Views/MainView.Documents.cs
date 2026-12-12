@@ -122,9 +122,19 @@ internal sealed partial class MainView : IDocumentFrame, IDisposable
             Title = Loc.T(nameof(Strings.Picker_Open)),
             FileTypeFilter = [DocumentView.MarkdownFiles, FilePickerFileTypes.All],
         });
-        if (files.Count > 0 && await _appSession.PathOfPickedAsync(files[0]) is { } path)
+        if (files.Count == 0)
+        {
+            return;
+        }
+        if (await _appSession.PathOfPickedAsync(files[0]) is { } path)
         {
             await OpenLocalFileAsync(path);
+        }
+        else
+        {
+            // A file the system hands over without a path, as Android's Storage Access Framework does, is read through it.
+            var file = await StorageItemFile.CreateAsync(files[0]);
+            await ShowDocumentAsync(file.Name, view => view.LoadStoredAsync(file));
         }
     }
 
@@ -173,6 +183,26 @@ internal sealed partial class MainView : IDocumentFrame, IDisposable
             if (await ShowDocumentAsync(label, view => view.OpenGitHubFileAsync(file), recent.OnDefaultBranch) == GitHubFailure.NotFound)
             {
                 _appSession.ForgetRecent(recent);
+            }
+        }
+        else if (recent.StoredBookmark is { } bookmark)
+        {
+            if (TopLevel.GetTopLevel(this)?.StorageProvider is { } storage && await StorageItemFile.OpenAsync(storage, bookmark) is { } stored)
+            {
+                // The view says why the file cannot be read. The system cannot tell a file that is gone from one it cannot
+                // reach now, so either way it leaves the list and is picked again.
+                if (!await ShowDocumentAsync(label, view => view.LoadStoredAsync(stored)))
+                {
+                    _appSession.ForgetRecent(recent);
+                }
+            }
+            else
+            {
+                _appSession.ForgetRecent(recent);
+                await this.ShowMessageAsync(
+                    Loc.T(nameof(Strings.Dialog_CannotOpenTitle)),
+                    Loc.F(nameof(Strings.Document_StoredGone), recent.StoredName ?? label),
+                    Loc.T(nameof(Strings.Action_OK)));
             }
         }
         else if (recent.Address is { } address)

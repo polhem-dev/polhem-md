@@ -1,0 +1,72 @@
+using Avalonia.Platform.Storage;
+
+namespace PolhemMd.Documents;
+
+/// <summary>
+/// A file the system's picker handed the app without a path, read and written through Avalonia's storage item: a
+/// content URI of Android's Storage Access Framework, or a handle of the browser's File System Access API.
+/// </summary>
+internal sealed class StorageItemFile : IStoredFile
+{
+    private readonly IStorageFile _file;
+
+    private StorageItemFile(IStorageFile file, string? bookmark)
+    {
+        _file = file;
+        Bookmark = bookmark;
+    }
+
+    public string Name => _file.Name;
+
+    public string? Bookmark { get; }
+
+    /// <summary>
+    /// Wraps a picked file, taking its bookmark where the system keeps one. On Android that also keeps the app's
+    /// permission to the file across restarts.
+    /// </summary>
+    public static async Task<StorageItemFile> CreateAsync(IStorageFile file) =>
+        new(file, file is IStorageBookmarkItem { CanBookmark: true } item ? await item.SaveBookmarkAsync() : null);
+
+    /// <summary>Opens a file again by the bookmark <see cref="CreateAsync"/> took, or <see langword="null"/> when it is gone.</summary>
+    public static async Task<StorageItemFile?> OpenAsync(IStorageProvider storage, string bookmark) =>
+        await storage.OpenFileBookmarkAsync(bookmark) is { } file ? new StorageItemFile(file, bookmark) : null;
+
+    public async Task<byte[]> ReadAsync(CancellationToken cancellationToken = default)
+    {
+        try
+        {
+            await using var stream = await _file.OpenReadAsync();
+            using var memory = new MemoryStream();
+            await stream.CopyToAsync(memory, cancellationToken);
+            return memory.ToArray();
+        }
+        catch (Exception ex) when (IsSystemFailure(ex))
+        {
+            // Boundary: the platform's storage throws its own exceptions, such as Java's on Android, which the shared
+            // code cannot name. They reach the views as the IOException they catch for a file that cannot be read.
+            throw new IOException(ex.Message, ex);
+        }
+    }
+
+    public async Task WriteAsync(byte[] bytes, CancellationToken cancellationToken = default)
+    {
+        try
+        {
+            await using var stream = await _file.OpenWriteAsync();
+            // NOTE: a provider may open the file for writing without emptying it, so what is left past the new end is cut.
+            if (stream.CanSeek)
+            {
+                stream.SetLength(0);
+            }
+            await stream.WriteAsync(bytes, cancellationToken);
+            await stream.FlushAsync(cancellationToken);
+        }
+        catch (Exception ex) when (IsSystemFailure(ex))
+        {
+            // Boundary: as in ReadAsync, the platform's exceptions become the IOException the views catch.
+            throw new IOException(ex.Message, ex);
+        }
+    }
+
+    private static bool IsSystemFailure(Exception ex) => ex is not (IOException or OperationCanceledException or OutOfMemoryException);
+}

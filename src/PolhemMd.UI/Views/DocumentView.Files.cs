@@ -26,6 +26,23 @@ internal sealed partial class DocumentView
         SetDocument(document);
     }
 
+    /// <summary>Reads a file the system's picker handed over without a path. Returns whether it was read.</summary>
+    public async Task<bool> LoadStoredAsync(IStoredFile file)
+    {
+        MarkdownDocument document;
+        try
+        {
+            document = await MarkdownDocument.LoadStoredAsync(file);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            await _window.ShowMessageAsync(Loc.T(nameof(Strings.Dialog_CannotOpenTitle)), Loc.F(nameof(Strings.Dialog_CannotOpenMessage), file.Name, ex.Message), Loc.T(nameof(Strings.Action_OK)));
+            return false;
+        }
+        SetDocument(document);
+        return true;
+    }
+
     /// <summary>Saves to the document's file, or asks for one when it has none. Returns whether it was saved.</summary>
     public async Task<bool> SaveAsync()
     {
@@ -39,6 +56,10 @@ internal sealed partial class DocumentView
         {
             return await UploadToDriveAsync(quiet: false);
         }
+        if (_document.Stored is not null)
+        {
+            return await WriteStoredAsync(quiet: false);
+        }
         if (_document.Path is null)
         {
             return await SaveAsAsync();
@@ -51,12 +72,101 @@ internal sealed partial class DocumentView
         var file = await _window.StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
         {
             Title = Loc.T(nameof(Strings.Picker_SaveAs)),
-            SuggestedFileName = _document.Path is null ? Loc.T(nameof(Strings.Document_Untitled)) + ".md" : Path.GetFileName(_document.Path),
+            SuggestedFileName = _document.Path is null && _document.Stored is null ? Loc.T(nameof(Strings.Document_Untitled)) + ".md" : _document.DisplayName,
             DefaultExtension = "md",
             FileTypeChoices = [MarkdownFiles],
             ShowOverwritePrompt = true,
         });
-        return file is not null && await _appSession.PathOfPickedAsync(file) is { } path && await SaveAsAsync(path);
+        if (file is null)
+        {
+            return false;
+        }
+        if (await _appSession.PathOfPickedAsync(file) is { } path)
+        {
+            return await SaveAsAsync(path);
+        }
+        return await SaveAsStoredAsync(await StorageItemFile.CreateAsync(file));
+    }
+
+    /// <summary>Saves the document as a file the system's picker handed over without a path.</summary>
+    private async Task<bool> SaveAsStoredAsync(IStoredFile file)
+    {
+        var gitHub = _document.GitHub?.File;
+        var drive = _document.Drive?.File;
+        _autoSave.Cancel();
+        try
+        {
+            await _document.SaveAsStoredAsync(file);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            await _window.ShowMessageAsync(Loc.T(nameof(Strings.Dialog_CannotSaveTitle)), ex.Message, Loc.T(nameof(Strings.Action_OK)));
+            return false;
+        }
+        if (gitHub is not null)
+        {
+            DeleteGitHubDraft(gitHub);
+        }
+        if (drive is not null)
+        {
+            _driveUploadTimer.Cancel();
+            DeleteDriveDraft(drive.Id);
+        }
+        _error = null;
+        WatchFile();
+        UpdateViewerBase();
+        _editor.IsReadOnly = false;
+        ShowState();
+        _appSession.RememberRecent(_document, onDefaultBranch: false);
+        return true;
+    }
+
+    // One write to a file handed over without a path at a time: an auto save and a save the user asked for may meet.
+    private readonly SemaphoreSlim _storedWrite = new(1, 1);
+
+    /// <summary>
+    /// Writes the text to the file handed over without a path. A save the user asked for says why it failed; an auto save
+    /// shows it in the status. Returns whether it was written.
+    /// </summary>
+    private async Task<bool> WriteStoredAsync(bool quiet)
+    {
+        if (!quiet)
+        {
+            _autoSave.Cancel();
+        }
+        string? failure = null;
+        await _storedWrite.WaitAsync();
+        try
+        {
+            if (_document.Stored is null || (quiet && !_document.IsDirty))
+            {
+                return true;
+            }
+            await _document.SaveStoredAsync();
+            _appSession.UpdateRecentTitle(_document);
+            _error = null;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            failure = ex.Message;
+        }
+        finally
+        {
+            _storedWrite.Release();
+        }
+        if (failure is not null)
+        {
+            if (quiet)
+            {
+                _error = Loc.F(nameof(Strings.Status_AutoSaveFailed), failure);
+            }
+            else
+            {
+                await _window.ShowMessageAsync(Loc.T(nameof(Strings.Dialog_CannotSaveTitle)), failure, Loc.T(nameof(Strings.Action_OK)));
+            }
+        }
+        ShowState();
+        return failure is null;
     }
 
     /// <summary>Saves the document as the file at <paramref name="path"/>, which the user chose.</summary>
@@ -137,7 +247,8 @@ internal sealed partial class DocumentView
         UpdateWelcome();
     }
 
-    internal bool CanAutoSave => _appSession.Settings.AutoSave && _document.Path is not null && !_document.IsMissingOnDisk;
+    internal bool CanAutoSave =>
+        _appSession.Settings.AutoSave && ((_document.Path is not null && !_document.IsMissingOnDisk) || _document.Stored is not null);
 
     private void ScheduleAutoSave()
     {
@@ -180,6 +291,11 @@ internal sealed partial class DocumentView
         }
         if (!CanAutoSave || !_document.IsDirty)
         {
+            return;
+        }
+        if (_document.Stored is not null)
+        {
+            _ = WriteStoredAsync(quiet: true);
             return;
         }
         try
@@ -442,6 +558,11 @@ internal sealed partial class DocumentView
         {
             // Closing uploads the changes. When that fails they stay in the draft, which comes back with the file.
             return await UploadBeforeLeavingAsync();
+        }
+        if (_document.Stored is not null && CanAutoSave)
+        {
+            // An auto save writes through the system and may still be on its way: closing waits for it instead of asking.
+            return await WriteStoredAsync(quiet: false);
         }
         var choice = await _window.ShowMessageAsync(
             Loc.T(nameof(Strings.Dialog_SaveChangesTitle)),

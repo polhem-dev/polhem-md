@@ -43,6 +43,17 @@ dotnet build src/PolhemMd.Android/PolhemMd.Android.csproj -t:Run
   changed) reads as no secret. `no_backup/` is left out of Android's backups, so the file never reaches a device whose
   Keystore lacks the key.
 
+## Files
+
+- Files are picked in the system's picker, which reaches every document provider on the device (local storage,
+  Downloads, cloud apps). A picked file comes as a content URI with no path, so the app reads and writes it through
+  `StorageItemFile` (an `IStoredFile`) rather than by path. The browser's File System Access API hands files over the
+  same way.
+- Picking a file takes Android's persistable permission to it. The recent list keeps the file's bookmark (its URI),
+  which opens it again after a restart. A file that can no longer be read leaves the list.
+- Only single files work this way for now: a picked folder has no path either, and the folder sidebar still reads
+  folders by path.
+
 ## Fonts
 
 The head adds Inter with `WithInterFont()`. Text in Chinese, Japanese and Korean falls back to Android's Noto Sans
