@@ -66,8 +66,12 @@ jobs:
       # behind: its default Xcode can fall between two packs, and an older Xcode that matches a pack lacks the simulator
       # runtime its asset compiler needs. The job builds with the runner's default Xcode and turns the pin off, because
       # it checks that the head compiles; builds that ship use the Xcode the workload asks for.
+      #
+      # For the same reason it does not sign the app. On the runner, codesign refuses the simulator build's libraries
+      # with "timestamps differ by 182 seconds - check your system clock", in every run. Signing for devices is done by
+      # tools/package/package-ios.sh, which maintainers/ios.md describes.
       - name: Build
-        run: dotnet build src/PolhemMd.iOS/PolhemMd.iOS.csproj --configuration Release -p:RuntimeIdentifier=iossimulator-arm64 -p:ValidateXcodeVersion=false
+        run: dotnet build src/PolhemMd.iOS/PolhemMd.iOS.csproj --configuration Release -p:RuntimeIdentifier=iossimulator-arm64 -p:ValidateXcodeVersion=false -p:EnableCodeSigning=false
 
   # SonarCloud analysis with test coverage. It runs apart from the build jobs above, because the scanner wraps the build
   # and turns warnings back into warnings, so the build jobs stay the gate for TreatWarningsAsErrors. Settings tied to
