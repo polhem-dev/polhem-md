@@ -137,6 +137,7 @@
   <data name="Model_New" xml:space="preserve"><value>New model</value></data>
   <data name="Store_Keychain" xml:space="preserve"><value>the macOS Keychain</value></data>
   <data name="Store_KeychainIos" xml:space="preserve"><value>the iOS Keychain</value></data>
+  <data name="Store_AndroidKeystore" xml:space="preserve"><value>the app's private storage, encrypted with the Android Keystore</value></data>
   <data name="Store_CredentialManager" xml:space="preserve"><value>the Windows Credential Manager</value></data>
   <data name="Store_SecretService" xml:space="preserve"><value>the system keyring (Secret Service)</value></data>
   <data name="Store_Memory" xml:space="preserve"><value>memory, for this session only</value></data>

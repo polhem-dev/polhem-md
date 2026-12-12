@@ -37,7 +37,11 @@ dotnet build src/PolhemMd.Android/PolhemMd.Android.csproj -t:Run
 - Settings, and the chats, drafts and backups beside them, are written under .NET's application data folder, which on
   Android is in the app's private storage (`/data/data/dev.polhem.md/files`). Other apps cannot read it, and the
   manifest turns Android's backup of it off.
-- Credentials are kept in memory for the run only, until the Android Keystore store is added.
+- Credentials (API keys, the GitHub and Google Drive tokens) are kept by `AndroidKeystoreCredentialStore` in
+  `no_backup/credentials.json`, each one encrypted with AES-GCM under a key the Android Keystore holds and never hands
+  out. The account name is bound to its ciphertext, and an entry that no longer decrypts (the key was lost, or the file
+  changed) reads as no secret. `no_backup/` is left out of Android's backups, so the file never reaches a device whose
+  Keystore lacks the key.
 
 ## Fonts
 
