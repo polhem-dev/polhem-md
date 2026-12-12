@@ -33,6 +33,19 @@
     <PackageReference Include="Avalonia.Fonts.Inter" Version="12.2.1" />
   </ItemGroup>
 
+  <!--
+    Google Identity Services' AuthorizationClient gives the app its Google Drive access token on the device, because Google
+    offers Android clients no OAuth redirect an app can catch (polhem-dev/polhem-md#251).
+  -->
+  <ItemGroup>
+    <PackageReference Include="Xamarin.GooglePlayServices.Auth" Version="122.0.0.1" />
+    <!--
+      Play services asks for Lifecycle.Process 2.10, whose Lifecycle.Runtime range ends below the 2.11 that Avalonia
+      brings in (NU1608). The 2.11 Process matches that Runtime.
+    -->
+    <PackageReference Include="Xamarin.AndroidX.Lifecycle.Process" Version="2.11.0.1" />
+  </ItemGroup>
+
   <ItemGroup>
     <ProjectReference Include="..\PolhemMd.UI\PolhemMd.UI.csproj" />
   </ItemGroup>
