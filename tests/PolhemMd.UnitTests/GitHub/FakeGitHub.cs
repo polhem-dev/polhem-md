@@ -29,6 +29,17 @@ internal sealed class FakeGitHub : HttpMessageHandler
 
     public FakeGitHub On(string key, string json) => On(key, HttpStatusCode.OK, json);
 
+    /// <summary>Answers <paramref name="key"/> with no answer at all, as when the connection is lost.</summary>
+    public FakeGitHub Fail(string key)
+    {
+        if (!_answers.TryGetValue(key, out var queue))
+        {
+            _answers[key] = queue = new Queue<Func<HttpResponseMessage>>();
+        }
+        queue.Enqueue(() => throw new HttpRequestException("The network connection was lost."));
+        return this;
+    }
+
     public FakeGitHub Head(string owner, string repository, string branch, string commit) =>
         On($"GET repos/{owner}/{repository}/git/ref/heads/{branch}", $$$"""{"object":{"sha":"{{{commit}}}"}}""");
 

@@ -39,6 +39,34 @@ public sealed class GitHubSignInTests : IDisposable
         Assert.Contains("client_id=" + GitHubApp.ClientId, _github.Requests[0].Body, StringComparison.Ordinal);
     }
 
+    [Fact(DisplayName = "A poll GitHub does not answer, as when iOS suspends the app while the user is in the browser, does not end the sign-in")]
+    public async Task PollWithoutAnswer()
+    {
+        _github.On("POST login/device/code", """{"device_code":"d","user_code":"C","verification_uri":"https://github.com/login/device","interval":5,"expires_in":900}""")
+            .Fail(Token)
+            .On(Token, """{"access_token":"a","expires_in":28800,"refresh_token":"r","refresh_token_expires_in":15724800}""");
+        var signIn = SignIn();
+        var code = await signIn.StartAsync(TestContext.Current.CancellationToken);
+
+        var token = await signIn.WaitAsync(code, TestContext.Current.CancellationToken);
+
+        Assert.Equal("a", token.AccessToken);
+        Assert.Equal(2, _github.Requests.Count(r => r.Key == Token));
+    }
+
+    [Fact(DisplayName = "A code that runs out while GitHub does not answer still ends the sign-in")]
+    public async Task CodeRunsOutWithoutAnswer()
+    {
+        _github.On("POST login/device/code", """{"device_code":"d","user_code":"C","verification_uri":"https://github.com/login/device","interval":5,"expires_in":12}""")
+            .Fail(Token);
+        var signIn = SignIn();
+        var code = await signIn.StartAsync(TestContext.Current.CancellationToken);
+
+        var ex = await Assert.ThrowsAsync<GitHubException>(() => signIn.WaitAsync(code, TestContext.Current.CancellationToken));
+
+        Assert.Equal(GitHubFailure.SignInNeeded, ex.Failure);
+    }
+
     [Fact(DisplayName = "A declined sign-in means signing in again")]
     public async Task Declined()
     {
