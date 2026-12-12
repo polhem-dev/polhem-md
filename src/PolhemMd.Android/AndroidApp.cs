@@ -6,8 +6,7 @@ namespace PolhemMd;
 /// <summary>
 /// The app on Android phones and tablets. It keeps the settings, and the app's data beside them, in the app's private
 /// storage, where .NET's application data folder lies on Android, and the credentials there too, encrypted with a key
-/// held in the Android Keystore. Files and Google Drive take the defaults of <see cref="SingleViewApp"/> until the
-/// Android ways to reach them are added.
+/// held in the Android Keystore. Google Drive is reached with a token Google Identity Services gives on the device.
 /// </summary>
 [SupportedOSPlatform("android26.0")]
 internal sealed class AndroidApp : SingleViewApp
@@ -18,4 +17,6 @@ internal sealed class AndroidApp : SingleViewApp
     /// </summary>
     protected override ICredentialStore CreateCredentialStore() =>
         new AndroidKeystoreCredentialStore(Path.Combine(Android.App.Application.Context.NoBackupFilesDir!.AbsolutePath, "credentials.json"));
+
+    protected override GoogleDrive.IDriveSignIn? CreateDriveSignIn(HttpClient http) => new GoogleDrive.AndroidDriveSignIn();
 }

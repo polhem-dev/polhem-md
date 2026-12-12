@@ -42,6 +42,18 @@ jobs:
           cp -R docs/images _site/images
           cp src/PolhemMd.UI/Assets/AppIcon.png _site/icon.png
 
+      # The Drive picker page's browser key, a repository variable rather than text in the source. Picker keys are public
+      # by design; this one only reaches the Picker API, and only from md.polhem.dev.
+      - name: Write the Drive picker key
+        env:
+          DRIVE_PICKER_API_KEY: ${{ vars.DRIVE_PICKER_API_KEY }}
+        run: |
+          if [ -z "$DRIVE_PICKER_API_KEY" ]; then
+            echo "::error::The DRIVE_PICKER_API_KEY repository variable is not set."
+            exit 1
+          fi
+          sed -i "s/__DRIVE_PICKER_API_KEY__/${DRIVE_PICKER_API_KEY}/" _site/drive-picker.js
+
       # The download buttons point at the latest release's files. In site/ they point at the release page, so the pages
       # still work as they are; here each one gets its file, and the version is written in.
       - name: Link the downloads of the latest release

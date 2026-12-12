@@ -51,8 +51,28 @@ dotnet build src/PolhemMd.Android/PolhemMd.Android.csproj -t:Run
   same way.
 - Picking a file takes Android's persistable permission to it. The recent list keeps the file's bookmark (its URI),
   which opens it again after a restart. A file that can no longer be read leaves the list.
-- Only single files work this way for now: a picked folder has no path either, and the folder sidebar still reads
-  folders by path.
+- A picked folder is a tree URI with no path either. `StorageItemFolder` (an `IStoredFolder`) lists it, and
+  `StoredFolderListing` applies the rules `FolderScanner` uses for a folder on disk. The folder opens as a
+  `StoredFolderWorkspace`, and its files open as stored files. The recent workspaces keep the folder's bookmark, and its
+  permission covers the files in it, so files opened from the folder are not kept in the recent documents on their own.
+- Not yet for such a folder: new files, images pasted beside a document, and searching the folder's text.
+
+## Google Drive
+
+- Google offers Android clients no OAuth redirect an app can catch (no custom URI schemes for new clients, no
+  loopback), so the app does not sign in through Polhem.OAuth2 here. `AndroidDriveSignIn` asks Google Identity Services'
+  `AuthorizationClient` (the `Xamarin.GooglePlayServices.Auth` package) for the `drive.file` scope, which returns the
+  access token on the device. The device needs Google Play services and a Google account; with none, Google's own
+  screens add one.
+- Google matches the request to the Android OAuth client of the project by the package name, `dev.polhem.md`, and the
+  SHA-1 of the signing certificate, so the app names no client ID. The client has the debug certificate of the
+  maintainer's machine. Another machine's debug certificate, or the release certificate, has to be added to the
+  project's Android clients before sign-in works with it; `keytool -list -v` on the keystore gives the SHA-1.
+- There is no refresh token. `DriveSession` keeps `AndroidDriveSignIn.RefreshToken` in its place, and a refresh asks
+  `AuthorizationClient` again, which returns a new token without showing anything while the user's grant stands. When
+  Google needs the user again, the connection asks to reconnect.
+- `AuthorizationClient` has no Drive picker, so picking existing files and folders is not there yet
+  (polhem-dev/polhem-md#263).
 
 ## Fonts
 

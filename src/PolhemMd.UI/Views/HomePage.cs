@@ -151,7 +151,7 @@ internal sealed class HomePage : ContentPage
     private static Geometry WorkspaceIcon(SavedWorkspace workspace) => workspace switch
     {
         { DriveFolderId: not null } => AppIcons.Cloud,
-        { Folder: not null } => AppIcons.Folder,
+        { Folder: not null } or { StoredFolderBookmark: not null } => AppIcons.Folder,
         _ => AppIcons.GitHub,
     };
 

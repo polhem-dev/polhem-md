@@ -7,8 +7,9 @@ internal sealed class MemoryStoredFile(string name, byte[] bytes, string? bookma
 {
     public string Name => name;
 
-    public string? Bookmark => bookmark;
+    public string Key { get; init; } = $"memory:{name}";
 
+    public string? Bookmark => bookmark;
 
     public byte[] Bytes { get; private set; } = bytes;
 

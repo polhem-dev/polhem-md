@@ -52,7 +52,7 @@ internal static class FolderScanner
         foreach (var directory in directories)
         {
             var name = Path.GetFileName(directory);
-            if (budget <= 0 || IsHidden(name) || s_skippedFolders.Contains(name))
+            if (budget <= 0 || !IsListedFolder(name))
             {
                 continue;
             }
@@ -78,13 +78,19 @@ internal static class FolderScanner
                 return;
             }
             var name = Path.GetFileName(file);
-            if (!IsHidden(name) && DocumentFile.IsMarkdownFile(file))
+            if (IsListedFile(name))
             {
                 entries.Add(new FolderEntry(name, file, false, []));
                 budget--;
             }
         }
     }
+
+    /// <summary>Whether a folder of that name is listed: one that is not hidden and holds no dependencies.</summary>
+    internal static bool IsListedFolder(string name) => !IsHidden(name) && !s_skippedFolders.Contains(name);
+
+    /// <summary>Whether a file of that name is listed: a Markdown file that is not hidden.</summary>
+    internal static bool IsListedFile(string name) => !IsHidden(name) && DocumentFile.IsMarkdownFile(name);
 
     private static bool IsHidden(string name) => name.StartsWith('.');
 }

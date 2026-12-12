@@ -165,6 +165,8 @@ internal sealed partial class MainView : IDocumentFrame, IDisposable
             view => view.OpenGitHubFileAsync(new GitHubFile(repository.Repository.Owner, repository.Repository.Name, repository.Branch, file.FullPath)),
             string.Equals(repository.Repository.DefaultBranch, repository.Branch, StringComparison.Ordinal)),
         DriveWorkspace => ShowDocumentAsync(file.Name, view => view.OpenDriveFileAsync(file.FullPath)),
+        StoredFolderWorkspace { Files: var files } when files.TryGetValue(file.FullPath, out var stored) =>
+            ShowDocumentAsync(file.Name, view => view.LoadStoredAsync(stored)),
         _ => OpenLocalFileAsync(file.FullPath),
     };
 

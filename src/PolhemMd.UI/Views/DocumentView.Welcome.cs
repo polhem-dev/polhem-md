@@ -166,7 +166,7 @@ internal sealed partial class DocumentView
     private static Avalonia.Media.Geometry WorkspaceIcon(SavedWorkspace workspace) => workspace switch
     {
         { DriveFolderId: not null } => AppIcons.Cloud,
-        { Folder: not null } => AppIcons.Folder,
+        { Folder: not null } or { StoredFolderBookmark: not null } => AppIcons.Folder,
         _ => AppIcons.GitHub,
     };
 
