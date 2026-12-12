@@ -71,8 +71,15 @@ dotnet build src/PolhemMd.Android/PolhemMd.Android.csproj -t:Run
 - There is no refresh token. `DriveSession` keeps `AndroidDriveSignIn.RefreshToken` in its place, and a refresh asks
   `AuthorizationClient` again, which returns a new token without showing anything while the user's grant stands. When
   Google needs the user again, the connection asks to reconnect.
-- `AuthorizationClient` has no Drive picker, so picking existing files and folders is not there yet
-  (polhem-dev/polhem-md#263).
+- `AuthorizationClient` has no Drive picker, so `AndroidDrivePicker` opens Google Picker on the site's
+  `drive-picker.html` in the browser (polhem-dev/polhem-md#263). The access token, what to pick and a one-time state go
+  in the address's fragment, which the browser never sends to a server. The page returns the picked IDs with an
+  `intent://` address that names the package and the `polhemmd://drive-picked` filter on `MainActivity`, which is
+  `singleTask` so the address reaches the open activity through `OnNewIntent`. A state that does not match the waiting
+  picker is ignored, and coming back to the app without that address ends the pick as cancelled.
+- The page's Picker key is a browser key limited to the Picker API and `https://md.polhem.dev/*`. `pages.yml` writes it
+  in from the repository variable `DRIVE_PICKER_API_KEY`. Google checks the key against the referrer, so the page sends
+  its origin. Testing the page anywhere else needs that origin added to the key.
 
 ## Fonts
 

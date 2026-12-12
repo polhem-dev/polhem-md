@@ -5,13 +5,21 @@ using Avalonia.Android;
 
 namespace PolhemMd;
 
+// The app runs as one task, so the address the Drive picker page sends back (polhem-dev/polhem-md#263) returns to the
+// activity already open, through OnNewIntent, instead of starting a second one.
 [Activity(
     Label = "Polhem MD",
     Theme = "@style/PolhemMd.Theme",
     Icon = "@mipmap/appicon",
     MainLauncher = true,
+    LaunchMode = LaunchMode.SingleTask,
     ConfigurationChanges = ConfigChanges.Orientation | ConfigChanges.ScreenSize | ConfigChanges.ScreenLayout
         | ConfigChanges.SmallestScreenSize | ConfigChanges.UiMode | ConfigChanges.Keyboard | ConfigChanges.KeyboardHidden)]
+[IntentFilter(
+    [Intent.ActionView],
+    Categories = [Intent.CategoryDefault, Intent.CategoryBrowsable],
+    DataScheme = GoogleDrive.AndroidDrivePicker.Scheme,
+    DataHost = GoogleDrive.AndroidDrivePicker.Host)]
 internal sealed class MainActivity : AvaloniaMainActivity
 {
     private static readonly Lock s_pendingLock = new();
@@ -55,6 +63,28 @@ internal sealed class MainActivity : AvaloniaMainActivity
     {
         s_current = new WeakReference<MainActivity>(this);
         base.OnCreate(savedInstanceState);
+    }
+
+    protected override void OnNewIntent(Intent? intent)
+    {
+        base.OnNewIntent(intent);
+        if (intent?.Data is { } data)
+        {
+            GoogleDrive.AndroidDrivePicker.Returned(data);
+        }
+    }
+
+    protected override void OnPause()
+    {
+        base.OnPause();
+        GoogleDrive.AndroidDrivePicker.Paused();
+    }
+
+    protected override void OnResume()
+    {
+        base.OnResume();
+        // OnNewIntent comes before this, so a picker still waiting here was closed without picking.
+        GoogleDrive.AndroidDrivePicker.Resumed();
     }
 
     protected override void OnActivityResult(int requestCode, Result resultCode, Intent? data)
