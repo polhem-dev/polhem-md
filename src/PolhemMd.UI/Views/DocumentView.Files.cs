@@ -56,7 +56,7 @@ internal sealed partial class DocumentView
         {
             return await UploadToDriveAsync(quiet: false);
         }
-        if (_document.Stored is not null)
+        if (_document.Stored is { CanWrite: true })
         {
             return await WriteStoredAsync(quiet: false);
         }
@@ -248,7 +248,7 @@ internal sealed partial class DocumentView
     }
 
     internal bool CanAutoSave =>
-        _appSession.Settings.AutoSave && ((_document.Path is not null && !_document.IsMissingOnDisk) || _document.Stored is not null);
+        _appSession.Settings.AutoSave && ((_document.Path is not null && !_document.IsMissingOnDisk) || _document.Stored is { CanWrite: true });
 
     private void ScheduleAutoSave()
     {

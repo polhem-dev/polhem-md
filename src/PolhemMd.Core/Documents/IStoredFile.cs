@@ -15,6 +15,12 @@ internal interface IStoredFile
     /// </summary>
     string? Bookmark { get; }
 
+    /// <summary>
+    /// Whether the file can be written in place. Where it cannot, as in a browser without the File System Access API,
+    /// where writing only downloads a copy, saving asks for a new file instead and auto save leaves it alone.
+    /// </summary>
+    bool CanWrite { get; }
+
     /// <summary>Reads the file's bytes.</summary>
     Task<byte[]> ReadAsync(CancellationToken cancellationToken = default);
 

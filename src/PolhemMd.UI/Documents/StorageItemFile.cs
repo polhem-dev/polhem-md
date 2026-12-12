@@ -10,26 +10,31 @@ internal sealed class StorageItemFile : IStoredFile
 {
     private readonly IStorageFile _file;
 
-    private StorageItemFile(IStorageFile file, string? bookmark)
+    private StorageItemFile(IStorageFile file, string? bookmark, bool canWrite)
     {
         _file = file;
         Bookmark = bookmark;
+        CanWrite = canWrite;
     }
 
     public string Name => _file.Name;
 
     public string? Bookmark { get; }
 
+    public bool CanWrite { get; }
+
     /// <summary>
     /// Wraps a picked file, taking its bookmark where the system keeps one. On Android that also keeps the app's
     /// permission to the file across restarts.
     /// </summary>
-    public static async Task<StorageItemFile> CreateAsync(IStorageFile file) =>
-        new(file, file is IStorageBookmarkItem { CanBookmark: true } item ? await item.SaveBookmarkAsync() : null);
+    /// <param name="file">The picked file.</param>
+    /// <param name="canWrite">Whether the file can be written in place, which a front end that cannot says.</param>
+    public static async Task<StorageItemFile> CreateAsync(IStorageFile file, bool canWrite = true) =>
+        new(file, file is IStorageBookmarkItem { CanBookmark: true } item ? await item.SaveBookmarkAsync() : null, canWrite);
 
     /// <summary>Opens a file again by the bookmark <see cref="CreateAsync"/> took, or <see langword="null"/> when it is gone.</summary>
-    public static async Task<StorageItemFile?> OpenAsync(IStorageProvider storage, string bookmark) =>
-        await storage.OpenFileBookmarkAsync(bookmark) is { } file ? new StorageItemFile(file, bookmark) : null;
+    public static async Task<StorageItemFile?> OpenAsync(IStorageProvider storage, string bookmark, bool canWrite = true) =>
+        await storage.OpenFileBookmarkAsync(bookmark) is { } file ? new StorageItemFile(file, bookmark, canWrite) : null;
 
     public async Task<byte[]> ReadAsync(CancellationToken cancellationToken = default)
     {
