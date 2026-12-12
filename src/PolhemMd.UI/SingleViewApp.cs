@@ -9,13 +9,23 @@ using PolhemMd.Theme;
 namespace PolhemMd;
 
 /// <summary>
-/// The app on a phone, a tablet or in the browser: one <see cref="Views.MainView"/> over the whole screen, with the
-/// user's settings. A front end derives from it where it keeps credentials or bookmarks its own way.
+/// The app on a phone, a tablet or in the browser: one <see cref="Views.MainView"/> over the whole screen, or with
+/// <see cref="WideLayout"/> the desktop layout in a <see cref="Views.WorkbenchView"/>, with the user's settings. A front
+/// end derives from it where it keeps credentials or bookmarks its own way.
 /// </summary>
 internal class SingleViewApp : Application
 {
-    /// <summary>The session, once the app has started.</summary>
+    /// <summary>
+    /// Whether the app shows the desktop layout rather than the single-view UI, as a wide browser window does. It is
+    /// chosen once, when the app starts.
+    /// </summary>
+    public bool WideLayout { get; init; }
+
+    /// <summary>The session of the single-view UI, once the app has started without <see cref="WideLayout"/>.</summary>
     public SingleViewSession? Session { get; private set; }
+
+    /// <summary>The session of the desktop layout, once the app has started with <see cref="WideLayout"/>.</summary>
+    public WorkbenchSession? WorkbenchSession { get; private set; }
 
     public override void Initialize() => AppTheme.AddTo(this);
 
@@ -29,12 +39,23 @@ internal class SingleViewApp : Application
     }
 
     /// <summary>Starts the session in the language of the settings and returns the view it shows.</summary>
-    internal Views.MainView Start()
+    internal Avalonia.Controls.Control Start()
     {
+        if (WideLayout)
+        {
+            WorkbenchSession = new WorkbenchSession(CreateSettingsStore(), Task.Run(CreateCredentialStore), CreateBookmarks(), CreateDriveSignIn, ShowTitle);
+            // The language is set before any text is shown, so the first page is drawn in it.
+            Loc.SetCulture(Loc.Resolve(WorkbenchSession.Settings.Language));
+            return WorkbenchSession.Show();
+        }
         Session = new SingleViewSession(CreateSettingsStore(), Task.Run(CreateCredentialStore), CreateBookmarks(), CreateDriveSignIn);
-        // The language is set before any text is shown, so the first page is drawn in it.
         Loc.SetCulture(Loc.Resolve(Session.Settings.Language));
         return Session.Show();
+    }
+
+    /// <summary>Shows the title of the desktop layout where the front end has a place for it; nowhere, unless it has.</summary>
+    protected virtual void ShowTitle(string title)
+    {
     }
 
     /// <summary>Where the settings are kept; the user's settings file, unless a front end keeps them elsewhere.</summary>

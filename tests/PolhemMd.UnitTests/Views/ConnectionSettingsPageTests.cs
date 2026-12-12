@@ -162,9 +162,9 @@ public sealed class ConnectionSettingsPageTests : IDisposable
         _appSession = appSession;
         _window = new SettingsWindow(appSession);
         _window.Show();
-        _window.SelectPage(SettingsPage.Connections);
+        _window.Sheet.SelectPage(SettingsPage.Connections);
         Dispatcher.UIThread.RunJobs();
-        return _window.Connections;
+        return _window.Sheet.Connections;
     }
 
     // A card not opened yet is in no window, where it counts as visible.

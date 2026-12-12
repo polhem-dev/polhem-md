@@ -213,18 +213,7 @@ internal sealed partial class AppSession(SettingsStore settingsStore, Task<ICred
             await main.OpenAddressAsync(address);
             return;
         }
-        var file = Documents.RemoteAddress.ToFile(address);
-        if (AllDocuments().FirstOrDefault(v => v.Document.Address == file) is { } open)
-        {
-            if (!preview)
-            {
-                open.IsPreview = false;
-            }
-            Show(open);
-            return;
-        }
-        var target = WindowOf(frame) ?? LastWindow ?? NewWindow();
-        await target.Workbench.OpenInTabAsync(preview, view => view.LoadAddressAsync(file));
+        await OpenAddressInAsync(address, () => (WindowOf(frame) ?? LastWindow ?? NewWindow()).Workbench, preview);
     }
 
     /// <summary>The window the user was in last, or <see langword="null"/> when there is none.</summary>
@@ -252,7 +241,7 @@ internal sealed partial class AppSession(SettingsStore settingsStore, Task<ICred
         {
             if (page is { } shown)
             {
-                _settingsWindow.SelectPage(shown);
+                _settingsWindow.Sheet.SelectPage(shown);
             }
             _settingsWindow.Activate();
             return;
@@ -260,7 +249,7 @@ internal sealed partial class AppSession(SettingsStore settingsStore, Task<ICred
         _settingsWindow = new SettingsWindow(this);
         if (page is { } first)
         {
-            _settingsWindow.SelectPage(first);
+            _settingsWindow.Sheet.SelectPage(first);
         }
         _settingsWindow.Closed += (_, _) => _settingsWindow = null;
         if (OwnerWindow(owner) is { } window)
@@ -282,7 +271,7 @@ internal sealed partial class AppSession(SettingsStore settingsStore, Task<ICred
             return;
         }
         ShowSettings(owner, SettingsPage.Connections);
-        _settingsWindow?.Connections.Open(service);
+        _settingsWindow?.Sheet.Connections.Open(service);
     }
 
     /// <summary>The window that <paramref name="owner"/> is, or that holds it.</summary>

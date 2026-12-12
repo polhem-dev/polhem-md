@@ -15,5 +15,8 @@ const runtime = await dotnet
     .withConfig({ loadAllSatelliteResources: true })
     .withApplicationArgumentsFromQuery()
     .create();
+// The app names the document shown in the browser's tab.
+runtime.setModuleImports('main.js', { setTitle: title => { globalThis.document.title = title; } });
 const config = runtime.getConfig();
-await runtime.runMain(config.mainAssemblyName, [globalThis.location.href]);
+// The page's width at start picks the layout: the desktop's in a wide window, the phone's in a narrow one.
+await runtime.runMain(config.mainAssemblyName, [globalThis.location.href, String(globalThis.innerWidth)]);

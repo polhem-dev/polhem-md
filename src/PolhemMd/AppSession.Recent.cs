@@ -10,33 +10,9 @@ namespace PolhemMd;
 /// <summary>The documents opened lately, which File > Open Recent lists in every window and opens again.</summary>
 internal sealed partial class AppSession
 {
-    /// <summary>
-    /// Opens a workspace of the recent list in the workbench, in place of its own. A folder that is gone, or a Drive folder
-    /// Drive no longer has, is said so and taken off the list.
-    /// </summary>
-    public override async Task OpenRecentWorkspaceAsync(SavedWorkspace workspace, IDocumentFrame frame)
-    {
-        var workbench = (DocumentWorkbench)frame;
-        if (workspace.DriveFolderId is { } folderId)
-        {
-            // The failure was said already; a folder Drive no longer has goes from the list.
-            if (await workbench.ListDriveFolderAsync(folderId) == GoogleDrive.DriveFailure.NotFound)
-            {
-                ForgetWorkspace(workspace);
-            }
-            return;
-        }
-        if (workspace.Folder is not null && FindFolder(workspace) is null)
-        {
-            ForgetWorkspace(workspace);
-            await workbench.ShowMessageAsync(
-                Loc.T(nameof(Strings.Dialog_CannotOpenTitle)),
-                Loc.F(nameof(Strings.Workspace_FolderGone), workspace.Folder),
-                Loc.T(nameof(Strings.Action_OK)));
-            return;
-        }
-        await workbench.OpenSavedWorkspaceAsync(workspace, quiet: false);
-    }
+    /// <inheritdoc/>
+    public override Task OpenRecentWorkspaceAsync(SavedWorkspace workspace, IDocumentFrame frame) =>
+        ((DocumentWorkbench)frame).OpenRecentWorkspaceAsync(workspace);
 
     /// <summary>
     /// Opens a document of the recent list as File > Open does, or shows the tab that has it open. A file that is gone, or

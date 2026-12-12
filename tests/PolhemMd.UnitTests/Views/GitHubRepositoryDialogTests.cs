@@ -36,13 +36,13 @@ public sealed class GitHubRepositoryDialogTests : IDisposable
             .On(Repositories, """{"repositories":[{"name":"a","owner":{"login":"o"}}]}""");
         var dialog = Dialog();
 
-        await UntilAsync(() => dialog.ShowsNotConnected);
-        await dialog.SignInAsync();
-        await UntilAsync(() => dialog.Repositories.Any());
+        await UntilAsync(() => dialog.Picker.ShowsNotConnected);
+        await dialog.Picker.SignInAsync();
+        await UntilAsync(() => dialog.Picker.Repositories.Any());
 
-        Assert.False(dialog.ShowsNotConnected);
+        Assert.False(dialog.Picker.ShowsNotConnected);
         Assert.True(await _session!.IsSignedInAsync());
-        Assert.Equal(["o/a"], dialog.Repositories.Select(r => r.FullName));
+        Assert.Equal(["o/a"], dialog.Picker.Repositories.Select(r => r.FullName));
     }
 
     [AvaloniaFact(DisplayName = "Connecting in the dialog shows the code while GitHub waits, and why it failed when it does")]
@@ -51,13 +51,13 @@ public sealed class GitHubRepositoryDialogTests : IDisposable
         _github.On("POST login/device/code", """{"device_code":"d","user_code":"ABCD-1234","verification_uri":"https://github.com/login/device","interval":5,"expires_in":900}""")
             .On("POST login/oauth/access_token", """{"error":"access_denied","error_description":"The user declined."}""");
         var dialog = Dialog();
-        await UntilAsync(() => dialog.ShowsNotConnected);
+        await UntilAsync(() => dialog.Picker.ShowsNotConnected);
 
-        await dialog.SignInAsync();
+        await dialog.Picker.SignInAsync();
 
-        Assert.Null(dialog.SignInCode);
-        Assert.Equal(Loc.F(nameof(Strings.GitHub_SignInFailed), "The user declined."), dialog.SignInError);
-        Assert.True(dialog.ShowsNotConnected);
+        Assert.Null(dialog.Picker.SignInCode);
+        Assert.Equal(Loc.F(nameof(Strings.GitHub_SignInFailed), "The user declined."), dialog.Picker.SignInError);
+        Assert.True(dialog.Picker.ShowsNotConnected);
     }
 
     [AvaloniaFact(DisplayName = "Connected, the dialog lists the installed repositories, filters them by name, and opens the one picked")]
@@ -68,15 +68,15 @@ public sealed class GitHubRepositoryDialogTests : IDisposable
         await SignInAsync();
         var dialog = Dialog();
 
-        await UntilAsync(() => dialog.Repositories.Any());
-        Assert.False(dialog.ShowsNotConnected);
-        Assert.Equal(["o/a", "o/b"], dialog.Repositories.Select(r => r.FullName));
+        await UntilAsync(() => dialog.Picker.Repositories.Any());
+        Assert.False(dialog.Picker.ShowsNotConnected);
+        Assert.Equal(["o/a", "o/b"], dialog.Picker.Repositories.Select(r => r.FullName));
 
-        dialog.Filter("B");
-        Assert.Equal(["o/b"], dialog.Repositories.Select(r => r.FullName));
-        dialog.Pick(0);
+        dialog.Picker.Filter("B");
+        Assert.Equal(["o/b"], dialog.Picker.Repositories.Select(r => r.FullName));
+        dialog.Picker.Pick(0);
 
-        Assert.Equal("o/b", dialog.Result?.FullName);
+        Assert.Equal("o/b", dialog.Picker.Result?.FullName);
     }
 
     [AvaloniaFact(DisplayName = "The dialog says when the app is installed on no repository, or why the list could not be read")]
@@ -87,10 +87,10 @@ public sealed class GitHubRepositoryDialogTests : IDisposable
         await SignInAsync();
         var dialog = Dialog();
 
-        await UntilAsync(() => dialog.Message == "Server Error");
+        await UntilAsync(() => dialog.Picker.Message == "Server Error");
 
         Dialogs.Click(Dialogs.All<Button>(dialog).Single(b => ToolTip.GetTip(b) as string == Loc.T(nameof(Strings.Sidebar_Refresh))));
-        await UntilAsync(() => dialog.Message == Loc.T(nameof(Strings.GitHub_RepositoryNone)));
+        await UntilAsync(() => dialog.Picker.Message == Loc.T(nameof(Strings.GitHub_RepositoryNone)));
     }
 
     private static async Task UntilAsync(Func<bool> condition)
