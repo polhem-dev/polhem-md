@@ -42,7 +42,9 @@ internal static class AndroidDrivePicker
             "pick=" + PickName(pick),
             "state=" + state,
             "hl=" + Uri.EscapeDataString(CultureInfo.CurrentUICulture.Name));
-        var intent = new Intent(Intent.ActionView, Android.Net.Uri.Parse($"{s_page}#{fragment}"));
+        // The state in the query makes each picker a new address. A tab still open on the page would otherwise only move
+        // to the new fragment without loading the page again, and a cached copy could be an older page.
+        var intent = new Intent(Intent.ActionView, Android.Net.Uri.Parse($"{s_page}?s={state}#{fragment}"));
         intent.AddFlags(ActivityFlags.NewTask);
         Android.App.Application.Context.StartActivity(intent);
         using var registration = cancellationToken.Register(() => pending.Completion.TrySetResult(DriveAuthorization.Cancelled));
