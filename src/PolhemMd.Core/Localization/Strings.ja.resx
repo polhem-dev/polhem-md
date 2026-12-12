@@ -425,6 +425,7 @@
   <data name="Search_WithUnsaved" xml:space="preserve"><value>{0}・未保存の変更を含む</value></data>
   <data name="Search_Draft" xml:space="preserve"><value>下書き</value></data>
   <data name="Workspace_FolderGone" xml:space="preserve"><value>フォルダー {0} が見つかりません。</value></data>
+  <data name="Document_StoredGone" xml:space="preserve"><value>{0} が見つからないか、Polhem MD からアクセスできなくなりました。ファイルの選択画面から開き直してください。</value></data>
   <data name="Welcome_Recent" xml:space="preserve"><value>最近使用した項目</value></data>
   <data name="Welcome_More" xml:space="preserve"><value>その他…</value></data>
   <data name="Repository_SignInHint" xml:space="preserve"><value>GitHub に接続すると、リポジトリの Markdown ファイルを開けます。GitHub のページに表示されるコードを入力します。</value></data>

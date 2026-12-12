@@ -425,6 +425,7 @@
   <data name="Search_WithUnsaved" xml:space="preserve"><value>{0} · 含未儲存的修改</value></data>
   <data name="Search_Draft" xml:space="preserve"><value>草稿</value></data>
   <data name="Workspace_FolderGone" xml:space="preserve"><value>資料夾 {0} 已不存在。</value></data>
+  <data name="Document_StoredGone" xml:space="preserve"><value>{0} 已不存在，或 Polhem MD 已無法存取。請從選檔畫面重新開啟。</value></data>
   <data name="Welcome_Recent" xml:space="preserve"><value>最近使用</value></data>
   <data name="Welcome_More" xml:space="preserve"><value>更多…</value></data>
   <data name="Repository_SignInHint" xml:space="preserve"><value>連線 GitHub 即可開啟 repository 中的 Markdown 檔案。請在 GitHub 頁面輸入顯示的代碼。</value></data>

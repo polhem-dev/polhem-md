@@ -425,6 +425,7 @@
   <data name="Search_WithUnsaved" xml:space="preserve"><value>{0} · unsaved changes included</value></data>
   <data name="Search_Draft" xml:space="preserve"><value>draft</value></data>
   <data name="Workspace_FolderGone" xml:space="preserve"><value>The folder {0} is no longer there.</value></data>
+  <data name="Document_StoredGone" xml:space="preserve"><value>{0} is no longer there, or Polhem MD may no longer reach it. Open it again from the file picker.</value></data>
   <data name="Welcome_Recent" xml:space="preserve"><value>Recent</value></data>
   <data name="Welcome_More" xml:space="preserve"><value>More…</value></data>
   <data name="Repository_SignInHint" xml:space="preserve"><value>Connect GitHub to open the Markdown files of your repositories. GitHub shows a code to type in its page.</value></data>

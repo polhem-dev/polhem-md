@@ -122,11 +122,24 @@ internal sealed partial class MainView : IDocumentFrame, IDisposable
             Title = Loc.T(nameof(Strings.Picker_Open)),
             FileTypeFilter = [DocumentView.MarkdownFiles, FilePickerFileTypes.All],
         });
-        if (files.Count > 0 && await _appSession.PathOfPickedAsync(files[0]) is { } path)
+        if (files.Count == 0)
+        {
+            return;
+        }
+        if (await _appSession.PathOfPickedAsync(files[0]) is { } path)
         {
             await OpenLocalFileAsync(path);
         }
+        else
+        {
+            // A file the system hands over without a path, as Android's Storage Access Framework does, is read through it.
+            await OpenStoredFileAsync(await StorageItemFile.CreateAsync(files[0]));
+        }
     }
+
+    /// <summary>Opens a file handed over without a path on a page of its own. Returns whether it could be read.</summary>
+    internal Task<bool> OpenStoredFileAsync(IStoredFile file, string? label = null) =>
+        ShowDocumentAsync(label ?? file.Name, view => view.LoadStoredAsync(file));
 
     /// <summary>Asks for a web address and opens the document there.</summary>
     internal async Task OpenAddressAsync()
@@ -175,6 +188,10 @@ internal sealed partial class MainView : IDocumentFrame, IDisposable
                 _appSession.ForgetRecent(recent);
             }
         }
+        else if (recent.StoredBookmark is { } bookmark)
+        {
+            await OpenRecentStoredFileAsync(recent, bookmark, label);
+        }
         else if (recent.Address is { } address)
         {
             await OpenAddressAsync(address);
@@ -190,6 +207,28 @@ internal sealed partial class MainView : IDocumentFrame, IDisposable
                 _appSession.ForgetRecent(recent);
             }
         }
+    }
+
+    /// <summary>
+    /// Opens a file handed over without a path again by its bookmark. The system cannot tell a file that is gone from one
+    /// it cannot reach now, so either way it leaves the list and is picked again.
+    /// </summary>
+    private async Task OpenRecentStoredFileAsync(RecentDocument recent, string bookmark, string label)
+    {
+        if (TopLevel.GetTopLevel(this)?.StorageProvider is { } storage && await StorageItemFile.OpenAsync(storage, bookmark) is { } stored)
+        {
+            // The view says why the file cannot be read.
+            if (!await OpenStoredFileAsync(stored, label))
+            {
+                _appSession.ForgetRecent(recent);
+            }
+            return;
+        }
+        _appSession.ForgetRecent(recent);
+        await this.ShowMessageAsync(
+            Loc.T(nameof(Strings.Dialog_CannotOpenTitle)),
+            Loc.F(nameof(Strings.Document_StoredGone), recent.StoredName ?? label),
+            Loc.T(nameof(Strings.Action_OK)));
     }
 
     /// <summary>
