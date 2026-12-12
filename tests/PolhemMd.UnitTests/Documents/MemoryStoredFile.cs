@@ -11,7 +11,6 @@ internal sealed class MemoryStoredFile(string name, byte[] bytes, string? bookma
 
     public string? Bookmark => bookmark;
 
-
     public byte[] Bytes { get; private set; } = bytes;
 
     public int Writes { get; private set; }
