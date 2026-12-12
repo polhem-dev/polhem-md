@@ -54,6 +54,25 @@ authorization page in an `ASWebAuthenticationSession` (`WebAuthentication`) and 
 client ID's reversed form as a URI scheme, which the session catches without an entry in `Info.plist`. The Drive
 picker opens in the same session; a folder is picked with a long press.
 
+## App Store build
+
+`tools/package/package-ios.sh` builds the app for devices and packs the `.ipa` that App Store Connect takes. As for the
+Mac App Store build (`mac-app-store.md`), the signing comes from the environment, and the script's header names what
+it reads: an Apple Distribution certificate in the keychain and an App Store provisioning profile for
+`dev.polhem.md`. A development certificate with a development profile builds an `.ipa` to install on a device of the
+team instead.
+
+```bash
+IOS_APP_IDENTITY="Apple Distribution: …" IOS_PROVISIONING_PROFILE=~/Downloads/….mobileprovision \
+  tools/package/package-ios.sh 0.6.0 artifacts
+```
+
+`codesign -d --entitlements :- Payload/PolhemMd.iOS.app`, run in the unzipped `.ipa`, lists what the app was signed
+with: the profile's application identifier, `get-task-allow` false, and the app's own keychain group.
+
+Upload the `.ipa` with Apple's Transporter app. The app shares its App Store Connect record and bundle ID with the Mac
+app, so iOS is a second platform of the same record, and the privacy labels are the same for both.
+
 ## Fonts
 
 The head adds Inter with `WithInterFont()`. Text in Chinese, Japanese and Korean falls back to the system fonts of
