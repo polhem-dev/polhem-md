@@ -19,6 +19,15 @@ internal sealed partial class DocumentWorkbench
             AllowMultiple = true,
             FileTypeFilter = [DocumentView.MarkdownFiles, FilePickerFileTypes.All],
         });
+        await OpenPickedAsync(files);
+    }
+
+    /// <summary>
+    /// Opens files the picker handed over: those with a path as a file of this computer, the others, as a browser hands
+    /// them, each in a tab of its own.
+    /// </summary>
+    internal async Task OpenPickedAsync(IReadOnlyList<IStorageFile> files)
+    {
         var paths = new List<string>();
         foreach (var file in files)
         {

@@ -124,6 +124,22 @@ public sealed class WorkbenchSessionTests : IDisposable
         window.Close();
     }
 
+    [AvaloniaFact(DisplayName = "A picked file that has a path opens as a file of this computer, in a tab of the workbench")]
+    public async Task OpensPickedFile()
+    {
+        var path = _temp.File("local.md", "# Local\n");
+        using var session = NewSession();
+        var window = Host(session);
+        var workbench = session.View.Workbench;
+        var local = await window.StorageProvider.TryGetFileFromPathAsync(new Uri(path));
+
+        await workbench.OpenPickedAsync([local!]);
+
+        Assert.Same(workbench.ActiveDocument, session.FindDocument(path));
+        Assert.Null(workbench.ActiveDocument.Document.Stored);
+        window.Close();
+    }
+
     [AvaloniaFact(DisplayName = "The session takes whether picked files are written in place from the app")]
     public void PickedFilesWritableFromApp()
     {
