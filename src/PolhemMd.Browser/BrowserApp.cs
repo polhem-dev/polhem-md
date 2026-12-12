@@ -1,10 +1,11 @@
 using System.Runtime.InteropServices.JavaScript;
+using PolhemMd.Credentials;
 
 namespace PolhemMd;
 
 /// <summary>
-/// The app in the browser, which names the document shown in the browser's tab and says whether the browser writes a
-/// picked file back in place.
+/// The app in the browser, which names the document shown in the browser's tab, says whether the browser writes a
+/// picked file back in place, and keeps the keys in the site's storage while the user lets it.
 /// </summary>
 internal sealed partial class BrowserApp : SingleViewApp
 {
@@ -16,6 +17,9 @@ internal sealed partial class BrowserApp : SingleViewApp
 
     [JSImport("canSaveInPlace", "main.js")]
     private static partial bool CanSaveInPlace();
+
+    /// <inheritdoc/>
+    protected override ICredentialStore CreateCredentialStore() => new SiteCredentialStore(BrowserData.Instance);
 
     [JSImport("setTitle", "main.js")]
     private static partial void SetTitle(string title);

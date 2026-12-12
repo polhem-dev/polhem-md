@@ -141,6 +141,9 @@
   <data name="Store_CredentialManager" xml:space="preserve"><value>Windows 資格情報マネージャー</value></data>
   <data name="Store_SecretService" xml:space="preserve"><value>システムのキーリング（Secret Service）</value></data>
   <data name="Store_Memory" xml:space="preserve"><value>メモリ（今回の実行中のみ）</value></data>
+  <data name="Store_Browser" xml:space="preserve"><value>このブラウザーのサイトデータ</value></data>
+  <data name="Model_KeepKeys" xml:space="preserve"><value>このブラウザーにキーとサインインを保存</value></data>
+  <data name="Model_KeepKeysNote" xml:space="preserve"><value>キーはこのブラウザーのサイトデータに平文で保存され、このブラウザーのプロファイルを使う人なら誰でも読めます。オフにすると、キーはこのタブにだけ残り、再読み込み後にもう一度入力します。</value></data>
   <data name="Command_DefaultModel" xml:space="preserve"><value>既定のモデル</value></data>
   <data name="Command_Add" xml:space="preserve"><value>コマンドを追加</value></data>
   <data name="Command_Remove" xml:space="preserve"><value>コマンドを削除</value></data>
