@@ -37,9 +37,7 @@ internal sealed partial class DocumentWorkbench
             }
             else
             {
-                // A file the system hands over without a path, as a browser does, is read through it, in a tab of its own.
-                var stored = await StorageItemFile.CreateAsync(file, _appSession.PickedFilesWritable);
-                await OpenInTabAsync(preview: false, view => view.LoadStoredAsync(stored));
+                await OpenStoredFileAsync(await StorageItemFile.CreateAsync(file, _appSession.PickedFilesWritable));
             }
         }
         foreach (var path in OneInRead(paths))
@@ -47,6 +45,9 @@ internal sealed partial class DocumentWorkbench
             await _appSession.OpenFileAsync(path, this);
         }
     }
+
+    /// <summary>Opens a file the system handed over without a path, as a browser does, in a tab of its own.</summary>
+    internal Task OpenStoredFileAsync(IStoredFile file) => OpenInTabAsync(preview: false, view => view.LoadStoredAsync(file));
 
     public async Task OpenFolderAsync()
     {
