@@ -141,6 +141,9 @@
   <data name="Store_CredentialManager" xml:space="preserve"><value>the Windows Credential Manager</value></data>
   <data name="Store_SecretService" xml:space="preserve"><value>the system keyring (Secret Service)</value></data>
   <data name="Store_Memory" xml:space="preserve"><value>memory, for this session only</value></data>
+  <data name="Store_Browser" xml:space="preserve"><value>this browser's site data</value></data>
+  <data name="Model_KeepKeys" xml:space="preserve"><value>Keep keys and sign-ins in this browser</value></data>
+  <data name="Model_KeepKeysNote" xml:space="preserve"><value>Keys are kept as plain text in this browser's site data, where anyone using this browser profile can read them. Unchecked, a key stays in this tab only and is asked for again after a reload.</value></data>
   <data name="Command_DefaultModel" xml:space="preserve"><value>Default model</value></data>
   <data name="Command_Add" xml:space="preserve"><value>Add a command</value></data>
   <data name="Command_Remove" xml:space="preserve"><value>Remove the command</value></data>
