@@ -27,9 +27,22 @@ internal sealed class FileChangeWatcher : IDisposable
         _watcher.EnableRaisingEvents = true;
     }
 
-    /// <summary>Watches one file, including its replacement by a rename, as safe saves do.</summary>
-    public static FileChangeWatcher ForFile(string path, Action changed)
+    /// <summary>
+    /// Whether the system reports changes to files. iOS and the browser do not, and a watcher there throws
+    /// <see cref="PlatformNotSupportedException"/>.
+    /// </summary>
+    public static bool IsSupported => !(OperatingSystem.IsIOS() || OperatingSystem.IsTvOS() || OperatingSystem.IsBrowser());
+
+    /// <summary>
+    /// Watches one file, including its replacement by a rename, as safe saves do. Returns <see langword="null"/> where
+    /// the system reports no changes.
+    /// </summary>
+    public static FileChangeWatcher? ForFile(string path, Action changed)
     {
+        if (!IsSupported)
+        {
+            return null;
+        }
         var directory = Path.GetDirectoryName(path) ?? throw new ArgumentException("The path has no directory.", nameof(path));
         var watcher = new FileSystemWatcher(directory, Path.GetFileName(path))
         {
@@ -38,9 +51,15 @@ internal sealed class FileChangeWatcher : IDisposable
         return new FileChangeWatcher(watcher, changed);
     }
 
-    /// <summary>Watches a folder and everything under it.</summary>
-    public static FileChangeWatcher ForFolder(string path, Action changed)
+    /// <summary>
+    /// Watches a folder and everything under it. Returns <see langword="null"/> where the system reports no changes.
+    /// </summary>
+    public static FileChangeWatcher? ForFolder(string path, Action changed)
     {
+        if (!IsSupported)
+        {
+            return null;
+        }
         var watcher = new FileSystemWatcher(path)
         {
             IncludeSubdirectories = true,

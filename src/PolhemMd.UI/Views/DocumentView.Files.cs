@@ -56,7 +56,7 @@ internal sealed partial class DocumentView
             FileTypeChoices = [MarkdownFiles],
             ShowOverwritePrompt = true,
         });
-        return file?.TryGetLocalPath() is { } path && await SaveAsAsync(path);
+        return file is not null && await _appSession.PathOfPickedAsync(file) is { } path && await SaveAsAsync(path);
     }
 
     /// <summary>Saves the document as the file at <paramref name="path"/>, which the user chose.</summary>
