@@ -5,7 +5,10 @@ namespace PolhemMd.AI;
 /// <summary>Whether Apple's on-device model can be offered on this computer at all.</summary>
 internal static class AppleModelSupport
 {
-    private static readonly Lazy<bool> s_supportedHere = new(() => OperatingSystem.IsMacOS() && IsSupported(CurrentAvailability()));
+    // `OperatingSystem.IsIOS` is also true on Mac Catalyst, for which Polhem.AI.Apple has no bridge.
+    private static readonly Lazy<bool> s_supportedHere = new(() =>
+        (OperatingSystem.IsMacOS() || (OperatingSystem.IsIOS() && !OperatingSystem.IsMacCatalyst()))
+        && IsSupported(CurrentAvailability()));
 
     /// <summary>
     /// Whether this computer can run the model, now or once the user turns Apple Intelligence on and its model has

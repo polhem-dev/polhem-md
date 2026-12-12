@@ -41,6 +41,16 @@ dotnet build src/PolhemMd.iOS/PolhemMd.iOS.csproj -t:Run -p:RuntimeIdentifier=io
   restart.
 - iOS reports no changes to files, so a document is not reloaded when another app changes it.
 
+## Apple's on-device model
+
+Polhem.AI.Apple carries its native bridge as a framework for iOS devices and the simulator, which the build embeds in
+the app's `Frameworks` folder. `AppleModelSupport` offers the Apple Intelligence template on iOS as on macOS, and
+`AppleModelMessages` words its notes for an iPhone or iPad there (`*_iOS` strings).
+
+To try it in the simulator, use one with the iOS 27 runtime on a Mac where Apple Intelligence is turned on. On the
+iOS 26.5 simulator runtime the model reports itself available, but every answer fails inside Apple's framework; a
+plain Swift program fails the same way there, so it is not the app.
+
 ## Google Drive
 
 The app signs in to Google with its own OAuth client of type iOS, `DriveApp.IosClientId` in the Polhem MD project of
@@ -48,6 +58,25 @@ Google Cloud, registered for the bundle ID `dev.polhem.md`. An iOS client has no
 authorization page in an `ASWebAuthenticationSession` (`WebAuthentication`) and Google sends the user back to the
 client ID's reversed form as a URI scheme, which the session catches without an entry in `Info.plist`. The Drive
 picker opens in the same session; a folder is picked with a long press.
+
+## App Store build
+
+`tools/package/package-ios.sh` builds the app for devices and packs the `.ipa` that App Store Connect takes. As for the
+Mac App Store build (`mac-app-store.md`), the signing comes from the environment, and the script's header names what
+it reads: an Apple Distribution certificate in the keychain and an App Store provisioning profile for
+`dev.polhem.md`. A development certificate with a development profile builds an `.ipa` to install on a device of the
+team instead.
+
+```bash
+IOS_APP_IDENTITY="Apple Distribution: …" IOS_PROVISIONING_PROFILE=~/Downloads/….mobileprovision \
+  tools/package/package-ios.sh 0.6.0 artifacts
+```
+
+`codesign -d --entitlements :- Payload/PolhemMd.iOS.app`, run in the unzipped `.ipa`, lists what the app was signed
+with: the profile's application identifier, `get-task-allow` false, and the app's own keychain group.
+
+Upload the `.ipa` with Apple's Transporter app. The app shares its App Store Connect record and bundle ID with the Mac
+app, so iOS is a second platform of the same record, and the privacy labels are the same for both.
 
 ## Fonts
 

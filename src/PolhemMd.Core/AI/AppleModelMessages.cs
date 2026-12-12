@@ -10,13 +10,20 @@ internal static class AppleModelMessages
     /// <summary>Says whether the model can be used, and if not, why and what to do about it.</summary>
     public static string Availability(AppleIntelligenceAvailability availability) => Loc.T(availability switch
     {
-        AppleIntelligenceAvailability.Available => nameof(Strings.Apple_Ready),
-        AppleIntelligenceAvailability.UnsupportedPlatform => nameof(Strings.Apple_UnsupportedPlatform),
-        AppleIntelligenceAvailability.DeviceNotEligible => nameof(Strings.Apple_DeviceNotEligible),
-        AppleIntelligenceAvailability.AppleIntelligenceNotEnabled => nameof(Strings.Apple_NotEnabled),
+        AppleIntelligenceAvailability.Available => OnIos ? nameof(Strings.Apple_Ready_iOS) : nameof(Strings.Apple_Ready),
+        AppleIntelligenceAvailability.UnsupportedPlatform =>
+            OnIos ? nameof(Strings.Apple_UnsupportedPlatform_iOS) : nameof(Strings.Apple_UnsupportedPlatform),
+        AppleIntelligenceAvailability.DeviceNotEligible =>
+            OnIos ? nameof(Strings.Apple_DeviceNotEligible_iOS) : nameof(Strings.Apple_DeviceNotEligible),
+        AppleIntelligenceAvailability.AppleIntelligenceNotEnabled =>
+            OnIos ? nameof(Strings.Apple_NotEnabled_iOS) : nameof(Strings.Apple_NotEnabled),
         AppleIntelligenceAvailability.ModelNotReady => nameof(Strings.Apple_ModelNotReady),
         _ => nameof(Strings.Apple_Unavailable),
     });
+
+    // The messages name the device, its system and where its settings are, which differ between a Mac and an iPhone
+    // or iPad.
+    private static bool OnIos => OperatingSystem.IsIOS() && !OperatingSystem.IsMacCatalyst();
 
     /// <summary>
     /// Says why a request failed. A request the model was unavailable for gives the reason
@@ -47,7 +54,7 @@ internal static class AppleModelMessages
             return Loc.T(nameof(Strings.Apple_FileNotSupported));
         }
         return files.Exists(f => f.HasTopLevelMediaType("image"))
-            ? Loc.T(nameof(Strings.Apple_PicturesNotSupported))
+            ? Loc.T(OnIos ? nameof(Strings.Apple_PicturesNotSupported_iOS) : nameof(Strings.Apple_PicturesNotSupported))
             : Loc.F(nameof(Strings.Apple_Failed), exception.Message);
     }
 

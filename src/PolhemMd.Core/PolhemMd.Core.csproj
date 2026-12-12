@@ -23,8 +23,8 @@
     <PackageReference Include="Microsoft.Extensions.AI.OpenAI" Version="11.0.1" />
     <!-- Parses the web pages the AI chat reads, so their text can be had without scripts, styles and navigation. -->
     <PackageReference Include="HtmlAgilityPack" Version="1.13.1" />
-    <!-- Apple's on-device model on macOS, behind the same IChatClient as the services above. -->
-    <PackageReference Include="Polhem.AI.Apple" Version="0.4.1" />
+    <!-- Apple's on-device model on macOS and iOS, behind the same IChatClient as the services above. -->
+    <PackageReference Include="Polhem.AI.Apple" Version="0.5.0" />
     <!-- Google Drive sign-in: the system browser, a loopback redirect and PKCE. The range stops before 1.7 because
          Polhem.OAuth2's 1.x minor versions may contain breaking changes. -->
     <PackageReference Include="Polhem.OAuth2" Version="[1.6,1.7)" />

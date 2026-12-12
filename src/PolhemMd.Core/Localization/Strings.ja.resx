@@ -114,9 +114,13 @@
   <data name="Model_NameError" xml:space="preserve"><value>使用するモデルの名前を入力してください。</value></data>
   <data name="Model_Default" xml:space="preserve"><value>{0}（既定）</value></data>
   <data name="Apple_Ready" xml:space="preserve"><value>Apple Intelligence を使えます。モデルはこの Mac 上で動くため、キーは不要で、内容がコンピュータの外に出ることもありません。</value></data>
+  <data name="Apple_Ready_iOS" xml:space="preserve"><value>Apple Intelligence を使えます。モデルはこのデバイス上で動くため、キーは不要で、内容がデバイスの外に出ることもありません。</value></data>
   <data name="Apple_UnsupportedPlatform" xml:space="preserve"><value>Apple Intelligence には、Apple シリコン搭載の Mac と macOS 26 以降が必要です。</value></data>
+  <data name="Apple_UnsupportedPlatform_iOS" xml:space="preserve"><value>Apple Intelligence には、対応する iPhone または iPad と iOS 26 以降が必要です。</value></data>
   <data name="Apple_DeviceNotEligible" xml:space="preserve"><value>この Mac は Apple Intelligence に対応していません。</value></data>
+  <data name="Apple_DeviceNotEligible_iOS" xml:space="preserve"><value>このデバイスは Apple Intelligence に対応していません。</value></data>
   <data name="Apple_NotEnabled" xml:space="preserve"><value>Apple Intelligence がオフになっています。「システム設定」の「Apple Intelligence と Siri」でオンにしてください。</value></data>
+  <data name="Apple_NotEnabled_iOS" xml:space="preserve"><value>Apple Intelligence がオフになっています。「設定」の「Apple Intelligence と Siri」でオンにしてください。</value></data>
   <data name="Apple_ModelNotReady" xml:space="preserve"><value>Apple Intelligence のモデルの準備がまだできていません（ダウンロード中など）。しばらくしてからもう一度お試しください。</value></data>
   <data name="Apple_Unavailable" xml:space="preserve"><value>現在 Apple Intelligence を使えません。</value></data>
   <data name="Apple_ContextExceeded" xml:space="preserve"><value>Apple Intelligence が扱える長さを超えています。文書全体ではなく選択範囲を送るか、新しい会話を始めてください。</value></data>
@@ -128,6 +132,7 @@
   <data name="Apple_Failed" xml:space="preserve"><value>Apple Intelligence が回答できませんでした: {0}</value></data>
   <data name="Apple_FileNotSupported" xml:space="preserve"><value>Apple Intelligence が読めるのは画像とテキストファイルだけですが、このチャットには PDF など別の種類のファイルがあります。新しいチャットを始めるか、このチャットで別のモデルを選んでください。</value></data>
   <data name="Apple_PicturesNotSupported" xml:space="preserve"><value>この Mac の Apple Intelligence は画像を読めません。macOS 27 以降が必要です。画像のない新しいチャットを始めるか、このチャットで別のモデルを選んでください。</value></data>
+  <data name="Apple_PicturesNotSupported_iOS" xml:space="preserve"><value>このデバイスの Apple Intelligence は画像を読めません。iOS 27 以降が必要です。画像のない新しいチャットを始めるか、このチャットで別のモデルを選んでください。</value></data>
   <data name="Chat_ModelNotHere" xml:space="preserve"><value>{0}（このコンピュータでは使用不可）</value></data>
   <data name="Model_New" xml:space="preserve"><value>新しいモデル</value></data>
   <data name="Store_Keychain" xml:space="preserve"><value>macOS のキーチェーン</value></data>

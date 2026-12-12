@@ -114,9 +114,13 @@
   <data name="Model_NameError" xml:space="preserve"><value>請輸入要使用的模型名稱。</value></data>
   <data name="Model_Default" xml:space="preserve"><value>{0}（預設）</value></data>
   <data name="Apple_Ready" xml:space="preserve"><value>Apple Intelligence 可以使用。模型在這台 Mac 上執行：不需要金鑰，內容也不會離開電腦。</value></data>
+  <data name="Apple_Ready_iOS" xml:space="preserve"><value>Apple Intelligence 可以使用。模型在這台裝置上執行：不需要金鑰，內容也不會離開裝置。</value></data>
   <data name="Apple_UnsupportedPlatform" xml:space="preserve"><value>Apple Intelligence 需要 macOS 26 以上，且是 Apple 晶片的 Mac。</value></data>
+  <data name="Apple_UnsupportedPlatform_iOS" xml:space="preserve"><value>Apple Intelligence 需要 iOS 26 以上，且是支援它的 iPhone 或 iPad。</value></data>
   <data name="Apple_DeviceNotEligible" xml:space="preserve"><value>這台 Mac 不支援 Apple Intelligence。</value></data>
+  <data name="Apple_DeviceNotEligible_iOS" xml:space="preserve"><value>這台裝置不支援 Apple Intelligence。</value></data>
   <data name="Apple_NotEnabled" xml:space="preserve"><value>Apple Intelligence 尚未開啟。請到「系統設定」的「Apple Intelligence 與 Siri」開啟。</value></data>
+  <data name="Apple_NotEnabled_iOS" xml:space="preserve"><value>Apple Intelligence 尚未開啟。請到「設定」的「Apple Intelligence 與 Siri」開啟。</value></data>
   <data name="Apple_ModelNotReady" xml:space="preserve"><value>Apple Intelligence 的模型還沒準備好，例如還在下載。請稍後再試。</value></data>
   <data name="Apple_Unavailable" xml:space="preserve"><value>目前無法使用 Apple Intelligence。</value></data>
   <data name="Apple_ContextExceeded" xml:space="preserve"><value>內容太長，Apple Intelligence 只能處理短的文字。請改送選取的範圍而不是整份文件，或開始新對話。</value></data>
@@ -128,6 +132,7 @@
   <data name="Apple_Failed" xml:space="preserve"><value>Apple Intelligence 無法回答：{0}</value></data>
   <data name="Apple_FileNotSupported" xml:space="preserve"><value>Apple Intelligence 只能讀圖片與文字檔，這段對話裡有其他種類的檔案（例如 PDF）。請開新對話，或為這段對話改選其他模型。</value></data>
   <data name="Apple_PicturesNotSupported" xml:space="preserve"><value>這台 Mac 上的 Apple Intelligence 無法讀取圖片，需要 macOS 27 以上。請開一段不含圖片的新對話，或為這段對話改選其他模型。</value></data>
+  <data name="Apple_PicturesNotSupported_iOS" xml:space="preserve"><value>這台裝置上的 Apple Intelligence 無法讀取圖片，需要 iOS 27 以上。請開一段不含圖片的新對話，或為這段對話改選其他模型。</value></data>
   <data name="Chat_ModelNotHere" xml:space="preserve"><value>{0}（這台電腦無法使用）</value></data>
   <data name="Model_New" xml:space="preserve"><value>新模型</value></data>
   <data name="Store_Keychain" xml:space="preserve"><value>macOS 鑰匙圈</value></data>
