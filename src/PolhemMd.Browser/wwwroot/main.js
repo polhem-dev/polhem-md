@@ -16,7 +16,11 @@ const runtime = await dotnet
     .withApplicationArgumentsFromQuery()
     .create();
 // The app names the document shown in the browser's tab.
-runtime.setModuleImports('main.js', { setTitle: title => { globalThis.document.title = title; } });
+// Without the File System Access API (Safari, Firefox), a picked file cannot be written back: saving downloads one.
+runtime.setModuleImports('main.js', {
+    setTitle: title => { globalThis.document.title = title; },
+    canSaveInPlace: () => 'showSaveFilePicker' in globalThis,
+});
 const config = runtime.getConfig();
 // The page's width at start picks the layout: the desktop's in a wide window, the phone's in a narrow one.
 await runtime.runMain(config.mainAssemblyName, [globalThis.location.href, String(globalThis.innerWidth)]);

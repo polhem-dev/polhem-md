@@ -28,6 +28,12 @@ internal abstract partial class AppSessionBase(SettingsStore settingsStore, Task
     }
 
     /// <summary>
+    /// Whether a file the system's picker hands over without a path can be written back in place. A browser without the
+    /// File System Access API cannot: saving such a file downloads a new one.
+    /// </summary>
+    public bool PickedFilesWritable { get; init; } = true;
+
+    /// <summary>
     /// The path of a file or folder the user picked, where it can be read by its path, with the app's access to it
     /// started where the system asks for that.
     /// </summary>

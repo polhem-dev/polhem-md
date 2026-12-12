@@ -426,6 +426,8 @@
   <data name="Search_Draft" xml:space="preserve"><value>草稿</value></data>
   <data name="Workspace_FolderGone" xml:space="preserve"><value>文件夹 {0} 已不存在。</value></data>
   <data name="Document_StoredGone" xml:space="preserve"><value>{0} 已不存在，或 Polhem MD 已无法访问。请从文件选择器重新打开。</value></data>
+  <data name="Status_SavesByDownload" xml:space="preserve"><value>保存会下载新的文件</value></data>
+  <data name="Action_Download" xml:space="preserve"><value>下载</value></data>
   <data name="Welcome_Recent" xml:space="preserve"><value>最近使用</value></data>
   <data name="Welcome_More" xml:space="preserve"><value>更多…</value></data>
   <data name="Repository_SignInHint" xml:space="preserve"><value>连接 GitHub 即可打开仓库中的 Markdown 文件。请在 GitHub 页面输入显示的代码。</value></data>

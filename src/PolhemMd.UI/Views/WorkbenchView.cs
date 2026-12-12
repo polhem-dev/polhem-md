@@ -1,4 +1,5 @@
 using Avalonia.Controls;
+using Avalonia.Input;
 using Avalonia.Platform.Storage;
 using PolhemMd.GitHub;
 using PolhemMd.Localization;
@@ -24,6 +25,9 @@ internal sealed class WorkbenchView : UserControl, IWorkbenchHost, IDisposable
         _showTitle = showTitle;
         Workbench = new DocumentWorkbench(appSession, this);
         Content = new Panel { Children = { Workbench, _overlay } };
+        // The desktop's menu holds Save and Save As; the page has no menu, so its keys do them here.
+        KeyBindings.Add(new KeyBinding { Gesture = Shortcuts.Save, Command = new RelayCommand(() => _ = Workbench.ActiveDocument.SaveAsync()) });
+        KeyBindings.Add(new KeyBinding { Gesture = Shortcuts.Command(Key.S, shift: true), Command = new RelayCommand(() => _ = Workbench.ActiveDocument.SaveAsAsync()) });
     }
 
     /// <summary>The documents, the sidebar, the chat and the bars around them.</summary>

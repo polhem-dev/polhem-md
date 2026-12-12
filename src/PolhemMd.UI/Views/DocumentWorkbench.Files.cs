@@ -19,7 +19,21 @@ internal sealed partial class DocumentWorkbench
             AllowMultiple = true,
             FileTypeFilter = [DocumentView.MarkdownFiles, FilePickerFileTypes.All],
         });
-        foreach (var path in OneInRead(files.Select(f => f.TryGetLocalPath()).OfType<string>()))
+        var paths = new List<string>();
+        foreach (var file in files)
+        {
+            if (await _appSession.PathOfPickedAsync(file) is { } path)
+            {
+                paths.Add(path);
+            }
+            else
+            {
+                // A file the system hands over without a path, as a browser does, is read through it, in a tab of its own.
+                var stored = await StorageItemFile.CreateAsync(file, _appSession.PickedFilesWritable);
+                await OpenInTabAsync(preview: false, view => view.LoadStoredAsync(stored));
+            }
+        }
+        foreach (var path in OneInRead(paths))
         {
             await _appSession.OpenFileAsync(path, this);
         }

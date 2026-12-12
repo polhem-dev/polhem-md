@@ -59,7 +59,9 @@ internal sealed class StorageItemFile : IStoredFile
         {
             await using var stream = await _file.OpenWriteAsync();
             // NOTE: a provider may open the file for writing without emptying it, so what is left past the new end is cut.
-            if (stream.CanSeek)
+            // A file the browser downloads starts empty, and the download writer of Avalonia.Browser writes the cut as
+            // the text "[object Object]", so a file that is not written in place is not cut.
+            if (CanWrite && stream.CanSeek)
             {
                 stream.SetLength(0);
             }

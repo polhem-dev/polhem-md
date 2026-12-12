@@ -33,6 +33,7 @@ internal sealed partial class DocumentWorkbench : UserControl, IDocumentFrame, I
     private readonly Grid _panes;
     private readonly TextBlock _status;
     private readonly TextBlock _counts;
+    private readonly StackPanel _downloadNote;
     private readonly TextBlock _titleText;
     private readonly Control _editedDot;
     private readonly IconToggleButton _sidebarButton;
@@ -158,6 +159,19 @@ internal sealed partial class DocumentWorkbench : UserControl, IDocumentFrame, I
         LocBindings.Bind(_editedDot, ToolTip.TipProperty, nameof(Strings.Document_Edited));
         _status = AppTheme.Bind(new TextBlock { FontSize = 11, VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis }, TextBlock.ForegroundProperty, AppTheme.ErrorText);
         _counts = AppTheme.Secondary(new TextBlock { FontSize = 11, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(AppTheme.Space3, 0, 0, 0) });
+        _downloadNote = AppTheme.Bind(new StackPanel
+        {
+            Orientation = Orientation.Horizontal,
+            Spacing = AppTheme.Space1,
+            VerticalAlignment = VerticalAlignment.Center,
+            Margin = new Thickness(0, 0, AppTheme.Space3, 0),
+            IsVisible = false,
+            Children =
+            {
+                new IconGlyph(AppIcons.Download, 12) { VerticalAlignment = VerticalAlignment.Center },
+                LocBindings.Bind(new TextBlock { FontSize = 11, VerticalAlignment = VerticalAlignment.Center }, TextBlock.TextProperty, nameof(Strings.Status_SavesByDownload)),
+            },
+        }, Avalonia.Controls.Documents.TextElement.ForegroundProperty, AppTheme.SecondaryText);
 
         var root = new DockPanel();
         CreateGitHubControls();
@@ -216,6 +230,9 @@ internal sealed partial class DocumentWorkbench : UserControl, IDocumentFrame, I
 
     /// <summary>The document of the tab shown, which the menus and the toolbar act on.</summary>
     public DocumentView ActiveDocument => _active;
+
+    /// <summary>Whether the status bar says saving the document shown downloads a new file.</summary>
+    internal bool ShowsDownloadNote => _downloadNote.IsVisible;
 
     /// <summary>Whether the workbench is for reading its document or editing its documents.</summary>
     public DocumentMode Mode => _mode;
@@ -474,6 +491,7 @@ internal sealed partial class DocumentWorkbench : UserControl, IDocumentFrame, I
         _status.Text = _active.Error
             ?? (document.IsMissingOnDisk ? Loc.T(nameof(Strings.Status_Missing)) : null)
             ?? _note;
+        _downloadNote.IsVisible = _active.SavesByDownload;
         var text = document.Text;
         _counts.Text = Loc.F(nameof(Strings.Status_Counts), TextStatistics.CountWords(text), text.Length);
     }

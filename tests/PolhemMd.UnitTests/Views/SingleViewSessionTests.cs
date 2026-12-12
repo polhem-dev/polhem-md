@@ -5,6 +5,7 @@ using Avalonia.Styling;
 using PolhemMd.Credentials;
 using PolhemMd.Folders;
 using PolhemMd.Settings;
+using PolhemMd.UnitTests.Documents;
 using PolhemMd.Views;
 
 namespace PolhemMd.UnitTests.Views;
@@ -88,6 +89,23 @@ public sealed class SingleViewSessionTests : IDisposable
         Assert.Same(app.Session.Main, main);
         Assert.Equal("en-US", app.Session.Settings.Language);
         app.Session.Dispose();
+    }
+
+    [AvaloniaFact(DisplayName = "A page whose file saves by download says so under its name and on its Save button")]
+    public async Task PageSavesByDownload()
+    {
+        using var session = NewSession();
+        var window = Host(session);
+
+        await session.Main.OpenStoredFileAsync(new MemoryStoredFile("down.md", "# Down"u8.ToArray(), null, canWrite: false));
+        await MainViewTests.SettledAsync(session.Main);
+        var page = Assert.IsType<DocumentPage>(session.Main.Pages.CurrentPage);
+        page.EditButton.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
+
+        Assert.Equal("Saving downloads a new file", page.StatusText);
+        Assert.True(page.SaveButton.IsVisible);
+        Assert.StartsWith("Download", ToolTip.GetTip(page.SaveButton) as string);
+        window.Close();
     }
 
     [Fact(DisplayName = "Where the system keeps no bookmarks, none is made and none resolves")]

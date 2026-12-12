@@ -85,7 +85,7 @@ internal sealed partial class DocumentView
         {
             return await SaveAsAsync(path);
         }
-        return await SaveAsStoredAsync(await StorageItemFile.CreateAsync(file));
+        return await SaveAsStoredAsync(await StorageItemFile.CreateAsync(file, _appSession.PickedFilesWritable));
     }
 
     /// <summary>Saves the document as a file the system's picker handed over without a path.</summary>
@@ -246,6 +246,9 @@ internal sealed partial class DocumentView
         ShowState();
         UpdateWelcome();
     }
+
+    /// <summary>Whether saving the document downloads a new file, as a browser without the File System Access API does.</summary>
+    internal bool SavesByDownload => _document.Stored is { CanWrite: false };
 
     internal bool CanAutoSave =>
         _appSession.Settings.AutoSave && ((_document.Path is not null && !_document.IsMissingOnDisk) || _document.Stored is { CanWrite: true });
