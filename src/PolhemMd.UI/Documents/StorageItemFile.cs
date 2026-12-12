@@ -19,6 +19,8 @@ internal sealed class StorageItemFile : IStoredFile
 
     public string Name => _file.Name;
 
+    public string Key => _file.Path.ToString();
+
     public string? Bookmark { get; }
 
     public bool CanWrite { get; }
@@ -31,6 +33,12 @@ internal sealed class StorageItemFile : IStoredFile
     /// <param name="canWrite">Whether the file can be written in place, which a front end that cannot says.</param>
     public static async Task<StorageItemFile> CreateAsync(IStorageFile file, bool canWrite = true) =>
         new(file, file is IStorageBookmarkItem { CanBookmark: true } item ? await item.SaveBookmarkAsync() : null, canWrite);
+
+    /// <summary>
+    /// Wraps a file listed in a picked folder. It takes no bookmark of its own: the folder's permission covers it, and
+    /// the system may refuse a lasting permission to the file alone.
+    /// </summary>
+    public static StorageItemFile InFolder(IStorageFile file, bool canWrite = true) => new(file, null, canWrite);
 
     /// <summary>Opens a file again by the bookmark <see cref="CreateAsync"/> took, or <see langword="null"/> when it is gone.</summary>
     public static async Task<StorageItemFile?> OpenAsync(IStorageProvider storage, string bookmark, bool canWrite = true) =>

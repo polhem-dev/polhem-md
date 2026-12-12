@@ -9,6 +9,9 @@ internal interface IStoredFile
     /// <summary>The file's name, with its extension.</summary>
     string Name { get; }
 
+    /// <summary>What tells the file apart from any other while the app runs, such as its content URI.</summary>
+    string Key { get; }
+
     /// <summary>
     /// What finds the file again in a later run, kept with the recent documents; <see langword="null"/> where the system
     /// keeps nothing of the kind.

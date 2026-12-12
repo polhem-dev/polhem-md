@@ -51,8 +51,11 @@ dotnet build src/PolhemMd.Android/PolhemMd.Android.csproj -t:Run
   same way.
 - Picking a file takes Android's persistable permission to it. The recent list keeps the file's bookmark (its URI),
   which opens it again after a restart. A file that can no longer be read leaves the list.
-- Only single files work this way for now: a picked folder has no path either, and the folder sidebar still reads
-  folders by path.
+- A picked folder is a tree URI with no path either. `StorageItemFolder` (an `IStoredFolder`) lists it, and
+  `StoredFolderListing` applies the rules `FolderScanner` uses for a folder on disk. The folder opens as a
+  `StoredFolderWorkspace`, and its files open as stored files. The recent workspaces keep the folder's bookmark, and its
+  permission covers the files in it, so files opened from the folder are not kept in the recent documents on their own.
+- Not yet for such a folder: new files, images pasted beside a document, and searching the folder's text.
 
 ## Fonts
 
