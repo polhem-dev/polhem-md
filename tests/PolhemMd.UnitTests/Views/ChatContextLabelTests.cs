@@ -29,18 +29,18 @@ public sealed class ChatContextLabelTests : IDisposable
         appSession.Settings.Mode = DocumentMode.Edit;
         appSession.CreateChatClient = (_, _) => model.AsBuilder().UseFunctionInvocation().Build();
         var window = appSession.NewWindow();
-        await window.ActiveDocument.LoadFileAsync(path);
-        await window.ChatPanel.UpdateModelAsync();
+        await window.Workbench.ActiveDocument.LoadFileAsync(path);
+        await window.Workbench.ChatPanel.UpdateModelAsync();
         static bool OffersEdits(ChatOptions? options) =>
             options?.Tools?.Any(t => t.Name == AssistantInstructions.ProposeEditsToolName) == true;
         try
         {
             Loc.SetCulture(CultureInfo.GetCultureInfo("zh-TW"));
-            window.ChatPanel.ContextChoice.SelectedIndex = 1;
-            await window.ChatPanel.Runner!.SendAsync("Shorten it");
+            window.Workbench.ChatPanel.ContextChoice.SelectedIndex = 1;
+            await window.Workbench.ChatPanel.Runner!.SendAsync("Shorten it");
             Loc.SetCulture(CultureInfo.GetCultureInfo("en-US"));
-            window.ChatPanel.ContextChoice.SelectedIndex = 2;
-            await window.ChatPanel.Runner.SendAsync("Once more");
+            window.Workbench.ChatPanel.ContextChoice.SelectedIndex = 2;
+            await window.Workbench.ChatPanel.Runner.SendAsync("Once more");
         }
         finally
         {

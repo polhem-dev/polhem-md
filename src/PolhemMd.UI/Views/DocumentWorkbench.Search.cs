@@ -9,7 +9,7 @@ namespace PolhemMd.Views;
 /// The panel that searches the folder open as the workspace or the open tabs, and opening the matches it finds
 /// (polhem-dev/polhem-md#121, polhem-dev/polhem-md#137).
 /// </summary>
-internal sealed partial class DocumentWindow
+internal sealed partial class DocumentWorkbench
 {
     private readonly FolderSearchPanel _searchPanel;
 
@@ -63,7 +63,7 @@ internal sealed partial class DocumentWindow
         return (otherBranch ? AppIcons.GitBranch : AppIcons.GitHub, inWorkspace ? file.Branch : $"{file.FullName} · {file.Branch}");
     }
 
-    /// <summary>The window's tabs as the search panel searches them, each with where its document is from.</summary>
+    /// <summary>The workbench's tabs as the search panel searches them, each with where its document is from.</summary>
     private List<SearchedTab> SearchedTabs()
     {
         var workspace = Workspace;

@@ -24,7 +24,7 @@ public sealed class PasteImageTests : IDisposable
     {
         var path = _temp.File("guide.md", "# Guide\n\nSee here.\n");
         var window = await OpenAsync(path);
-        var view = window.ActiveDocument;
+        var view = window.Workbench.ActiveDocument;
         view.Editor.Select("# Guide\n\nSee ".Length, "here".Length);
 
         await view.AddImagesAsync([(null, s_png)]);
@@ -42,11 +42,11 @@ public sealed class PasteImageTests : IDisposable
         await File.WriteAllBytesAsync(_temp.File("images/logo.png"), [9], TestContext.Current.CancellationToken);
         var window = await OpenAsync(path);
 
-        await window.ActiveDocument.AddImagesAsync([("logo.png", s_png), ("chart.png", s_png)]);
+        await window.Workbench.ActiveDocument.AddImagesAsync([("logo.png", s_png), ("chart.png", s_png)]);
 
         Assert.Equal([9], await File.ReadAllBytesAsync(_temp.File("images/logo.png"), TestContext.Current.CancellationToken));
         Assert.Equal(s_png, await File.ReadAllBytesAsync(_temp.File("images/logo-2.png"), TestContext.Current.CancellationToken));
-        Assert.Equal("![logo-2](images/logo-2.png)\n![chart](images/chart.png)", window.ActiveDocument.Editor.Markdown);
+        Assert.Equal("![logo-2](images/logo-2.png)\n![chart](images/chart.png)", window.Workbench.ActiveDocument.Editor.Markdown);
         window.Close();
     }
 
@@ -57,15 +57,15 @@ public sealed class PasteImageTests : IDisposable
         var window = await OpenAsync(path);
         var large = new byte[(int)PolhemMd.Documents.ImageNames.LargeBytes + 1];
 
-        var adding = window.ActiveDocument.AddImagesAsync([("big.png", large)]);
+        var adding = window.Workbench.ActiveDocument.AddImagesAsync([("big.png", large)]);
         var dialog = await Dialogs.NextAsync(window);
         await Dialogs.ClickAsync(window, dialog, Loc.T(nameof(Strings.Action_Cancel)));
         await adding;
 
         Assert.False(File.Exists(Path.Combine(_temp.Path, "images", "big.png")));
-        Assert.Equal("", window.ActiveDocument.Editor.Markdown);
+        Assert.Equal("", window.Workbench.ActiveDocument.Editor.Markdown);
 
-        adding = window.ActiveDocument.AddImagesAsync([("big.png", large)]);
+        adding = window.Workbench.ActiveDocument.AddImagesAsync([("big.png", large)]);
         dialog = await Dialogs.NextAsync(window);
         await Dialogs.ClickAsync(window, dialog, Loc.T(nameof(Strings.Image_AddAnyway)));
         await adding;
@@ -81,7 +81,7 @@ public sealed class PasteImageTests : IDisposable
         var image = _temp.File("drop/chart.png", "");
         await File.WriteAllBytesAsync(image, s_png, TestContext.Current.CancellationToken);
         var window = await OpenAsync(path);
-        var editor = window.ActiveDocument.Editor;
+        var editor = window.Workbench.ActiveDocument.Editor;
         var point = editor.TranslatePoint(new Point(editor.Bounds.Width / 2, editor.Bounds.Height / 2), window)!.Value;
         var data = new DataTransfer();
         var file = await window.StorageProvider.TryGetFileFromPathAsync(new Uri(image));
@@ -122,7 +122,7 @@ public sealed class PasteImageTests : IDisposable
         await PasteAsync(window, item);
 
         Assert.Equal(s_png, await File.ReadAllBytesAsync(_temp.File("images/chart.png"), TestContext.Current.CancellationToken));
-        Assert.Equal("![chart](images/chart.png)", window.ActiveDocument.Editor.Markdown);
+        Assert.Equal("![chart](images/chart.png)", window.Workbench.ActiveDocument.Editor.Markdown);
         window.Close();
     }
 
@@ -138,7 +138,7 @@ public sealed class PasteImageTests : IDisposable
 
         using var written = new Bitmap(_temp.File("images/image-20261203-153012.png"));
         Assert.Equal(new PixelSize(2, 3), written.PixelSize);
-        Assert.Equal("![image-20261203-153012](images/image-20261203-153012.png)", window.ActiveDocument.Editor.Markdown);
+        Assert.Equal("![image-20261203-153012](images/image-20261203-153012.png)", window.Workbench.ActiveDocument.Editor.Markdown);
         window.Close();
     }
 
@@ -151,7 +151,7 @@ public sealed class PasteImageTests : IDisposable
         item.SetText("plain words");
         await PasteAsync(window, item);
 
-        Assert.Equal("plain words", window.ActiveDocument.Editor.Markdown);
+        Assert.Equal("plain words", window.Workbench.ActiveDocument.Editor.Markdown);
         Assert.False(Directory.Exists(Path.Combine(_temp.Path, "images")));
         window.Close();
     }
@@ -173,7 +173,7 @@ public sealed class PasteImageTests : IDisposable
         await Dialogs.ClickAsync(window, dialog, Loc.T(nameof(Strings.Action_OK)));
         await pasting;
 
-        Assert.Equal("", window.ActiveDocument.Editor.Markdown);
+        Assert.Equal("", window.Workbench.ActiveDocument.Editor.Markdown);
         window.Close();
     }
 
@@ -185,12 +185,12 @@ public sealed class PasteImageTests : IDisposable
         _temp.File("images", "");
         var window = await OpenAsync(path);
 
-        var adding = window.ActiveDocument.AddImagesAsync([(null, s_png)]);
+        var adding = window.Workbench.ActiveDocument.AddImagesAsync([(null, s_png)]);
         var dialog = await Dialogs.NextAsync(window);
         await Dialogs.ClickAsync(window, dialog, Loc.T(nameof(Strings.Action_OK)));
         await adding;
 
-        Assert.Equal("", window.ActiveDocument.Editor.Markdown);
+        Assert.Equal("", window.Workbench.ActiveDocument.Editor.Markdown);
         window.Close();
     }
 
@@ -201,11 +201,11 @@ public sealed class PasteImageTests : IDisposable
         var appSession = NewAppSession();
         appSession.Http = handler.Client();
         var window = appSession.NewWindow();
-        await appSession.OpenAddressAsync(new Uri("https://example.com/guide.md"), window);
+        await appSession.OpenAddressAsync(new Uri("https://example.com/guide.md"), window.Workbench);
 
-        await window.ActiveDocument.AddImagesAsync([(null, s_png)]);
+        await window.Workbench.ActiveDocument.AddImagesAsync([(null, s_png)]);
 
-        Assert.Equal("# Guide\n", window.ActiveDocument.Editor.Markdown);
+        Assert.Equal("# Guide\n", window.Workbench.ActiveDocument.Editor.Markdown);
         window.Close();
     }
 
@@ -214,16 +214,16 @@ public sealed class PasteImageTests : IDisposable
         var data = new DataTransfer();
         data.Add(item);
         await window.Clipboard!.SetDataAsync(data);
-        window.ActiveDocument.Editor.Focus();
-        await window.PasteAsync();
+        window.Workbench.ActiveDocument.Editor.Focus();
+        await window.Workbench.PasteAsync();
     }
 
     private async Task<PolhemMd.Views.DocumentWindow> OpenAsync(string path)
     {
         var window = NewAppSession().NewWindow();
         window.Show();
-        await window.ActiveDocument.LoadFileAsync(path);
-        window.ActiveDocument.ImageTime = () => s_time;
+        await window.Workbench.ActiveDocument.LoadFileAsync(path);
+        window.Workbench.ActiveDocument.ImageTime = () => s_time;
         return window;
     }
 

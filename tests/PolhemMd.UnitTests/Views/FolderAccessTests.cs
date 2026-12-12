@@ -29,14 +29,14 @@ public sealed class FolderAccessTests : IDisposable
     {
         var (appSession, window, document) = await OpenAsync(sandboxed: false);
 
-        Assert.Empty(window.ActiveDocument.Viewer.HeldBackImages);
-        Assert.False(window.ActiveDocument.ShowsAccessBar);
-        Assert.True(window.ActiveDocument.TryOpenLink(new Uri(Path.Combine(Path.GetDirectoryName(document)!, "more.md")), out var opening));
+        Assert.Empty(window.Workbench.ActiveDocument.Viewer.HeldBackImages);
+        Assert.False(window.Workbench.ActiveDocument.ShowsAccessBar);
+        Assert.True(window.Workbench.ActiveDocument.TryOpenLink(new Uri(Path.Combine(Path.GetDirectoryName(document)!, "more.md")), out var opening));
         await opening;
         // A linked document opens in the tab shown.
         Assert.Single(appSession.Windows);
-        Assert.Single(window.Tabs);
-        Assert.Equal("more.md", Path.GetFileName(window.ActiveDocument.DocumentPath));
+        Assert.Single(window.Workbench.Tabs);
+        Assert.Equal("more.md", Path.GetFileName(window.Workbench.ActiveDocument.DocumentPath));
         CloseAll(appSession);
     }
 
@@ -46,23 +46,23 @@ public sealed class FolderAccessTests : IDisposable
         var (appSession, window, document) = await OpenAsync(sandboxed: true);
         var folder = Path.GetDirectoryName(document)!;
 
-        Assert.Equal([new Uri(Path.Combine(folder, "chart.png"))], window.ActiveDocument.Viewer.HeldBackImages);
-        Assert.True(window.ActiveDocument.ShowsAccessBar);
-        Assert.False(window.ActiveDocument.ShowsImagesBar);
+        Assert.Equal([new Uri(Path.Combine(folder, "chart.png"))], window.Workbench.ActiveDocument.Viewer.HeldBackImages);
+        Assert.True(window.Workbench.ActiveDocument.ShowsAccessBar);
+        Assert.False(window.Workbench.ActiveDocument.ShowsImagesBar);
 
         string? asked = null;
-        window.ActiveDocument.ChooseFolderToAllow = start =>
+        window.Workbench.ActiveDocument.ChooseFolderToAllow = start =>
         {
             asked = start;
             Unlock();
             return Task.FromResult<string?>(start);
         };
-        await window.ActiveDocument.AllowHeldBackFolderAsync();
+        await window.Workbench.ActiveDocument.AllowHeldBackFolderAsync();
         Dispatcher.UIThread.RunJobs();
 
         Assert.Equal(folder, asked);
-        Assert.Empty(window.ActiveDocument.Viewer.HeldBackImages);
-        Assert.False(window.ActiveDocument.ShowsAccessBar);
+        Assert.Empty(window.Workbench.ActiveDocument.Viewer.HeldBackImages);
+        Assert.False(window.Workbench.ActiveDocument.ShowsAccessBar);
         CloseAll(appSession);
     }
 
@@ -71,16 +71,16 @@ public sealed class FolderAccessTests : IDisposable
     {
         var (appSession, window, document) = await OpenAsync(sandboxed: true);
         var linked = Path.Combine(Path.GetDirectoryName(document)!, "more.md");
-        window.ActiveDocument.ChooseFolderToAllow = start =>
+        window.Workbench.ActiveDocument.ChooseFolderToAllow = start =>
         {
             Unlock();
             return Task.FromResult<string?>(start);
         };
 
-        Assert.True(window.ActiveDocument.TryOpenLink(new Uri(linked), out var opening));
+        Assert.True(window.Workbench.ActiveDocument.TryOpenLink(new Uri(linked), out var opening));
         await opening;
 
-        Assert.Contains(appSession.Windows, w => w.ActiveDocument.DocumentPath == Path.GetFullPath(linked));
+        Assert.Contains(appSession.Windows, w => w.Workbench.ActiveDocument.DocumentPath == Path.GetFullPath(linked));
         CloseAll(appSession);
     }
 
@@ -88,13 +88,13 @@ public sealed class FolderAccessTests : IDisposable
     public async Task NotChosen()
     {
         var (appSession, window, document) = await OpenAsync(sandboxed: true);
-        window.ActiveDocument.ChooseFolderToAllow = _ => Task.FromResult<string?>(null);
+        window.Workbench.ActiveDocument.ChooseFolderToAllow = _ => Task.FromResult<string?>(null);
 
-        await window.ActiveDocument.AllowHeldBackFolderAsync();
-        Assert.True(window.ActiveDocument.TryOpenLink(new Uri(Path.Combine(Path.GetDirectoryName(document)!, "more.md")), out var opening));
+        await window.Workbench.ActiveDocument.AllowHeldBackFolderAsync();
+        Assert.True(window.Workbench.ActiveDocument.TryOpenLink(new Uri(Path.Combine(Path.GetDirectoryName(document)!, "more.md")), out var opening));
         await opening;
 
-        Assert.True(window.ActiveDocument.ShowsAccessBar);
+        Assert.True(window.Workbench.ActiveDocument.ShowsAccessBar);
         Assert.Single(appSession.Windows);
         CloseAll(appSession);
     }
@@ -150,8 +150,8 @@ public sealed class FolderAccessTests : IDisposable
         var window = appSession.NewWindow();
         window.Show();
         // No image is read in tests; what matters is which are asked for.
-        window.ActiveDocument.Viewer.ImageLoader = (_, _) => Task.FromResult<Stream?>(null);
-        await window.ActiveDocument.LoadFileAsync(document);
+        window.Workbench.ActiveDocument.Viewer.ImageLoader = (_, _) => Task.FromResult<Stream?>(null);
+        await window.Workbench.ActiveDocument.LoadFileAsync(document);
         Dispatcher.UIThread.RunJobs();
         window.UpdateLayout();
         Dispatcher.UIThread.RunJobs();

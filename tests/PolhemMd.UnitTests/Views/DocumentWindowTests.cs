@@ -26,12 +26,12 @@ public sealed class DocumentWindowTests : IDisposable
         var appSession = NewAppSession();
 
         var window = appSession.NewWindow();
-        await window.ActiveDocument.LoadFileAsync(path);
+        await window.Workbench.ActiveDocument.LoadFileAsync(path);
         Dispatcher.UIThread.RunJobs();
 
-        Assert.Equal(Path.GetFullPath(path), window.ActiveDocument.DocumentPath);
-        Assert.Equal("# Hello\n\nSome **bold** text.\n", window.ActiveDocument.Document.Text);
-        Assert.False(window.ActiveDocument.IsBlank);
+        Assert.Equal(Path.GetFullPath(path), window.Workbench.ActiveDocument.DocumentPath);
+        Assert.Equal("# Hello\n\nSome **bold** text.\n", window.Workbench.ActiveDocument.Document.Text);
+        Assert.False(window.Workbench.ActiveDocument.IsBlank);
         Assert.Same(window, appSession.FindWindow(Path.GetFullPath(path)));
         window.Close();
     }
@@ -45,7 +45,7 @@ public sealed class DocumentWindowTests : IDisposable
         await appSession.OpenFileAsync(path, null);
         await appSession.OpenFileAsync(path, null);
 
-        Assert.Single(appSession.Windows, w => w.ActiveDocument.DocumentPath == Path.GetFullPath(path));
+        Assert.Single(appSession.Windows, w => w.Workbench.ActiveDocument.DocumentPath == Path.GetFullPath(path));
         foreach (var window in appSession.Windows.ToList())
         {
             window.Close();
@@ -68,10 +68,10 @@ public sealed class DocumentWindowTests : IDisposable
         {
             Avalonia.Application.Current!.RequestedThemeVariant = variant;
             var window = appSession.NewWindow();
-            await window.OpenFolderWorkspaceAsync(notes);
-            await window.ActiveDocument.LoadFileAsync(path);
-            await appSession.OpenFileAsync(setup, window);
-            window.ShowTab(window.Tabs[0]);
+            await window.Workbench.OpenFolderWorkspaceAsync(notes);
+            await window.Workbench.ActiveDocument.LoadFileAsync(path);
+            await appSession.OpenFileAsync(setup, window.Workbench);
+            window.Workbench.ShowTab(window.Workbench.Tabs[0]);
             for (var i = 0; i < 5; i++)
             {
                 Dispatcher.UIThread.RunJobs();
@@ -92,17 +92,17 @@ public sealed class DocumentWindowTests : IDisposable
         var appSession = NewAppSession();
         appSession.Settings.AutoSave = false;
         var window = appSession.NewWindow();
-        await window.ActiveDocument.LoadFileAsync(path);
-        Assert.False(window.ShowsEdited);
-        Assert.Null(window.StatusText);
+        await window.Workbench.ActiveDocument.LoadFileAsync(path);
+        Assert.False(window.Workbench.ShowsEdited);
+        Assert.Null(window.Workbench.StatusText);
 
-        window.ActiveDocument.Editor.Replace(1, 0, "b");
+        window.Workbench.ActiveDocument.Editor.Replace(1, 0, "b");
         Dispatcher.UIThread.RunJobs();
-        Assert.True(window.ShowsEdited);
+        Assert.True(window.Workbench.ShowsEdited);
 
         appSession.Settings.AutoSave = true;
-        window.OnSettingsChanged();
-        Assert.False(window.ShowsEdited);
+        window.Workbench.OnSettingsChanged();
+        Assert.False(window.Workbench.ShowsEdited);
         window.Close();
     }
 
@@ -111,9 +111,9 @@ public sealed class DocumentWindowTests : IDisposable
     {
         var appSession = NewAppSession();
         var window = appSession.NewWindow();
-        window.SetMode(DocumentMode.Read);
+        window.Workbench.SetMode(DocumentMode.Read);
 
-        var toggles = window.ToolbarToggles.ToList();
+        var toggles = window.Workbench.ToolbarToggles.ToList();
         Assert.All(toggles, t => Assert.False(string.IsNullOrWhiteSpace(Avalonia.Automation.AutomationProperties.GetName(t))));
         Assert.Contains(toggles, t => Avalonia.Automation.AutomationProperties.GetName(t) == "Read" && t.IsChecked == true);
         Assert.Contains(toggles, t => Avalonia.Automation.AutomationProperties.GetName(t) == "Edit" && t.IsChecked == false);
@@ -127,7 +127,7 @@ public sealed class DocumentWindowTests : IDisposable
         var window = appSession.NewWindow();
         var name = PolhemMd.Localization.Loc.T(nameof(PolhemMd.Localization.Strings.Action_Settings));
 
-        Dialogs.Click(Dialogs.All<Avalonia.Controls.Button>(window.ActivityBar).Single(b => Avalonia.Automation.AutomationProperties.GetName(b) == name));
+        Dialogs.Click(Dialogs.All<Avalonia.Controls.Button>(window.Workbench.ActivityBar).Single(b => Avalonia.Automation.AutomationProperties.GetName(b) == name));
 
         var settings = Assert.Single(window.OwnedWindows.OfType<SettingsWindow>());
         settings.Close();
@@ -139,26 +139,26 @@ public sealed class DocumentWindowTests : IDisposable
     {
         var appSession = NewAppSession();
         var window = appSession.NewWindow();
-        if (window.ShowsSidebar)
+        if (window.Workbench.ShowsSidebar)
         {
-            window.ToggleSidebar();
+            window.Workbench.ToggleSidebar();
         }
         Dispatcher.UIThread.RunJobs();
-        Assert.False(window.SidebarFloats);
+        Assert.False(window.Workbench.SidebarFloats);
 
         window.MouseMove(new Avalonia.Point(ActivityBar.BarWidth + 2, 300));
         Dispatcher.UIThread.RunJobs();
-        Assert.True(window.SidebarFloats);
-        Assert.False(window.ShowsSidebar);
+        Assert.True(window.Workbench.SidebarFloats);
+        Assert.False(window.Workbench.ShowsSidebar);
 
-        window.ToggleSidebar();
-        Assert.True(window.ShowsSidebar);
-        Assert.False(window.SidebarFloats);
+        window.Workbench.ToggleSidebar();
+        Assert.True(window.Workbench.ShowsSidebar);
+        Assert.False(window.Workbench.SidebarFloats);
         Assert.True(appSession.Settings.ShowSidebar);
 
-        window.ToggleSidebar();
-        Assert.False(window.ShowsSidebar);
-        Assert.False(window.SidebarFloats);
+        window.Workbench.ToggleSidebar();
+        Assert.False(window.Workbench.ShowsSidebar);
+        Assert.False(window.Workbench.SidebarFloats);
         window.Close();
     }
 
@@ -168,32 +168,32 @@ public sealed class DocumentWindowTests : IDisposable
         var appSession = NewAppSession();
         var window = appSession.NewWindow();
         window.Show();
-        if (window.ShowsSidebar)
+        if (window.Workbench.ShowsSidebar)
         {
-            window.ToggleSidebar();
+            window.Workbench.ToggleSidebar();
         }
         Dispatcher.UIThread.RunJobs();
 
         window.MouseMove(new Avalonia.Point(ActivityBar.BarWidth + 2, 300));
         window.MouseMove(new Avalonia.Point(ActivityBar.BarWidth + 40, 300));
         Dispatcher.UIThread.RunJobs();
-        Assert.True(window.SidebarFloats);
+        Assert.True(window.Workbench.SidebarFloats);
 
         window.MouseMove(new Avalonia.Point(900, 400));
-        for (var i = 0; i < 100 && window.SidebarFloats; i++)
+        for (var i = 0; i < 100 && window.Workbench.SidebarFloats; i++)
         {
             await Task.Delay(20);
             Dispatcher.UIThread.RunJobs();
         }
-        Assert.False(window.SidebarFloats);
+        Assert.False(window.Workbench.SidebarFloats);
 
         window.MouseMove(new Avalonia.Point(ActivityBar.BarWidth + 2, 300));
         Dispatcher.UIThread.RunJobs();
-        Assert.True(window.SidebarFloats);
+        Assert.True(window.Workbench.SidebarFloats);
         window.MouseMove(new Avalonia.Point(ActivityBar.BarWidth + 40, 300));
         window.KeyPressQwerty(Avalonia.Input.PhysicalKey.Escape, Avalonia.Input.RawInputModifiers.None);
         Dispatcher.UIThread.RunJobs();
-        Assert.False(window.SidebarFloats);
+        Assert.False(window.Workbench.SidebarFloats);
         window.Close();
     }
 
@@ -202,25 +202,25 @@ public sealed class DocumentWindowTests : IDisposable
     {
         var appSession = NewAppSession();
         var window = appSession.NewWindow();
-        if (!window.ShowsSidebar)
+        if (!window.Workbench.ShowsSidebar)
         {
-            window.ToggleSidebar();
+            window.Workbench.ToggleSidebar();
         }
         Dispatcher.UIThread.RunJobs();
-        var toggle = window.ToolbarToggles.Single(t => Avalonia.Automation.AutomationProperties.GetName(t) == "Pin Sidebar");
+        var toggle = window.Workbench.ToolbarToggles.Single(t => Avalonia.Automation.AutomationProperties.GetName(t) == "Pin Sidebar");
         var onToggle = Avalonia.VisualExtensions.TranslatePoint(toggle, new Avalonia.Point(toggle.Bounds.Width / 2, toggle.Bounds.Height / 2), window)!.Value;
 
         window.MouseMove(onToggle);
         Dispatcher.UIThread.RunJobs();
-        window.ToggleSidebar();
+        window.Workbench.ToggleSidebar();
         Dispatcher.UIThread.RunJobs();
-        Assert.False(window.ShowsSidebar);
-        Assert.False(window.SidebarFloats);
+        Assert.False(window.Workbench.ShowsSidebar);
+        Assert.False(window.Workbench.SidebarFloats);
 
         window.MouseMove(new Avalonia.Point(900, 400));
         window.MouseMove(onToggle);
         Dispatcher.UIThread.RunJobs();
-        Assert.True(window.SidebarFloats);
+        Assert.True(window.Workbench.SidebarFloats);
         window.Close();
     }
 
@@ -239,19 +239,19 @@ public sealed class DocumentWindowTests : IDisposable
         Assert.False(Find("Read").IsChecked);
         Assert.True(Find("Preview Beside Editor").IsChecked);
         Assert.Equal(Avalonia.Controls.MenuItemToggleType.CheckBox, Find("Pin Sidebar").ToggleType);
-        Assert.Equal(window.ShowsSidebar, Find("Pin Sidebar").IsChecked);
+        Assert.Equal(window.Workbench.ShowsSidebar, Find("Pin Sidebar").IsChecked);
         Assert.False(Find("Show or Hide Formatting Bar").IsChecked);
         Assert.False(Find("Show or Hide AI Chat").IsChecked);
 
-        window.SetMode(DocumentMode.Read);
-        window.ToggleSidebar();
-        window.ToggleFormattingBar();
-        window.ToggleChat();
+        window.Workbench.SetMode(DocumentMode.Read);
+        window.Workbench.ToggleSidebar();
+        window.Workbench.ToggleFormattingBar();
+        window.Workbench.ToggleChat();
 
         Assert.False(Find("Edit").IsChecked);
         Assert.True(Find("Read").IsChecked);
         Assert.False(Find("Preview Beside Editor").IsChecked);
-        Assert.Equal(window.ShowsSidebar, Find("Pin Sidebar").IsChecked);
+        Assert.Equal(window.Workbench.ShowsSidebar, Find("Pin Sidebar").IsChecked);
         Assert.True(Find("Show or Hide Formatting Bar").IsChecked);
         Assert.True(Find("Show or Hide AI Chat").IsChecked);
         window.Close();
@@ -278,14 +278,14 @@ public sealed class DocumentWindowTests : IDisposable
     {
         var appSession = NewAppSession();
         var window = appSession.NewWindow();
-        Assert.False(window.ActiveDocument.Editor.ShowToolbar);
+        Assert.False(window.Workbench.ActiveDocument.Editor.ShowToolbar);
 
-        window.ToggleFormattingBar();
-        Assert.True(window.ActiveDocument.Editor.ShowToolbar);
+        window.Workbench.ToggleFormattingBar();
+        Assert.True(window.Workbench.ActiveDocument.Editor.ShowToolbar);
         Assert.True(appSession.Settings.ShowFormattingBar);
 
         var second = appSession.NewWindow();
-        Assert.True(second.ActiveDocument.Editor.ShowToolbar);
+        Assert.True(second.Workbench.ActiveDocument.Editor.ShowToolbar);
         window.Close();
         second.Close();
     }
@@ -295,14 +295,14 @@ public sealed class DocumentWindowTests : IDisposable
     {
         var appSession = NewAppSession();
         var window = appSession.NewWindow();
-        Assert.Equal("Inter", window.ActiveDocument.Editor.CodeFontFamily.FamilyNames[0]);
+        Assert.Equal("Inter", window.Workbench.ActiveDocument.Editor.CodeFontFamily.FamilyNames[0]);
 
         appSession.Settings.EditorFont = EditorFont.Mono;
         appSession.Settings.EditorFontSize = 18;
         appSession.OnSettingsChanged();
 
-        Assert.Equal("Menlo", window.ActiveDocument.Editor.CodeFontFamily.FamilyNames[0]);
-        Assert.Equal(18, Avalonia.Controls.Documents.TextElement.GetFontSize(window.ActiveDocument.Editor));
+        Assert.Equal("Menlo", window.Workbench.ActiveDocument.Editor.CodeFontFamily.FamilyNames[0]);
+        Assert.Equal(18, Avalonia.Controls.Documents.TextElement.GetFontSize(window.Workbench.ActiveDocument.Editor));
         window.Close();
     }
 
@@ -313,20 +313,20 @@ public sealed class DocumentWindowTests : IDisposable
         var appSession = NewAppSession(firstRun: true);
         var window = appSession.NewWindow();
         window.Show();
-        window.ShowFolder(_temp.Path);
+        window.Workbench.ShowFolder(_temp.Path);
 
-        window.Sidebar.StartNewFile("ideas");
-        window.Sidebar.ConfirmNewFile();
-        for (var i = 0; i < 5 && window.ActiveDocument.DocumentPath is null; i++)
+        window.Workbench.Sidebar.StartNewFile("ideas");
+        window.Workbench.Sidebar.ConfirmNewFile();
+        for (var i = 0; i < 5 && window.Workbench.ActiveDocument.DocumentPath is null; i++)
         {
             await Task.Delay(20);
             Dispatcher.UIThread.RunJobs();
         }
         Dispatcher.UIThread.RunJobs();
 
-        Assert.EndsWith("ideas.md", window.ActiveDocument.DocumentPath, StringComparison.Ordinal);
-        Assert.Equal(DocumentMode.Edit, window.Mode);
-        Assert.True(window.ActiveDocument.Editor.IsKeyboardFocusWithin);
+        Assert.EndsWith("ideas.md", window.Workbench.ActiveDocument.DocumentPath, StringComparison.Ordinal);
+        Assert.Equal(DocumentMode.Edit, window.Workbench.Mode);
+        Assert.True(window.Workbench.ActiveDocument.Editor.IsKeyboardFocusWithin);
         window.Close();
     }
 
@@ -336,13 +336,13 @@ public sealed class DocumentWindowTests : IDisposable
         var path = _temp.File("a.md", "one");
         var appSession = NewAppSession();
         var window = appSession.NewWindow();
-        await window.ActiveDocument.LoadFileAsync(path);
-        window.ActiveDocument.Editor.Replace(3, 0, " two");
+        await window.Workbench.ActiveDocument.LoadFileAsync(path);
+        window.Workbench.ActiveDocument.Editor.Replace(3, 0, " two");
 
-        window.Undo();
-        Assert.Equal("one", window.ActiveDocument.Editor.Markdown);
-        window.Redo();
-        Assert.Equal("one two", window.ActiveDocument.Editor.Markdown);
+        window.Workbench.Undo();
+        Assert.Equal("one", window.Workbench.ActiveDocument.Editor.Markdown);
+        window.Workbench.Redo();
+        Assert.Equal("one two", window.Workbench.ActiveDocument.Editor.Markdown);
         window.Close();
     }
 
@@ -352,17 +352,17 @@ public sealed class DocumentWindowTests : IDisposable
         var path = _temp.File("a.md", "one two");
         var appSession = NewAppSession();
         var window = appSession.NewWindow();
-        await window.ActiveDocument.LoadFileAsync(path);
-        window.ActiveDocument.Editor.Focus();
+        await window.Workbench.ActiveDocument.LoadFileAsync(path);
+        window.Workbench.ActiveDocument.Editor.Focus();
         Dispatcher.UIThread.RunJobs();
-        Assert.IsType<Polhem.Markdown.Avalonia.MarkdownEditor>(window.FocusTarget());
+        Assert.IsType<Polhem.Markdown.Avalonia.MarkdownEditor>(window.Workbench.FocusTarget());
 
-        window.SelectAll();
-        Assert.Equal("one two", window.ActiveDocument.Editor.SelectedText);
-        window.Cut();
-        Assert.Equal(string.Empty, window.ActiveDocument.Editor.Markdown);
-        window.Undo();
-        Assert.Equal("one two", window.ActiveDocument.Editor.Markdown);
+        window.Workbench.SelectAll();
+        Assert.Equal("one two", window.Workbench.ActiveDocument.Editor.SelectedText);
+        window.Workbench.Cut();
+        Assert.Equal(string.Empty, window.Workbench.ActiveDocument.Editor.Markdown);
+        window.Workbench.Undo();
+        Assert.Equal("one two", window.Workbench.ActiveDocument.Editor.Markdown);
         window.Close();
     }
 
@@ -373,17 +373,17 @@ public sealed class DocumentWindowTests : IDisposable
         var appSession = NewAppSession();
         var window = appSession.NewWindow();
         window.Show();
-        await window.ActiveDocument.LoadFileAsync(path);
-        window.SetMode(DocumentMode.Read);
+        await window.Workbench.ActiveDocument.LoadFileAsync(path);
+        window.Workbench.SetMode(DocumentMode.Read);
         Dispatcher.UIThread.RunJobs();
-        var text = window.ActiveDocument.Reader.Viewer!.GetVisualDescendants().OfType<Avalonia.Controls.SelectableTextBlock>().First();
+        var text = window.Workbench.ActiveDocument.Reader.Viewer!.GetVisualDescendants().OfType<Avalonia.Controls.SelectableTextBlock>().First();
         text.Focusable = true;
         text.Focus();
         Dispatcher.UIThread.RunJobs();
-        Assert.IsType<Polhem.Markdown.Avalonia.MarkdownViewer>(window.FocusTarget());
+        Assert.IsType<Polhem.Markdown.Avalonia.MarkdownViewer>(window.Workbench.FocusTarget());
 
-        window.SelectAll();
-        await window.CopyAsync();
+        window.Workbench.SelectAll();
+        await window.Workbench.CopyAsync();
         Dispatcher.UIThread.RunJobs();
 
         var copied = await Avalonia.Input.Platform.ClipboardExtensions.TryGetTextAsync(window.Clipboard!);
@@ -397,9 +397,9 @@ public sealed class DocumentWindowTests : IDisposable
         var appSession = NewAppSession();
         var window = appSession.NewWindow();
 
-        Assert.True(window.ActiveDocument.Editor.LineSpacing > 1);
-        Assert.True(double.IsFinite(window.ActiveDocument.Editor.TextMaxWidth));
-        Assert.Equal(PolhemMd.Theme.AppFonts.Code, window.ActiveDocument.Editor.MonospaceFontFamily);
+        Assert.True(window.Workbench.ActiveDocument.Editor.LineSpacing > 1);
+        Assert.True(double.IsFinite(window.Workbench.ActiveDocument.Editor.TextMaxWidth));
+        Assert.Equal(PolhemMd.Theme.AppFonts.Code, window.Workbench.ActiveDocument.Editor.MonospaceFontFamily);
         window.Close();
     }
 

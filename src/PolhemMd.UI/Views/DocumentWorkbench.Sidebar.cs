@@ -11,14 +11,14 @@ namespace PolhemMd.Views;
 
 /// <summary>
 /// The folder sidebar, pinned beside the document or floating over it. While it is not pinned, pointing at the sidebar
-/// toggle or the window's left edge shows it floating, and it hides again once the pointer moves away; the toggle pins
+/// toggle or the workbench's left edge shows it floating, and it hides again once the pointer moves away; the toggle pins
 /// and unpins it.
 /// </summary>
-internal sealed partial class DocumentWindow
+internal sealed partial class DocumentWorkbench
 {
     private const double SidebarDefaultWidth = 240;
 
-    /// <summary>The key of the explorer, the panel of the window's workspace.</summary>
+    /// <summary>The key of the explorer, the panel of the workbench's workspace.</summary>
     internal const string PanelFiles = "files";
 
     /// <summary>The key of the panel that searches the open folder.</summary>
@@ -35,7 +35,7 @@ internal sealed partial class DocumentWindow
     /// <summary>Holds the sidebar in its column while pinned, and over the document while floating.</summary>
     private readonly Border _sidebarHost = new();
 
-    /// <summary>A strip along the window's left edge that shows the sidebar floating while it is not pinned.</summary>
+    /// <summary>A strip along the workbench's left edge that shows the sidebar floating while it is not pinned.</summary>
     private readonly Border _sidebarEdge = new() { Width = 6, HorizontalAlignment = HorizontalAlignment.Left, Background = Brushes.Transparent };
 
     private DispatcherTimer? _floatingClose;
@@ -104,8 +104,6 @@ internal sealed partial class DocumentWindow
             }
         };
         _sidebarButton.PointerExited += (_, _) => _holdFloating = false;
-        AddHandler(PointerMovedEvent, OnPointerMovedForSidebar, RoutingStrategies.Tunnel, handledEventsToo: true);
-        AddHandler(KeyDownEvent, OnKeyDownForSidebar, RoutingStrategies.Tunnel);
     }
 
     /// <summary>Pins the sidebar beside the document, or unpins and hides it; the choice is kept for new windows.</summary>
@@ -180,7 +178,7 @@ internal sealed partial class DocumentWindow
     }
 
     /// <summary>
-    /// Hides a floating sidebar a moment after the pointer moves off it and off the toggle. The window's own pointer
+    /// Hides a floating sidebar a moment after the pointer moves off it and off the toggle. The top level's own pointer
     /// moves are watched, not the sidebar's exits, so a context menu opened from the sidebar does not hide it.
     /// </summary>
     private void OnPointerMovedForSidebar(object? sender, PointerEventArgs e)

@@ -1,10 +1,11 @@
+using Avalonia.Controls;
 using Avalonia.Input;
 using PolhemMd.Settings;
 
 namespace PolhemMd.Views;
 
-/// <summary>The window's tabs: adding one, showing one, moving between them, and closing one.</summary>
-internal sealed partial class DocumentWindow
+/// <summary>The workbench's tabs: adding one, showing one, moving between them, and closing one.</summary>
+internal sealed partial class DocumentWorkbench
 {
     /// <summary>The tabs, in the order the tab bar shows them.</summary>
     internal IReadOnlyList<DocumentView> Tabs => _tabs;
@@ -50,7 +51,7 @@ internal sealed partial class DocumentWindow
     }
 
     /// <summary>
-    /// Opens a new, empty document to write in, in a new tab; in Read the window switches to Edit first, where the
+    /// Opens a new, empty document to write in, in a new tab; in Read the workbench switches to Edit first, where the
     /// document can be written.
     /// </summary>
     public void NewDocument()
@@ -99,21 +100,48 @@ internal sealed partial class DocumentWindow
     }
 
     /// <summary>
-    /// Binds the keys that have no menu item of their own: Cmd+1 to Cmd+9 for the tabs, and Cmd+E for Read and Edit,
-    /// whose menu items are a pair of choices.
+    /// The keys that have no menu item of their own: Cmd+1 to Cmd+9 for the tabs, and Cmd+E for Read and Edit, whose
+    /// menu items are a pair of choices. They are bound on the top level, which a key goes to when nothing has the focus.
     /// </summary>
+    private readonly List<KeyBinding> _tabKeys = [];
+
     private void BindTabKeys()
     {
         for (var number = 1; number <= 9; number++)
         {
             var shown = number;
-            KeyBindings.Add(new KeyBinding { Gesture = Shortcuts.Command(Key.D0 + number), Command = new RelayCommand(() => ShowTabNumber(shown)) });
+            _tabKeys.Add(new KeyBinding { Gesture = Shortcuts.Command(Key.D0 + number), Command = new RelayCommand(() => ShowTabNumber(shown)) });
         }
-        KeyBindings.Add(new KeyBinding { Gesture = ModeGesture, Command = new RelayCommand(ToggleMode) });
+        _tabKeys.Add(new KeyBinding { Gesture = ModeGesture, Command = new RelayCommand(ToggleMode) });
+    }
+
+    protected override void OnAttachedToVisualTree(Avalonia.VisualTreeAttachmentEventArgs e)
+    {
+        base.OnAttachedToVisualTree(e);
+        if (TopLevel.GetTopLevel(this) is { } top)
+        {
+            top.KeyBindings.AddRange(_tabKeys);
+            top.AddHandler(PointerMovedEvent, OnPointerMovedForSidebar, Avalonia.Interactivity.RoutingStrategies.Tunnel, handledEventsToo: true);
+            top.AddHandler(KeyDownEvent, OnKeyDownForSidebar, Avalonia.Interactivity.RoutingStrategies.Tunnel);
+        }
+    }
+
+    protected override void OnDetachedFromVisualTree(Avalonia.VisualTreeAttachmentEventArgs e)
+    {
+        if (TopLevel.GetTopLevel(this) is { } top)
+        {
+            foreach (var binding in _tabKeys)
+            {
+                top.KeyBindings.Remove(binding);
+            }
+            top.RemoveHandler(PointerMovedEvent, OnPointerMovedForSidebar);
+            top.RemoveHandler(KeyDownEvent, OnKeyDownForSidebar);
+        }
+        base.OnDetachedFromVisualTree(e);
     }
 
     /// <summary>
-    /// Opens a file from outside the window, such as File > Open, a drop or the system: in Edit in a tab of its own, and
+    /// Opens a file from outside the workbench, such as File > Open, a drop or the system: in Edit in a tab of its own, and
     /// in Read in place of the document shown.
     /// </summary>
     internal Task OpenFromOutsideAsync(string path) => OpenInTabAsync(preview: false, view => view.LoadFileAsync(path));
@@ -123,7 +151,7 @@ internal sealed partial class DocumentWindow
 
     /// <summary>
     /// Closes the tab, first asking about changes not saved as closing the window does. The last tab leaves a new, empty
-    /// document in the window. Returns whether it closed.
+    /// document in the workbench. Returns whether it closed.
     /// </summary>
     internal async Task<bool> CloseTabAsync(DocumentView view)
     {
@@ -164,7 +192,7 @@ internal sealed partial class DocumentWindow
 
     /// <summary>
     /// Opens a document in the tab <paramref name="load"/> is given. In Edit that is the preview tab when
-    /// <paramref name="preview"/> is set and the window has one, and else a new tab; in Read, which shows one document at
+    /// <paramref name="preview"/> is set and the workbench has one, and else a new tab; in Read, which shows one document at
     /// a time, it is the tab shown. The tab shown takes the document anyway while it holds only a new, untouched
     /// document, and a new document with text keeps its tab, as it has no file to come back to. The document that
     /// leaves a tab is readied first: a file's changes are saved and a GitHub file's kept as a draft. A new tab whose
@@ -184,7 +212,7 @@ internal sealed partial class DocumentWindow
         }
         if (preview)
         {
-            // A window has one preview tab: an empty tab that took the document takes that part too.
+            // A workbench has one preview tab: an empty tab that took the document takes that part too.
             foreach (var other in _tabs.Where(t => t != view && t.IsPreview))
             {
                 other.IsPreview = false;

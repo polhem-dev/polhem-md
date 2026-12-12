@@ -28,11 +28,11 @@ public sealed class ChatPanelTests : IDisposable
     {
         var appSession = NewAppSession(model: false, client: null);
         var window = appSession.NewWindow();
-        await window.ChatPanel.UpdateModelAsync();
+        await window.Workbench.ChatPanel.UpdateModelAsync();
 
-        Assert.False(window.ChatPanel.HasModel);
-        Assert.True(window.ChatPanel.ShowsConnectHint);
-        Assert.False(window.ChatPanel.ShowsConversation);
+        Assert.False(window.Workbench.ChatPanel.HasModel);
+        Assert.True(window.Workbench.ChatPanel.ShowsConnectHint);
+        Assert.False(window.Workbench.ChatPanel.ShowsConversation);
         window.Close();
     }
 
@@ -44,13 +44,13 @@ public sealed class ChatPanelTests : IDisposable
         var window = appSession.NewWindow();
         Dispatcher.UIThread.RunJobs();
 
-        Assert.False(window.ChatPanel.ShowsConversation);
-        Assert.False(window.ChatPanel.ShowsConnectHint);
+        Assert.False(window.Workbench.ChatPanel.ShowsConversation);
+        Assert.False(window.Workbench.ChatPanel.ShowsConnectHint);
 
         store.Release();
-        await window.ChatPanel.Connecting;
-        Assert.True(window.ChatPanel.ShowsConversation);
-        Assert.False(window.ChatPanel.ShowsConnectHint);
+        await window.Workbench.ChatPanel.Connecting;
+        Assert.True(window.Workbench.ChatPanel.ShowsConversation);
+        Assert.False(window.Workbench.ChatPanel.ShowsConnectHint);
         window.Close();
     }
 
@@ -71,15 +71,15 @@ public sealed class ChatPanelTests : IDisposable
             ScriptedChatClient.Text("I proposed a shorter sentence."));
         var appSession = NewAppSession(model: true, client: model);
         var window = appSession.NewWindow();
-        await window.ActiveDocument.LoadFileAsync(path);
-        await window.ChatPanel.UpdateModelAsync();
+        await window.Workbench.ActiveDocument.LoadFileAsync(path);
+        await window.Workbench.ChatPanel.UpdateModelAsync();
 
-        await window.ChatPanel.Runner!.SendAsync("Make it shorter");
+        await window.Workbench.ChatPanel.Runner!.SendAsync("Make it shorter");
         Dispatcher.UIThread.RunJobs();
 
-        var edit = Assert.Single(window.ActiveDocument.Review.Pending());
+        var edit = Assert.Single(window.Workbench.ActiveDocument.Review.Pending());
         Assert.Equal("This is short.", edit.Replacement);
-        Assert.Equal("# Notes\n\nThis sentence is far too long for what it says.\n", window.ActiveDocument.Document.Text);
+        Assert.Equal("# Notes\n\nThis sentence is far too long for what it says.\n", window.Workbench.ActiveDocument.Document.Text);
 
         // The document went with the request as context, and the tool's result told the model what could not be placed.
         var firstRequest = model.Requests[0];
@@ -96,13 +96,13 @@ public sealed class ChatPanelTests : IDisposable
         var model = new ScriptedChatClient(ScriptedChatClient.Text("Hello."));
         var appSession = NewAppSession(model: true, client: model);
         var window = appSession.NewWindow();
-        await window.ChatPanel.UpdateModelAsync();
-        await window.ChatPanel.Runner!.SendAsync("Hi");
-        Assert.NotEmpty(window.ChatPanel.Runner.Conversation.Entries);
+        await window.Workbench.ChatPanel.UpdateModelAsync();
+        await window.Workbench.ChatPanel.Runner!.SendAsync("Hi");
+        Assert.NotEmpty(window.Workbench.ChatPanel.Runner.Conversation.Entries);
 
-        await window.ActiveDocument.LoadFileAsync(_temp.File("other.md", "other"));
+        await window.Workbench.ActiveDocument.LoadFileAsync(_temp.File("other.md", "other"));
 
-        Assert.Empty(window.ChatPanel.Runner!.Conversation.Entries);
+        Assert.Empty(window.Workbench.ChatPanel.Runner!.Conversation.Entries);
         window.Close();
     }
 
@@ -119,15 +119,15 @@ public sealed class ChatPanelTests : IDisposable
             return new ScriptedChatClient(ScriptedChatClient.Text($"Hello from {model.Name}."));
         };
         var window = appSession.NewWindow();
-        await window.ChatPanel.UpdateModelAsync();
-        await window.ChatPanel.Runner!.SendAsync("Hi");
+        await window.Workbench.ChatPanel.UpdateModelAsync();
+        await window.Workbench.ChatPanel.Runner!.SendAsync("Hi");
 
-        await window.ChatPanel.UseModelAsync(second.Id);
-        await window.ChatPanel.Runner!.SendAsync("Hi again");
+        await window.Workbench.ChatPanel.UseModelAsync(second.Id);
+        await window.Workbench.ChatPanel.Runner!.SendAsync("Hi again");
 
-        Assert.Equal(second.Id, window.ChatPanel.ModelId);
+        Assert.Equal(second.Id, window.Workbench.ChatPanel.ModelId);
         Assert.Equal("Second", used[^1]);
-        var replies = window.ChatPanel.Runner.Conversation.History.Where(m => m.Role == ChatRole.Assistant).Select(m => m.Text);
+        var replies = window.Workbench.ChatPanel.Runner.Conversation.History.Where(m => m.Role == ChatRole.Assistant).Select(m => m.Text);
         Assert.Equal(["Hello from Test.", "Hello from Second."], replies);
         window.Close();
     }
@@ -142,17 +142,17 @@ public sealed class ChatPanelTests : IDisposable
             ? new AppleModelChatClient(new ScriptedChatClient(ScriptedChatClient.Text("x")), () => Polhem.AI.Apple.AppleIntelligenceAvailability.Available, () => false)
             : new ScriptedChatClient(ScriptedChatClient.Text("x"));
         var window = appSession.NewWindow();
-        await window.ChatPanel.UpdateModelAsync();
+        await window.Workbench.ChatPanel.UpdateModelAsync();
         var defaults = new ChatAttachmentLimits().AllowedMediaTypes;
-        Assert.True(window.ChatPanel.AllowsAttachments);
-        Assert.Equal(defaults, window.ChatPanel.AttachmentLimits.AllowedMediaTypes);
+        Assert.True(window.Workbench.ChatPanel.AllowsAttachments);
+        Assert.Equal(defaults, window.Workbench.ChatPanel.AttachmentLimits.AllowedMediaTypes);
 
-        await window.ChatPanel.UseModelAsync(apple.Id);
-        Assert.True(window.ChatPanel.AttachmentLimits.AllowedMediaTypes.SetEquals(
+        await window.Workbench.ChatPanel.UseModelAsync(apple.Id);
+        Assert.True(window.Workbench.ChatPanel.AttachmentLimits.AllowedMediaTypes.SetEquals(
             [ChatAttachmentLimits.PlainText, ChatAttachmentLimits.Markdown, ChatAttachmentLimits.Csv, ChatAttachmentLimits.Json]));
 
-        await window.ChatPanel.UseModelAsync(appSession.Settings.Models[0].Id);
-        Assert.Equal(defaults, window.ChatPanel.AttachmentLimits.AllowedMediaTypes);
+        await window.Workbench.ChatPanel.UseModelAsync(appSession.Settings.Models[0].Id);
+        Assert.Equal(defaults, window.Workbench.ChatPanel.AttachmentLimits.AllowedMediaTypes);
         window.Close();
     }
 
@@ -164,17 +164,17 @@ public sealed class ChatPanelTests : IDisposable
         appSession.Settings.Models.Add(second);
         appSession.CreateChatClient = (_, _) => new ScriptedChatClient(ScriptedChatClient.Text("x"));
         var window = appSession.NewWindow();
-        await window.ChatPanel.UpdateModelAsync();
-        Assert.Equal(appSession.Settings.Models[0].Id, window.ChatPanel.ModelId);
+        await window.Workbench.ChatPanel.UpdateModelAsync();
+        Assert.Equal(appSession.Settings.Models[0].Id, window.Workbench.ChatPanel.ModelId);
 
         appSession.Settings.DefaultModelId = second.Id;
-        await window.ChatPanel.UpdateModelAsync();
-        Assert.Equal(second.Id, window.ChatPanel.ModelId);
+        await window.Workbench.ChatPanel.UpdateModelAsync();
+        Assert.Equal(second.Id, window.Workbench.ChatPanel.ModelId);
 
-        await window.ChatPanel.UseModelAsync(appSession.Settings.Models[0].Id);
+        await window.Workbench.ChatPanel.UseModelAsync(appSession.Settings.Models[0].Id);
         appSession.Settings.DefaultModelId = second.Id;
-        await window.ChatPanel.UpdateModelAsync();
-        Assert.Equal(appSession.Settings.Models[0].Id, window.ChatPanel.ModelId);
+        await window.Workbench.ChatPanel.UpdateModelAsync();
+        Assert.Equal(appSession.Settings.Models[0].Id, window.Workbench.ChatPanel.ModelId);
         window.Close();
     }
 
@@ -185,15 +185,15 @@ public sealed class ChatPanelTests : IDisposable
         var second = _temp.File("second.md", "second");
         var appSession = NewAppSession(model: true, client: new ScriptedChatClient(ScriptedChatClient.Text("Hello.")));
         var window = appSession.NewWindow();
-        await window.ActiveDocument.LoadFileAsync(first);
-        await window.ChatPanel.UpdateModelAsync();
-        await window.ChatPanel.Runner!.SendAsync("Hi");
+        await window.Workbench.ActiveDocument.LoadFileAsync(first);
+        await window.Workbench.ChatPanel.UpdateModelAsync();
+        await window.Workbench.ChatPanel.Runner!.SendAsync("Hi");
         Dispatcher.UIThread.RunJobs();
 
-        await window.ActiveDocument.LoadFileAsync(second);
-        Assert.Empty(window.ChatPanel.Runner!.Conversation.History);
-        await window.ActiveDocument.LoadFileAsync(first);
-        var history = window.ChatPanel.Runner!.Conversation.History;
+        await window.Workbench.ActiveDocument.LoadFileAsync(second);
+        Assert.Empty(window.Workbench.ChatPanel.Runner!.Conversation.History);
+        await window.Workbench.ActiveDocument.LoadFileAsync(first);
+        var history = window.Workbench.ChatPanel.Runner!.Conversation.History;
         Assert.Equal(2, history.Count);
         Assert.EndsWith("Hi", history[0].Text, StringComparison.Ordinal);
         Assert.Equal("Hello.", history[1].Text);
@@ -201,12 +201,12 @@ public sealed class ChatPanelTests : IDisposable
 
         // A new window, as after the app restarts, shows it too.
         var again = appSession.NewWindow();
-        await again.ActiveDocument.LoadFileAsync(first);
-        await again.ChatPanel.UpdateModelAsync();
-        Assert.Equal(2, again.ChatPanel.Runner!.Conversation.History.Count);
+        await again.Workbench.ActiveDocument.LoadFileAsync(first);
+        await again.Workbench.ChatPanel.UpdateModelAsync();
+        Assert.Equal(2, again.Workbench.ChatPanel.Runner!.Conversation.History.Count);
 
-        again.ChatPanel.NewChat();
-        Assert.Empty(again.ChatPanel.Runner.Conversation.History);
+        again.Workbench.ChatPanel.NewChat();
+        Assert.Empty(again.Workbench.ChatPanel.Runner.Conversation.History);
         Assert.Null(appSession.ChatHistory.Load(first));
         again.Close();
     }
@@ -220,17 +220,17 @@ public sealed class ChatPanelTests : IDisposable
         var model = new ScriptedChatClient(ScriptedChatClient.Text("OK."));
         var appSession = NewAppSession(model: true, client: model);
         var window = appSession.NewWindow();
-        await window.ActiveDocument.LoadFileAsync(current);
-        await window.ChatPanel.UpdateModelAsync();
+        await window.Workbench.ActiveDocument.LoadFileAsync(current);
+        await window.Workbench.ChatPanel.UpdateModelAsync();
         var otherWindow = appSession.NewWindow();
-        await otherWindow.ActiveDocument.LoadFileAsync(openElsewhere);
-        otherWindow.ActiveDocument.Editor.Markdown = "unsaved text";
+        await otherWindow.Workbench.ActiveDocument.LoadFileAsync(openElsewhere);
+        otherWindow.Workbench.ActiveDocument.Editor.Markdown = "unsaved text";
         appSession.Settings.AutoSave = false;
 
-        window.Sidebar.SetIncluded(other, true);
-        window.Sidebar.SetIncluded(openElsewhere, true);
-        window.Sidebar.SetIncluded(current, true);
-        await window.ChatPanel.Runner!.SendAsync("Compare them");
+        window.Workbench.Sidebar.SetIncluded(other, true);
+        window.Workbench.Sidebar.SetIncluded(openElsewhere, true);
+        window.Workbench.Sidebar.SetIncluded(current, true);
+        await window.Workbench.ChatPanel.Runner!.SendAsync("Compare them");
 
         var request = string.Join("\n", model.Requests[0].Select(m => m.Text));
         Assert.Contains("other text on disk", request, StringComparison.Ordinal);
@@ -238,8 +238,8 @@ public sealed class ChatPanelTests : IDisposable
         Assert.Contains("Reference: other.md", request, StringComparison.Ordinal);
         Assert.DoesNotContain("Reference: current.md", request, StringComparison.Ordinal);
 
-        window.ChatPanel.ContextChoice.SelectedIndex = 2;
-        await window.ChatPanel.Runner.SendAsync("Without context");
+        window.Workbench.ChatPanel.ContextChoice.SelectedIndex = 2;
+        await window.Workbench.ChatPanel.Runner.SendAsync("Without context");
         Assert.DoesNotContain("other text on disk", model.Requests[1][^1].Text, StringComparison.Ordinal);
         otherWindow.Close();
         window.Close();
@@ -252,12 +252,12 @@ public sealed class ChatPanelTests : IDisposable
         var model = new ScriptedChatClient(ScriptedChatClient.Text("OK."));
         var appSession = NewAppSession(model: true, client: model);
         var window = appSession.NewWindow();
-        await window.ActiveDocument.LoadFileAsync(path);
-        await window.ChatPanel.UpdateModelAsync();
+        await window.Workbench.ActiveDocument.LoadFileAsync(path);
+        await window.Workbench.ChatPanel.UpdateModelAsync();
 
-        await window.ChatPanel.Runner!.SendAsync("Review it");
-        window.ActiveDocument.Editor.Markdown = "second draft\n";
-        await window.ChatPanel.Runner.SendAsync("And now?");
+        await window.Workbench.ChatPanel.Runner!.SendAsync("Review it");
+        window.Workbench.ActiveDocument.Editor.Markdown = "second draft\n";
+        await window.Workbench.ChatPanel.Runner.SendAsync("And now?");
 
         var request = string.Join("\n", model.Requests[1].Select(m => m.Text));
         Assert.DoesNotContain("first draft", request, StringComparison.Ordinal);
@@ -273,17 +273,17 @@ public sealed class ChatPanelTests : IDisposable
         var model = new ScriptedChatClient(ScriptedChatClient.Text("One."), ScriptedChatClient.Text("Two."), ScriptedChatClient.Text("Three."));
         var appSession = NewAppSession(model: true, client: model);
         var window = appSession.NewWindow();
-        await window.ActiveDocument.LoadFileAsync(path);
-        await window.ChatPanel.UpdateModelAsync();
+        await window.Workbench.ActiveDocument.LoadFileAsync(path);
+        await window.Workbench.ChatPanel.UpdateModelAsync();
         static bool OffersEdits(ChatOptions? options) =>
             options?.Tools?.Any(t => t.Name == AssistantInstructions.ProposeEditsToolName) == true;
 
-        window.ChatPanel.ContextChoice.SelectedIndex = 2;
-        await window.ChatPanel.Runner!.SendAsync("Hello");
-        window.ChatPanel.ContextChoice.SelectedIndex = 1;
-        await window.ChatPanel.Runner.SendAsync("Shorten it");
-        window.ChatPanel.ContextChoice.SelectedIndex = 2;
-        await window.ChatPanel.Runner.SendAsync("Once more");
+        window.Workbench.ChatPanel.ContextChoice.SelectedIndex = 2;
+        await window.Workbench.ChatPanel.Runner!.SendAsync("Hello");
+        window.Workbench.ChatPanel.ContextChoice.SelectedIndex = 1;
+        await window.Workbench.ChatPanel.Runner.SendAsync("Shorten it");
+        window.Workbench.ChatPanel.ContextChoice.SelectedIndex = 2;
+        await window.Workbench.ChatPanel.Runner.SendAsync("Once more");
 
         Assert.False(OffersEdits(model.Options[0]));
         Assert.True(OffersEdits(model.Options[1]));
@@ -298,16 +298,16 @@ public sealed class ChatPanelTests : IDisposable
         var model = new ScriptedChatClient(ScriptedChatClient.Text("One."), ScriptedChatClient.Text("Two."));
         var appSession = NewAppSession(model: true, client: model);
         var window = appSession.NewWindow();
-        await window.ActiveDocument.LoadFileAsync(path);
-        await window.ChatPanel.UpdateModelAsync();
-        window.ChatPanel.ContextChoice.SelectedIndex = 1;
+        await window.Workbench.ActiveDocument.LoadFileAsync(path);
+        await window.Workbench.ChatPanel.UpdateModelAsync();
+        window.Workbench.ChatPanel.ContextChoice.SelectedIndex = 1;
         static bool OffersEdits(ChatOptions? options) =>
             options?.Tools?.Any(t => t.Name == AssistantInstructions.ProposeEditsToolName) == true;
 
-        window.SetMode(DocumentMode.Read);
-        await window.ChatPanel.Runner!.SendAsync("Shorten it");
-        window.SetMode(DocumentMode.Edit);
-        await window.ChatPanel.Runner.SendAsync("Shorten it");
+        window.Workbench.SetMode(DocumentMode.Read);
+        await window.Workbench.ChatPanel.Runner!.SendAsync("Shorten it");
+        window.Workbench.SetMode(DocumentMode.Edit);
+        await window.Workbench.ChatPanel.Runner.SendAsync("Shorten it");
 
         Assert.False(OffersEdits(model.Options[0]));
         Assert.Contains(AssistantInstructions.Reading("Edit"), model.Options[0]!.Instructions, StringComparison.Ordinal);
@@ -325,17 +325,17 @@ public sealed class ChatPanelTests : IDisposable
         var appSession = NewAppSession(model: true, client: model);
         appSession.Http = new FakeHttpHandler().Text(page, "# Notes\n").Client();
         var window = appSession.NewWindow();
-        await window.ActiveDocument.LoadFileAsync(path);
-        await window.ChatPanel.UpdateModelAsync();
-        window.ChatPanel.ContextChoice.SelectedIndex = 1;
+        await window.Workbench.ActiveDocument.LoadFileAsync(path);
+        await window.Workbench.ChatPanel.UpdateModelAsync();
+        window.Workbench.ChatPanel.ContextChoice.SelectedIndex = 1;
         try
         {
             Loc.SetCulture(CultureInfo.GetCultureInfo("zh-TW"));
-            window.SetMode(DocumentMode.Read);
-            await window.ChatPanel.Runner!.SendAsync("Shorten it");
-            await appSession.OpenAddressAsync(new Uri(page), window);
-            window.ChatPanel.ContextChoice.SelectedIndex = 1;
-            await window.ChatPanel.Runner!.SendAsync("Shorten it");
+            window.Workbench.SetMode(DocumentMode.Read);
+            await window.Workbench.ChatPanel.Runner!.SendAsync("Shorten it");
+            await appSession.OpenAddressAsync(new Uri(page), window.Workbench);
+            window.Workbench.ChatPanel.ContextChoice.SelectedIndex = 1;
+            await window.Workbench.ChatPanel.Runner!.SendAsync("Shorten it");
         }
         finally
         {
@@ -352,7 +352,7 @@ public sealed class ChatPanelTests : IDisposable
     {
         var appSession = NewAppSession(model: false, client: null);
         var window = appSession.NewWindow();
-        var choice = window.ChatPanel.ContextChoice;
+        var choice = window.Workbench.ChatPanel.ContextChoice;
 
         Assert.IsType<IconGlyph>(choice.Content);
         Assert.Equal("What is sent to the model with your message: Selection or document", ToolTip.GetTip(choice));
@@ -377,12 +377,12 @@ public sealed class ChatPanelTests : IDisposable
         var appSession = NewAppSession(model: false, client: null);
         var window = appSession.NewWindow();
 
-        window.SetMode(DocumentMode.Read);
-        Assert.Equal(["Summarize this document", "Explain the main points", "List the conclusions and to-dos"], window.ChatPanel.Suggestions);
-        Assert.Equal("Ask for a summary, an explanation or a discussion. To have changes proposed, switch to Edit.", window.ChatPanel.EmptyText);
-        window.SetMode(DocumentMode.Edit);
-        Assert.Equal(["Summarize this document", "Suggest a clearer title", "Fix spelling and grammar"], window.ChatPanel.Suggestions);
-        Assert.Equal("Or ask for a change: proposed changes show in the editor for you to accept or reject.", window.ChatPanel.EmptyText);
+        window.Workbench.SetMode(DocumentMode.Read);
+        Assert.Equal(["Summarize this document", "Explain the main points", "List the conclusions and to-dos"], window.Workbench.ChatPanel.Suggestions);
+        Assert.Equal("Ask for a summary, an explanation or a discussion. To have changes proposed, switch to Edit.", window.Workbench.ChatPanel.EmptyText);
+        window.Workbench.SetMode(DocumentMode.Edit);
+        Assert.Equal(["Summarize this document", "Suggest a clearer title", "Fix spelling and grammar"], window.Workbench.ChatPanel.Suggestions);
+        Assert.Equal("Or ask for a change: proposed changes show in the editor for you to accept or reject.", window.Workbench.ChatPanel.EmptyText);
         window.Close();
     }
 
@@ -394,19 +394,19 @@ public sealed class ChatPanelTests : IDisposable
         var appSession = NewAppSession(model: true, client: model);
         appSession.Http = new FakeHttpHandler().Text(page, "# Notes\n").Client();
         var window = appSession.NewWindow();
-        await appSession.OpenAddressAsync(new Uri(page), window);
-        await window.ChatPanel.UpdateModelAsync();
-        window.ChatPanel.ContextChoice.SelectedIndex = 1;
+        await appSession.OpenAddressAsync(new Uri(page), window.Workbench);
+        await window.Workbench.ChatPanel.UpdateModelAsync();
+        window.Workbench.ChatPanel.ContextChoice.SelectedIndex = 1;
         static bool OffersEdits(ChatOptions? options) =>
             options?.Tools?.Any(t => t.Name == AssistantInstructions.ProposeEditsToolName) == true;
 
-        Assert.Equal(DocumentMode.Read, window.Mode);
-        Assert.Contains("Save As keeps a copy to edit", window.ChatPanel.EmptyText, StringComparison.Ordinal);
-        await window.ChatPanel.Runner!.SendAsync("Shorten it");
-        window.SetMode(DocumentMode.Edit);
-        Assert.Contains("Save As keeps a copy to edit", window.ChatPanel.EmptyText, StringComparison.Ordinal);
-        Assert.Equal("Summarize this document", window.ChatPanel.Suggestions!.First());
-        await window.ChatPanel.Runner.SendAsync("Shorten it");
+        Assert.Equal(DocumentMode.Read, window.Workbench.Mode);
+        Assert.Contains("Save As keeps a copy to edit", window.Workbench.ChatPanel.EmptyText, StringComparison.Ordinal);
+        await window.Workbench.ChatPanel.Runner!.SendAsync("Shorten it");
+        window.Workbench.SetMode(DocumentMode.Edit);
+        Assert.Contains("Save As keeps a copy to edit", window.Workbench.ChatPanel.EmptyText, StringComparison.Ordinal);
+        Assert.Equal("Summarize this document", window.Workbench.ChatPanel.Suggestions!.First());
+        await window.Workbench.ChatPanel.Runner.SendAsync("Shorten it");
 
         Assert.All(model.Options, o => Assert.False(OffersEdits(o)));
         Assert.All(model.Options, o => Assert.Contains(AssistantInstructions.ReadOnly("File", "Save As"), o!.Instructions, StringComparison.Ordinal));
@@ -424,19 +424,19 @@ public sealed class ChatPanelTests : IDisposable
         var appSession = NewAppSession(model: true, client: model);
         appSession.Http = new FakeHttpHandler().Text("https://example.com/post", "<p>Birds fly south.</p>", "text/html").Client();
         var window = appSession.NewWindow();
-        await window.ChatPanel.UpdateModelAsync();
+        await window.Workbench.ChatPanel.UpdateModelAsync();
         static bool OffersWeb(ChatOptions? options) =>
             options?.Tools?.Any(t => t.Name == AssistantInstructions.ReadWebPageToolName) == true;
-        window.ChatPanel.ContextChoice.SelectedIndex = 2;
+        window.Workbench.ChatPanel.ContextChoice.SelectedIndex = 2;
 
-        await window.ChatPanel.Runner!.SendAsync("Hi");
-        await window.ChatPanel.Runner.SendAsync("Summarize https://example.com/post");
+        await window.Workbench.ChatPanel.Runner!.SendAsync("Hi");
+        await window.Workbench.ChatPanel.Runner.SendAsync("Summarize https://example.com/post");
 
         Assert.False(OffersWeb(model.Options[0]));
         Assert.True(OffersWeb(model.Options[1]));
         var toolResult = model.Requests[2].SelectMany(m => m.Contents).OfType<FunctionResultContent>().Single();
         Assert.Contains("Birds fly south.", toolResult.Result?.ToString(), StringComparison.Ordinal);
-        var call = window.ChatPanel.Runner.Conversation.Entries.OfType<ToolCallEntry>().Single();
+        var call = window.Workbench.ChatPanel.Runner.Conversation.Entries.OfType<ToolCallEntry>().Single();
         Assert.Equal("Reading https://example.com/post", call.Title);
         window.Close();
     }
@@ -454,12 +454,12 @@ public sealed class ChatPanelTests : IDisposable
     {
         var appSession = NewAppSession(model: true, client: new ScriptedChatClient(ScriptedChatClient.Text("Hello.")));
         var window = appSession.NewWindow();
-        await window.ChatPanel.UpdateModelAsync();
-        await window.ChatPanel.Runner!.SendAsync("Hi");
+        await window.Workbench.ChatPanel.UpdateModelAsync();
+        await window.Workbench.ChatPanel.Runner!.SendAsync("Hi");
         var path = Path.Combine(_temp.Path, "saved.md");
 
-        window.ActiveDocument.Document.SaveAs(path);
-        window.ChatPanel.OnDocumentSaved(window.ActiveDocument, path);
+        window.Workbench.ActiveDocument.Document.SaveAs(path);
+        window.Workbench.ChatPanel.OnDocumentSaved(window.Workbench.ActiveDocument, path);
 
         Assert.Equal(2, appSession.ChatHistory.Load(path)?.Count);
         window.Close();
@@ -472,13 +472,13 @@ public sealed class ChatPanelTests : IDisposable
         appSession.Settings.ShowChat = true;
         var window = appSession.NewWindow();
         Avalonia.Threading.Dispatcher.UIThread.RunJobs();
-        var buttons = window.ChatPanel.GetVisualDescendants().OfType<PolhemMd.Theme.IconButton>().ToList();
+        var buttons = window.Workbench.ChatPanel.GetVisualDescendants().OfType<PolhemMd.Theme.IconButton>().ToList();
         Assert.Contains(buttons, b => Avalonia.Automation.AutomationProperties.GetName(b) == "New Chat");
         var hide = Assert.Single(buttons, b => Avalonia.Automation.AutomationProperties.GetName(b) == "Hide AI Chat");
 
         hide.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Avalonia.Controls.Button.ClickEvent));
 
-        Assert.False(window.ChatPanel.IsVisible);
+        Assert.False(window.Workbench.ChatPanel.IsVisible);
         Assert.False(appSession.Settings.ShowChat);
         window.Close();
     }
@@ -491,10 +491,10 @@ public sealed class ChatPanelTests : IDisposable
         window.Show();
         Dispatcher.UIThread.RunJobs();
 
-        window.ToggleChat();
+        window.Workbench.ToggleChat();
         Dispatcher.UIThread.RunJobs();
 
-        var prompt = window.ChatPanel.GetVisualDescendants().OfType<Polhem.Chat.Avalonia.ChatPromptBox>().Single();
+        var prompt = window.Workbench.ChatPanel.GetVisualDescendants().OfType<Polhem.Chat.Avalonia.ChatPromptBox>().Single();
         Assert.True(prompt.IsFocused);
         window.Close();
     }

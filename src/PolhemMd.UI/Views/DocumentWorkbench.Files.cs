@@ -8,8 +8,8 @@ using PolhemMd.Settings;
 
 namespace PolhemMd.Views;
 
-/// <summary>Opening documents into the window, by picker, sidebar, address or drop, and closing it.</summary>
-internal sealed partial class DocumentWindow
+/// <summary>Opening documents into the workbench, by picker, sidebar, address or drop.</summary>
+internal sealed partial class DocumentWorkbench
 {
     public async Task OpenAsync()
     {
@@ -76,32 +76,7 @@ internal sealed partial class DocumentWindow
         await OpenInTabAsync(preview, view => view.LoadFileAsync(path));
     }
 
-    /// <summary>Asks about the changes of every tab that has some, as closing each tab would, before the window closes.</summary>
-    private async void OnClosing(object? sender, WindowClosingEventArgs e)
-    {
-        if (_closeConfirmed)
-        {
-            return;
-        }
-        var asking = _tabs.Where(t => t.HasChangesToAskAbout()).ToList();
-        if (asking.Count == 0)
-        {
-            return;
-        }
-        e.Cancel = true;
-        foreach (var tab in asking)
-        {
-            ShowTab(tab);
-            if (!await tab.ConfirmCloseAsync())
-            {
-                return;
-            }
-        }
-        _closeConfirmed = true;
-        Close();
-    }
-
-    /// <summary>Opens a web address, a Markdown file or a folder dropped on the window.</summary>
+    /// <summary>Opens a web address, a Markdown file or a folder dropped on the workbench.</summary>
     private void AcceptDrops()
     {
         DragDrop.SetAllowDrop(this, true);

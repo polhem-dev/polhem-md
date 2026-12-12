@@ -56,7 +56,7 @@ internal sealed partial class AppSession(SettingsStore settingsStore, Task<ICred
         var saved = Settings.OpenWindows.Where(IsWorthRestoring).ToList();
         foreach (var window in saved)
         {
-            _ = NewWindow().RestoreAsync(window);
+            _ = NewWindow().Workbench.RestoreAsync(window);
         }
         return saved.Count > 0;
     }
@@ -66,7 +66,7 @@ internal sealed partial class AppSession(SettingsStore settingsStore, Task<ICred
     {
         // A copy, as opening the windows changes the list.
         List<SavedWindow> saved = [.. Settings.OpenWindows.Where(IsWorthRestoring)];
-        return Task.WhenAll(saved.Select(w => NewWindow().RestoreAsync(w)));
+        return Task.WhenAll(saved.Select(w => NewWindow().Workbench.RestoreAsync(w)));
     }
 
     private static bool IsWorthRestoring(SavedWindow window) => window.Tabs.Count > 0 || window.Workspace is not null;
@@ -99,14 +99,14 @@ internal sealed partial class AppSession(SettingsStore settingsStore, Task<ICred
 
     private void KeepTabs(IEnumerable<DocumentWindow> windows)
     {
-        Settings.OpenWindows = windows.Select(w => w.Save()).OfType<SavedWindow>().ToList();
+        Settings.OpenWindows = windows.Select(w => w.Workbench.Save()).OfType<SavedWindow>().ToList();
         SaveSettings();
     }
 
     /// <summary>
     /// Shows the tab that has the file open, in any window, and keeps it if it was the preview tab; or else opens it in a
     /// tab of its own of <paramref name="frame"/>, or of the window used last when none is given, as
-    /// <see cref="DocumentWindow.OpenFromOutsideAsync"/> does.
+    /// <see cref="DocumentWorkbench.OpenFromOutsideAsync"/> does.
     /// </summary>
     public override async Task OpenFileAsync(string path, IDocumentFrame? frame)
     {
@@ -123,8 +123,8 @@ internal sealed partial class AppSession(SettingsStore settingsStore, Task<ICred
             Show(open);
             return;
         }
-        var target = frame as DocumentWindow ?? LastWindow ?? NewWindow();
-        await target.OpenFromOutsideAsync(fullPath);
+        var target = WindowOf(frame) ?? LastWindow ?? NewWindow();
+        await target.Workbench.OpenFromOutsideAsync(fullPath);
     }
 
     /// <summary>
@@ -181,7 +181,7 @@ internal sealed partial class AppSession(SettingsStore settingsStore, Task<ICred
         {
             NewWindow();
         }
-        if (last is not null && _windows.FirstOrDefault() is { Workspace: null } first)
+        if (last is not null && _windows.FirstOrDefault()?.Workbench is { Workspace: null } first)
         {
             // NOTE: macOS asks the user before a newly installed or updated app reads a protected folder such as the
             // Desktop, and the read waits for the answer. The folder is opened once the window is up, so the window
@@ -203,7 +203,7 @@ internal sealed partial class AppSession(SettingsStore settingsStore, Task<ICred
     /// <summary>
     /// Shows the tab that has the web document open, in any window, or else opens it in <paramref name="frame"/>: in the
     /// preview tab when <paramref name="preview"/> is set, as for a link in a document, and else in a tab of its own, as
-    /// <see cref="DocumentWindow.OpenInTabAsync"/> says.
+    /// <see cref="DocumentWorkbench.OpenInTabAsync"/> says.
     /// </summary>
     public override async Task OpenAddressAsync(Uri address, IDocumentFrame? frame, bool preview = false)
     {
@@ -223,56 +223,21 @@ internal sealed partial class AppSession(SettingsStore settingsStore, Task<ICred
             Show(open);
             return;
         }
-        var target = frame as DocumentWindow ?? LastWindow ?? NewWindow();
-        await target.OpenInTabAsync(preview, view => view.LoadAddressAsync(file));
+        var target = WindowOf(frame) ?? LastWindow ?? NewWindow();
+        await target.Workbench.OpenInTabAsync(preview, view => view.LoadAddressAsync(file));
     }
 
     /// <summary>The window the user was in last, or <see langword="null"/> when there is none.</summary>
     private DocumentWindow? LastWindow => _lastActive is { } last && _windows.Contains(last) ? last : _windows.LastOrDefault();
 
-    private IEnumerable<DocumentView> AllDocuments() => _windows.SelectMany(w => w.Tabs);
-
-    /// <summary>The texts of the files open in any window with changes not yet saved, by full path.</summary>
-    public IReadOnlyDictionary<string, string> UnsavedTexts()
-    {
-        var texts = new Dictionary<string, string>(OperatingSystem.IsLinux() ? StringComparer.Ordinal : StringComparer.OrdinalIgnoreCase);
-        foreach (var view in AllDocuments())
-        {
-            if (view.DocumentPath is { } path && view.Document.IsDirty)
-            {
-                texts[Path.GetFullPath(path)] = view.Document.Text;
-            }
-        }
-        return texts;
-    }
-
-    /// <summary>The tab that has the file open, in any window.</summary>
-    public override DocumentView? FindDocument(string fullPath) =>
-        AllDocuments().FirstOrDefault(v => v.DocumentPath is { } p && FilePaths.AreEqual(p, fullPath));
-
-    /// <summary>The tab that has the GitHub file open to edit, in any window.</summary>
-    public override DocumentView? FindDocument(GitHub.GitHubFile file) =>
-        AllDocuments().FirstOrDefault(v => v.Document.GitHub?.File == file);
+    /// <inheritdoc/>
+    protected override IEnumerable<DocumentView> AllDocuments() => _windows.SelectMany(w => w.Workbench.Tabs);
 
     /// <summary>The window with a tab that has the file open.</summary>
-    public DocumentWindow? FindWindow(string fullPath) => FindDocument(fullPath)?.Frame as DocumentWindow;
+    public DocumentWindow? FindWindow(string fullPath) => FindDocument(fullPath)?.Frame is DocumentWorkbench workbench ? WindowOf(workbench) : null;
 
-    /// <summary>Shows the tab that has the file open, in any window, and returns whether there is one.</summary>
-    public bool ShowOpenDocument(string fullPath) => Show(FindDocument(fullPath));
-
-    /// <summary>Shows the tab that has the GitHub file open, in any window, and returns whether there is one.</summary>
-    public bool ShowOpenDocument(GitHub.GitHubFile file) => Show(FindDocument(file));
-
-    private static bool Show(DocumentView? view)
-    {
-        if (view is null)
-        {
-            return false;
-        }
-        view.Frame.ShowTab(view);
-        view.Frame.Activate();
-        return true;
-    }
+    /// <summary>The window that holds the workbench, or <see langword="null"/> when no window of the app does.</summary>
+    internal DocumentWindow? WindowOf(IDocumentFrame? frame) => _windows.FirstOrDefault(w => w.Workbench == frame);
 
     /// <summary>Shows the settings window, or the settings pages of the single-view UI, on <paramref name="page"/> when one is given.</summary>
     public override void ShowSettings(IDialogHost? owner, SettingsPage? page = null)
@@ -298,7 +263,7 @@ internal sealed partial class AppSession(SettingsStore settingsStore, Task<ICred
             _settingsWindow.SelectPage(first);
         }
         _settingsWindow.Closed += (_, _) => _settingsWindow = null;
-        if (owner is Avalonia.Controls.Window window)
+        if (OwnerWindow(owner) is { } window)
         {
             _settingsWindow.Show(window);
         }
@@ -320,11 +285,15 @@ internal sealed partial class AppSession(SettingsStore settingsStore, Task<ICred
         _settingsWindow?.Connections.Open(service);
     }
 
+    /// <summary>The window that <paramref name="owner"/> is, or that holds it.</summary>
+    internal static Avalonia.Controls.Window? OwnerWindow(IDialogHost? owner) =>
+        owner as Avalonia.Controls.Window ?? Avalonia.Controls.TopLevel.GetTopLevel(owner as Avalonia.Controls.Control) as Avalonia.Controls.Window;
+
     /// <summary>Raised when a window or a tab opens or closes, or what a tab shows changes; the Window menus follow it.</summary>
     public event EventHandler? DocumentsChanged;
 
-    /// <summary>Called by a window when one of its tabs opened, closed or shows something else.</summary>
-    internal void OnDocumentsChanged() => DocumentsChanged?.Invoke(this, EventArgs.Empty);
+    /// <inheritdoc/>
+    internal override void OnDocumentsChanged() => DocumentsChanged?.Invoke(this, EventArgs.Empty);
 
     /// <inheritdoc/>
     public override void OnSettingsChanged()
@@ -333,7 +302,7 @@ internal sealed partial class AppSession(SettingsStore settingsStore, Task<ICred
         ApplyTheme();
         foreach (var window in _windows)
         {
-            window.OnSettingsChanged();
+            window.Workbench.OnSettingsChanged();
         }
     }
 

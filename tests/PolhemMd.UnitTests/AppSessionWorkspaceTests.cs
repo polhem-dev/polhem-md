@@ -37,12 +37,12 @@ public sealed class AppSessionWorkspaceTests : IDisposable
         _temp.File(Path.Combine("notes", "a.md"), "a");
         var appSession = NewAppSession();
         var other = appSession.NewWindow();
-        other.ShowFolder(Notes);
+        other.Workbench.ShowFolder(Notes);
 
         var window = appSession.NewWindow();
         Dispatcher.UIThread.RunJobs();
 
-        Assert.Null(window.Workspace);
+        Assert.Null(window.Workbench.Workspace);
         CloseAll(appSession);
     }
 
@@ -75,10 +75,10 @@ public sealed class AppSessionWorkspaceTests : IDisposable
 
         await appSession.StartAsync([]);
         var window = Assert.Single(appSession.Windows);
-        Assert.Null(window.Workspace);
+        Assert.Null(window.Workbench.Workspace);
         Dispatcher.UIThread.RunJobs();
 
-        Assert.Equal(new FolderWorkspace(Notes), window.Workspace);
+        Assert.Equal(new FolderWorkspace(Notes), window.Workbench.Workspace);
         CloseAll(appSession);
     }
 
@@ -88,9 +88,9 @@ public sealed class AppSessionWorkspaceTests : IDisposable
         _temp.File(Path.Combine("notes", "a.md"), "a");
         var appSession = NewAppSession();
         var window = appSession.NewWindow();
-        await window.OpenFolderWorkspaceAsync(Notes);
-        window.ActivityBar.Pick(DocumentWindow.PanelFiles);
-        Assert.False(window.ShowsSidebar);
+        await window.Workbench.OpenFolderWorkspaceAsync(Notes);
+        window.Workbench.ActivityBar.Pick(DocumentWorkbench.PanelFiles);
+        Assert.False(window.Workbench.ShowsSidebar);
 
         appSession.OnQuitting();
         CloseAll(appSession);
@@ -99,8 +99,8 @@ public sealed class AppSessionWorkspaceTests : IDisposable
 
         var restored = Assert.Single(next.Windows);
         // The folder is found through its bookmark, which gives its real path.
-        Assert.Equal("notes", Assert.IsType<FolderWorkspace>(restored.Workspace).Name);
-        Assert.False(restored.ShowsSidebar);
+        Assert.Equal("notes", Assert.IsType<FolderWorkspace>(restored.Workbench.Workspace).Name);
+        Assert.False(restored.Workbench.ShowsSidebar);
         CloseAll(next);
     }
 
@@ -111,9 +111,9 @@ public sealed class AppSessionWorkspaceTests : IDisposable
         _temp.File(Path.Combine("other", "b.md"), "b");
         var appSession = NewAppSession();
         var window = appSession.NewWindow();
-        await window.OpenFolderWorkspaceAsync(Path.Combine(_temp.Path, "other"));
-        await window.OpenFolderWorkspaceAsync(Notes);
-        await window.OpenFileHereAsync(a, preview: false);
+        await window.Workbench.OpenFolderWorkspaceAsync(Path.Combine(_temp.Path, "other"));
+        await window.Workbench.OpenFolderWorkspaceAsync(Notes);
+        await window.Workbench.OpenFileHereAsync(a, preview: false);
 
         var items = RecentMenu(window).Menu!.Items;
         var headers = items.Select(i => (i as NativeMenuItem)?.Header ?? "-").ToList();
@@ -121,7 +121,7 @@ public sealed class AppSessionWorkspaceTests : IDisposable
         Assert.Equal([$"notes — {parent}", $"other — {parent}", "-", "a.md", "-", Loc.T(nameof(Strings.MenuItem_ClearRecent))], headers);
 
         ((NativeMenuItem)items[1]).Command!.Execute(null);
-        await UntilAsync(() => window.Workspace is FolderWorkspace { Name: "other" });
+        await UntilAsync(() => window.Workbench.Workspace is FolderWorkspace { Name: "other" });
         Assert.Equal(["other", "notes"], appSession.Settings.RecentWorkspaces.Select(w => Path.GetFileName(w.Folder)));
         CloseAll(appSession);
     }
@@ -135,14 +135,14 @@ public sealed class AppSessionWorkspaceTests : IDisposable
         var window = appSession.NewWindow();
         window.Show();
 
-        var opening = appSession.OpenRecentWorkspaceAsync(gone, window);
+        var opening = appSession.OpenRecentWorkspaceAsync(gone, window.Workbench);
         var dialog = await Dialogs.NextAsync(window);
         Assert.Contains(Loc.F(nameof(Strings.Workspace_FolderGone), gone.Folder), Dialogs.All<TextBlock>(dialog).Select(t => t.Text));
         await Dialogs.ClickAsync(window, dialog, Loc.T(nameof(Strings.Action_OK)));
         await opening;
 
         Assert.Empty(appSession.Settings.RecentWorkspaces);
-        Assert.Null(window.Workspace);
+        Assert.Null(window.Workbench.Workspace);
         CloseAll(appSession);
     }
 
@@ -151,7 +151,7 @@ public sealed class AppSessionWorkspaceTests : IDisposable
     {
         var appSession = NewAppSession();
         var window = appSession.NewWindow();
-        Assert.Empty(window.ActiveDocument.WelcomeRecentNames());
+        Assert.Empty(window.Workbench.ActiveDocument.WelcomeRecentNames());
 
         for (var i = 0; i < DocumentView.WelcomeRecentShown + 1; i++)
         {
@@ -159,9 +159,9 @@ public sealed class AppSessionWorkspaceTests : IDisposable
             appSession.RememberWorkspace(new FolderWorkspace(Path.Combine(_temp.Path, $"f{i}")));
         }
 
-        Assert.Equal(["f5", "f4", "f3", "f2", "f1", "…"], window.ActiveDocument.WelcomeRecentNames());
+        Assert.Equal(["f5", "f4", "f3", "f2", "f1", "…"], window.Workbench.ActiveDocument.WelcomeRecentNames());
         appSession.ClearRecent();
-        Assert.Empty(window.ActiveDocument.WelcomeRecentNames());
+        Assert.Empty(window.Workbench.ActiveDocument.WelcomeRecentNames());
         CloseAll(appSession);
     }
 
@@ -177,11 +177,11 @@ public sealed class AppSessionWorkspaceTests : IDisposable
         var data = new DataTransfer();
         data.Add(DataTransferItem.CreateFile(folder));
 
-        var opening = window.OpenDropped(data);
+        var opening = window.Workbench.OpenDropped(data);
         Assert.NotNull(opening);
         await opening;
 
-        Assert.Equal(new FolderWorkspace(Notes), window.Workspace);
+        Assert.Equal(new FolderWorkspace(Notes), window.Workbench.Workspace);
         CloseAll(appSession);
     }
 

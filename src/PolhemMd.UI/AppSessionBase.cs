@@ -10,7 +10,7 @@ namespace PolhemMd;
 /// The session the shared views work with: the state of <see cref="AppState"/>, and what each front end does its own way
 /// with the documents it shows, such as finding an open one or opening another.
 /// </summary>
-internal abstract class AppSessionBase(SettingsStore settingsStore, Task<ICredentialStore> credentialStore, IFolderBookmarks bookmarks)
+internal abstract partial class AppSessionBase(SettingsStore settingsStore, Task<ICredentialStore> credentialStore, IFolderBookmarks bookmarks)
     : AppState(settingsStore, credentialStore, bookmarks)
 {
     /// <summary>Gives the app the light or dark theme the settings ask for, or the system's.</summary>
@@ -33,12 +33,6 @@ internal abstract class AppSessionBase(SettingsStore settingsStore, Task<ICreden
     /// </summary>
     public virtual Task<string?> PathOfPickedAsync(Avalonia.Platform.Storage.IStorageItem item) =>
         Task.FromResult(Avalonia.Platform.Storage.StorageProviderExtensions.TryGetLocalPath(item));
-
-    /// <summary>The view that has the file open, in any frame.</summary>
-    public abstract DocumentView? FindDocument(string fullPath);
-
-    /// <summary>The view that has the GitHub file open, in any frame.</summary>
-    public abstract DocumentView? FindDocument(GitHub.GitHubFile file);
 
     /// <summary>
     /// Opens a workspace of the recent list in the frame, in place of its own. A folder that is gone, or a Drive folder
