@@ -65,6 +65,12 @@ internal abstract partial class AppSessionBase(SettingsStore settingsStore, Task
     /// <param name="service">The service to show.</param>
     public abstract void ShowConnection(IDialogHost? owner, ConnectionService service);
 
+    /// <summary>
+    /// Whether GitHub connects with a personal access token the user pastes, in place of the device flow, whose endpoints
+    /// a web page cannot call (polhem-dev/polhem-md#243).
+    /// </summary>
+    public bool GitHubByToken { get; init; }
+
     /// <summary>Disconnects GitHub, and offers GitHub's page where the app's access can be taken back.</summary>
     /// <param name="owner">Where the message about it shows.</param>
     public async Task SignOutOfGitHubAsync(IDialogHost owner)
@@ -72,12 +78,12 @@ internal abstract partial class AppSessionBase(SettingsStore settingsStore, Task
         await GitHubSession.SignOutAsync();
         var choice = await owner.ShowMessageAsync(
             Loc.T(nameof(Strings.GitHub_SignedOutTitle)),
-            Loc.T(nameof(Strings.GitHub_SignedOutMessage)),
+            Loc.T(GitHubByToken ? nameof(Strings.GitHub_SignedOutTokenMessage) : nameof(Strings.GitHub_SignedOutMessage)),
             Loc.T(nameof(Strings.GitHub_OpenSettings)),
             Loc.T(nameof(Strings.Action_OK)));
         if (choice == 0)
         {
-            await owner.Launcher.LaunchUriAsync(GitHub.GitHubApp.AuthorizationsPage);
+            await owner.Launcher.LaunchUriAsync(GitHubByToken ? GitHub.GitHubApp.TokensPage : GitHub.GitHubApp.AuthorizationsPage);
         }
     }
 

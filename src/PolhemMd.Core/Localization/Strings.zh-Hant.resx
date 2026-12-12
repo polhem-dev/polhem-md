@@ -307,6 +307,17 @@
   <data name="GitHub_SignInAgain" xml:space="preserve"><value>GitHub 的登入已失效。請重新登入後再試一次。</value></data>
   <data name="GitHub_SignedOutTitle" xml:space="preserve"><value>已中斷 GitHub 連線</value></data>
   <data name="GitHub_SignedOutMessage" xml:space="preserve"><value>Polhem MD 已不再保留你的 GitHub 登入。若要完全收回它的存取權，請在 GitHub 設定中撤銷 Polhem MD。</value></data>
+  <data name="GitHub_TokenHint" xml:space="preserve"><value>請到 GitHub 建立一個 fine-grained 存取權杖，選好要開啟的 repository，並給這些權限：Contents 讀取與寫入；Pull requests 讀取與寫入。</value></data>
+  <data name="GitHub_TokenHintShort" xml:space="preserve"><value>貼上 fine-grained 存取權杖（Contents 與 Pull requests：讀取與寫入）。</value></data>
+  <data name="GitHub_TokenCreate" xml:space="preserve"><value>在 GitHub 建立權杖</value></data>
+  <data name="GitHub_TokenConnect" xml:space="preserve"><value>連線</value></data>
+  <data name="GitHub_TokenKept" xml:space="preserve"><value>權杖依「模型」頁的設定保存在這個瀏覽器。</value></data>
+  <data name="GitHub_TokenTitle" xml:space="preserve"><value>存取權杖</value></data>
+  <data name="GitHub_TokenScope" xml:space="preserve"><value>能開啟哪些 repository，由權杖決定。要增減 repository 或權限，請到 GitHub 修改權杖。</value></data>
+  <data name="GitHub_TokenManage" xml:space="preserve"><value>在 GitHub 管理權杖</value></data>
+  <data name="GitHub_TokenRefused" xml:space="preserve"><value>GitHub 不接受這個權杖：{0}</value></data>
+  <data name="GitHub_SignedOutTokenMessage" xml:space="preserve"><value>Polhem MD 已不再保存你的權杖。若要完全收回它的存取權，請到 GitHub 設定刪除這個權杖。</value></data>
+  <data name="Repository_SignInHintToken" xml:space="preserve"><value>連線 GitHub 後，這裡會列出可以開啟的 repository。</value></data>
   <data name="GitHub_OpenSettings" xml:space="preserve"><value>開啟 GitHub 設定</value></data>
   <data name="GitHub_SubmitTitle" xml:space="preserve"><value>提交變更</value></data>
   <data name="GitHub_SubmitDirect" xml:space="preserve"><value>變更會直接 commit 到 {0} 的 {1} 分支。</value></data>

@@ -47,5 +47,9 @@ The app does not start from a `file:` address: the runtime downloads its files w
   `SettingsJsonContext` and the others for the app's data, `ToolJsonContext` for the arguments of the AI tools.
 - **HTTP.** There is no `SocketsHttpHandler`; requests go through the browser's `fetch`, which follows redirects itself and
   is bound by the browser's cross-origin rules.
+- **GitHub.** The device flow's endpoints on `github.com` refuse cross-origin requests, so `BrowserApp` sets
+  `GitHubByToken` and GitHub connects with a fine-grained personal access token the user pastes
+  ([#243](https://github.com/polhem-dev/polhem-md/issues/243)). `api.github.com` takes cross-origin requests. A personal
+  access token cannot list the GitHub App's installations, so the repositories come from `/user/repos`.
 - **Data.** For now the settings, drafts and credentials live in the runtime's in-memory file system and are gone after a
   reload. Keeping them in the browser's storage is [#240](https://github.com/polhem-dev/polhem-md/issues/240).

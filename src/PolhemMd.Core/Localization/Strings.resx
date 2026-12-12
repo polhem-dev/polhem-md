@@ -307,6 +307,17 @@
   <data name="GitHub_SignInAgain" xml:space="preserve"><value>Your sign-in to GitHub ran out. Sign in again, then try once more.</value></data>
   <data name="GitHub_SignedOutTitle" xml:space="preserve"><value>Disconnected from GitHub</value></data>
   <data name="GitHub_SignedOutMessage" xml:space="preserve"><value>Polhem MD no longer keeps your GitHub sign-in. To take back its access altogether, revoke Polhem MD in your GitHub settings.</value></data>
+  <data name="GitHub_TokenHint" xml:space="preserve"><value>Create a fine-grained personal access token on GitHub, choose the repositories to open, and give it these permissions: Contents, read and write; Pull requests, read and write.</value></data>
+  <data name="GitHub_TokenHintShort" xml:space="preserve"><value>Paste a fine-grained personal access token (Contents and Pull requests: read and write).</value></data>
+  <data name="GitHub_TokenCreate" xml:space="preserve"><value>Create a Token on GitHub</value></data>
+  <data name="GitHub_TokenConnect" xml:space="preserve"><value>Connect</value></data>
+  <data name="GitHub_TokenKept" xml:space="preserve"><value>The token is kept in this browser as the Models page says.</value></data>
+  <data name="GitHub_TokenTitle" xml:space="preserve"><value>Access Token</value></data>
+  <data name="GitHub_TokenScope" xml:space="preserve"><value>The token decides which repositories can be opened. To change the repositories or permissions, edit the token on GitHub.</value></data>
+  <data name="GitHub_TokenManage" xml:space="preserve"><value>Manage Tokens on GitHub</value></data>
+  <data name="GitHub_TokenRefused" xml:space="preserve"><value>GitHub did not accept the token: {0}</value></data>
+  <data name="GitHub_SignedOutTokenMessage" xml:space="preserve"><value>Polhem MD no longer keeps your token. To take back its access altogether, delete the token in your GitHub settings.</value></data>
+  <data name="Repository_SignInHintToken" xml:space="preserve"><value>Once GitHub is connected, the repositories you can open are listed here.</value></data>
   <data name="GitHub_OpenSettings" xml:space="preserve"><value>Open GitHub Settings</value></data>
   <data name="GitHub_SubmitTitle" xml:space="preserve"><value>Submit Changes</value></data>
   <data name="GitHub_SubmitDirect" xml:space="preserve"><value>The change is committed to the {1} branch of {0}.</value></data>

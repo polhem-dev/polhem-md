@@ -8,6 +8,9 @@ internal sealed partial class BrowserApp : SingleViewApp
     /// <inheritdoc/>
     protected override void ShowTitle(string title) => SetTitle($"{title} - Polhem MD");
 
+    /// <inheritdoc/>
+    protected override bool GitHubByToken => true;
+
     [JSImport("setTitle", "main.js")]
     private static partial void SetTitle(string title);
 }
