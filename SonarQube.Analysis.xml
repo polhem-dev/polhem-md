@@ -12,6 +12,7 @@
   <Property Name="sonar.cs.vscoveragexml.reportsPaths">TestResults/sonar/**/*.xml</Property>
 
   <!-- Tests, tools and the download site are analyzed but not measured for coverage. So is code that runs only on
-       Windows: coverage is measured on macOS, and its tests run in the Windows job of build-ci.yml instead. -->
-  <Property Name="sonar.coverage.exclusions">tests/**,tools/**,site/**,src/PolhemMd/Associations/WindowsDefaultApp.cs</Property>
+       Windows: coverage is measured on macOS, and its tests run in the Windows job of build-ci.yml instead. So is the
+       browser head, whose code runs only in a browser, where no coverage is measured. -->
+  <Property Name="sonar.coverage.exclusions">tests/**,tools/**,site/**,src/PolhemMd/Associations/WindowsDefaultApp.cs,src/PolhemMd.Browser/**</Property>
 </SonarQubeAnalysisProperties>

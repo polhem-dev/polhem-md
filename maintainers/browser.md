@@ -1,0 +1,46 @@
+# Browser build
+
+`src/PolhemMd.Browser` runs the single-view UI of `PolhemMd.UI` in the browser: Avalonia.Browser draws it on a canvas,
+on WebAssembly, and `dotnet publish` writes it out as static files, trimmed, that any web server can serve. The app has
+no server of its own. The project is not in `PolhemMd.slnx`, because it needs the `wasm-tools` workload; the `browser`
+job of `.github/workflows/build-ci.yml` publishes it on Linux.
+
+The work to bring the whole app to the browser is tracked in [#197](https://github.com/polhem-dev/polhem-md/issues/197).
+
+## Build and run
+
+Install the workload once, with the .NET SDK the repository builds with:
+
+```bash
+sudo dotnet workload install wasm-tools
+```
+
+Publish the app, then serve the `wwwroot` folder of the output with any static server:
+
+```bash
+dotnet publish src/PolhemMd.Browser/PolhemMd.Browser.csproj --configuration Release --output artifacts/web
+```
+
+```bash
+python3 -m http.server 8080 --bind 127.0.0.1 --directory artifacts/web/wwwroot
+```
+
+The app does not start from a `file:` address: the runtime downloads its files with `fetch`.
+
+## What differs from the other front ends
+
+- **Fonts.** A canvas cannot reach the system's fonts. The build downloads Noto Sans TC into `wwwroot/fonts/`, which git
+  ignores, and checks its SHA-256 (target `DownloadCjkFont` in the project file); `Program.cs` downloads it before the
+  app starts and adds it as the fallback for characters Inter lacks. It is the static Regular weight, because a variable
+  font is drawn at its default instance, which for Noto Sans TC is the thinnest. How the font ships for good is [#246](https://github.com/polhem-dev/polhem-md/issues/246).
+- **Input methods.** While an input method composes, the browser still sends `keydown` for each key, and Avalonia.Browser
+  types the key of an unhandled `keydown` as text. `wwwroot/main.js` stops those events (`isComposing`, or key code
+  229) before Avalonia sees them; the composed text still arrives when the composition ends.
+- **Languages.** The runtime loads only the resources of the browser's language unless asked for all, which `main.js`
+  does, so the language can be changed while the app runs.
+- **JSON.** A trimmed build turns off reflection-based JSON, so every type serialized needs a source-generated context:
+  `SettingsJsonContext` and the others for the app's data, `ToolJsonContext` for the arguments of the AI tools.
+- **HTTP.** There is no `SocketsHttpHandler`; requests go through the browser's `fetch`, which follows redirects itself and
+  is bound by the browser's cross-origin rules.
+- **Data.** For now the settings, drafts and credentials live in the runtime's in-memory file system and are gone after a
+  reload. Keeping them in the browser's storage is [#240](https://github.com/polhem-dev/polhem-md/issues/240).

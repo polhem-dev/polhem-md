@@ -1,0 +1,52 @@
+<Project Sdk="Microsoft.NET.Sdk.WebAssembly">
+
+  <!--
+    Polhem MD in the browser: the single-view UI of PolhemMd.UI drawn on a canvas by Avalonia.Browser, on WebAssembly,
+    published as static files. It is not in the solution, because building it needs the wasm-tools workload; build it
+    as maintainers/browser.md shows. Trim warnings from the dependencies are expected here, so this head does not treat
+    warnings as errors.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-browser</TargetFramework>
+    <RootNamespace>PolhemMd</RootNamespace>
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia.Browser" Version="12.2.0" />
+    <PackageReference Include="Avalonia.Fonts.Inter" Version="12.2.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\PolhemMd.UI\PolhemMd.UI.csproj" />
+  </ItemGroup>
+
+  <!--
+    A canvas cannot reach the system's fonts, so the page serves a font for Chinese, Japanese and Korean text, which the
+    app downloads before it starts. The font is not committed: the build downloads it into wwwroot/fonts/ from a fixed
+    commit of notofonts/noto-cjk, with its licence, and checks the font's SHA-256. It is the static Regular weight,
+    because a variable font is drawn at its default instance, which for Noto Sans TC is the thinnest. How the web app ships its font for good is
+    polhem-dev/polhem-md#246.
+  -->
+  <PropertyGroup>
+    <CjkFontSource>https://raw.githubusercontent.com/notofonts/noto-cjk/f8d157532fbfaeda587e826d4cd5b21a49186f7c/Sans</CjkFontSource>
+    <CjkFontSha256>5BAB0CB3C1CF89DDE07C4A95A4054B195AFBCFE784D69D75C340780712237537</CjkFontSha256>
+    <CjkFontFolder>$(MSBuildProjectDirectory)/wwwroot/fonts</CjkFontFolder>
+  </PropertyGroup>
+
+  <Target Name="DownloadCjkFont" BeforeTargets="BeforeBuild;AssignTargetPaths" Condition="!Exists('$(CjkFontFolder)/NotoSansTC-Regular.otf')">
+    <DownloadFile SourceUrl="$(CjkFontSource)/SubsetOTF/TC/NotoSansTC-Regular.otf" DestinationFolder="$(IntermediateOutputPath)fonts" />
+    <DownloadFile SourceUrl="$(CjkFontSource)/LICENSE" DestinationFolder="$(CjkFontFolder)" DestinationFileName="LICENSE.txt" />
+    <GetFileHash Files="$(IntermediateOutputPath)fonts/NotoSansTC-Regular.otf" Algorithm="SHA256">
+      <Output TaskParameter="Hash" PropertyName="_CjkFontHash" />
+    </GetFileHash>
+    <Error Condition="'$(_CjkFontHash)' != '$(CjkFontSha256)'" Code="PMD9101" Text="The downloaded CJK font does not match its SHA-256 ($(_CjkFontHash))." />
+    <Copy SourceFiles="$(IntermediateOutputPath)fonts/NotoSansTC-Regular.otf" DestinationFolder="$(CjkFontFolder)" />
+    <ItemGroup>
+      <Content Include="wwwroot/fonts/NotoSansTC-Regular.otf;wwwroot/fonts/LICENSE.txt" Exclude="@(Content)" />
+    </ItemGroup>
+  </Target>
+
+</Project>

@@ -94,6 +94,27 @@ jobs:
       - name: Build
         run: dotnet build src/PolhemMd.Android/PolhemMd.Android.csproj --configuration Release -p:JavaSdkDirectory="$JAVA_HOME_17_X64"
 
+  # The browser head is not in the solution either, because it needs the wasm-tools workload. This job publishes it as
+  # the trimmed static files a web server serves; maintainers/browser.md describes the project.
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd  # v6.0.2
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@c2fa09f4bde5ebb9d1777cf28262a3eb3db3ced7  # v5.2.0
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Install the wasm-tools workload
+        run: dotnet workload install wasm-tools
+
+      - name: Publish
+        run: dotnet publish src/PolhemMd.Browser/PolhemMd.Browser.csproj --configuration Release --output web
+
   # SonarCloud analysis with test coverage. It runs apart from the build jobs above, because the scanner wraps the build
   # and turns warnings back into warnings, so the build jobs stay the gate for TreatWarningsAsErrors. Settings tied to
   # the files of this repository are in SonarQube.Analysis.xml.

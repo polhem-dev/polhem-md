@@ -18,7 +18,13 @@ internal static class RemoteDocumentLoader
         new("PolhemMD", typeof(RemoteDocumentLoader).Assembly.GetName().Version?.ToString(3) ?? "0");
 
     /// <summary>A client that follows a few redirects, never from <c>https</c> to <c>http</c>.</summary>
-    public static HttpClient CreateClient() => new(new SocketsHttpHandler { AllowAutoRedirect = true, MaxAutomaticRedirections = 10 })
+    /// <remarks>
+    /// In the browser the request goes through <c>fetch</c>, which follows redirects itself and has no
+    /// <see cref="SocketsHttpHandler"/>; the browser refuses an <c>http</c> request from an <c>https</c> page.
+    /// </remarks>
+    public static HttpClient CreateClient() => new(OperatingSystem.IsBrowser()
+        ? new HttpClientHandler()
+        : new SocketsHttpHandler { AllowAutoRedirect = true, MaxAutomaticRedirections = 10 })
     {
         Timeout = System.Threading.Timeout.InfiniteTimeSpan,
     };
