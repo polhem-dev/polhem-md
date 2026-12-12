@@ -30,6 +30,7 @@
     <InternalsVisibleTo Include="PolhemMd" />
     <InternalsVisibleTo Include="PolhemMd.Android" />
     <InternalsVisibleTo Include="PolhemMd.iOS" />
+    <InternalsVisibleTo Include="PolhemMd.Browser" />
     <InternalsVisibleTo Include="PolhemMd.UnitTests" />
   </ItemGroup>
 

@@ -66,11 +66,14 @@ internal abstract partial class AppState(SettingsStore settingsStore, Task<ICred
 
     /// <summary>
     /// The client that reads a GitHub file's images, made when first needed; tests put a fake one here. It follows no
-    /// redirect itself, so <see cref="GitHub.GitHubImageReader"/> decides what goes with each one.
+    /// redirect itself, so <see cref="GitHub.GitHubImageReader"/> decides what goes with each one. In the browser,
+    /// <c>fetch</c> hides a redirect it does not follow, so an image behind one is not read there.
     /// </summary>
     internal HttpClient GitHubImageHttp
     {
-        get => _gitHubImageHttp ??= new(new SocketsHttpHandler { AllowAutoRedirect = false }) { Timeout = System.Threading.Timeout.InfiniteTimeSpan };
+        get => _gitHubImageHttp ??= new(OperatingSystem.IsBrowser()
+            ? new HttpClientHandler { AllowAutoRedirect = false }
+            : new SocketsHttpHandler { AllowAutoRedirect = false }) { Timeout = System.Threading.Timeout.InfiniteTimeSpan };
         set => _gitHubImageHttp = value;
     }
 
