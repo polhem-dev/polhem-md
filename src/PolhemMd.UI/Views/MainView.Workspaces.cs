@@ -157,20 +157,7 @@ internal sealed partial class MainView
         }
         else if (workspace.StoredFolderBookmark is { } bookmark)
         {
-            // The system cannot tell a folder that is gone from one it cannot reach now, so either way it leaves the list
-            // and is picked again.
-            if (TopLevel.GetTopLevel(this)?.StorageProvider is not { } storage || await StorageItemFolder.OpenAsync(storage, bookmark) is not { } stored)
-            {
-                _appSession.ForgetWorkspace(workspace);
-                await this.ShowMessageAsync(
-                    Loc.T(nameof(Strings.Dialog_CannotOpenTitle)),
-                    Loc.F(nameof(Strings.Document_StoredGone), workspace.StoredFolderName ?? string.Empty),
-                    Loc.T(nameof(Strings.Action_OK)));
-            }
-            else if (!await ShowStoredFolderAsync(stored))
-            {
-                _appSession.ForgetWorkspace(workspace);
-            }
+            await OpenRecentStoredFolderAsync(workspace, bookmark);
         }
         else if (_appSession.FindFolder(workspace) is { } folder)
         {
@@ -184,6 +171,27 @@ internal sealed partial class MainView
                 Loc.F(nameof(Strings.Workspace_FolderGone), workspace.Folder ?? string.Empty),
                 Loc.T(nameof(Strings.Action_OK)));
         }
+    }
+
+    /// <summary>
+    /// Opens a folder handed over without a path again by its bookmark. The system cannot tell a folder that is gone from
+    /// one it cannot reach now, so either way it leaves the list and is picked again.
+    /// </summary>
+    private async Task OpenRecentStoredFolderAsync(SavedWorkspace workspace, string bookmark)
+    {
+        if (TopLevel.GetTopLevel(this)?.StorageProvider is { } storage && await StorageItemFolder.OpenAsync(storage, bookmark) is { } stored)
+        {
+            if (!await ShowStoredFolderAsync(stored))
+            {
+                _appSession.ForgetWorkspace(workspace);
+            }
+            return;
+        }
+        _appSession.ForgetWorkspace(workspace);
+        await this.ShowMessageAsync(
+            Loc.T(nameof(Strings.Dialog_CannotOpenTitle)),
+            Loc.F(nameof(Strings.Document_StoredGone), workspace.StoredFolderName ?? string.Empty),
+            Loc.T(nameof(Strings.Action_OK)));
     }
 
     /// <summary>
