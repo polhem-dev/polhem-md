@@ -1,0 +1,46 @@
+# Android build
+
+`src/PolhemMd.Android` runs the single-view UI of `PolhemMd.UI` on Android phones and tablets: `SingleViewApp` sets
+`MainView` as the whole screen. As with the iOS head (`ios.md`), the project is not in `PolhemMd.slnx`, so the tests
+and the desktop builds run without the Android workload. The `android` job of `.github/workflows/build-ci.yml` builds
+it on Linux.
+
+## Build and run in the emulator
+
+Install the workload once, with the .NET SDK the repository builds with:
+
+```bash
+sudo dotnet workload install android
+```
+
+The build needs the Android SDK and JDK 17. Point `ANDROID_HOME` and `JAVA_HOME` at them when they are not where the
+workload looks by default; with Homebrew's command-line tools and OpenJDK 17:
+
+```bash
+export ANDROID_HOME=/opt/homebrew/share/android-commandlinetools
+export JAVA_HOME=/opt/homebrew/opt/openjdk@17/libexec/openjdk.jdk/Contents/Home
+```
+
+Start an emulator (`$ANDROID_HOME/emulator/emulator -list-avds` lists them; `avdmanager create avd` makes one from an
+installed system image), wait until `adb shell getprop sys.boot_completed` prints `1`, then build, install and launch
+the app with `-t:Run`:
+
+```bash
+dotnet build src/PolhemMd.Android/PolhemMd.Android.csproj -t:Run
+```
+
+`adb exec-out screencap -p > screen.png` takes a screenshot. A crash's managed exception is in
+`adb logcat -d | grep -E "FATAL|JavaProxyThrowable"`.
+
+## Where the app keeps its data
+
+- Settings, and the chats, drafts and backups beside them, are written under .NET's application data folder, which on
+  Android is in the app's private storage (`/data/data/dev.polhem.md/files`). Other apps cannot read it, and the
+  manifest turns Android's backup of it off.
+- Credentials are kept in memory for the run only, until the Android Keystore store is added.
+
+## Fonts
+
+The head adds Inter with `WithInterFont()`. Text in Chinese, Japanese and Korean falls back to Android's Noto Sans
+CJK, so no CJK font is embedded. That font is variable, and the head references Avalonia 12.2.1, the first version
+that draws it at the weight the platform matched; the project file says when that reference can go.

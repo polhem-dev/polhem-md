@@ -1,0 +1,40 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Polhem MD on Android phones and tablets: the single-view UI of PolhemMd.UI over the whole screen. Like the iOS head,
+    it is not in the solution, because the tests and the desktop builds run without the Android workload; build it as
+    maintainers/android.md shows. Trim warnings from the dependencies are expected here, so this head does not treat
+    warnings as errors.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-android</TargetFramework>
+    <SupportedOSPlatformVersion>26</SupportedOSPlatformVersion>
+    <RootNamespace>PolhemMd</RootNamespace>
+    <ApplicationTitle>Polhem MD</ApplicationTitle>
+    <ApplicationId>dev.polhem.md</ApplicationId>
+    <ApplicationDisplayVersion>$(Version)</ApplicationDisplayVersion>
+    <!-- Android's version code is a whole number that grows with each release: 0.5.2 becomes 502. -->
+    <ApplicationVersion>$([MSBuild]::Add($([MSBuild]::Add($([MSBuild]::Multiply($([System.Version]::Parse($(Version)).Major), 10000)), $([MSBuild]::Multiply($([System.Version]::Parse($(Version)).Minor), 100)))), $([System.Version]::Parse($(Version)).Build)))</ApplicationVersion>
+    <AndroidPackageFormat>apk</AndroidPackageFormat>
+    <AndroidEnableProfiledAot>false</AndroidEnableProfiledAot>
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+  </PropertyGroup>
+
+  <!--
+    Avalonia 12.2.0 draws regular-weight Chinese in Android's Noto Sans CJK, a variable font, as empty boxes; 12.2.1
+    reads variable fonts at the instance the platform drew (AvaloniaUI/Avalonia#22974). The head asks for 12.2.1 until
+    the other projects move to it, after which the Avalonia reference here can go.
+  -->
+  <ItemGroup>
+    <PackageReference Include="Avalonia" Version="12.2.1" />
+    <PackageReference Include="Avalonia.Android" Version="12.2.1" />
+    <PackageReference Include="Avalonia.Fonts.Inter" Version="12.2.1" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\PolhemMd.UI\PolhemMd.UI.csproj" />
+  </ItemGroup>
+
+</Project>
