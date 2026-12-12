@@ -347,6 +347,7 @@
   <data name="GitHub_RepositoryNone" xml:space="preserve"><value>Polhem MD is not installed on any repository yet. Install it in Settings &gt; Connections, then refresh the list.</value></data>
   <data name="Page_Connections" xml:space="preserve"><value>Connections</value></data>
   <data name="Connections_GitHubHint" xml:space="preserve"><value>Connect your GitHub account to open your repositories with File > Open GitHub Repository… and edit their Markdown files. Polhem MD never sees your password.</value></data>
+  <data name="Connections_GitHubHintSingleView" xml:space="preserve"><value>Connect your GitHub account to open your repositories with + &gt; Open GitHub Repository… on the home page and edit their Markdown files. Polhem MD never sees your password.</value></data>
   <data name="GitHub_Connect" xml:space="preserve"><value>Connect GitHub…</value></data>
   <data name="GitHub_Connected" xml:space="preserve"><value>Connected as @{0}</value></data>
   <data name="GitHub_ConnectedChecking" xml:space="preserve"><value>Connected</value></data>
@@ -428,6 +429,7 @@
   <data name="Repository_SignInHint" xml:space="preserve"><value>Connect GitHub to open the Markdown files of your repositories. GitHub shows a code to type in its page.</value></data>
   <data name="MenuItem_OpenDriveFile" xml:space="preserve"><value>Open Google Drive File…</value></data>
   <data name="Connections_DriveHint" xml:space="preserve"><value>Connect Google Drive to open Markdown files from it with File &gt; Open Google Drive File… and save your changes back to it. Polhem MD can reach only the files and folders you pick and the ones it makes, and never sees your password.</value></data>
+  <data name="Connections_DriveHintSingleView" xml:space="preserve"><value>Connect Google Drive to open a folder of Markdown files from it with + &gt; Open Google Drive Folder… on the home page and save your changes back to it. Polhem MD can reach only the files and folders you pick and the ones it makes, and never sees your password.</value></data>
   <data name="Connections_Back" xml:space="preserve"><value>All connections</value></data>
   <data name="Connections_NotConnected" xml:space="preserve"><value>Not connected</value></data>
   <data name="Connections_Connecting" xml:space="preserve"><value>Connecting…</value></data>

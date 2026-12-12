@@ -347,6 +347,7 @@
   <data name="GitHub_RepositoryNone" xml:space="preserve"><value>Polhem MD 還沒有安裝到任何 repository。請到「設定 › 連線」安裝，再重新整理清單。</value></data>
   <data name="Page_Connections" xml:space="preserve"><value>連線</value></data>
   <data name="Connections_GitHubHint" xml:space="preserve"><value>連線 GitHub 帳號後，可以用「檔案 > 開啟 GitHub Repository…」開啟 repository 並編修其中的 Markdown 檔。Polhem MD 不會看到你的密碼。</value></data>
+  <data name="Connections_GitHubHintSingleView" xml:space="preserve"><value>連線 GitHub 帳號後，可以用首頁的「＋ &gt; 開啟 GitHub Repository…」開啟 repository 並編修其中的 Markdown 檔。Polhem MD 不會看到你的密碼。</value></data>
   <data name="GitHub_Connect" xml:space="preserve"><value>連線 GitHub…</value></data>
   <data name="GitHub_Connected" xml:space="preserve"><value>已連線：@{0}</value></data>
   <data name="GitHub_ConnectedChecking" xml:space="preserve"><value>已連線</value></data>
@@ -428,6 +429,7 @@
   <data name="Repository_SignInHint" xml:space="preserve"><value>連線 GitHub 即可開啟 repository 中的 Markdown 檔案。請在 GitHub 頁面輸入顯示的代碼。</value></data>
   <data name="MenuItem_OpenDriveFile" xml:space="preserve"><value>開啟 Google 雲端硬碟檔案…</value></data>
   <data name="Connections_DriveHint" xml:space="preserve"><value>連線 Google 雲端硬碟後，可以用「檔案 &gt; 開啟 Google 雲端硬碟檔案…」開啟其中的 Markdown 檔，修改會存回雲端硬碟。Polhem MD 只能存取你挑選的檔案與資料夾，以及它自己建立的，也不會看到你的密碼。</value></data>
+  <data name="Connections_DriveHintSingleView" xml:space="preserve"><value>連線 Google 雲端硬碟後，可以用首頁的「＋ &gt; 開啟 Google 雲端硬碟資料夾…」開啟其中的 Markdown 檔，修改會存回雲端硬碟。Polhem MD 只能存取你挑選的檔案與資料夾，以及它自己建立的，也不會看到你的密碼。</value></data>
   <data name="Connections_Back" xml:space="preserve"><value>所有連線</value></data>
   <data name="Connections_NotConnected" xml:space="preserve"><value>未連線</value></data>
   <data name="Connections_Connecting" xml:space="preserve"><value>連線中…</value></data>

@@ -14,6 +14,10 @@ namespace PolhemMd.Views;
 /// The settings' Connections page, in two levels: a list with one row for each service Polhem MD connects to, giving its
 /// name and how it is connected, and the service's card, which a row opens, with a way back to the list.
 /// </summary>
+/// <remarks>
+/// In the single-view UI a row opens the card as a page of its own, whose top bar leads back to the list, rather than in
+/// place of the list with a back button of the card's own.
+/// </remarks>
 internal sealed class ConnectionSettingsPage : UserControl
 {
     private readonly ConnectionCard[] _cards;
@@ -24,12 +28,19 @@ internal sealed class ConnectionSettingsPage : UserControl
     private readonly TextBlock _detailTitle;
     private readonly ContentControl _detailBody;
     private readonly Button _back;
+    private readonly Func<ConnectionCard, Task>? _openPage;
     private ConnectionCard? _opened;
 
-    public ConnectionSettingsPage(AppSessionBase appSession)
+    /// <param name="appSession">The session whose connections the page shows.</param>
+    /// <param name="openPage">
+    /// Shows a card as a page of its own, in the single-view UI; <see langword="null"/> on the desktop, where the card
+    /// shows in place of the list.
+    /// </param>
+    public ConnectionSettingsPage(AppSessionBase appSession, Func<ConnectionCard, Task>? openPage = null)
     {
-        GitHub = new GitHubConnectionCard(appSession);
-        Drive = new DriveConnectionCard(appSession);
+        _openPage = openPage;
+        GitHub = new GitHubConnectionCard(appSession, singleView: openPage is not null);
+        Drive = new DriveConnectionCard(appSession, singleView: openPage is not null);
         _cards = [GitHub, Drive];
         _statuses = new TextBlock[_cards.Length];
         _rows = new Button[_cards.Length];
@@ -86,7 +97,7 @@ internal sealed class ConnectionSettingsPage : UserControl
     /// <summary>The Google Drive card.</summary>
     internal DriveConnectionCard Drive { get; }
 
-    /// <summary>The card open, or null while the list shows; for tests.</summary>
+    /// <summary>The card open in place of the list, or null while the list shows; for tests.</summary>
     internal ConnectionCard? Opened => _opened;
 
     /// <summary>The list's row for a card; for tests.</summary>
@@ -98,12 +109,17 @@ internal sealed class ConnectionSettingsPage : UserControl
     /// <summary>Brings every service's status up to date, and the card open with it.</summary>
     public Task ActivateAsync() => Task.WhenAll(_cards.Select(card => card.ActivateAsync()));
 
-    /// <summary>Shows a service's card in place of the list.</summary>
+    /// <summary>Shows a service's card.</summary>
     internal void Open(ConnectionService service) => Open(service == ConnectionService.GitHub ? GitHub : Drive);
 
-    /// <summary>Shows a card in place of the list, as clicking its row does.</summary>
+    /// <summary>Shows a card, in place of the list or as a page of its own, as clicking its row does.</summary>
     internal void Open(ConnectionCard card)
     {
+        if (_openPage is not null)
+        {
+            _ = _openPage(card);
+            return;
+        }
         _opened = card;
         _detailTitle.Text = card.Title;
         _detailBody.Content = card;

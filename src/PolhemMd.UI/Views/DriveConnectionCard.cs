@@ -28,7 +28,9 @@ internal sealed class DriveConnectionCard : ConnectionCard
     private bool _isAuthorizing;
     private int _activation;
 
-    public DriveConnectionCard(AppSessionBase appSession)
+    /// <param name="appSession">The session whose Google Drive connection the card shows.</param>
+    /// <param name="singleView">Whether the card is in the single-view UI, which has no menu bar.</param>
+    public DriveConnectionCard(AppSessionBase appSession, bool singleView = false)
     {
         _appSession = appSession;
 
@@ -74,7 +76,7 @@ internal sealed class DriveConnectionCard : ConnectionCard
         var privacy = LocBindings.Bind(new HyperlinkButton { Padding = new Thickness(0), FontSize = 12, HorizontalAlignment = HorizontalAlignment.Left }, ContentProperty, nameof(Strings.Drive_PrivacyPolicy));
         privacy.Click += (_, _) => _ = TopLevel.GetTopLevel(this)?.Launcher.LaunchUriAsync(ProjectLinks.PrivacyPolicy(Loc.Language));
 
-        Content = Body(nameof(Strings.Connections_DriveHint), _connect, _waiting, _connected, _reconnect, _unavailable, _error, privacy);
+        Content = Body(singleView ? nameof(Strings.Connections_DriveHintSingleView) : nameof(Strings.Connections_DriveHint), _connect, _waiting, _connected, _reconnect, _unavailable, _error, privacy);
         _appSession.DriveSession.Changed += OnSessionChanged;
     }
 

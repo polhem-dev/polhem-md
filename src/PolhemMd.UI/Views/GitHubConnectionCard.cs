@@ -34,7 +34,9 @@ internal sealed class GitHubConnectionCard : ConnectionCard
     private string? _login;
     private int _activation;
 
-    public GitHubConnectionCard(AppSessionBase appSession)
+    /// <param name="appSession">The session whose GitHub connection the card shows.</param>
+    /// <param name="singleView">Whether the card is in the single-view UI, which has no menu bar.</param>
+    public GitHubConnectionCard(AppSessionBase appSession, bool singleView = false)
     {
         _appSession = appSession;
 
@@ -93,7 +95,7 @@ internal sealed class GitHubConnectionCard : ConnectionCard
         };
         _signedIn = new StackPanel { Spacing = AppTheme.Space3, IsVisible = false, Children = { Section(accountRow), Section(app) } };
 
-        Content = Body(nameof(Strings.Connections_GitHubHint), _signedOut, _signedIn, _error);
+        Content = Body(singleView ? nameof(Strings.Connections_GitHubHintSingleView) : nameof(Strings.Connections_GitHubHint), _signedOut, _signedIn, _error);
         _appSession.GitHubSession.Changed += OnSessionChanged;
     }
 

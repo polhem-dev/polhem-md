@@ -84,7 +84,7 @@ internal sealed class SingleViewSession(
     public override void ShowSettings(IDialogHost? owner, SettingsPage? page = null) => _ = Main.ShowSettingsAsync(page);
 
     /// <inheritdoc/>
-    public override void ShowConnection(IDialogHost? owner, ConnectionService service) => ShowSettings(owner, SettingsPage.Connections);
+    public override void ShowConnection(IDialogHost? owner, ConnectionService service) => _ = Main.ShowConnectionAsync(service);
 
     /// <inheritdoc/>
     public override void OnSettingsChanged()
