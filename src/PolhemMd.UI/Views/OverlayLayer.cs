@@ -73,7 +73,7 @@ internal sealed class OverlayLayer : Panel
         {
             inset = Math.Clamp(bottom.Y - _occluded.Y, 0, Bounds.Height);
         }
-        if (inset == KeyboardInset)
+        if (Math.Abs(inset - KeyboardInset) < 0.5)
         {
             return;
         }
