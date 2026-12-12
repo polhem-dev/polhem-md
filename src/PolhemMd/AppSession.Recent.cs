@@ -11,16 +11,16 @@ namespace PolhemMd;
 internal sealed partial class AppSession
 {
     /// <summary>
-    /// Opens a workspace of the recent list in the window, in place of its own. A folder that is gone, or a Drive folder
+    /// Opens a workspace of the recent list in the workbench, in place of its own. A folder that is gone, or a Drive folder
     /// Drive no longer has, is said so and taken off the list.
     /// </summary>
     public override async Task OpenRecentWorkspaceAsync(SavedWorkspace workspace, IDocumentFrame frame)
     {
-        var window = (DocumentWindow)frame;
+        var workbench = (DocumentWorkbench)frame;
         if (workspace.DriveFolderId is { } folderId)
         {
             // The failure was said already; a folder Drive no longer has goes from the list.
-            if (await window.ListDriveFolderAsync(folderId) == GoogleDrive.DriveFailure.NotFound)
+            if (await workbench.ListDriveFolderAsync(folderId) == GoogleDrive.DriveFailure.NotFound)
             {
                 ForgetWorkspace(workspace);
             }
@@ -29,24 +29,24 @@ internal sealed partial class AppSession
         if (workspace.Folder is not null && FindFolder(workspace) is null)
         {
             ForgetWorkspace(workspace);
-            await window.ShowMessageAsync(
+            await workbench.ShowMessageAsync(
                 Loc.T(nameof(Strings.Dialog_CannotOpenTitle)),
                 Loc.F(nameof(Strings.Workspace_FolderGone), workspace.Folder),
                 Loc.T(nameof(Strings.Action_OK)));
             return;
         }
-        await window.OpenSavedWorkspaceAsync(workspace, quiet: false);
+        await workbench.OpenSavedWorkspaceAsync(workspace, quiet: false);
     }
 
     /// <summary>
     /// Opens a document of the recent list as File > Open does, or shows the tab that has it open. A file that is gone, or
     /// a GitHub file GitHub no longer finds, is said so and taken off the list.
     /// </summary>
-    public async Task OpenRecentAsync(RecentDocument recent, DocumentWindow window)
+    public async Task OpenRecentAsync(RecentDocument recent, DocumentWorkbench workbench)
     {
         if (recent.DriveFileId is { } fileId)
         {
-            if (!ShowOpenDriveDocument(fileId) && await window.OpenDriveFileAsync(fileId) == GoogleDrive.DriveFailure.NotFound)
+            if (!ShowOpenDriveDocument(fileId) && await workbench.OpenDriveFileAsync(fileId) == GoogleDrive.DriveFailure.NotFound)
             {
                 ForgetRecent(recent);
             }
@@ -54,7 +54,7 @@ internal sealed partial class AppSession
         }
         if (recent.GitHubFile is { } file)
         {
-            if (!ShowOpenDocument(file) && await window.OpenGitHubFileAsync(file) == GitHubFailure.NotFound)
+            if (!ShowOpenDocument(file) && await workbench.OpenGitHubFileAsync(file) == GitHubFailure.NotFound)
             {
                 ForgetRecent(recent);
             }
@@ -62,16 +62,16 @@ internal sealed partial class AppSession
         }
         if (recent.Path is not null)
         {
-            await OpenRecentFileAsync(recent, window);
+            await OpenRecentFileAsync(recent, workbench);
             return;
         }
         if (recent.Address is { } address)
         {
-            await OpenAddressAsync(address, window);
+            await OpenAddressAsync(address, workbench);
         }
     }
 
-    private async Task OpenRecentFileAsync(RecentDocument recent, DocumentWindow window)
+    private async Task OpenRecentFileAsync(RecentDocument recent, DocumentWorkbench workbench)
     {
         // A file still where it was keeps its path as written, which may name a folder by a link the bookmark resolves.
         var path = FindFile(recent);
@@ -84,29 +84,29 @@ internal sealed partial class AppSession
             catch (UnauthorizedAccessException) when (FolderAccess.IsSandboxed)
             {
                 // The access went with the bookmark, so the user is asked to open the file again, where it is.
-                if (await PickToOpenAsync(window, path) is { } picked)
+                if (await PickToOpenAsync(workbench, path) is { } picked)
                 {
-                    await OpenFileAsync(picked, window);
+                    await OpenFileAsync(picked, workbench);
                 }
                 return;
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
             {
                 ForgetRecent(recent);
-                await window.ShowMessageAsync(
+                await workbench.ShowMessageAsync(
                     Loc.T(nameof(Strings.Dialog_CannotOpenTitle)),
                     Loc.F(nameof(Strings.Dialog_CannotOpenMessage), Path.GetFileName(path), ex.Message),
                     Loc.T(nameof(Strings.Action_OK)));
                 return;
             }
         }
-        await OpenFileAsync(path, window);
+        await OpenFileAsync(path, workbench);
     }
 
-    private static async Task<string?> PickToOpenAsync(DocumentWindow window, string path)
+    private static async Task<string?> PickToOpenAsync(DocumentWorkbench workbench, string path)
     {
-        var folder = Path.GetDirectoryName(path) is { } directory ? await window.StorageProvider.TryGetFolderFromPathAsync(directory) : null;
-        var files = await window.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
+        var folder = Path.GetDirectoryName(path) is { } directory ? await workbench.StorageProvider.TryGetFolderFromPathAsync(directory) : null;
+        var files = await workbench.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
         {
             Title = Loc.T(nameof(Strings.Picker_Open)),
             SuggestedStartLocation = folder,

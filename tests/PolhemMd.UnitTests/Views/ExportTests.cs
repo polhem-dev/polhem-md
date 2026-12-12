@@ -24,11 +24,11 @@ public sealed class ExportTests : IDisposable
         appSession.Settings.EditorFont = EditorFont.Serif;
         appSession.Settings.Theme = ThemePreference.Dark;
         var window = appSession.NewWindow();
-        await window.ActiveDocument.LoadFileAsync(path);
+        await window.Workbench.ActiveDocument.LoadFileAsync(path);
         // A change not yet saved is exported too.
-        window.ActiveDocument.Editor.Markdown += "\nUnsaved line.\n";
+        window.Workbench.ActiveDocument.Editor.Markdown += "\nUnsaved line.\n";
 
-        var page = await window.ActiveDocument.WriteHtmlPageAsync(TestContext.Current.CancellationToken);
+        var page = await window.Workbench.ActiveDocument.WriteHtmlPageAsync(TestContext.Current.CancellationToken);
 
         Assert.Contains("data:image/png;base64,", page, StringComparison.Ordinal);
         Assert.DoesNotContain("file:", page, StringComparison.Ordinal);
@@ -52,17 +52,17 @@ public sealed class ExportTests : IDisposable
             .Answer("https://tracker.test/pixel.png", () => Png());
         appSession.Http = handler.Client();
         var window = appSession.NewWindow();
-        window.ActiveDocument.Viewer.ImageLoader = (_, _) => Task.FromResult<Stream?>(null);
-        await window.ActiveDocument.LoadAddressAsync(new Uri(Address));
+        window.Workbench.ActiveDocument.Viewer.ImageLoader = (_, _) => Task.FromResult<Stream?>(null);
+        await window.Workbench.ActiveDocument.LoadAddressAsync(new Uri(Address));
 
-        var held = await window.ActiveDocument.WriteHtmlPageAsync(TestContext.Current.CancellationToken);
+        var held = await window.Workbench.ActiveDocument.WriteHtmlPageAsync(TestContext.Current.CancellationToken);
 
         Assert.Contains("data:image/png;base64,", held, StringComparison.Ordinal);
         Assert.DoesNotContain("tracker.test", held, StringComparison.Ordinal);
         Assert.DoesNotContain(handler.Requests, u => u.Host == "tracker.test");
 
-        window.ActiveDocument.LoadHeldBackImages();
-        var loaded = await window.ActiveDocument.WriteHtmlPageAsync(TestContext.Current.CancellationToken);
+        window.Workbench.ActiveDocument.LoadHeldBackImages();
+        var loaded = await window.Workbench.ActiveDocument.WriteHtmlPageAsync(TestContext.Current.CancellationToken);
 
         Assert.Contains(handler.Requests, u => u.Host == "tracker.test");
         Assert.Equal(2, loaded.Split("data:image/png;base64,").Length - 1);
@@ -78,11 +78,11 @@ public sealed class ExportTests : IDisposable
         var appSession = NewAppSession();
         appSession.Settings.Theme = ThemePreference.Dark;
         var window = appSession.NewWindow();
-        await window.ActiveDocument.LoadFileAsync(path);
-        window.ActiveDocument.Editor.Markdown += "\nUnsaved line.\n";
+        await window.Workbench.ActiveDocument.LoadFileAsync(path);
+        window.Workbench.ActiveDocument.Editor.Markdown += "\nUnsaved line.\n";
 
         SetMainWindow(window);
-        var pdf = await window.ActiveDocument.WritePdfAsync(TestContext.Current.CancellationToken);
+        var pdf = await window.Workbench.ActiveDocument.WritePdfAsync(TestContext.Current.CancellationToken);
 
         var text = System.Text.Encoding.Latin1.GetString(pdf);
         Assert.StartsWith("%PDF-", text, StringComparison.Ordinal);
@@ -103,7 +103,7 @@ public sealed class ExportTests : IDisposable
         }
         Assert.DoesNotContain(targets, t => t.StartsWith("2F", StringComparison.OrdinalIgnoreCase) && t.Length == 4 && t[2] <= 'D');
         // The viewer the PDF was laid out in is gone, leaving the preview the user sees.
-        Assert.Same(window.ActiveDocument.Viewer, Assert.Single(Avalonia.VisualTree.VisualExtensions.GetVisualDescendants(window.ActiveDocument).OfType<Polhem.Markdown.Avalonia.MarkdownViewer>()));
+        Assert.Same(window.Workbench.ActiveDocument.Viewer, Assert.Single(Avalonia.VisualTree.VisualExtensions.GetVisualDescendants(window.Workbench.ActiveDocument).OfType<Polhem.Markdown.Avalonia.MarkdownViewer>()));
         window.Close();
     }
 
@@ -118,11 +118,11 @@ public sealed class ExportTests : IDisposable
             .Answer("https://tracker.test/pixel.png", () => Png());
         appSession.Http = handler.Client();
         var window = appSession.NewWindow();
-        window.ActiveDocument.Viewer.ImageLoader = (_, _) => Task.FromResult<Stream?>(null);
-        await window.ActiveDocument.LoadAddressAsync(new Uri(Address));
+        window.Workbench.ActiveDocument.Viewer.ImageLoader = (_, _) => Task.FromResult<Stream?>(null);
+        await window.Workbench.ActiveDocument.LoadAddressAsync(new Uri(Address));
 
         SetMainWindow(window);
-        var pdf = await window.ActiveDocument.WritePdfAsync(TestContext.Current.CancellationToken);
+        var pdf = await window.Workbench.ActiveDocument.WritePdfAsync(TestContext.Current.CancellationToken);
 
         Assert.StartsWith("%PDF-", System.Text.Encoding.Latin1.GetString(pdf), StringComparison.Ordinal);
         Assert.Contains(handler.Requests, u => u.AbsoluteUri == "https://example.com/docs/logo.png");
@@ -136,21 +136,21 @@ public sealed class ExportTests : IDisposable
         var path = _temp.File("index.md", "---\ntitle: Hello Hugo\ntags: [blog]\n---\n\n## Body\n");
         var appSession = NewAppSession();
         var window = appSession.NewWindow();
-        await window.ActiveDocument.LoadFileAsync(path);
+        await window.Workbench.ActiveDocument.LoadFileAsync(path);
         SetMainWindow(window);
 
-        Assert.False(window.ActiveDocument.Viewer.Options!.ShowFrontMatter);
-        var hidden = await window.ActiveDocument.WriteHtmlPageAsync(TestContext.Current.CancellationToken);
+        Assert.False(window.Workbench.ActiveDocument.Viewer.Options!.ShowFrontMatter);
+        var hidden = await window.Workbench.ActiveDocument.WriteHtmlPageAsync(TestContext.Current.CancellationToken);
         Assert.DoesNotContain("class=\"pmd-front-matter", hidden, StringComparison.Ordinal);
         Assert.Contains("<title>Hello Hugo</title>", hidden, StringComparison.Ordinal);
-        var pdf = System.Text.Encoding.Latin1.GetString(await window.ActiveDocument.WritePdfAsync(TestContext.Current.CancellationToken));
+        var pdf = System.Text.Encoding.Latin1.GetString(await window.Workbench.ActiveDocument.WritePdfAsync(TestContext.Current.CancellationToken));
         Assert.Contains("/Title (Hello Hugo)", pdf, StringComparison.Ordinal);
 
         appSession.Settings.ShowFrontMatter = true;
         appSession.OnSettingsChanged();
 
-        Assert.True(window.ActiveDocument.Viewer.Options!.ShowFrontMatter);
-        var shown = await window.ActiveDocument.WriteHtmlPageAsync(TestContext.Current.CancellationToken);
+        Assert.True(window.Workbench.ActiveDocument.Viewer.Options!.ShowFrontMatter);
+        var shown = await window.Workbench.ActiveDocument.WriteHtmlPageAsync(TestContext.Current.CancellationToken);
         Assert.Contains("class=\"pmd-front-matter-title\"", shown, StringComparison.Ordinal);
         Assert.Contains("<title>Hello Hugo</title>", shown, StringComparison.Ordinal);
         window.Close();

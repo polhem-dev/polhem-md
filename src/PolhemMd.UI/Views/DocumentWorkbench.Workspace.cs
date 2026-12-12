@@ -11,22 +11,22 @@ using PolhemMd.Workspaces;
 namespace PolhemMd.Views;
 
 /// <summary>
-/// The window's workspace, a folder, a Drive folder or a GitHub repository shown in the explorer (polhem-dev/polhem-md#135): opening one
-/// in place of another, closing it, and naming it in the status bar and the window's title.
+/// The workbench's workspace, a folder, a Drive folder or a GitHub repository shown in the explorer (polhem-dev/polhem-md#135): opening one
+/// in place of another, closing it, and naming it in the status bar and the host's title.
 /// </summary>
-internal sealed partial class DocumentWindow
+internal sealed partial class DocumentWorkbench
 {
     private Button _folderPlace = null!;
     private TextBlock _folderPlaceText = null!;
 
-    /// <summary>The workspace the explorer shows, or <see langword="null"/> while the window has none.</summary>
+    /// <summary>The workspace the explorer shows, or <see langword="null"/> while the workbench has none.</summary>
     internal Workspace? Workspace => _sidebar.Workspace;
 
     /// <summary>What the status bar says of the folder open as the workspace; for tests.</summary>
     internal string? FolderPlaceText => _folderPlace.IsVisible ? _folderPlaceText.Text : null;
 
     /// <summary>
-    /// Opens the folder as the window's workspace. Another workspace open before is replaced, its tabs closed first; the
+    /// Opens the folder as the workbench's workspace. Another workspace open before is replaced, its tabs closed first; the
     /// same folder is only shown again. With <paramref name="reveal"/> the explorer shows, unless the search panel does.
     /// </summary>
     /// <returns>Whether the folder is the workspace now, which it is not when closing a tab of the one before was cancelled.</returns>
@@ -78,7 +78,7 @@ internal sealed partial class DocumentWindow
     }
 
     /// <summary>
-    /// Closes the window's workspace: its tabs close, asking about their changes first as closing each would, and the
+    /// Closes the workbench's workspace: its tabs close, asking about their changes first as closing each would, and the
     /// explorer offers to open another. The tabs of documents from elsewhere stay.
     /// </summary>
     /// <returns>Whether the workspace closed, which it did not when closing a tab was cancelled.</returns>

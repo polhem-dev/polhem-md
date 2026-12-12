@@ -35,14 +35,14 @@ public sealed class DriveWorkspaceTests : IDisposable
         var appSession = NewAppSession();
         var window = appSession.NewWindow();
 
-        await window.OpenDriveFolderAsync();
+        await window.Workbench.OpenDriveFolderAsync();
 
         Assert.Equal([DrivePick.Folder], _signIn.Picks);
-        var entries = window.Sidebar.Entries!;
+        var entries = window.Workbench.Sidebar.Entries!;
         Assert.Equal(["sub", "notes.md"], entries.Select(e => e.Name));
         Assert.Equal("deep.md", Assert.Single(entries[0].Children).Name);
         Assert.Equal("f1", entries[1].FullPath);
-        var workspace = Assert.IsType<DriveWorkspace>(window.Sidebar.Workspace);
+        var workspace = Assert.IsType<DriveWorkspace>(window.Workbench.Sidebar.Workspace);
         Assert.Equal("Notes", workspace.FolderName);
         Assert.True(workspace.ContainsFolder("s1"));
         var saved = Assert.Single(appSession.Settings.RecentWorkspaces);
@@ -56,11 +56,11 @@ public sealed class DriveWorkspaceTests : IDisposable
         Notes();
         var (appSession, window) = await ListedAsync();
 
-        await window.OpenFromDriveAsync("f1", preview: true);
+        await window.Workbench.OpenFromDriveAsync("f1", preview: true);
 
         var view = appSession.FindDriveDocument("f1")!;
         Assert.Equal("# Alpha\n", view.Document.Text);
-        Assert.True(window.Sidebar.Workspace!.Contains(view.Document));
+        Assert.True(window.Workbench.Sidebar.Workspace!.Contains(view.Document));
         window.Close();
     }
 
@@ -70,8 +70,8 @@ public sealed class DriveWorkspaceTests : IDisposable
         _drive.Folder("d1", "Notes").Children("d1");
         var (_, window) = await ListedAsync();
 
-        Assert.True(window.Sidebar.ShowsDriveEmpty);
-        Assert.Contains(Dialogs.All<TextBlock>(window.Sidebar), t => t.Text == Loc.T(nameof(Strings.Sidebar_DriveEmptyText)) && t.IsEffectivelyVisible);
+        Assert.True(window.Workbench.Sidebar.ShowsDriveEmpty);
+        Assert.Contains(Dialogs.All<TextBlock>(window.Workbench.Sidebar), t => t.Text == Loc.T(nameof(Strings.Sidebar_DriveEmptyText)) && t.IsEffectivelyVisible);
         window.Close();
     }
 
@@ -84,7 +84,7 @@ public sealed class DriveWorkspaceTests : IDisposable
         var appSession = NewAppSession();
         var window = appSession.NewWindow();
 
-        var creating = window.NewDriveFolderAsync();
+        var creating = window.Workbench.NewDriveFolderAsync();
         var dialog = await Dialogs.NextAsync(window);
         Assert.Contains(Dialogs.All<TextBlock>(dialog), t => t.Text == Loc.T(nameof(Strings.Drive_NewFolderAtRoot)));
         Dialogs.All<TextBox>(dialog).Single().Text = " Plans ";
@@ -94,7 +94,7 @@ public sealed class DriveWorkspaceTests : IDisposable
         var body = Encoding.UTF8.GetString(_drive.Requests.Single(r => r.Key == "POST files").Body!);
         Assert.Contains("\"name\":\"Plans\"", body, StringComparison.Ordinal);
         Assert.Contains("\"parents\":[\"root\"]", body, StringComparison.Ordinal);
-        Assert.Equal("Plans", Assert.IsType<DriveWorkspace>(window.Sidebar.Workspace).FolderName);
+        Assert.Equal("Plans", Assert.IsType<DriveWorkspace>(window.Workbench.Sidebar.Workspace).FolderName);
         window.Close();
     }
 
@@ -107,14 +107,14 @@ public sealed class DriveWorkspaceTests : IDisposable
             .On("GET files/f9", FakeDrive.Item("f9", "ideas.md", parent: "d1")).Content("f9", "");
         var (appSession, window) = await ListedAsync();
 
-        Assert.Null(await window.Sidebar.CreateDriveFile!("ideas.md"));
+        Assert.Null(await window.Workbench.Sidebar.CreateDriveFile!("ideas.md"));
 
         var body = Encoding.UTF8.GetString(_drive.Requests.Single(r => r.Key == "POST files upload").Body!);
         Assert.Contains("\"name\":\"ideas.md\"", body, StringComparison.Ordinal);
         Assert.Contains("\"parents\":[\"d1\"]", body, StringComparison.Ordinal);
-        Assert.Equal("f9", Assert.Single(window.Sidebar.Entries!).FullPath);
-        Assert.Equal(DocumentMode.Edit, window.Mode);
-        Assert.Same(appSession.FindDriveDocument("f9"), window.ActiveDocument);
+        Assert.Equal("f9", Assert.Single(window.Workbench.Sidebar.Entries!).FullPath);
+        Assert.Equal(DocumentMode.Edit, window.Workbench.Mode);
+        Assert.Same(appSession.FindDriveDocument("f9"), window.Workbench.ActiveDocument);
         window.Close();
     }
 
@@ -127,16 +127,16 @@ public sealed class DriveWorkspaceTests : IDisposable
         var (appSession, window) = await ListedAsync();
         _signIn.Authorize = (_, _) => Task.FromResult(FakeDriveSignIn.Authorized("f2", "x1"));
 
-        var importing = window.ImportDriveFilesAsync();
+        var importing = window.Workbench.ImportDriveFilesAsync();
         var dialog = await Dialogs.NextAsync(window);
         Assert.Contains(Dialogs.All<TextBlock>(dialog), t => t.Text == Loc.F(nameof(Strings.Drive_ImportedOutside), 1, "Notes"));
         await Dialogs.ClickAsync(window, dialog, Loc.T(nameof(Strings.Action_OK)));
         await importing;
 
         Assert.Equal(DrivePick.FilesAndFolders, _signIn.Picks[^1]);
-        Assert.Equal("f2", Assert.Single(window.Sidebar.Entries!).FullPath);
+        Assert.Equal("f2", Assert.Single(window.Workbench.Sidebar.Entries!).FullPath);
         Assert.Equal("# Elsewhere\n", appSession.FindDriveDocument("x1")!.Document.Text);
-        Assert.False(window.Sidebar.Workspace!.Contains(appSession.FindDriveDocument("x1")!.Document));
+        Assert.False(window.Workbench.Sidebar.Workspace!.Contains(appSession.FindDriveDocument("x1")!.Document));
         window.Close();
     }
 
@@ -147,17 +147,17 @@ public sealed class DriveWorkspaceTests : IDisposable
         var (appSession, window) = await ListedAsync();
 
         await SearchAsync(window, "alpha");
-        Assert.Equal(["f1"], window.SearchPanel.Results().Select(r => r.FullPath));
+        Assert.Equal(["f1"], window.Workbench.SearchPanel.Results().Select(r => r.FullPath));
         // Typing in the field may start a search of its own beside the one asked for, so only the later search is counted.
         var downloads = _drive.Keys.Count(k => k == "GET files/f1 media");
         await SearchAsync(window, "beta");
-        Assert.Equal(["f3"], window.SearchPanel.Results().Select(r => r.FullPath));
+        Assert.Equal(["f3"], window.Workbench.SearchPanel.Results().Select(r => r.FullPath));
         Assert.Equal(downloads, _drive.Keys.Count(k => k == "GET files/f1 media"));
 
-        await window.OpenFromDriveAsync("f1", preview: false);
+        await window.Workbench.OpenFromDriveAsync("f1", preview: false);
         appSession.FindDriveDocument("f1")!.Editor.Markdown = "# Gamma\n";
         await SearchAsync(window, "gamma");
-        Assert.Equal(["f1"], window.SearchPanel.Results().Select(r => r.FullPath));
+        Assert.Equal(["f1"], window.Workbench.SearchPanel.Results().Select(r => r.FullPath));
         window.Close();
     }
 
@@ -171,16 +171,16 @@ public sealed class DriveWorkspaceTests : IDisposable
             .On("POST files upload", FakeDrive.Item("p1", "image-20261203-153012.png", "image/png", "rev1", "i1"));
         var appSession = NewAppSession();
         var window = appSession.NewWindow();
-        Assert.Null(await window.OpenDriveFileAsync("f1"));
-        window.ActiveDocument.ImageTime = () => new DateTime(2026, 12, 3, 15, 30, 12, DateTimeKind.Local);
-        window.ActiveDocument.Editor.CaretOffset = "# Notes\n".Length;
+        Assert.Null(await window.Workbench.OpenDriveFileAsync("f1"));
+        window.Workbench.ActiveDocument.ImageTime = () => new DateTime(2026, 12, 3, 15, 30, 12, DateTimeKind.Local);
+        window.Workbench.ActiveDocument.Editor.CaretOffset = "# Notes\n".Length;
 
-        await window.ActiveDocument.AddImagesAsync([(null, s_png)]);
+        await window.Workbench.ActiveDocument.AddImagesAsync([(null, s_png)]);
 
         Assert.Contains("\"parents\":[\"d1\"]", Encoding.UTF8.GetString(_drive.Requests.Single(r => r.Key == "POST files").Body!), StringComparison.Ordinal);
         var upload = _drive.Requests.Single(r => r.Key == "POST files upload").Body!;
         Assert.Contains("\"parents\":[\"i1\"]", Encoding.UTF8.GetString(upload), StringComparison.Ordinal);
-        Assert.Contains("![image-20261203-153012](images/image-20261203-153012.png)", window.ActiveDocument.Editor.Markdown, StringComparison.Ordinal);
+        Assert.Contains("![image-20261203-153012](images/image-20261203-153012.png)", window.Workbench.ActiveDocument.Editor.Markdown, StringComparison.Ordinal);
         window.Close();
     }
 
@@ -220,10 +220,10 @@ public sealed class DriveWorkspaceTests : IDisposable
         var gone = new SavedWorkspace { DriveFolderId = "gone", DriveFolderName = "Old" };
         appSession.Settings.RecentWorkspaces.AddRange([found, gone]);
 
-        await appSession.OpenRecentWorkspaceAsync(found, window);
-        Assert.Equal("d1", Assert.IsType<DriveWorkspace>(window.Sidebar.Workspace).FolderId);
+        await appSession.OpenRecentWorkspaceAsync(found, window.Workbench);
+        Assert.Equal("d1", Assert.IsType<DriveWorkspace>(window.Workbench.Sidebar.Workspace).FolderId);
 
-        var opening = appSession.OpenRecentWorkspaceAsync(gone, window);
+        var opening = appSession.OpenRecentWorkspaceAsync(gone, window.Workbench);
         var dialog = await Dialogs.NextAsync(window);
         await Dialogs.ClickAsync(window, dialog, Loc.T(nameof(Strings.Action_OK)));
         await opening;
@@ -248,16 +248,16 @@ public sealed class DriveWorkspaceTests : IDisposable
 
     private static async Task SearchAsync(DocumentWindow window, string query)
     {
-        window.SearchPanel.FocusField(query);
-        window.SearchPanel.Search();
-        await window.SearchPanel.Running;
+        window.Workbench.SearchPanel.FocusField(query);
+        window.Workbench.SearchPanel.Search();
+        await window.Workbench.SearchPanel.Running;
     }
 
     private async Task<(AppSession AppSession, DocumentWindow Window)> ListedAsync()
     {
         var appSession = NewAppSession();
         var window = appSession.NewWindow();
-        Assert.Null(await window.ListDriveFolderAsync("d1"));
+        Assert.Null(await window.Workbench.ListDriveFolderAsync("d1"));
         return (appSession, window);
     }
 

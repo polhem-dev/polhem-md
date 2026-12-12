@@ -20,11 +20,11 @@ public sealed class WorkspaceWindowTests : IDisposable
         var a = _temp.File("notes/a.md", "a");
         var window = NewAppSession().NewWindow();
 
-        Assert.True(await window.OpenFolderWorkspaceAsync(Path.Combine(_temp.Path, "notes")));
-        await window.OpenFileHereAsync(a, preview: false);
+        Assert.True(await window.Workbench.OpenFolderWorkspaceAsync(Path.Combine(_temp.Path, "notes")));
+        await window.Workbench.OpenFileHereAsync(a, preview: false);
 
-        Assert.IsType<FolderWorkspace>(window.Workspace);
-        Assert.Equal("notes", window.FolderPlaceText);
+        Assert.IsType<FolderWorkspace>(window.Workbench.Workspace);
+        Assert.Equal("notes", window.Workbench.FolderPlaceText);
         Assert.Contains("a.md — notes", window.Title, StringComparison.Ordinal);
         window.Close();
     }
@@ -35,16 +35,16 @@ public sealed class WorkspaceWindowTests : IDisposable
         var (a, b, outside) = (_temp.File("one/a.md", "a"), _temp.File("one/sub/b.md", "b"), _temp.File("c.md", "c"));
         _temp.File("two/d.md", "d");
         var window = NewAppSession().NewWindow();
-        await window.OpenFolderWorkspaceAsync(Path.Combine(_temp.Path, "one"));
+        await window.Workbench.OpenFolderWorkspaceAsync(Path.Combine(_temp.Path, "one"));
         foreach (var path in new[] { a, b, outside })
         {
-            await window.OpenFileHereAsync(path, preview: false);
+            await window.Workbench.OpenFileHereAsync(path, preview: false);
         }
 
-        Assert.True(await window.OpenFolderWorkspaceAsync(Path.Combine(_temp.Path, "two")));
+        Assert.True(await window.Workbench.OpenFolderWorkspaceAsync(Path.Combine(_temp.Path, "two")));
 
-        Assert.Equal([Path.GetFullPath(outside)], window.Tabs.Select(t => t.DocumentPath));
-        Assert.Equal(Path.GetFullPath(Path.Combine(_temp.Path, "two")), window.Sidebar.Folder);
+        Assert.Equal([Path.GetFullPath(outside)], window.Workbench.Tabs.Select(t => t.DocumentPath));
+        Assert.Equal(Path.GetFullPath(Path.Combine(_temp.Path, "two")), window.Workbench.Sidebar.Folder);
         window.Close();
     }
 
@@ -53,12 +53,12 @@ public sealed class WorkspaceWindowTests : IDisposable
     {
         var a = _temp.File("one/a.md", "a");
         var window = NewAppSession().NewWindow();
-        await window.OpenFolderWorkspaceAsync(Path.Combine(_temp.Path, "one"));
-        await window.OpenFileHereAsync(a, preview: false);
+        await window.Workbench.OpenFolderWorkspaceAsync(Path.Combine(_temp.Path, "one"));
+        await window.Workbench.OpenFileHereAsync(a, preview: false);
 
-        Assert.True(await window.OpenFolderWorkspaceAsync(Path.Combine(_temp.Path, "one") + Path.DirectorySeparatorChar));
+        Assert.True(await window.Workbench.OpenFolderWorkspaceAsync(Path.Combine(_temp.Path, "one") + Path.DirectorySeparatorChar));
 
-        Assert.Equal([Path.GetFullPath(a)], window.Tabs.Select(t => t.DocumentPath));
+        Assert.Equal([Path.GetFullPath(a)], window.Workbench.Tabs.Select(t => t.DocumentPath));
         window.Close();
     }
 
@@ -70,20 +70,20 @@ public sealed class WorkspaceWindowTests : IDisposable
         appSession.Settings.AutoSave = false;
         var window = appSession.NewWindow();
         window.Show();
-        await window.OpenFolderWorkspaceAsync(Path.Combine(_temp.Path, "one"));
-        await window.OpenFileHereAsync(a, preview: false);
-        await window.OpenFileHereAsync(b, preview: false);
-        window.Tabs[0].Editor.Replace(1, 0, "!");
+        await window.Workbench.OpenFolderWorkspaceAsync(Path.Combine(_temp.Path, "one"));
+        await window.Workbench.OpenFileHereAsync(a, preview: false);
+        await window.Workbench.OpenFileHereAsync(b, preview: false);
+        window.Workbench.Tabs[0].Editor.Replace(1, 0, "!");
         Dispatcher.UIThread.RunJobs();
 
-        var closing = window.CloseWorkspaceAsync();
+        var closing = window.Workbench.CloseWorkspaceAsync();
         var dialog = await Dialogs.NextAsync(window);
         await Dialogs.ClickAsync(window, dialog, Loc.T(nameof(Strings.Action_Cancel)));
 
         Assert.False(await closing);
-        Assert.Equal(2, window.Tabs.Count);
-        Assert.Equal(Path.GetFullPath(Path.Combine(_temp.Path, "one")), window.Sidebar.Folder);
-        window.Tabs[0].Editor.Markdown = "a";
+        Assert.Equal(2, window.Workbench.Tabs.Count);
+        Assert.Equal(Path.GetFullPath(Path.Combine(_temp.Path, "one")), window.Workbench.Sidebar.Folder);
+        window.Workbench.Tabs[0].Editor.Markdown = "a";
         window.Close();
     }
 
@@ -95,20 +95,20 @@ public sealed class WorkspaceWindowTests : IDisposable
         appSession.Settings.AutoSave = false;
         var window = appSession.NewWindow();
         window.Show();
-        await window.OpenFolderWorkspaceAsync(Path.Combine(_temp.Path, "one"));
-        await window.OpenFileHereAsync(a, preview: false);
-        await window.OpenFileHereAsync(outside, preview: false);
-        window.Tabs[0].Editor.Replace(1, 0, "!");
+        await window.Workbench.OpenFolderWorkspaceAsync(Path.Combine(_temp.Path, "one"));
+        await window.Workbench.OpenFileHereAsync(a, preview: false);
+        await window.Workbench.OpenFileHereAsync(outside, preview: false);
+        window.Workbench.Tabs[0].Editor.Replace(1, 0, "!");
         Dispatcher.UIThread.RunJobs();
 
-        var closing = window.CloseWorkspaceAsync();
+        var closing = window.Workbench.CloseWorkspaceAsync();
         var dialog = await Dialogs.NextAsync(window);
         await Dialogs.ClickAsync(window, dialog, Loc.T(nameof(Strings.Action_DontSave)));
 
         Assert.True(await closing);
-        Assert.Null(window.Workspace);
-        Assert.Null(window.FolderPlaceText);
-        Assert.Equal([Path.GetFullPath(outside)], window.Tabs.Select(t => t.DocumentPath));
+        Assert.Null(window.Workbench.Workspace);
+        Assert.Null(window.Workbench.FolderPlaceText);
+        Assert.Equal([Path.GetFullPath(outside)], window.Workbench.Tabs.Select(t => t.DocumentPath));
         Assert.Equal("a", await File.ReadAllTextAsync(a, TestContext.Current.CancellationToken));
         window.Close();
     }
@@ -118,12 +118,12 @@ public sealed class WorkspaceWindowTests : IDisposable
     {
         var a = _temp.File("one/a.md", "a");
         var window = NewAppSession().NewWindow();
-        await window.OpenFolderWorkspaceAsync(Path.Combine(_temp.Path, "one"));
-        await window.OpenFileHereAsync(a, preview: false);
+        await window.Workbench.OpenFolderWorkspaceAsync(Path.Combine(_temp.Path, "one"));
+        await window.Workbench.OpenFileHereAsync(a, preview: false);
 
-        Assert.True(await window.CloseWorkspaceAsync());
+        Assert.True(await window.Workbench.CloseWorkspaceAsync());
 
-        Assert.True(Assert.Single(window.Tabs).IsBlank);
+        Assert.True(Assert.Single(window.Workbench.Tabs).IsBlank);
         window.Close();
     }
 
@@ -134,7 +134,7 @@ public sealed class WorkspaceWindowTests : IDisposable
         window.Show();
         Dispatcher.UIThread.RunJobs();
 
-        var buttons = Dialogs.All<Avalonia.Controls.Button>(window.Sidebar).Where(b => b.IsEffectivelyVisible).Select(b => Avalonia.Automation.AutomationProperties.GetName(b) ?? b.Content as string).ToList();
+        var buttons = Dialogs.All<Avalonia.Controls.Button>(window.Workbench.Sidebar).Where(b => b.IsEffectivelyVisible).Select(b => Avalonia.Automation.AutomationProperties.GetName(b) ?? b.Content as string).ToList();
 
         Assert.Contains(Loc.T(nameof(Strings.MenuItem_OpenFolder)), buttons);
         Assert.Contains(Loc.T(nameof(Strings.MenuItem_OpenGitHubRepository)), buttons);

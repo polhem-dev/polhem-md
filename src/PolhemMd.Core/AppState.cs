@@ -14,7 +14,7 @@ namespace PolhemMd;
 internal abstract partial class AppState(SettingsStore settingsStore, Task<ICredentialStore> credentialStore, IFolderBookmarks bookmarks)
 {
     /// <summary>Remembers folders and files so a later run finds them, where the system keeps such records.</summary>
-    protected IFolderBookmarks Bookmarks { get; } = bookmarks;
+    internal IFolderBookmarks Bookmarks { get; } = bookmarks;
 
     /// <summary>
     /// Makes the sign-in to Google Drive this front end uses, or returns <see langword="null"/> when this build cannot

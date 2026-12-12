@@ -21,14 +21,14 @@ public sealed class RestoreTabsTests : IDisposable
         var (a, b) = (_temp.File("a.md", "a"), _temp.File("b.md", "b"));
         var appSession = NewAppSession();
         var first = appSession.NewWindow();
-        first.SetMode(DocumentMode.Edit);
-        await appSession.OpenFileAsync(a, first);
-        await first.OpenFileHereAsync(b, preview: true);
-        first.ToggleSplitPreview();
-        first.NewTab().Editor.Markdown = "never saved";
-        first.ShowTab(first.Tabs[0]);
+        first.Workbench.SetMode(DocumentMode.Edit);
+        await appSession.OpenFileAsync(a, first.Workbench);
+        await first.Workbench.OpenFileHereAsync(b, preview: true);
+        first.Workbench.ToggleSplitPreview();
+        first.Workbench.NewTab().Editor.Markdown = "never saved";
+        first.Workbench.ShowTab(first.Workbench.Tabs[0]);
         var second = appSession.NewWindow();
-        await appSession.OpenAddressAsync(new Uri(Page), second);
+        await appSession.OpenAddressAsync(new Uri(Page), second.Workbench);
 
         Quit(appSession);
         var next = NewAppSession();
@@ -36,14 +36,14 @@ public sealed class RestoreTabsTests : IDisposable
 
         Assert.Equal(2, next.Windows.Count);
         var restored = next.Windows[0];
-        Assert.Equal(DocumentMode.Edit, restored.Mode);
-        Assert.Equal(["a.md", "b.md"], restored.TabNames);
-        Assert.Same(restored.Tabs[0], restored.ActiveDocument);
-        Assert.True(restored.Tabs[0].SplitPreview);
-        Assert.False(restored.Tabs[1].SplitPreview);
-        Assert.Equal([false, true], restored.Tabs.Select(t => t.IsPreview));
-        Assert.Equal(DocumentMode.Read, next.Windows[1].Mode);
-        Assert.Equal(new Uri(Page), next.Windows[1].ActiveDocument.Document.Address);
+        Assert.Equal(DocumentMode.Edit, restored.Workbench.Mode);
+        Assert.Equal(["a.md", "b.md"], restored.Workbench.TabNames);
+        Assert.Same(restored.Workbench.Tabs[0], restored.Workbench.ActiveDocument);
+        Assert.True(restored.Workbench.Tabs[0].SplitPreview);
+        Assert.False(restored.Workbench.Tabs[1].SplitPreview);
+        Assert.Equal([false, true], restored.Workbench.Tabs.Select(t => t.IsPreview));
+        Assert.Equal(DocumentMode.Read, next.Windows[1].Workbench.Mode);
+        Assert.Equal(new Uri(Page), next.Windows[1].Workbench.ActiveDocument.Document.Address);
         CloseAll(next);
     }
 
@@ -53,9 +53,9 @@ public sealed class RestoreTabsTests : IDisposable
         var (a, b) = (_temp.File("a.md", "a"), _temp.File("b.md", "b"));
         var appSession = NewAppSession();
         var first = appSession.NewWindow();
-        await appSession.OpenFileAsync(a, first);
+        await appSession.OpenFileAsync(a, first.Workbench);
         var second = appSession.NewWindow();
-        await appSession.OpenFileAsync(b, second);
+        await appSession.OpenFileAsync(b, second.Workbench);
 
         first.Close();
         Assert.Equal(Path.GetFullPath(b), Assert.Single(Assert.Single(appSession.Settings.OpenWindows).Tabs).Path);
@@ -64,7 +64,7 @@ public sealed class RestoreTabsTests : IDisposable
 
         var next = NewAppSession();
         await next.RestoreWindowsAsync();
-        Assert.Equal(["b.md"], Assert.Single(next.Windows).TabNames);
+        Assert.Equal(["b.md"], Assert.Single(next.Windows).Workbench.TabNames);
         CloseAll(next);
     }
 
@@ -87,8 +87,8 @@ public sealed class RestoreTabsTests : IDisposable
         await appSession.RestoreWindowsAsync();
 
         var window = Assert.Single(appSession.Windows);
-        Assert.Equal(["a.md"], window.TabNames);
-        Assert.Equal(Path.GetFullPath(a), window.ActiveDocument.DocumentPath);
+        Assert.Equal(["a.md"], window.Workbench.TabNames);
+        Assert.Equal(Path.GetFullPath(a), window.Workbench.ActiveDocument.DocumentPath);
         CloseAll(appSession);
     }
 
@@ -98,7 +98,7 @@ public sealed class RestoreTabsTests : IDisposable
         Assert.SkipUnless(OperatingSystem.IsMacOS(), "Only macOS has bookmarks.");
         var a = _temp.File("a.md", "a");
         var appSession = NewAppSession();
-        await appSession.OpenFileAsync(a, appSession.NewWindow());
+        await appSession.OpenFileAsync(a, appSession.NewWindow().Workbench);
 
         Quit(appSession);
         Assert.NotNull(Assert.Single(Assert.Single(appSession.Settings.OpenWindows).Tabs).Bookmark);
@@ -106,7 +106,7 @@ public sealed class RestoreTabsTests : IDisposable
         var next = NewAppSession();
         await next.RestoreWindowsAsync();
 
-        Assert.Equal(["renamed.md"], Assert.Single(next.Windows).TabNames);
+        Assert.Equal(["renamed.md"], Assert.Single(next.Windows).Workbench.TabNames);
         CloseAll(next);
     }
 
@@ -115,7 +115,7 @@ public sealed class RestoreTabsTests : IDisposable
     {
         var appSession = NewAppSession();
         var window = appSession.NewWindow();
-        window.ActiveDocument.Editor.Markdown = "never saved";
+        window.Workbench.ActiveDocument.Editor.Markdown = "never saved";
         Dispatcher.UIThread.RunJobs();
 
         Quit(appSession);

@@ -32,12 +32,12 @@ public sealed class GitHubDocumentTests : IDisposable
         await appSession.GitHubSession.SignedInAsync(new GitHubToken("t", null, null, null));
         var window = appSession.NewWindow();
 
-        await appSession.OpenAddressAsync(new Uri(Page), window);
+        await appSession.OpenAddressAsync(new Uri(Page), window.Workbench);
 
-        Assert.Null(window.ActiveDocument.Document.GitHub);
-        Assert.True(window.ActiveDocument.Document.IsReadOnly);
-        Assert.False(window.ShowsGitHubPlace);
-        Assert.Equal("# Project\n", window.ActiveDocument.Document.Text);
+        Assert.Null(window.Workbench.ActiveDocument.Document.GitHub);
+        Assert.True(window.Workbench.ActiveDocument.Document.IsReadOnly);
+        Assert.False(window.Workbench.ShowsGitHubPlace);
+        Assert.Equal("# Project\n", window.Workbench.ActiveDocument.Document.Text);
         Assert.Equal([new Uri(Raw)], handler.Requests);
         window.Close();
     }
@@ -49,18 +49,18 @@ public sealed class GitHubDocumentTests : IDisposable
         var appSession = await SignedInAppSessionAsync(github);
         var window = appSession.NewWindow();
 
-        await window.ListRepositoryAsync(new GitHubRepository("o", "r", null), null);
+        await window.Workbench.ListRepositoryAsync(new GitHubRepository("o", "r", null), null);
 
-        Assert.Equal(s_repository, window.Sidebar.Repository);
-        Assert.Equal("main", window.Sidebar.Branch);
-        Assert.Null(window.Sidebar.Folder);
-        Assert.True(window.ShowsSidebar);
-        Assert.Equal("o/r", window.GitHubPlaceText);
-        Assert.Equal("main", window.GitHubBranchText);
-        Assert.Equal(["draft", "main"], window.GitHubBranchChoices);
+        Assert.Equal(s_repository, window.Workbench.Sidebar.Repository);
+        Assert.Equal("main", window.Workbench.Sidebar.Branch);
+        Assert.Null(window.Workbench.Sidebar.Folder);
+        Assert.True(window.Workbench.ShowsSidebar);
+        Assert.Equal("o/r", window.Workbench.GitHubPlaceText);
+        Assert.Equal("main", window.Workbench.GitHubBranchText);
+        Assert.Equal(["draft", "main"], window.Workbench.GitHubBranchChoices);
         // Searching all of a repository is not part of this version: its open tabs are searched.
-        Assert.Equal(SearchScope.OpenTabs, window.SearchPanel.Scope);
-        Assert.Equal(Loc.T(nameof(Strings.Search_RepositoryHint)), window.SearchPanel.Hint);
+        Assert.Equal(SearchScope.OpenTabs, window.Workbench.SearchPanel.Scope);
+        Assert.Equal(Loc.T(nameof(Strings.Search_RepositoryHint)), window.Workbench.SearchPanel.Hint);
         window.Close();
     }
 
@@ -71,15 +71,15 @@ public sealed class GitHubDocumentTests : IDisposable
         var appSession = await SignedInAppSessionAsync(github);
         var window = appSession.NewWindow();
         var (inside, outside) = (_temp.File("notes/a.md", "a"), _temp.File("b.md", "b"));
-        await window.OpenFolderWorkspaceAsync(Path.Combine(_temp.Path, "notes"));
-        await window.OpenFileHereAsync(inside, preview: false);
-        await window.OpenFileHereAsync(outside, preview: false);
+        await window.Workbench.OpenFolderWorkspaceAsync(Path.Combine(_temp.Path, "notes"));
+        await window.Workbench.OpenFileHereAsync(inside, preview: false);
+        await window.Workbench.OpenFileHereAsync(outside, preview: false);
 
-        await window.ListRepositoryAsync(s_repository, null);
+        await window.Workbench.ListRepositoryAsync(s_repository, null);
 
-        Assert.Equal([Path.GetFullPath(outside)], window.Tabs.Select(t => t.DocumentPath));
-        Assert.Null(window.Sidebar.Folder);
-        Assert.Null(window.FolderPlaceText);
+        Assert.Equal([Path.GetFullPath(outside)], window.Workbench.Tabs.Select(t => t.DocumentPath));
+        Assert.Null(window.Workbench.Sidebar.Folder);
+        Assert.Null(window.Workbench.FolderPlaceText);
         Assert.Contains("b.md — o/r (main)", window.Title, StringComparison.Ordinal);
         window.Close();
     }
@@ -93,9 +93,9 @@ public sealed class GitHubDocumentTests : IDisposable
         var data = new Avalonia.Input.DataTransfer();
         data.Add(Avalonia.Input.DataTransferItem.CreateText("https://github.com/o/r"));
 
-        await window.OpenDropped(data)!;
+        await window.Workbench.OpenDropped(data)!;
 
-        Assert.Equal("o/r (main)", window.Workspace?.Title);
+        Assert.Equal("o/r (main)", window.Workbench.Workspace?.Title);
         var recent = Assert.Single(appSession.Settings.RecentWorkspaces);
         Assert.Equal(("o/r", "main", true), (recent.FullName, recent.Branch, recent.OnDefaultBranch));
         window.Close();
@@ -108,23 +108,23 @@ public sealed class GitHubDocumentTests : IDisposable
         var appSession = await SignedInAppSessionAsync(github);
         appSession.Settings.Mode = DocumentMode.Read;
         var window = appSession.NewWindow();
-        await window.ListRepositoryAsync(s_repository, null);
+        await window.Workbench.ListRepositoryAsync(s_repository, null);
 
-        await window.OpenFromRepositoryAsync("README.md", preview: true);
+        await window.Workbench.OpenFromRepositoryAsync("README.md", preview: true);
 
-        Assert.Equal(s_file, window.ActiveDocument.Document.GitHub!.File);
-        Assert.False(window.ActiveDocument.Document.IsReadOnly);
-        Assert.False(window.ActiveDocument.Editor.IsReadOnly);
-        Assert.Equal(DocumentMode.Edit, window.Mode);
-        Assert.True(window.ShowsGitHubPlace);
-        Assert.Equal("# Project\n", window.ActiveDocument.Document.Text);
-        Assert.False(window.ActiveDocument.Document.IsDirty);
+        Assert.Equal(s_file, window.Workbench.ActiveDocument.Document.GitHub!.File);
+        Assert.False(window.Workbench.ActiveDocument.Document.IsReadOnly);
+        Assert.False(window.Workbench.ActiveDocument.Editor.IsReadOnly);
+        Assert.Equal(DocumentMode.Edit, window.Workbench.Mode);
+        Assert.True(window.Workbench.ShowsGitHubPlace);
+        Assert.Equal("# Project\n", window.Workbench.ActiveDocument.Document.Text);
+        Assert.False(window.Workbench.ActiveDocument.Document.IsDirty);
         // Opening a file to edit leaves the view mode new windows take as it was.
         Assert.Equal(DocumentMode.Read, appSession.Settings.Mode);
-        Assert.False(window.ShowsGitHubSubmit);
+        Assert.False(window.Workbench.ShowsGitHubSubmit);
 
-        window.ActiveDocument.Editor.Markdown = "# Project\n\nMore.\n";
-        Assert.True(window.ShowsGitHubSubmit);
+        window.Workbench.ActiveDocument.Editor.Markdown = "# Project\n\nMore.\n";
+        Assert.True(window.Workbench.ShowsGitHubSubmit);
         window.Close();
     }
 
@@ -141,11 +141,11 @@ public sealed class GitHubDocumentTests : IDisposable
         });
         appSession.GitHubImageHttp = images.Client();
         var window = appSession.NewWindow();
-        await window.ListRepositoryAsync(s_repository, null);
-        await window.OpenFromRepositoryAsync("README.md", preview: true);
+        await window.Workbench.ListRepositoryAsync(s_repository, null);
+        await window.Workbench.OpenFromRepositoryAsync("README.md", preview: true);
 
-        Assert.NotNull(window.ActiveDocument.Viewer.ImageLoader);
-        var page = await window.ActiveDocument.WriteHtmlPageAsync(TestContext.Current.CancellationToken);
+        Assert.NotNull(window.Workbench.ActiveDocument.Viewer.ImageLoader);
+        var page = await window.Workbench.ActiveDocument.WriteHtmlPageAsync(TestContext.Current.CancellationToken);
 
         Assert.Contains("data:image/png;base64,", page, StringComparison.Ordinal);
         Assert.DoesNotContain(images.Requests, u => u.Host == "raw.githubusercontent.com");
@@ -162,23 +162,23 @@ public sealed class GitHubDocumentTests : IDisposable
             .File(onDraft, "head9", "blob9", "# Draft\n");
         var appSession = await SignedInAppSessionAsync(github);
         var window = appSession.NewWindow();
-        await window.ListRepositoryAsync(s_repository, null);
-        await window.OpenFromRepositoryAsync("README.md", preview: true);
-        Assert.Equal("README.md", window.Sidebar.SelectedPath);
-        Assert.Equal("main", window.Sidebar.BranchPickerText);
+        await window.Workbench.ListRepositoryAsync(s_repository, null);
+        await window.Workbench.OpenFromRepositoryAsync("README.md", preview: true);
+        Assert.Equal("README.md", window.Workbench.Sidebar.SelectedPath);
+        Assert.Equal("main", window.Workbench.Sidebar.BranchPickerText);
 
-        window.Sidebar.PickBranch("draft");
-        await UntilAsync(() => window.ActiveDocument.Document.GitHub?.File == onDraft);
+        window.Workbench.Sidebar.PickBranch("draft");
+        await UntilAsync(() => window.Workbench.ActiveDocument.Document.GitHub?.File == onDraft);
 
-        Assert.Single(window.Tabs);
-        Assert.Equal("# Draft\n", window.ActiveDocument.Document.Text);
-        Assert.Equal("draft", window.Sidebar.BranchPickerText);
-        Assert.Equal("draft", window.GitHubBranchText);
-        Assert.Equal("o/r", window.GitHubPlaceText);
-        Assert.Equal("README.md", window.Sidebar.SelectedPath);
-        Assert.Equal([null], window.TabBranchMarks);
-        Assert.Equal(["draft", "main"], window.Sidebar.FilterBranches(string.Empty));
-        Assert.Equal(["draft"], window.Sidebar.FilterBranches("DR"));
+        Assert.Single(window.Workbench.Tabs);
+        Assert.Equal("# Draft\n", window.Workbench.ActiveDocument.Document.Text);
+        Assert.Equal("draft", window.Workbench.Sidebar.BranchPickerText);
+        Assert.Equal("draft", window.Workbench.GitHubBranchText);
+        Assert.Equal("o/r", window.Workbench.GitHubPlaceText);
+        Assert.Equal("README.md", window.Workbench.Sidebar.SelectedPath);
+        Assert.Equal([null], window.Workbench.TabBranchMarks);
+        Assert.Equal(["draft", "main"], window.Workbench.Sidebar.FilterBranches(string.Empty));
+        Assert.Equal(["draft"], window.Workbench.Sidebar.FilterBranches("DR"));
         window.Close();
     }
 
@@ -190,13 +190,13 @@ public sealed class GitHubDocumentTests : IDisposable
             .On("GET repos/o/r/git/trees/head9?recursive=1", """{"tree":[{"path":"other.md","type":"blob"}],"truncated":false}""");
         var appSession = await SignedInAppSessionAsync(github);
         var window = appSession.NewWindow();
-        await window.ListRepositoryAsync(s_repository, null);
-        await window.OpenFromRepositoryAsync("README.md", preview: false);
+        await window.Workbench.ListRepositoryAsync(s_repository, null);
+        await window.Workbench.OpenFromRepositoryAsync("README.md", preview: false);
 
-        await window.SwitchBranchAsync("draft");
+        await window.Workbench.SwitchBranchAsync("draft");
 
-        Assert.True(Assert.Single(window.Tabs).IsBlank);
-        Assert.Equal(Loc.F(nameof(Strings.Branch_Closed), "draft", "README.md"), window.StatusText);
+        Assert.True(Assert.Single(window.Workbench.Tabs).IsBlank);
+        Assert.Equal(Loc.F(nameof(Strings.Branch_Closed), "draft", "README.md"), window.Workbench.StatusText);
         window.Close();
     }
 
@@ -208,18 +208,18 @@ public sealed class GitHubDocumentTests : IDisposable
             .On("GET repos/o/r/git/trees/head9?recursive=1", """{"tree":[{"path":"README.md","type":"blob"}],"truncated":false}""");
         var appSession = await SignedInAppSessionAsync(github);
         var window = appSession.NewWindow();
-        await window.ListRepositoryAsync(s_repository, null);
-        await window.OpenFromRepositoryAsync("README.md", preview: false);
-        window.ActiveDocument.Editor.Markdown = "# Project\n\nMore.\n";
+        await window.Workbench.ListRepositoryAsync(s_repository, null);
+        await window.Workbench.OpenFromRepositoryAsync("README.md", preview: false);
+        window.Workbench.ActiveDocument.Editor.Markdown = "# Project\n\nMore.\n";
 
-        await window.SwitchBranchAsync("draft");
+        await window.Workbench.SwitchBranchAsync("draft");
 
-        Assert.Equal(s_file, window.ActiveDocument.Document.GitHub!.File);
-        Assert.Equal("# Project\n\nMore.\n", window.ActiveDocument.Document.Text);
-        Assert.Equal(["main"], window.TabBranchMarks);
-        Assert.Null(window.Sidebar.SelectedPath);
-        Assert.Equal("o/r · main", window.GitHubPlaceText);
-        window.ActiveDocument.Editor.Markdown = "# Project\n";
+        Assert.Equal(s_file, window.Workbench.ActiveDocument.Document.GitHub!.File);
+        Assert.Equal("# Project\n\nMore.\n", window.Workbench.ActiveDocument.Document.Text);
+        Assert.Equal(["main"], window.Workbench.TabBranchMarks);
+        Assert.Null(window.Workbench.Sidebar.SelectedPath);
+        Assert.Equal("o/r · main", window.Workbench.GitHubPlaceText);
+        window.Workbench.ActiveDocument.Editor.Markdown = "# Project\n";
         window.Close();
     }
 
@@ -230,14 +230,14 @@ public sealed class GitHubDocumentTests : IDisposable
         var appSession = await SignedInAppSessionAsync(github);
         appSession.GitHubDrafts.Save(new GitHubFileContent(s_file, new DocumentText("# Project\n", false), "blob1", "head1"), "# Project\n\nMore.\n");
         var window = appSession.NewWindow();
-        await window.ListRepositoryAsync(s_repository, null);
+        await window.Workbench.ListRepositoryAsync(s_repository, null);
 
-        await window.OpenFromRepositoryAsync("README.md", preview: true);
+        await window.Workbench.OpenFromRepositoryAsync("README.md", preview: true);
 
-        Assert.Equal("# Project\n\nMore.\n", window.ActiveDocument.Document.Text);
-        Assert.True(window.ActiveDocument.Document.IsDirty);
+        Assert.Equal("# Project\n\nMore.\n", window.Workbench.ActiveDocument.Document.Text);
+        Assert.True(window.Workbench.ActiveDocument.Document.IsDirty);
         // The file is taken as GitHub has it now, which the draft's changes apply to as they did.
-        Assert.Equal("head2", window.ActiveDocument.Document.GitHub!.HeadOid);
+        Assert.Equal("head2", window.Workbench.ActiveDocument.Document.GitHub!.HeadOid);
         window.Close();
     }
 
@@ -248,19 +248,19 @@ public sealed class GitHubDocumentTests : IDisposable
         using var github = Repository().File(s_file, "head1", "blob1", "# Project\n").File(other, "head1", "blob2", "# Guide\n");
         var appSession = await SignedInAppSessionAsync(github);
         var window = appSession.NewWindow();
-        await window.ListRepositoryAsync(s_repository, null);
-        await window.OpenFromRepositoryAsync("README.md", preview: true);
-        window.ActiveDocument.Editor.Markdown = "# Project\n\nMore.\n";
+        await window.Workbench.ListRepositoryAsync(s_repository, null);
+        await window.Workbench.OpenFromRepositoryAsync("README.md", preview: true);
+        window.Workbench.ActiveDocument.Editor.Markdown = "# Project\n\nMore.\n";
 
-        var changed = window.ActiveDocument;
+        var changed = window.Workbench.ActiveDocument;
 
-        await window.OpenFromRepositoryAsync("docs/guide.md", preview: true);
+        await window.Workbench.OpenFromRepositoryAsync("docs/guide.md", preview: true);
 
-        Assert.Equal(other, window.ActiveDocument.Document.GitHub!.File);
-        Assert.Equal(2, window.Tabs.Count);
+        Assert.Equal(other, window.Workbench.ActiveDocument.Document.GitHub!.File);
+        Assert.Equal(2, window.Workbench.Tabs.Count);
         Assert.Equal("# Project\n\nMore.\n", changed.Document.Text);
         Assert.False(changed.IsPreview);
-        Assert.True(window.ActiveDocument.IsPreview);
+        Assert.True(window.Workbench.ActiveDocument.IsPreview);
 
         window.Close();
     }
@@ -273,15 +273,15 @@ public sealed class GitHubDocumentTests : IDisposable
             .Commit("head2")
             .On(FakeGitHub.ContentsKey(s_file, "head2"), """{"type":"file","sha":"blob2"}""");
         var (appSession, window) = await OpenedAsync(github);
-        window.ActiveDocument.Editor.Markdown = "# Project\n\nMore.\n";
+        window.Workbench.ActiveDocument.Editor.Markdown = "# Project\n\nMore.\n";
 
-        var saving = window.ActiveDocument.SaveAsync();
+        var saving = window.Workbench.ActiveDocument.SaveAsync();
         var dialog = await Dialogs.NextAsync(window);
         await Dialogs.ClickAsync(window, dialog, Loc.F(nameof(Strings.GitHub_CommitTo), "main"));
 
         Assert.True(await saving);
-        Assert.False(window.ActiveDocument.Document.IsDirty);
-        Assert.Equal("head2", window.ActiveDocument.Document.GitHub!.HeadOid);
+        Assert.False(window.Workbench.ActiveDocument.Document.IsDirty);
+        Assert.Equal("head2", window.Workbench.ActiveDocument.Document.GitHub!.HeadOid);
         Assert.Null(appSession.GitHubDrafts.Load(s_file));
         window.Close();
     }
@@ -297,19 +297,19 @@ public sealed class GitHubDocumentTests : IDisposable
             .On(FakeGitHub.ContentsKey(branch, "head2"), """{"type":"file","sha":"blob2"}""")
             .On("POST repos/o/r/pulls", HttpStatusCode.Created, """{"html_url":"https://github.com/o/r/pull/1"}""");
         var (_, window) = await OpenedAsync(github);
-        window.ActiveDocument.Editor.Markdown = "# Project\n\nMore.\n";
+        window.Workbench.ActiveDocument.Editor.Markdown = "# Project\n\nMore.\n";
 
-        var saving = window.ActiveDocument.SaveAsync();
+        var saving = window.Workbench.ActiveDocument.SaveAsync();
         var dialog = await Dialogs.NextAsync(window);
         await Dialogs.ClickAsync(window, dialog, Loc.F(nameof(Strings.GitHub_OpenPullRequestTo), "main"));
         dialog = await Dialogs.NextAsync(window);
         await Dialogs.ClickAsync(window, dialog, Loc.T(nameof(Strings.Action_OK)));
 
         Assert.True(await saving);
-        Assert.Equal(branch, window.ActiveDocument.Document.GitHub!.File);
+        Assert.Equal(branch, window.Workbench.ActiveDocument.Document.GitHub!.File);
         // The workspace stays on its branch; the file, now on the pull request's branch, is marked with it.
-        Assert.Equal("main", window.Sidebar.Branch);
-        Assert.Equal(["polhem-md/update-readme"], window.TabBranchMarks);
+        Assert.Equal("main", window.Workbench.Sidebar.Branch);
+        Assert.Equal(["polhem-md/update-readme"], window.Workbench.TabBranchMarks);
         window.Close();
     }
 
@@ -322,17 +322,17 @@ public sealed class GitHubDocumentTests : IDisposable
             .On("GET repos/o/r/rules/branches/main", "[]")
             .CommitError("STALE_DATA");
         var (appSession, window) = await OpenedAsync(github);
-        window.ActiveDocument.Editor.Markdown = "# Project\n\nMore.\n";
+        window.Workbench.ActiveDocument.Editor.Markdown = "# Project\n\nMore.\n";
 
-        var saving = window.ActiveDocument.SaveAsync();
+        var saving = window.Workbench.ActiveDocument.SaveAsync();
         var dialog = await Dialogs.NextAsync(window);
         await Dialogs.ClickAsync(window, dialog, Loc.F(nameof(Strings.GitHub_CommitTo), "main"));
         dialog = await Dialogs.NextAsync(window);
         await Dialogs.ClickAsync(window, dialog, Loc.T(nameof(Strings.Action_OK)));
 
         Assert.False(await saving);
-        Assert.Equal("# Changed\n", window.ActiveDocument.Document.Text);
-        Assert.False(window.ActiveDocument.Document.IsDirty);
+        Assert.Equal("# Changed\n", window.Workbench.ActiveDocument.Document.Text);
+        Assert.False(window.Workbench.ActiveDocument.Document.IsDirty);
         var backup = Assert.Single(Directory.GetFiles(appSession.GitHubDrafts.BackupsFolder));
         Assert.Equal("# Project\n\nMore.\n", File.ReadAllText(backup));
         window.Close();
@@ -344,15 +344,15 @@ public sealed class GitHubDocumentTests : IDisposable
         using var github = Repository().File(s_file, "head1", "blob1", "# Project\n");
         var (_, window) = await OpenedAsync(github);
         github.On("GET repos/o/r", HttpStatusCode.NotFound, """{"message":"Not Found"}""");
-        window.ActiveDocument.Editor.Markdown = "# Project\n\nMore.\n";
+        window.Workbench.ActiveDocument.Editor.Markdown = "# Project\n\nMore.\n";
 
-        var saving = window.ActiveDocument.SaveAsync();
+        var saving = window.Workbench.ActiveDocument.SaveAsync();
         var dialog = await Dialogs.NextAsync(window);
         await Dialogs.ClickAsync(window, dialog, Loc.T(nameof(Strings.Action_Cancel)));
 
         Assert.False(await saving);
-        Assert.True(window.ActiveDocument.Document.IsDirty);
-        Assert.False(window.ActiveDocument.Editor.IsReadOnly);
+        Assert.True(window.Workbench.ActiveDocument.Document.IsDirty);
+        Assert.False(window.Workbench.ActiveDocument.Editor.IsReadOnly);
         window.Close();
     }
 
@@ -364,12 +364,12 @@ public sealed class GitHubDocumentTests : IDisposable
         var window = appSession.NewWindow();
         window.Show();
 
-        var listing = window.ListRepositoryAsync(new GitHubRepository("o", "r", null), null);
+        var listing = window.Workbench.ListRepositoryAsync(new GitHubRepository("o", "r", null), null);
         var dialog = await Dialogs.NextAsync(window);
         await Dialogs.ClickAsync(window, dialog, Loc.T(nameof(Strings.Action_Cancel)));
         await listing;
 
-        Assert.Null(window.Sidebar.Repository);
+        Assert.Null(window.Workbench.Sidebar.Repository);
         window.Close();
     }
 
@@ -387,11 +387,11 @@ public sealed class GitHubDocumentTests : IDisposable
         var dialog = (GitHubRepositoryDialog)await Dialogs.NextAsync(window);
         await UntilAsync(() => dialog.Repositories.Any());
         dialog.Pick(0);
-        await UntilAsync(() => window.Sidebar.Repository is not null);
+        await UntilAsync(() => window.Workbench.Sidebar.Repository is not null);
 
-        Assert.Equal("o/r", window.Sidebar.Repository?.FullName);
-        Assert.Equal(DocumentWindow.PanelFiles, window.Panel);
-        Assert.Equal(DocumentWindow.PanelFiles, window.ActivityBar.Marked);
+        Assert.Equal("o/r", window.Workbench.Sidebar.Repository?.FullName);
+        Assert.Equal(DocumentWorkbench.PanelFiles, window.Workbench.Panel);
+        Assert.Equal(DocumentWorkbench.PanelFiles, window.Workbench.ActivityBar.Marked);
         window.Close();
     }
 
@@ -402,18 +402,18 @@ public sealed class GitHubDocumentTests : IDisposable
         var window = appSession.NewWindow();
         window.Show();
 
-        window.ActivityBar.Pick(DocumentWindow.PanelSearch);
-        Assert.True(window.ShowsSidebar);
-        Assert.Equal(DocumentWindow.PanelSearch, window.Panel);
-        Assert.Equal(DocumentWindow.PanelSearch, window.ActivityBar.Marked);
+        window.Workbench.ActivityBar.Pick(DocumentWorkbench.PanelSearch);
+        Assert.True(window.Workbench.ShowsSidebar);
+        Assert.Equal(DocumentWorkbench.PanelSearch, window.Workbench.Panel);
+        Assert.Equal(DocumentWorkbench.PanelSearch, window.Workbench.ActivityBar.Marked);
 
-        window.ActivityBar.Pick(DocumentWindow.PanelFiles);
-        Assert.True(window.ShowsSidebar);
-        Assert.Equal(DocumentWindow.PanelFiles, window.ActivityBar.Marked);
+        window.Workbench.ActivityBar.Pick(DocumentWorkbench.PanelFiles);
+        Assert.True(window.Workbench.ShowsSidebar);
+        Assert.Equal(DocumentWorkbench.PanelFiles, window.Workbench.ActivityBar.Marked);
 
-        window.ActivityBar.Pick(DocumentWindow.PanelFiles);
-        Assert.False(window.ShowsSidebar);
-        Assert.Null(window.ActivityBar.Marked);
+        window.Workbench.ActivityBar.Pick(DocumentWorkbench.PanelFiles);
+        Assert.False(window.Workbench.ShowsSidebar);
+        Assert.Null(window.Workbench.ActivityBar.Marked);
         window.Close();
     }
 
@@ -422,7 +422,7 @@ public sealed class GitHubDocumentTests : IDisposable
     {
         using var github = Repository().File(s_file, "head1", "blob1", "# Project\n");
         var (appSession, window) = await OpenedAsync(github);
-        window.ActiveDocument.Editor.Markdown = "# Project\n\nMore.\n";
+        window.Workbench.ActiveDocument.Editor.Markdown = "# Project\n\nMore.\n";
         var closed = false;
         window.Closed += (_, _) => closed = true;
 
@@ -446,7 +446,7 @@ public sealed class GitHubDocumentTests : IDisposable
         var window = appSession.NewWindow();
         window.Show();
 
-        var opening = appSession.OpenAddressAsync(new Uri(Page), window);
+        var opening = appSession.OpenAddressAsync(new Uri(Page), window.Workbench);
         var dialog = await Dialogs.NextAsync(window);
         Assert.Contains(Dialogs.All<Avalonia.Controls.TextBlock>(dialog), t => t.Text?.Contains(Loc.T(nameof(Strings.GitHub_RemoteHint)), StringComparison.Ordinal) == true);
         await Dialogs.ClickAsync(window, dialog, Loc.T(nameof(Strings.Action_OK)));
@@ -460,7 +460,7 @@ public sealed class GitHubDocumentTests : IDisposable
         var appSession = NewAppSession(new FakeHttpHandler().Client());
         var window = appSession.NewWindow();
 
-        Assert.False(window.ShowsGitHubPlace);
+        Assert.False(window.Workbench.ShowsGitHubPlace);
         window.Close();
     }
 
@@ -471,7 +471,7 @@ public sealed class GitHubDocumentTests : IDisposable
         using var github = Repository().File(s_file, "head1", "blob1", "# Project\n")
             .On(FakeGitHub.ContentsKey(taken, "head1"), """{"type":"file","sha":"blob9"}""");
         var (appSession, window) = await OpenedAsync(github);
-        var view = window.ActiveDocument;
+        var view = window.Workbench.ActiveDocument;
         view.ImageTime = () => new DateTime(2026, 12, 3, 15, 30, 12);
         view.Editor.CaretOffset = view.Editor.Markdown!.Length;
 
@@ -494,7 +494,7 @@ public sealed class GitHubDocumentTests : IDisposable
         using var github = Repository().File(s_file, "head1", "blob1", "# Project\n")
             .On(FakeGitHub.ContentsKey(image, "head1"), HttpStatusCode.InternalServerError, """{"message":"down"}""");
         var (_, window) = await OpenedAsync(github);
-        var view = window.ActiveDocument;
+        var view = window.Workbench.ActiveDocument;
 
         var adding = view.AddImagesAsync([("shot.png", s_pixel)]);
         var dialog = await Dialogs.NextAsync(window);
@@ -511,7 +511,7 @@ public sealed class GitHubDocumentTests : IDisposable
     {
         using var github = Repository().File(s_file, "head1", "blob1", "# Project\n");
         var (appSession, window) = await OpenedAsync(github);
-        var view = window.ActiveDocument;
+        var view = window.Workbench.ActiveDocument;
         view.Editor.CaretOffset = view.Editor.Markdown!.Length;
         await view.AddImagesAsync([("shot.png", s_pixel)]);
         var path = Path.Combine(_temp.Path, "saved", "README.md");
@@ -533,7 +533,7 @@ public sealed class GitHubDocumentTests : IDisposable
             .Commit("head2")
             .On(FakeGitHub.ContentsKey(s_file, "head2"), """{"type":"file","sha":"blob2"}""");
         var (appSession, window) = await OpenedAsync(github);
-        var view = window.ActiveDocument;
+        var view = window.Workbench.ActiveDocument;
         await view.AddImagesAsync([("kept.png", s_pixel)]);
         await view.AddImagesAsync([("dropped.png", s_pixel)]);
         view.Editor.Markdown = "# Project\n\n![kept](images/kept.png)\n";
@@ -558,11 +558,11 @@ public sealed class GitHubDocumentTests : IDisposable
         appSession.GitHubDrafts.Save(new GitHubFileContent(s_file, new DocumentText("# Project\n", false), "blob1", "head1"), "# Project\n![a](images/a.png)\n");
         appSession.GitHubDrafts.SaveImage(s_file, new PastedImage("a.png", s_pixel));
         var window = appSession.NewWindow();
-        await window.ListRepositoryAsync(s_repository, null);
+        await window.Workbench.ListRepositoryAsync(s_repository, null);
 
-        await window.OpenFromRepositoryAsync("README.md", preview: true);
+        await window.Workbench.OpenFromRepositoryAsync("README.md", preview: true);
 
-        Assert.Equal(["a.png"], window.ActiveDocument.Document.PendingImages.Select(i => i.Name));
+        Assert.Equal(["a.png"], window.Workbench.ActiveDocument.Document.PendingImages.Select(i => i.Name));
         window.Close();
     }
 
@@ -571,8 +571,8 @@ public sealed class GitHubDocumentTests : IDisposable
         var appSession = await SignedInAppSessionAsync(github);
         var window = appSession.NewWindow();
         window.Show();
-        await window.ListRepositoryAsync(s_repository, null);
-        await window.OpenFromRepositoryAsync("README.md", preview: true);
+        await window.Workbench.ListRepositoryAsync(s_repository, null);
+        await window.Workbench.OpenFromRepositoryAsync("README.md", preview: true);
         return (appSession, window);
     }
 

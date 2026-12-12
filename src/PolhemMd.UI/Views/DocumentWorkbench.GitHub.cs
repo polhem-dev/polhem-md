@@ -10,10 +10,10 @@ using PolhemMd.Theme;
 namespace PolhemMd.Views;
 
 /// <summary>
-/// The window's GitHub controls: the repository and its branch in the status bar, and Submit in the toolbar once the
+/// The workbench's GitHub controls: the repository and its branch in the status bar, and Submit in the toolbar once the
 /// document's GitHub file changed.
 /// </summary>
-internal sealed partial class DocumentWindow
+internal sealed partial class DocumentWorkbench
 {
     private Button _gitHubPlace = null!;
     private TextBlock _gitHubPlaceText = null!;

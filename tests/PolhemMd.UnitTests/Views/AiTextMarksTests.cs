@@ -19,27 +19,27 @@ public sealed class AiTextMarksTests : IDisposable
         var path = _temp.File("doc.md", Text);
         var appSession = NewAppSession();
         var window = appSession.NewWindow();
-        await window.ActiveDocument.LoadFileAsync(path);
+        await window.Workbench.ActiveDocument.LoadFileAsync(path);
 
-        window.ActiveDocument.Review.Show(EditLocator.Locate(Text, [new ProposedEdit { Original = "Beta two.", Replacement = "Beta, rewritten." }], null));
-        window.ActiveDocument.Review.Accept(0);
-        Assert.Equal([(12, 16)], window.ActiveDocument.AiText.Ranges);
-        Assert.Contains(window.ActiveDocument.Editor.Marks, m => m.Owner == window.ActiveDocument.AiText && m.Start == 12 && m.Length == 16);
+        window.Workbench.ActiveDocument.Review.Show(EditLocator.Locate(Text, [new ProposedEdit { Original = "Beta two.", Replacement = "Beta, rewritten." }], null));
+        window.Workbench.ActiveDocument.Review.Accept(0);
+        Assert.Equal([(12, 16)], window.Workbench.ActiveDocument.AiText.Ranges);
+        Assert.Contains(window.Workbench.ActiveDocument.Editor.Marks, m => m.Owner == window.Workbench.ActiveDocument.AiText && m.Start == 12 && m.Length == 16);
 
-        window.ActiveDocument.Editor.Replace(18, 0, "nicely ");
-        Assert.Equal([(12, 6), (25, 10)], window.ActiveDocument.AiText.Ranges);
+        window.Workbench.ActiveDocument.Editor.Replace(18, 0, "nicely ");
+        Assert.Equal([(12, 6), (25, 10)], window.Workbench.ActiveDocument.AiText.Ranges);
 
-        await window.ActiveDocument.SaveAsync();
+        await window.Workbench.ActiveDocument.SaveAsync();
         window.Close();
         var again = appSession.NewWindow();
-        await again.ActiveDocument.LoadFileAsync(path);
-        Assert.Equal([(12, 6), (25, 10)], again.ActiveDocument.AiText.Ranges);
+        await again.Workbench.ActiveDocument.LoadFileAsync(path);
+        Assert.Equal([(12, 6), (25, 10)], again.Workbench.ActiveDocument.AiText.Ranges);
 
         // Turned off in the settings, the tint goes but the AI text is still known.
         appSession.Settings.MarkAiText = false;
-        again.OnSettingsChanged();
-        Assert.DoesNotContain(again.ActiveDocument.Editor.Marks, m => m.Owner == again.ActiveDocument.AiText);
-        Assert.Equal(2, again.ActiveDocument.AiText.Ranges.Count);
+        again.Workbench.OnSettingsChanged();
+        Assert.DoesNotContain(again.Workbench.ActiveDocument.Editor.Marks, m => m.Owner == again.Workbench.ActiveDocument.AiText);
+        Assert.Equal(2, again.Workbench.ActiveDocument.AiText.Ranges.Count);
         again.Close();
     }
 
@@ -48,16 +48,16 @@ public sealed class AiTextMarksTests : IDisposable
     {
         var appSession = NewAppSession();
         var window = appSession.NewWindow();
-        await window.ActiveDocument.LoadFileAsync(_temp.File("doc.md", Text));
+        await window.Workbench.ActiveDocument.LoadFileAsync(_temp.File("doc.md", Text));
 
-        window.ActiveDocument.Review.Show(EditLocator.Locate(Text, [
+        window.Workbench.ActiveDocument.Review.Show(EditLocator.Locate(Text, [
             new ProposedEdit { Original = "one", Replacement = "number one" },
             new ProposedEdit { Original = "two", Replacement = "2" },
         ], null));
-        window.ActiveDocument.Review.AcceptAll();
+        window.Workbench.ActiveDocument.Review.AcceptAll();
 
-        Assert.Equal("Alpha number one.\n\nBeta 2.\n", window.ActiveDocument.Editor.Markdown);
-        Assert.Equal([(6, 10), (24, 1)], window.ActiveDocument.AiText.Ranges);
+        Assert.Equal("Alpha number one.\n\nBeta 2.\n", window.Workbench.ActiveDocument.Editor.Markdown);
+        Assert.Equal([(6, 10), (24, 1)], window.Workbench.ActiveDocument.AiText.Ranges);
         window.Close();
     }
 
@@ -66,15 +66,15 @@ public sealed class AiTextMarksTests : IDisposable
     {
         var appSession = NewAppSession();
         var window = appSession.NewWindow();
-        await window.ActiveDocument.LoadFileAsync(_temp.File("doc.md", Text));
-        window.ActiveDocument.Review.Show(EditLocator.Locate(Text, [new ProposedEdit { Original = "Beta two.", Replacement = "B." }], null));
-        window.ActiveDocument.Review.Accept(0);
+        await window.Workbench.ActiveDocument.LoadFileAsync(_temp.File("doc.md", Text));
+        window.Workbench.ActiveDocument.Review.Show(EditLocator.Locate(Text, [new ProposedEdit { Original = "Beta two.", Replacement = "B." }], null));
+        window.Workbench.ActiveDocument.Review.Accept(0);
 
-        window.ActiveDocument.Editor.Undo();
-        Assert.Empty(window.ActiveDocument.AiText.Ranges);
+        window.Workbench.ActiveDocument.Editor.Undo();
+        Assert.Empty(window.Workbench.ActiveDocument.AiText.Ranges);
 
-        window.ActiveDocument.Editor.Redo();
-        Assert.Equal([(12, 2)], window.ActiveDocument.AiText.Ranges);
+        window.Workbench.ActiveDocument.Editor.Redo();
+        Assert.Equal([(12, 2)], window.Workbench.ActiveDocument.AiText.Ranges);
         window.Close();
     }
 

@@ -3,8 +3,8 @@ using PolhemMd.Localization;
 
 namespace PolhemMd.Views;
 
-/// <summary>Opening Google Drive files into the window: with Google's picker, or again from File > Open Recent.</summary>
-internal sealed partial class DocumentWindow
+/// <summary>Opening Google Drive files into the workbench: with Google's picker, or again from File > Open Recent.</summary>
+internal sealed partial class DocumentWorkbench
 {
     /// <summary>
     /// Shows Google's file picker in the browser, which also connects Google Drive when it is not connected yet, and

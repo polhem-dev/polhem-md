@@ -60,16 +60,9 @@ internal sealed class SingleViewSession(
     /// <inheritdoc/>
     protected override void Post(Action action) => Dispatcher.UIThread.Post(action);
 
-    private IEnumerable<DocumentView> Documents() =>
+    /// <inheritdoc/>
+    protected override IEnumerable<DocumentView> AllDocuments() =>
         _main?.Pages.NavigationStack.OfType<DocumentPage>().Select(p => p.View) ?? [];
-
-    /// <inheritdoc/>
-    public override DocumentView? FindDocument(string fullPath) =>
-        Documents().FirstOrDefault(v => v.DocumentPath is { } p && FilePaths.AreEqual(p, fullPath));
-
-    /// <inheritdoc/>
-    public override DocumentView? FindDocument(GitHub.GitHubFile file) =>
-        Documents().FirstOrDefault(v => v.Document.GitHub?.File == file);
 
     /// <inheritdoc/>
     public override Task OpenRecentWorkspaceAsync(SavedWorkspace workspace, IDocumentFrame frame) => Main.OpenRecentWorkspaceAsync(workspace);
@@ -91,7 +84,7 @@ internal sealed class SingleViewSession(
     {
         SaveSettings();
         ApplyTheme();
-        foreach (var view in Documents())
+        foreach (var view in AllDocuments())
         {
             view.OnSettingsChanged();
         }

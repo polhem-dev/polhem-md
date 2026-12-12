@@ -22,7 +22,7 @@ internal sealed partial class DocumentWindow
     /// <summary>Shows the newer version, as clicking it in the status bar does; for tests.</summary>
     internal void ShowUpdate() => _appSession.ShowAvailableUpdate(this);
 
-    private void CreateUpdateControl()
+    private Button CreateUpdateControl()
     {
         _updateText = new TextBlock { FontSize = 11, VerticalAlignment = VerticalAlignment.Center, Foreground = AppTheme.AccentForeground };
         _update = new Button
@@ -40,6 +40,7 @@ internal sealed partial class DocumentWindow
         _appSession.AvailableUpdateChanged += OnAvailableUpdateChanged;
         Closed += (_, _) => _appSession.AvailableUpdateChanged -= OnAvailableUpdateChanged;
         Loc.Follow(this, UpdateUpdateControl);
+        return _update;
     }
 
     private void OnAvailableUpdateChanged(object? sender, EventArgs e) => UpdateUpdateControl();

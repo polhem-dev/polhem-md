@@ -7,17 +7,17 @@ using PolhemMd.Workspaces;
 namespace PolhemMd.Views;
 
 /// <summary>
-/// A folder on Google Drive as the window's workspace (polhem-dev/polhem-md#159): picking one or making one, listing
+/// A folder on Google Drive as the workbench's workspace (polhem-dev/polhem-md#159): picking one or making one, listing
 /// what the app may reach of it, importing the files already in it, and creating and opening its files.
 /// </summary>
 /// <remarks>
 /// IMPORTANT: as for Drive files, the browser opens only for a command the user gave. Listing the folder again, as when
-/// the window gets the focus back or a window is restored, never asks for an authorization.
+/// the host gets the focus back or a window is restored, never asks for an authorization.
 /// </remarks>
-internal sealed partial class DocumentWindow
+internal sealed partial class DocumentWorkbench
 {
     /// <summary>
-    /// The least time between two listings of the Drive folder that the window getting the focus back starts, so coming
+    /// The least time between two listings of the Drive folder that the host getting the focus back starts, so coming
     /// back from a dialog or the browser does not list it again each time.
     /// </summary>
     internal TimeSpan DriveRefreshInterval { get; set; } = TimeSpan.FromSeconds(10);
@@ -30,7 +30,7 @@ internal sealed partial class DocumentWindow
 
     /// <summary>
     /// Shows Google's picker in the browser for a folder, which also connects Google Drive when it is not connected yet,
-    /// and opens the folder picked as the window's workspace.
+    /// and opens the folder picked as the workbench's workspace.
     /// </summary>
     public async Task OpenDriveFolderAsync()
     {
@@ -41,7 +41,7 @@ internal sealed partial class DocumentWindow
     }
 
     /// <summary>
-    /// Makes a folder on Google Drive and opens it as the window's workspace: Google's picker asks where, and cancelling
+    /// Makes a folder on Google Drive and opens it as the workbench's workspace: Google's picker asks where, and cancelling
     /// it puts the folder at the root of My Drive; then the folder's name is asked.
     /// </summary>
     public async Task NewDriveFolderAsync()

@@ -9,7 +9,7 @@ namespace PolhemMd.Views;
 /// goes to the control that has the focus: a text box, the editor, or a preview or chat reply whose text can be
 /// selected, through its own commands. Without such a control they do nothing.
 /// </summary>
-internal sealed partial class DocumentWindow
+internal sealed partial class DocumentWorkbench
 {
     public void Cut()
     {

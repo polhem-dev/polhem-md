@@ -46,22 +46,22 @@ public sealed class AppSessionCredentialTests : IDisposable
         var secondClient = new ScriptedChatClient();
         appSession.CreateChatClient = (model, _) => model.Id == first.Id ? firstClient : secondClient;
         var window = appSession.NewWindow();
-        await window.ChatPanel.Connecting;
+        await window.Workbench.ChatPanel.Connecting;
 
         store.Waits = true;
-        var slow = window.ChatPanel.UpdateModelAsync();
+        var slow = window.Workbench.ChatPanel.UpdateModelAsync();
         for (var i = 0; i < 50 && !store.Asked.IsSet; i++)
         {
             await Task.Delay(10);
         }
         store.Waits = false;
         appSession.Settings.DefaultModelId = second.Id;
-        await window.ChatPanel.UpdateModelAsync();
+        await window.Workbench.ChatPanel.UpdateModelAsync();
         store.Answer.Set();
         await slow;
 
-        Assert.Equal(second.Id, window.ChatPanel.ModelId);
-        Assert.Same(secondClient, window.ChatPanel.Runner!.Client);
+        Assert.Equal(second.Id, window.Workbench.ChatPanel.ModelId);
+        Assert.Same(secondClient, window.Workbench.ChatPanel.Runner!.Client);
         window.Close();
     }
 

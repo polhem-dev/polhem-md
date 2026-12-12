@@ -24,14 +24,14 @@ public sealed class DocumentTabsTests : IDisposable
         var (a, b) = (_temp.File("a.md", "a"), _temp.File("b.md", "b"));
         var appSession = NewAppSession();
         var window = appSession.NewWindow();
-        await window.OpenFileHereAsync(a, preview: true);
-        Assert.True(window.ActiveDocument.IsPreview);
+        await window.Workbench.OpenFileHereAsync(a, preview: true);
+        Assert.True(window.Workbench.ActiveDocument.IsPreview);
 
-        await window.OpenFileHereAsync(b, preview: true);
+        await window.Workbench.OpenFileHereAsync(b, preview: true);
 
-        Assert.Single(window.Tabs);
-        Assert.Equal(Path.GetFullPath(b), window.ActiveDocument.DocumentPath);
-        Assert.True(window.ActiveDocument.IsPreview);
+        Assert.Single(window.Workbench.Tabs);
+        Assert.Equal(Path.GetFullPath(b), window.Workbench.ActiveDocument.DocumentPath);
+        Assert.True(window.Workbench.ActiveDocument.IsPreview);
         CloseAll(appSession);
     }
 
@@ -42,22 +42,22 @@ public sealed class DocumentTabsTests : IDisposable
         var appSession = NewAppSession();
         appSession.Settings.AutoSave = false;
         var window = appSession.NewWindow();
-        window.SetMode(DocumentMode.Edit);
-        await window.OpenFileHereAsync(a, preview: true);
-        var edited = window.ActiveDocument;
+        window.Workbench.SetMode(DocumentMode.Edit);
+        await window.Workbench.OpenFileHereAsync(a, preview: true);
+        var edited = window.Workbench.ActiveDocument;
         edited.Editor.Replace(1, 0, "!");
         Dispatcher.UIThread.RunJobs();
         Assert.False(edited.IsPreview);
 
-        await window.OpenFileHereAsync(b, preview: true);
-        await window.OpenFileHereAsync(c, preview: true);
+        await window.Workbench.OpenFileHereAsync(b, preview: true);
+        await window.Workbench.OpenFileHereAsync(c, preview: true);
 
-        Assert.Equal(2, window.Tabs.Count);
-        Assert.Same(edited, window.Tabs[0]);
+        Assert.Equal(2, window.Workbench.Tabs.Count);
+        Assert.Same(edited, window.Workbench.Tabs[0]);
         Assert.Equal("a!", edited.Document.Text);
         Assert.Equal("a", await File.ReadAllTextAsync(a));
-        Assert.Equal(Path.GetFullPath(c), window.Tabs[1].DocumentPath);
-        Assert.True(window.Tabs[1].IsPreview);
+        Assert.Equal(Path.GetFullPath(c), window.Workbench.Tabs[1].DocumentPath);
+        Assert.True(window.Workbench.Tabs[1].IsPreview);
         edited.Editor.Markdown = "a";
         Dispatcher.UIThread.RunJobs();
         CloseAll(appSession);
@@ -69,14 +69,14 @@ public sealed class DocumentTabsTests : IDisposable
         var (a, b) = (_temp.File("a.md", "a"), _temp.File("b.md", "b"));
         var appSession = NewAppSession();
         var window = appSession.NewWindow();
-        window.SetMode(DocumentMode.Edit);
-        await window.OpenFileHereAsync(a, preview: true);
+        window.Workbench.SetMode(DocumentMode.Edit);
+        await window.Workbench.OpenFileHereAsync(a, preview: true);
 
-        await window.OpenFileHereAsync(a, preview: false);
-        await window.OpenFileHereAsync(b, preview: true);
+        await window.Workbench.OpenFileHereAsync(a, preview: false);
+        await window.Workbench.OpenFileHereAsync(b, preview: true);
 
-        Assert.Equal(["a.md", "b.md"], window.TabNames);
-        Assert.Equal([false, true], window.Tabs.Select(t => t.IsPreview));
+        Assert.Equal(["a.md", "b.md"], window.Workbench.TabNames);
+        Assert.Equal([false, true], window.Workbench.Tabs.Select(t => t.IsPreview));
         CloseAll(appSession);
     }
 
@@ -86,13 +86,13 @@ public sealed class DocumentTabsTests : IDisposable
         var (a, b) = (_temp.File("a.md", "a"), _temp.File("b.md", "b"));
         var appSession = NewAppSession();
         var window = appSession.NewWindow();
-        window.SetMode(DocumentMode.Edit);
-        await window.OpenFileHereAsync(a, preview: true);
-        window.NewTab();
+        window.Workbench.SetMode(DocumentMode.Edit);
+        await window.Workbench.OpenFileHereAsync(a, preview: true);
+        window.Workbench.NewTab();
 
-        await window.OpenFileHereAsync(b, preview: true);
+        await window.Workbench.OpenFileHereAsync(b, preview: true);
 
-        Assert.Equal([false, true], window.Tabs.Select(t => t.IsPreview));
+        Assert.Equal([false, true], window.Workbench.Tabs.Select(t => t.IsPreview));
         CloseAll(appSession);
     }
 
@@ -102,16 +102,16 @@ public sealed class DocumentTabsTests : IDisposable
         var (a, b) = (_temp.File("a.md", "a"), _temp.File("b.md", "b"));
         var appSession = NewAppSession();
         var window = appSession.NewWindow();
-        await window.OpenFileHereAsync(a, preview: true);
+        await window.Workbench.OpenFileHereAsync(a, preview: true);
 
-        await window.OpenFileHereAsync(b, preview: false);
+        await window.Workbench.OpenFileHereAsync(b, preview: false);
 
-        Assert.Equal(2, window.Tabs.Count);
-        Assert.Same(window.Tabs[1], window.ActiveDocument);
-        Assert.Equal(Path.GetFullPath(a), window.Tabs[0].DocumentPath);
-        Assert.Equal(Path.GetFullPath(b), window.ActiveDocument.DocumentPath);
-        Assert.Equal(["a.md", "b.md"], window.TabNames);
-        Assert.False(window.Tabs[0].IsVisible);
+        Assert.Equal(2, window.Workbench.Tabs.Count);
+        Assert.Same(window.Workbench.Tabs[1], window.Workbench.ActiveDocument);
+        Assert.Equal(Path.GetFullPath(a), window.Workbench.Tabs[0].DocumentPath);
+        Assert.Equal(Path.GetFullPath(b), window.Workbench.ActiveDocument.DocumentPath);
+        Assert.Equal(["a.md", "b.md"], window.Workbench.TabNames);
+        Assert.False(window.Workbench.Tabs[0].IsVisible);
         CloseAll(appSession);
     }
 
@@ -121,19 +121,19 @@ public sealed class DocumentTabsTests : IDisposable
         var (post, plain) = (_temp.File("index.md", "+++\ntitle = \"Hello TOML\"\n+++\n\nBody\n"), _temp.File("b.md", "# B\n"));
         var appSession = NewAppSession();
         var window = appSession.NewWindow();
-        window.SetMode(DocumentMode.Edit);
-        await window.OpenFileHereAsync(plain, preview: true);
-        await window.OpenFileHereAsync(post, preview: false);
+        window.Workbench.SetMode(DocumentMode.Edit);
+        await window.Workbench.OpenFileHereAsync(plain, preview: true);
+        await window.Workbench.OpenFileHereAsync(post, preview: false);
 
-        Assert.Equal(["b.md", "index.md"], window.TabNames);
-        Assert.Equal("Hello TOML\n" + Path.GetFullPath(post), DocumentTabBar.Tip(window.ActiveDocument.Document));
-        Assert.Equal(Path.GetFullPath(plain), DocumentTabBar.Tip(window.Tabs[0].Document));
+        Assert.Equal(["b.md", "index.md"], window.Workbench.TabNames);
+        Assert.Equal("Hello TOML\n" + Path.GetFullPath(post), DocumentTabBar.Tip(window.Workbench.ActiveDocument.Document));
+        Assert.Equal(Path.GetFullPath(plain), DocumentTabBar.Tip(window.Workbench.Tabs[0].Document));
         Assert.Contains("Hello TOML", window.Title, StringComparison.Ordinal);
 
-        window.ActiveDocument.Editor.Markdown = "+++\ntitle = \"Renamed\"\n+++\n\nBody\n";
+        window.Workbench.ActiveDocument.Editor.Markdown = "+++\ntitle = \"Renamed\"\n+++\n\nBody\n";
 
-        Assert.Equal(["b.md", "index.md"], window.TabNames);
-        Assert.StartsWith("Renamed\n", DocumentTabBar.Tip(window.ActiveDocument.Document), StringComparison.Ordinal);
+        Assert.Equal(["b.md", "index.md"], window.Workbench.TabNames);
+        Assert.StartsWith("Renamed\n", DocumentTabBar.Tip(window.Workbench.ActiveDocument.Document), StringComparison.Ordinal);
         Assert.Contains("Renamed", window.Title, StringComparison.Ordinal);
         CloseAll(appSession);
     }
@@ -144,18 +144,18 @@ public sealed class DocumentTabsTests : IDisposable
         var (a, b) = (_temp.File("a.md", "a"), _temp.File("b.md", "b"));
         var appSession = NewAppSession();
         var window = appSession.NewWindow();
-        await window.OpenFileHereAsync(a, preview: true);
-        await window.OpenFileHereAsync(b, preview: false);
+        await window.Workbench.OpenFileHereAsync(a, preview: true);
+        await window.Workbench.OpenFileHereAsync(b, preview: false);
         var other = appSession.NewWindow();
 
-        await window.OpenFileHereAsync(a, preview: false);
-        Assert.Equal(2, window.Tabs.Count);
-        Assert.Equal(Path.GetFullPath(a), window.ActiveDocument.DocumentPath);
+        await window.Workbench.OpenFileHereAsync(a, preview: false);
+        Assert.Equal(2, window.Workbench.Tabs.Count);
+        Assert.Equal(Path.GetFullPath(a), window.Workbench.ActiveDocument.DocumentPath);
 
-        await appSession.OpenFileAsync(b, other);
-        Assert.Single(other.Tabs);
-        Assert.True(other.ActiveDocument.IsBlank);
-        Assert.Equal(Path.GetFullPath(b), window.ActiveDocument.DocumentPath);
+        await appSession.OpenFileAsync(b, other.Workbench);
+        Assert.Single(other.Workbench.Tabs);
+        Assert.True(other.Workbench.ActiveDocument.IsBlank);
+        Assert.Equal(Path.GetFullPath(b), window.Workbench.ActiveDocument.DocumentPath);
         CloseAll(appSession);
     }
 
@@ -166,12 +166,12 @@ public sealed class DocumentTabsTests : IDisposable
         var appSession = NewAppSession();
         var window = appSession.NewWindow();
 
-        await appSession.OpenFileAsync(a, window);
+        await appSession.OpenFileAsync(a, window.Workbench);
         await appSession.OpenFileAsync(b, null);
 
         Assert.Single(appSession.Windows);
-        Assert.Equal(["a.md", "b.md"], window.TabNames);
-        Assert.All(window.Tabs, t => Assert.False(t.IsPreview));
+        Assert.Equal(["a.md", "b.md"], window.Workbench.TabNames);
+        Assert.All(window.Workbench.Tabs, t => Assert.False(t.IsPreview));
         CloseAll(appSession);
     }
 
@@ -186,8 +186,8 @@ public sealed class DocumentTabsTests : IDisposable
         await appSession.OpenFromSystemAsync([a]);
 
         Assert.Single(appSession.Windows);
-        Assert.Equal(["a.md", "b.md"], window.TabNames);
-        Assert.Equal(Path.GetFullPath(a), window.ActiveDocument.DocumentPath);
+        Assert.Equal(["a.md", "b.md"], window.Workbench.TabNames);
+        Assert.Equal(Path.GetFullPath(a), window.Workbench.ActiveDocument.DocumentPath);
         CloseAll(appSession);
     }
 
@@ -202,7 +202,7 @@ public sealed class DocumentTabsTests : IDisposable
         await appSession.OnStartedAgainAsync([a]);
 
         Assert.Single(appSession.Windows);
-        Assert.Equal(["a.md"], window.TabNames);
+        Assert.Equal(["a.md"], window.Workbench.TabNames);
         Assert.Equal(WindowState.Normal, window.WindowState);
         CloseAll(appSession);
     }
@@ -212,13 +212,13 @@ public sealed class DocumentTabsTests : IDisposable
     {
         var appSession = NewAppSession();
         var window = appSession.NewWindow();
-        var tabs = window.TabNames.ToList();
+        var tabs = window.Workbench.TabNames.ToList();
         window.WindowState = WindowState.Minimized;
 
         await appSession.OnStartedAgainAsync([Path.Combine(_temp.Path, "missing.md")]);
 
         Assert.Single(appSession.Windows);
-        Assert.Equal(tabs, window.TabNames);
+        Assert.Equal(tabs, window.Workbench.TabNames);
         Assert.Equal(WindowState.Normal, window.WindowState);
         CloseAll(appSession);
     }
@@ -243,7 +243,7 @@ public sealed class DocumentTabsTests : IDisposable
         await appSession.StartAsync([a, Path.Combine(_temp.Path, "missing.md")]);
 
         var window = Assert.Single(appSession.Windows);
-        Assert.Equal(["a.md"], window.TabNames);
+        Assert.Equal(["a.md"], window.Workbench.TabNames);
         CloseAll(appSession);
     }
 
@@ -257,7 +257,7 @@ public sealed class DocumentTabsTests : IDisposable
         await appSession.OnActivatedAsync(new FileActivatedEventArgs([]));
 
         var window = Assert.Single(appSession.Windows);
-        Assert.True(window.ActiveDocument.IsBlank);
+        Assert.True(window.Workbench.ActiveDocument.IsBlank);
         CloseAll(appSession);
     }
 
@@ -267,14 +267,14 @@ public sealed class DocumentTabsTests : IDisposable
         var a = _temp.File("a.md", "a");
         var appSession = NewAppSession();
         var window = appSession.NewWindow();
-        window.ActiveDocument.Editor.Markdown = "draft";
+        window.Workbench.ActiveDocument.Editor.Markdown = "draft";
         Dispatcher.UIThread.RunJobs();
 
-        await window.OpenFileHereAsync(a, preview: true);
+        await window.Workbench.OpenFileHereAsync(a, preview: true);
 
-        Assert.Equal(2, window.Tabs.Count);
-        Assert.Equal("draft", window.Tabs[0].Document.Text);
-        Assert.Equal(Path.GetFullPath(a), window.ActiveDocument.DocumentPath);
+        Assert.Equal(2, window.Workbench.Tabs.Count);
+        Assert.Equal("draft", window.Workbench.Tabs[0].Document.Text);
+        Assert.Equal(Path.GetFullPath(a), window.Workbench.ActiveDocument.DocumentPath);
         CloseAll(appSession);
     }
 
@@ -285,15 +285,15 @@ public sealed class DocumentTabsTests : IDisposable
         var appSession = NewAppSession();
         appSession.Settings.AutoSave = true;
         var window = appSession.NewWindow();
-        await window.OpenFileHereAsync(a, preview: true);
-        window.ActiveDocument.Editor.Replace(1, 0, "b");
+        await window.Workbench.OpenFileHereAsync(a, preview: true);
+        window.Workbench.ActiveDocument.Editor.Replace(1, 0, "b");
         Dispatcher.UIThread.RunJobs();
 
-        Assert.True(await window.CloseTabAsync(window.ActiveDocument));
+        Assert.True(await window.Workbench.CloseTabAsync(window.Workbench.ActiveDocument));
 
         Assert.Equal("ab", await File.ReadAllTextAsync(a));
-        Assert.Single(window.Tabs);
-        Assert.True(window.ActiveDocument.IsBlank);
+        Assert.Single(window.Workbench.Tabs);
+        Assert.True(window.Workbench.ActiveDocument.IsBlank);
         Assert.Contains(window, appSession.Windows);
         CloseAll(appSession);
     }
@@ -304,19 +304,19 @@ public sealed class DocumentTabsTests : IDisposable
         var (a, b, c) = (_temp.File("a.md", "a"), _temp.File("b.md", "b"), _temp.File("c.md", "c"));
         var appSession = NewAppSession();
         var window = appSession.NewWindow();
-        await appSession.OpenFileAsync(a, window);
-        await appSession.OpenFileAsync(b, window);
-        await appSession.OpenFileAsync(c, window);
+        await appSession.OpenFileAsync(a, window.Workbench);
+        await appSession.OpenFileAsync(b, window.Workbench);
+        await appSession.OpenFileAsync(c, window.Workbench);
 
-        window.ShowNextTab(1);
-        Assert.Same(window.Tabs[0], window.ActiveDocument);
-        window.ShowNextTab(-1);
-        Assert.Same(window.Tabs[2], window.ActiveDocument);
+        window.Workbench.ShowNextTab(1);
+        Assert.Same(window.Workbench.Tabs[0], window.Workbench.ActiveDocument);
+        window.Workbench.ShowNextTab(-1);
+        Assert.Same(window.Workbench.Tabs[2], window.Workbench.ActiveDocument);
 
-        window.ShowTab(window.Tabs[1]);
-        await window.CloseTabAsync(window.ActiveDocument);
-        Assert.Equal(["a.md", "c.md"], window.TabNames);
-        Assert.Equal(Path.GetFullPath(c), window.ActiveDocument.DocumentPath);
+        window.Workbench.ShowTab(window.Workbench.Tabs[1]);
+        await window.Workbench.CloseTabAsync(window.Workbench.ActiveDocument);
+        Assert.Equal(["a.md", "c.md"], window.Workbench.TabNames);
+        Assert.Equal(Path.GetFullPath(c), window.Workbench.ActiveDocument.DocumentPath);
         CloseAll(appSession);
     }
 
@@ -328,10 +328,10 @@ public sealed class DocumentTabsTests : IDisposable
         var appSession = NewAppSession();
         var window = appSession.NewWindow();
 
-        await appSession.OpenFileAsync(one, window);
-        await appSession.OpenFileAsync(two, window);
+        await appSession.OpenFileAsync(one, window.Workbench);
+        await appSession.OpenFileAsync(two, window.Workbench);
 
-        Assert.Equal(["README.md — one", "README.md — two"], window.TabNames);
+        Assert.Equal(["README.md — one", "README.md — two"], window.Workbench.TabNames);
         CloseAll(appSession);
     }
 
@@ -342,14 +342,14 @@ public sealed class DocumentTabsTests : IDisposable
         var appSession = NewAppSession();
         appSession.Settings.AutoSave = false;
         var window = appSession.NewWindow();
-        window.ShowFolder(_temp.Path);
-        await appSession.OpenFileAsync(b, window);
-        window.ActiveDocument.Editor.Markdown = "not saved";
+        window.Workbench.ShowFolder(_temp.Path);
+        await appSession.OpenFileAsync(b, window.Workbench);
+        window.Workbench.ActiveDocument.Editor.Markdown = "not saved";
         Dispatcher.UIThread.RunJobs();
-        await window.OpenFileHereAsync(a, preview: false);
-        window.Sidebar.SetIncluded(Path.GetFullPath(b), true);
+        await window.Workbench.OpenFileHereAsync(a, preview: false);
+        window.Workbench.Sidebar.SetIncluded(Path.GetFullPath(b), true);
 
-        var references = ((IDocumentHost)window.ActiveDocument).ReferenceDocuments();
+        var references = ((IDocumentHost)window.Workbench.ActiveDocument).ReferenceDocuments();
 
         Assert.Contains("not saved", Assert.Single(references).ContextText, StringComparison.Ordinal);
         CloseAll(appSession);
@@ -371,25 +371,25 @@ public sealed class DocumentTabsTests : IDisposable
             ScriptedChatClient.Text("Done."));
         var appSession = NewAppSession(model);
         var window = appSession.NewWindow();
-        await appSession.OpenFileAsync(a, window);
-        await window.ChatPanel.UpdateModelAsync();
-        var asking = window.ActiveDocument;
-        var runner = window.ChatPanel.Runner!;
+        await appSession.OpenFileAsync(a, window.Workbench);
+        await window.Workbench.ChatPanel.UpdateModelAsync();
+        var asking = window.Workbench.ActiveDocument;
+        var runner = window.Workbench.ChatPanel.Runner!;
 
         var reply = runner.SendAsync("Make it shorter");
-        var other = window.NewTab();
-        Assert.NotSame(runner, window.ChatPanel.Runner);
+        var other = window.Workbench.NewTab();
+        Assert.NotSame(runner, window.Workbench.ChatPanel.Runner);
         model.Release();
         await reply;
         Dispatcher.UIThread.RunJobs();
 
-        Assert.Same(other, window.ActiveDocument);
+        Assert.Same(other, window.Workbench.ActiveDocument);
         Assert.Equal("This is short.", Assert.Single(asking.Review.Pending()).Replacement);
         Assert.Empty(other.Review.Pending());
         Assert.Equal("Done.", runner.Conversation.History.Last(m => m.Role == ChatRole.Assistant).Text);
 
-        window.ShowTab(asking);
-        Assert.Same(runner, window.ChatPanel.Runner);
+        window.Workbench.ShowTab(asking);
+        Assert.Same(runner, window.Workbench.ChatPanel.Runner);
         CloseAll(appSession);
     }
 
@@ -399,25 +399,25 @@ public sealed class DocumentTabsTests : IDisposable
         var (a, b, c) = (_temp.File("a.md", "a"), _temp.File("b.md", "b"), _temp.File("c.md", "c"));
         var appSession = NewAppSession();
         var window = appSession.NewWindow();
-        await window.OpenFileHereAsync(a, preview: true);
-        Assert.False(window.ActiveDocument.CanGoBack);
-        await window.OpenFileHereAsync(b, preview: true);
-        Assert.True(window.ActiveDocument.CanGoBack);
+        await window.Workbench.OpenFileHereAsync(a, preview: true);
+        Assert.False(window.Workbench.ActiveDocument.CanGoBack);
+        await window.Workbench.OpenFileHereAsync(b, preview: true);
+        Assert.True(window.Workbench.ActiveDocument.CanGoBack);
 
-        await window.ActiveDocument.GoAsync(forward: false);
-        Assert.Equal(Path.GetFullPath(a), window.ActiveDocument.DocumentPath);
-        Assert.False(window.ActiveDocument.CanGoBack);
-        Assert.True(window.ActiveDocument.CanGoForward);
+        await window.Workbench.ActiveDocument.GoAsync(forward: false);
+        Assert.Equal(Path.GetFullPath(a), window.Workbench.ActiveDocument.DocumentPath);
+        Assert.False(window.Workbench.ActiveDocument.CanGoBack);
+        Assert.True(window.Workbench.ActiveDocument.CanGoForward);
 
-        await window.ActiveDocument.GoAsync(forward: true);
-        Assert.Equal(Path.GetFullPath(b), window.ActiveDocument.DocumentPath);
+        await window.Workbench.ActiveDocument.GoAsync(forward: true);
+        Assert.Equal(Path.GetFullPath(b), window.Workbench.ActiveDocument.DocumentPath);
 
-        await window.ActiveDocument.GoAsync(forward: false);
-        await window.OpenFileHereAsync(c, preview: true);
-        Assert.False(window.ActiveDocument.CanGoForward);
-        await window.ActiveDocument.GoAsync(forward: false);
-        Assert.Equal(Path.GetFullPath(a), window.ActiveDocument.DocumentPath);
-        Assert.Single(window.Tabs);
+        await window.Workbench.ActiveDocument.GoAsync(forward: false);
+        await window.Workbench.OpenFileHereAsync(c, preview: true);
+        Assert.False(window.Workbench.ActiveDocument.CanGoForward);
+        await window.Workbench.ActiveDocument.GoAsync(forward: false);
+        Assert.Equal(Path.GetFullPath(a), window.Workbench.ActiveDocument.DocumentPath);
+        Assert.Single(window.Workbench.Tabs);
         CloseAll(appSession);
     }
 
@@ -428,15 +428,15 @@ public sealed class DocumentTabsTests : IDisposable
         var appSession = NewAppSession();
         appSession.Settings.AutoSave = false;
         var window = appSession.NewWindow();
-        await window.OpenFileHereAsync(a, preview: true);
-        await window.OpenFileHereAsync(b, preview: true);
-        window.ActiveDocument.Editor.Replace(1, 0, "!");
+        await window.Workbench.OpenFileHereAsync(a, preview: true);
+        await window.Workbench.OpenFileHereAsync(b, preview: true);
+        window.Workbench.ActiveDocument.Editor.Replace(1, 0, "!");
         Dispatcher.UIThread.RunJobs();
 
-        await window.ActiveDocument.GoAsync(forward: false);
+        await window.Workbench.ActiveDocument.GoAsync(forward: false);
 
         Assert.Equal("b!", await File.ReadAllTextAsync(b));
-        Assert.Equal(Path.GetFullPath(a), window.ActiveDocument.DocumentPath);
+        Assert.Equal(Path.GetFullPath(a), window.Workbench.ActiveDocument.DocumentPath);
         CloseAll(appSession);
     }
 
@@ -446,17 +446,17 @@ public sealed class DocumentTabsTests : IDisposable
         var (a, b) = (_temp.File("a.md", "a"), _temp.File("b.md", "b"));
         var appSession = NewAppSession();
         var window = appSession.NewWindow();
-        await window.OpenFileHereAsync(a, preview: true);
-        await window.OpenFileHereAsync(b, preview: true);
-        var first = window.ActiveDocument;
-        await window.OpenFileHereAsync(a, preview: false);
-        window.ShowTab(first);
+        await window.Workbench.OpenFileHereAsync(a, preview: true);
+        await window.Workbench.OpenFileHereAsync(b, preview: true);
+        var first = window.Workbench.ActiveDocument;
+        await window.Workbench.OpenFileHereAsync(a, preview: false);
+        window.Workbench.ShowTab(first);
 
         await first.GoAsync(forward: false);
 
-        Assert.Same(window.Tabs[1], window.ActiveDocument);
+        Assert.Same(window.Workbench.Tabs[1], window.Workbench.ActiveDocument);
         Assert.Equal(Path.GetFullPath(b), first.DocumentPath);
-        Assert.Equal(2, window.Tabs.Count);
+        Assert.Equal(2, window.Workbench.Tabs.Count);
         CloseAll(appSession);
     }
 
@@ -466,10 +466,10 @@ public sealed class DocumentTabsTests : IDisposable
         var (a, b) = (_temp.File("a.md", "a"), _temp.File("b.md", "b"));
         var appSession = NewAppSession();
         var window = appSession.NewWindow();
-        await appSession.OpenFileAsync(a, window);
+        await appSession.OpenFileAsync(a, window.Workbench);
         var other = appSession.NewWindow();
-        await appSession.OpenFileAsync(b, other);
-        await window.OpenFileHereAsync(b, preview: true);
+        await appSession.OpenFileAsync(b, other.Workbench);
+        await window.Workbench.OpenFileHereAsync(b, preview: true);
 
         var menu = Assert.IsType<Avalonia.Controls.NativeMenuItem>(
             Avalonia.Controls.NativeMenu.GetMenu(window)!.Items.Last(i => i is Avalonia.Controls.NativeMenuItem { Header: "Window" })).Menu!;
@@ -495,22 +495,22 @@ public sealed class DocumentTabsTests : IDisposable
         var (a, b, c) = (_temp.File("a.md", "a"), _temp.File("b.md", "b"), _temp.File("c.md", "c"));
         var appSession = NewAppSession();
         var window = appSession.NewWindow();
-        window.SetMode(DocumentMode.Read);
-        Assert.False(window.ShowsTabBar);
-        await window.OpenFileHereAsync(a, preview: true);
+        window.Workbench.SetMode(DocumentMode.Read);
+        Assert.False(window.Workbench.ShowsTabBar);
+        await window.Workbench.OpenFileHereAsync(a, preview: true);
 
-        await window.OpenFileHereAsync(b, preview: false);
-        await appSession.OpenFileAsync(c, window);
+        await window.Workbench.OpenFileHereAsync(b, preview: false);
+        await appSession.OpenFileAsync(c, window.Workbench);
 
-        Assert.Single(window.Tabs);
-        Assert.Equal(Path.GetFullPath(c), window.ActiveDocument.DocumentPath);
-        await window.ActiveDocument.GoAsync(forward: false);
-        Assert.Equal(Path.GetFullPath(b), window.ActiveDocument.DocumentPath);
+        Assert.Single(window.Workbench.Tabs);
+        Assert.Equal(Path.GetFullPath(c), window.Workbench.ActiveDocument.DocumentPath);
+        await window.Workbench.ActiveDocument.GoAsync(forward: false);
+        Assert.Equal(Path.GetFullPath(b), window.Workbench.ActiveDocument.DocumentPath);
 
-        window.SetMode(DocumentMode.Edit);
-        Assert.True(window.ShowsTabBar);
-        await appSession.OpenFileAsync(a, window);
-        Assert.Equal(2, window.Tabs.Count);
+        window.Workbench.SetMode(DocumentMode.Edit);
+        Assert.True(window.Workbench.ShowsTabBar);
+        await appSession.OpenFileAsync(a, window.Workbench);
+        Assert.Equal(2, window.Workbench.Tabs.Count);
         CloseAll(appSession);
     }
 
@@ -520,14 +520,14 @@ public sealed class DocumentTabsTests : IDisposable
         var a = _temp.File("a.md", "a");
         var appSession = NewAppSession();
         var window = appSession.NewWindow();
-        await window.OpenFileHereAsync(a, preview: true);
-        window.SetMode(DocumentMode.Read);
+        await window.Workbench.OpenFileHereAsync(a, preview: true);
+        window.Workbench.SetMode(DocumentMode.Read);
 
-        window.NewDocument();
+        window.Workbench.NewDocument();
 
-        Assert.Equal(DocumentMode.Edit, window.Mode);
-        Assert.Equal(2, window.Tabs.Count);
-        Assert.True(window.ActiveDocument.IsBlank);
+        Assert.Equal(DocumentMode.Edit, window.Workbench.Mode);
+        Assert.Equal(2, window.Workbench.Tabs.Count);
+        Assert.True(window.Workbench.ActiveDocument.IsBlank);
         CloseAll(appSession);
     }
 
@@ -537,22 +537,22 @@ public sealed class DocumentTabsTests : IDisposable
         var (a, b, c) = (_temp.File("a.md", "a"), _temp.File("b.md", "b"), _temp.File("c.md", "c"));
         var appSession = NewAppSession();
         var window = appSession.NewWindow();
-        await appSession.OpenFileAsync(a, window);
-        await appSession.OpenFileAsync(b, window);
-        await appSession.OpenFileAsync(c, window);
+        await appSession.OpenFileAsync(a, window.Workbench);
+        await appSession.OpenFileAsync(b, window.Workbench);
+        await appSession.OpenFileAsync(c, window.Workbench);
 
-        window.ShowTabNumber(1);
-        Assert.Same(window.Tabs[0], window.ActiveDocument);
-        window.ShowTabNumber(9);
-        Assert.Same(window.Tabs[2], window.ActiveDocument);
-        window.ShowTabNumber(5);
-        Assert.Same(window.Tabs[2], window.ActiveDocument);
+        window.Workbench.ShowTabNumber(1);
+        Assert.Same(window.Workbench.Tabs[0], window.Workbench.ActiveDocument);
+        window.Workbench.ShowTabNumber(9);
+        Assert.Same(window.Workbench.Tabs[2], window.Workbench.ActiveDocument);
+        window.Workbench.ShowTabNumber(5);
+        Assert.Same(window.Workbench.Tabs[2], window.Workbench.ActiveDocument);
         Assert.Equal(9, window.KeyBindings.Count(k => k.Gesture is { } g && g.Key is >= Avalonia.Input.Key.D1 and <= Avalonia.Input.Key.D9));
 
-        window.SetMode(DocumentMode.Read);
-        window.ShowTabNumber(1);
-        window.ShowNextTab(1);
-        Assert.Same(window.Tabs[2], window.ActiveDocument);
+        window.Workbench.SetMode(DocumentMode.Read);
+        window.Workbench.ShowTabNumber(1);
+        window.Workbench.ShowNextTab(1);
+        Assert.Same(window.Workbench.Tabs[2], window.Workbench.ActiveDocument);
         CloseAll(appSession);
     }
 
