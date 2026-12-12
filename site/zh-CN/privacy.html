@@ -56,6 +56,7 @@
 
     <h3>Polhem MD 能访问的范围</h3>
     <p>Polhem MD 只向 Google 请求 <code>drive.file</code> 权限。有了它，应用只能访问你在 Google 页面上挑选的文件和文件夹，以及它自己创建的文件和文件夹，无法查看、列出或搜索云端硬盘中的其他内容。挑选一个文件夹，并不会让应用看到其中原有的文件；这些文件需要用“导入现有文件…”挑选。</p>
+    <p>在 Android 上，Google 的选择器会在本网站的 <code>md.polhem.dev/drive-picker.html</code> 页面中打开。应用把 access token 放在网址 <code>#</code> 之后的部分交给这个页面，浏览器不会把这部分发送到任何服务器；页面再把你所选项目的 ID 直接发回应用。整个过程不经过我们的任何服务器。</p>
 
     <h3>会读取的数据</h3>
     <ul>

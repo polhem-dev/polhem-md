@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <meta name="referrer" content="no-referrer">
+  <title>Polhem MD — Google Drive</title>
+  <meta name="color-scheme" content="light">
+  <link rel="icon" type="image/png" href="icon.png">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .picker-status { max-width: 32rem; margin: 4rem auto; padding: 0 1.25rem; text-align: center; }
+    .picker-status[hidden] { display: none; }
+  </style>
+</head>
+<body>
+  <!--
+    Polhem MD for Android opens this page to show Google Picker, because Google's sign-in for Android apps has no picker
+    (polhem-dev/polhem-md#263). The app puts its access token, what to pick and a one-time state in the fragment, which
+    the browser never sends to a server. The page sends the picked IDs back to the app with an intent address that
+    names the app's package, so only Polhem MD receives them.
+  -->
+  <main class="picker-status" id="status">
+    <p id="message"></p>
+    <p><a class="button primary" id="back" hidden></a></p>
+  </main>
+  <script src="drive-picker.js"></script>
+  <script async defer src="https://apis.google.com/js/api.js" onload="polhemPicker.load()"></script>
+</body>
+</html>
