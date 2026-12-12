@@ -2,12 +2,21 @@
 'use strict';
 
 const polhemPicker = (() => {
-  // A browser key that only reaches the Picker API, and only from md.polhem.dev. Picker keys are public by design.
-  const developerKey = 'AIzaSyAEZqMrACeqaMllDlqbdWLI_G6pvJ0QhJ4';
+  // A browser key that only reaches the Picker API, and only from md.polhem.dev. Picker keys are public by design;
+  // pages.yml writes it in from the repository's DRIVE_PICKER_API_KEY variable.
+  const developerKey = '__DRIVE_PICKER_API_KEY__';
   // The Google Cloud project number, so the files picked are granted to Polhem MD's drive.file access.
   const appId = '342233969311';
   const markdown = 'text/markdown';
   const folder = 'application/vnd.google-apps.folder';
+
+  // The texts' language for a language tag: Chinese by script or region, and other languages by their first part.
+  function languageOf(tag) {
+    if (!tag.startsWith('zh')) {
+      return tag.slice(0, 2);
+    }
+    return /(TW|HK|MO|Hant)/i.test(tag) ? 'zh-TW' : 'zh-CN';
+  }
 
   const texts = {
     en: { loading: 'Opening Google Drive…', picked: 'Done. Back to Polhem MD.', cancelled: 'Nothing picked.', failed: 'Google Drive could not be opened.', back: 'Back to Polhem MD' },
@@ -23,7 +32,7 @@ const polhemPicker = (() => {
   const pick = params.get('pick') || 'files';
   const state = params.get('state') || '';
   const lang = params.get('hl') || navigator.language || 'en';
-  const text = texts[lang] || texts[lang.startsWith('zh') ? (/(TW|HK|MO|Hant)/i.test(lang) ? 'zh-TW' : 'zh-CN') : lang.slice(0, 2)] || texts.en;
+  const text = texts[lang] || texts[languageOf(lang)] || texts.en;
   document.documentElement.lang = lang;
 
   function show(message, back) {
@@ -43,7 +52,8 @@ const polhemPicker = (() => {
       query.set('ids', ids.join(','));
     }
     const back = `intent://drive-picked?${query}#Intent;scheme=polhemmd;package=dev.polhem.md;end`;
-    show(result === 'picked' ? text.picked : result === 'cancelled' ? text.cancelled : text.failed, back);
+    const messages = { picked: text.picked, cancelled: text.cancelled };
+    show(messages[result] || text.failed, back);
     location.href = back;
   }
 
