@@ -60,6 +60,10 @@ internal static class RecentWorkspaceList
         {
             return $"{workspace.DriveFolderName} — {DriveLabel}";
         }
+        if (workspace.StoredFolderBookmark is not null)
+        {
+            return workspace.StoredFolderName ?? string.Empty;
+        }
         return workspace.FullName is { } name ? $"{name} ({workspace.Branch})" : workspace.Folder ?? string.Empty;
     }
 
@@ -72,6 +76,11 @@ internal static class RecentWorkspaceList
         if (workspace.DriveFolderId is not null)
         {
             return (workspace.DriveFolderName ?? workspace.DriveFolderId, DriveLabel);
+        }
+        if (workspace.StoredFolderBookmark is not null)
+        {
+            // A folder handed over without a path has no parent folders to tell two of the same name apart.
+            return (workspace.StoredFolderName ?? string.Empty, string.Empty);
         }
         if (workspace.FullName is not null)
         {
