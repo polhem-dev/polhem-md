@@ -15,6 +15,10 @@ namespace PolhemMd.Localization;
 internal static class Loc
 {
     private static readonly List<WeakReference<Subscription>> s_subscriptions = [];
+
+    // Read before the first SetCulture, which replaces CurrentUICulture with the chosen language.
+    private static readonly CultureInfo s_system = CultureInfo.CurrentUICulture;
+
     private static CultureInfo s_culture = Resolve(null);
 
     /// <summary>The languages the app is translated into, by the culture each is shown in, and their own names.</summary>
@@ -36,15 +40,24 @@ internal static class Loc
     /// The culture for a language the user chose, or with <see langword="null"/> the system's when the app is translated
     /// into its language, and else English.
     /// </summary>
-    public static CultureInfo Resolve(string? culture)
+    /// <remarks>
+    /// The system's language is the one the app started in, so choosing it again after another language follows the
+    /// system rather than the language shown until then.
+    /// </remarks>
+    public static CultureInfo Resolve(string? culture) => ResolveAgainst(culture, s_system);
+
+    /// <summary>The culture for a language the user chose, or with <see langword="null"/> for the given system language.</summary>
+    internal static CultureInfo ResolveAgainst(string? culture, CultureInfo system)
     {
         if (culture is not null && Languages.Any(l => string.Equals(l.Culture, culture, StringComparison.OrdinalIgnoreCase)))
         {
             return CultureInfo.GetCultureInfo(culture);
         }
-        var system = CultureInfo.CurrentUICulture;
         return LanguageOf(system) is not null ? system : CultureInfo.GetCultureInfo("en-US");
     }
+
+    /// <summary>The system's interface language, as it was when the app started.</summary>
+    internal static CultureInfo SystemCulture => s_system;
 
     /// <summary>Changes the interface language, updating every bound text.</summary>
     public static void SetCulture(CultureInfo culture)
