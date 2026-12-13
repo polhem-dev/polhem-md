@@ -217,7 +217,7 @@ internal sealed partial class MainView : IDocumentFrame, IDisposable
     /// </summary>
     private async Task OpenRecentStoredFileAsync(RecentDocument recent, string bookmark, string label)
     {
-        if (TopLevel.GetTopLevel(this)?.StorageProvider is { } storage && await StorageItemFile.OpenAsync(storage, bookmark, _appSession.PickedFilesWritable) is { } stored)
+        if (TopLevel.GetTopLevel(this)?.StorageProvider is { } storage && await StorageItemFile.OpenAsync(storage, bookmark, _appSession.PickedFilesWritable, recent.StoredName) is { } stored)
         {
             // The view says why the file cannot be read.
             if (!await OpenStoredFileAsync(stored, label))
