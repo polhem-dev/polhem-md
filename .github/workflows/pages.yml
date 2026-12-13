@@ -85,6 +85,11 @@ jobs:
           git worktree add --detach app-source "$tag"
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
 
+      # The home pages link to the web app; without one, those links go, so none points at a missing /app/.
+      - name: Remove the links to a missing web app
+        if: steps.app.outputs.tag == ''
+        run: python3 tools/site/remove-web-app.py
+
       - name: Setup .NET
         if: steps.app.outputs.tag != ''
         uses: actions/setup-dotnet@c2fa09f4bde5ebb9d1777cf28262a3eb3db3ced7  # v5.2.0

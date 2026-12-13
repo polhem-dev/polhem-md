@@ -43,6 +43,9 @@ release rebuilds it: `release.yml` starts `pages.yml`, and a release published b
   the one under `/app/`.
 - The build embeds the Drive picker key from the `DRIVE_PICKER_API_KEY` repository variable.
 - To try the deployed layout, serve a folder that holds the `wwwroot` output as `app/`.
+- The home pages link to the app between `<!-- web-app -->` markers
+  ([#288](https://github.com/polhem-dev/polhem-md/issues/288)). When the latest release has no browser head,
+  `tools/site/remove-web-app.py` takes those links out of the built site, so no page points at a missing `/app/`.
 
 ## What differs from the other front ends
 

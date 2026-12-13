@@ -46,9 +46,10 @@
         <p class="lead">macOS、Windows、Linux で使える Markdown リーダー＆エディタ。</p>
         <div class="actions">
           <a class="button primary" href="#download"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0-5-5m5 5 5-5M5 21h14"/></svg>ダウンロード</a>
+          <!-- web-app --><a class="button" href="../app/"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>ブラウザで開く</a><!-- /web-app -->
           <a class="button" href="https://github.com/polhem-dev/polhem-md"><svg viewBox="0 0 16 16" aria-hidden="true" fill="currentColor"><path d="M8 .25a.75.75 0 0 1 .673.418l1.882 3.815 4.21.612a.75.75 0 0 1 .416 1.279l-3.046 2.97.719 4.192a.75.75 0 0 1-1.088.791L8 12.347l-3.766 1.98a.75.75 0 0 1-1.088-.79l.72-4.194L.818 6.374a.75.75 0 0 1 .416-1.28l4.21-.611L7.327.668A.75.75 0 0 1 8 .25Z"/></svg>GitHub でスターを付ける</a>
         </div>
-        <p class="platforms">macOS · Windows · Linux</p>
+        <p class="platforms">macOS · Windows · Linux<!-- web-app --> · Web<!-- /web-app --></p>
         <img class="shot" src="../images/reading.png" width="1200" height="800"
              alt="「閲覧」で記事を読み、本文の横に目次を固定した画面">
       </div>
@@ -140,6 +141,13 @@
           <a class="button" data-asset="linux-x64" href="https://github.com/polhem-dev/polhem-md/releases/latest">x64</a>
           <a class="other" data-asset="linux-arm64" href="https://github.com/polhem-dev/polhem-md/releases/latest">Arm 版</a>
         </div>
+        <!-- web-app -->
+        <div class="download" data-os="web">
+          <h3>ブラウザ</h3>
+          <p>インストール不要。ファイル、GitHub リポジトリ、Google ドライブのフォルダを開けます。初回は約 20 MB を読み込みます。</p>
+          <a class="button" href="../app/">Web 版を開く</a>
+        </div>
+        <!-- /web-app -->
         </div>
         <p class="after">各バージョンの変更点：<a href="https://github.com/polhem-dev/polhem-md/releases">GitHub Releases</a> · バグを見つけたら <a href="https://github.com/polhem-dev/polhem-md/issues">issue を作成</a></p>
       </div>
