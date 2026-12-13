@@ -40,28 +40,46 @@
   </ItemGroup>
 
   <!--
-    A canvas cannot reach the system's fonts, so the page serves a font for Chinese, Japanese and Korean text, which the
-    app downloads before it starts. The font is not committed: the build downloads it into wwwroot/fonts/ from a fixed
-    commit of notofonts/noto-cjk, with its licence, and checks the font's SHA-256. It is the static Regular weight,
-    because a variable font is drawn at its default instance, which for Noto Sans TC is the thinnest. How the web app ships its font for good is
-    polhem-dev/polhem-md#246.
+    A canvas cannot reach the system's fonts, so the page serves the fonts for Chinese, Japanese and Korean text, and the
+    app downloads the interface language's before it starts (polhem-dev/polhem-md#246). The fonts are not committed: the
+    build downloads Noto Sans CJK's Traditional Chinese, Simplified Chinese and Japanese subsets into wwwroot/fonts/ from
+    a fixed commit of notofonts/noto-cjk, with their licence, and checks each font's SHA-256. They are the static Regular
+    weight, because a variable font is drawn at its default instance, which for Noto Sans CJK is the thinnest.
   -->
   <PropertyGroup>
     <CjkFontSource>https://raw.githubusercontent.com/notofonts/noto-cjk/f8d157532fbfaeda587e826d4cd5b21a49186f7c/Sans</CjkFontSource>
-    <CjkFontSha256>5BAB0CB3C1CF89DDE07C4A95A4054B195AFBCFE784D69D75C340780712237537</CjkFontSha256>
     <CjkFontFolder>$(MSBuildProjectDirectory)/wwwroot/fonts</CjkFontFolder>
   </PropertyGroup>
 
-  <Target Name="DownloadCjkFont" BeforeTargets="BeforeBuild;AssignTargetPaths" Condition="!Exists('$(CjkFontFolder)/NotoSansTC-Regular.otf')">
-    <DownloadFile SourceUrl="$(CjkFontSource)/SubsetOTF/TC/NotoSansTC-Regular.otf" DestinationFolder="$(IntermediateOutputPath)fonts" />
-    <DownloadFile SourceUrl="$(CjkFontSource)/LICENSE" DestinationFolder="$(CjkFontFolder)" DestinationFileName="LICENSE.txt" />
-    <GetFileHash Files="$(IntermediateOutputPath)fonts/NotoSansTC-Regular.otf" Algorithm="SHA256">
+  <ItemGroup>
+    <CjkFont Include="TC" Sha256="5BAB0CB3C1CF89DDE07C4A95A4054B195AFBCFE784D69D75C340780712237537" />
+    <CjkFont Include="SC" Sha256="FAA6C9DF652116DDE789D351359F3D7E5D2285A2B2A1F04A2D7244DF706D5EA9" />
+    <CjkFont Include="JP" Sha256="DFF723BA59D57D136764A04B9B2D03205544F7CD785A711442D6D2D085AC5073" />
+  </ItemGroup>
+
+  <!-- Runs once for each font, which it downloads only when the file is not there yet. -->
+  <Target Name="DownloadCjkFonts" BeforeTargets="BeforeBuild;AssignTargetPaths" Outputs="%(CjkFont.Identity)">
+    <PropertyGroup>
+      <_CjkFontFile>NotoSans%(CjkFont.Identity)-Regular.otf</_CjkFontFile>
+      <_CjkFontSha256>%(CjkFont.Sha256)</_CjkFontSha256>
+      <_CjkFontHash />
+    </PropertyGroup>
+    <DownloadFile Condition="!Exists('$(CjkFontFolder)/$(_CjkFontFile)')" SourceUrl="$(CjkFontSource)/SubsetOTF/%(CjkFont.Identity)/$(_CjkFontFile)" DestinationFolder="$(IntermediateOutputPath)fonts" />
+    <GetFileHash Condition="!Exists('$(CjkFontFolder)/$(_CjkFontFile)')" Files="$(IntermediateOutputPath)fonts/$(_CjkFontFile)" Algorithm="SHA256">
       <Output TaskParameter="Hash" PropertyName="_CjkFontHash" />
     </GetFileHash>
-    <Error Condition="'$(_CjkFontHash)' != '$(CjkFontSha256)'" Code="PMD9101" Text="The downloaded CJK font does not match its SHA-256 ($(_CjkFontHash))." />
-    <Copy SourceFiles="$(IntermediateOutputPath)fonts/NotoSansTC-Regular.otf" DestinationFolder="$(CjkFontFolder)" />
+    <Error Condition="!Exists('$(CjkFontFolder)/$(_CjkFontFile)') And '$(_CjkFontHash)' != '$(_CjkFontSha256)'" Code="PMD9101" Text="The downloaded font $(_CjkFontFile) does not match its SHA-256 ($(_CjkFontHash))." />
+    <Copy Condition="!Exists('$(CjkFontFolder)/$(_CjkFontFile)')" SourceFiles="$(IntermediateOutputPath)fonts/$(_CjkFontFile)" DestinationFolder="$(CjkFontFolder)" />
     <ItemGroup>
-      <Content Include="wwwroot/fonts/NotoSansTC-Regular.otf;wwwroot/fonts/LICENSE.txt" Exclude="@(Content)" />
+      <Content Include="wwwroot/fonts/$(_CjkFontFile)" Exclude="@(Content)" />
+    </ItemGroup>
+  </Target>
+
+  <!-- The fonts' licence, once for all of them. -->
+  <Target Name="DownloadCjkFontLicense" BeforeTargets="BeforeBuild;AssignTargetPaths" Condition="!Exists('$(CjkFontFolder)/LICENSE.txt')">
+    <DownloadFile SourceUrl="$(CjkFontSource)/LICENSE" DestinationFolder="$(CjkFontFolder)" DestinationFileName="LICENSE.txt" />
+    <ItemGroup>
+      <Content Include="wwwroot/fonts/LICENSE.txt" Exclude="@(Content)" />
     </ItemGroup>
   </Target>
 

@@ -24,7 +24,34 @@ internal static class AppFonts
     /// The CJK families, the language's own first: Simplified Chinese, Japanese, or else Traditional Chinese. A
     /// Chinese character shared by the languages is drawn in the form that language's readers expect.
     /// </summary>
-    public static IReadOnlyList<string> CjkFamilies(CultureInfo culture) => CjkFamilies(culture, OperatingSystem.IsAndroid());
+    public static IReadOnlyList<string> CjkFamilies(CultureInfo culture) =>
+        OperatingSystem.IsBrowser() ? BrowserCjkFamilies(culture) : CjkFamilies(culture, OperatingSystem.IsAndroid());
+
+    /// <summary>
+    /// The browser's CJK families, the language's own first: Noto Sans SC, JP and TC, each in a font collection of its own,
+    /// <see cref="BrowserCjkCollection(CultureInfo)"/>. A canvas cannot reach the system's fonts, and the page downloads only the
+    /// interface language's font (polhem-dev/polhem-md#246), so the families not downloaded yet are skipped.
+    /// </summary>
+    internal static IReadOnlyList<string> BrowserCjkFamilies(CultureInfo culture)
+    {
+        string[] codes = ["TC", "SC", "JP"];
+        var first = BrowserCjkCode(culture);
+        return [.. codes.OrderBy(code => code == first ? 0 : 1).Select(code => $"{CollectionKey(code)}#Noto Sans {code}")];
+    }
+
+    /// <summary>
+    /// The key of the font collection the browser adds a language's CJK font to. Each language has its own, because a
+    /// collection remembers a family it did not have, while a collection added later is found.
+    /// </summary>
+    public static Uri BrowserCjkCollection(CultureInfo culture) => new(CollectionKey(BrowserCjkCode(culture)));
+
+    private static string CollectionKey(string code) => "fonts:cjk-" + code.ToLowerInvariant();
+
+    /// <summary>The file the browser downloads for the language's CJK font, as the page serves it under <c>fonts/</c>.</summary>
+    public static string BrowserCjkFile(CultureInfo culture) => $"NotoSans{BrowserCjkCode(culture)}-Regular.otf";
+
+    // The region code of the Noto Sans CJK subset for the language: SC, JP, or else TC, as CjkFamilies orders them.
+    private static string BrowserCjkCode(CultureInfo culture) => CjkFamilies(culture, android: true)[0][^2..];
 
     /// <summary>The CJK families, for Android or for the other platforms.</summary>
     /// <remarks>
