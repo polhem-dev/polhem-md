@@ -2,7 +2,8 @@ name: Pages
 
 # Builds the site from site/ and deploys it with GitHub Pages' Actions source, so the generated pages are never
 # committed and main stays protected. The screenshots in docs/images and the app icon are copied in at build time so
-# the README and the site share one copy of each.
+# the README and the site share one copy of each. The web app is built from the latest release and served under /app/
+# (polhem-dev/polhem-md#247), so the site never runs code that has not been released.
 on:
   push:
     branches: [main]
@@ -31,6 +32,9 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd  # v6.0.2
+        with:
+          # The web app is built from the latest release's tag.
+          fetch-depth: 0
 
       - name: Configure Pages
         uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d  # v6.0.0
@@ -65,6 +69,46 @@ jobs:
             exit 0
           fi
           python3 tools/site/link-downloads.py
+
+      # The release the web app is built from: the latest one whose tag has the browser head. Releases made before the
+      # head existed have none, and the site then has no /app/ yet.
+      - name: Find the web app's release
+        id: app
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag=$(gh api "repos/${GITHUB_REPOSITORY}/releases/latest" --jq .tag_name 2>/dev/null || true)
+          if [ -z "$tag" ] || ! git cat-file -e "${tag}:src/PolhemMd.Browser/PolhemMd.Browser.csproj" 2>/dev/null; then
+            echo "::notice::The latest release (${tag:-none}) has no web app, so the site is deployed without /app/."
+            exit 0
+          fi
+          git worktree add --detach app-source "$tag"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+
+      - name: Setup .NET
+        if: steps.app.outputs.tag != ''
+        uses: actions/setup-dotnet@c2fa09f4bde5ebb9d1777cf28262a3eb3db3ced7  # v5.2.0
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Install the wasm-tools workload
+        if: steps.app.outputs.tag != ''
+        run: dotnet workload install wasm-tools
+
+      # The project embeds the Drive picker key from this variable, the same key the picker page above uses. The
+      # Pages upload does not run Jekyll, so the app's _framework and _content folders are served as they are. GitHub
+      # Pages compresses what it serves itself and never serves the .br and .gz copies the publish writes, so they are
+      # left out.
+      - name: Build the web app
+        if: steps.app.outputs.tag != ''
+        env:
+          DRIVE_PICKER_API_KEY: ${{ vars.DRIVE_PICKER_API_KEY }}
+        run: |
+          dotnet publish app-source/src/PolhemMd.Browser/PolhemMd.Browser.csproj --configuration Release --output web
+          mkdir -p _site/app
+          cp -R web/wwwroot/. _site/app/
+          find _site/app -type f \( -name '*.br' -o -name '*.gz' \) -delete
+          echo "::notice::The web app at /app/ is built from ${{ steps.app.outputs.tag }}."
 
       - name: Upload site
         uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9  # v5.0.0

@@ -32,6 +32,18 @@ python3 -m http.server 8080 --bind 127.0.0.1 --directory artifacts/web/wwwroot
 
 The app does not start from a `file:` address: the runtime downloads its files with `fetch`.
 
+## Deployment
+
+`.github/workflows/pages.yml` publishes the app with the download site, at <https://md.polhem.dev/app/>
+([#247](https://github.com/polhem-dev/polhem-md/issues/247)). It builds the app from the latest release's tag, not from
+`main`, so the site never runs unreleased code; until a release has the browser head, the site has no `/app/`. A
+release rebuilds it: `release.yml` starts `pages.yml`, and a release published by hand raises its `release` event.
+
+- The app's own files use relative addresses, so it runs under any path. The Google OAuth client's redirect address is
+  the one under `/app/`.
+- The build embeds the Drive picker key from the `DRIVE_PICKER_API_KEY` repository variable.
+- To try the deployed layout, serve a folder that holds the `wwwroot` output as `app/`.
+
 ## What differs from the other front ends
 
 - **Fonts.** A canvas cannot reach the system's fonts, so the page serves its own fonts for Chinese, Japanese and Korean
