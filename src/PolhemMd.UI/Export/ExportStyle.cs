@@ -53,7 +53,9 @@ internal static class ExportStyle
             EditorFont.Mono => (Split(AppFonts.Mono), "monospace"),
             _ => (s_sans, "sans-serif"),
         };
-        return [.. main, .. AppFonts.CjkFamilies(culture), generic];
+        // The browser's own list names the fonts the page downloaded into the app, which the reader of the file has not.
+        var cjk = OperatingSystem.IsBrowser() ? AppFonts.CjkFamilies(culture, android: false) : AppFonts.CjkFamilies(culture);
+        return [.. main, .. cjk, generic];
     }
 
     private static string[] Split(string families) =>

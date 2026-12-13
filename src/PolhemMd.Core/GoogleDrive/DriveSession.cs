@@ -229,6 +229,10 @@ internal sealed class DriveSession(Task<ICredentialStore> store, IDriveSignIn? s
     {
         // The work starts off the caller's thread, so the call returns the running task at once.
         await Task.Yield();
+        if (pick != DrivePick.None && signIn is IDrivePicker picker && await UsableAccessTokenAsync() is { } accessToken)
+        {
+            return await picker.PickAsync(accessToken, pick, cancel.Token);
+        }
         var authorization = await signIn.AuthorizeAsync(pick, cancel.Token);
         if (authorization is { Status: DriveAuthorizationStatus.Authorized, Token: { } response })
         {
@@ -254,6 +258,21 @@ internal sealed class DriveSession(Task<ICredentialStore> store, IDriveSignIn? s
             Changed?.Invoke(this, EventArgs.Empty);
         }
         return authorization;
+    }
+
+    /// <summary>The kept access token when it is not about to run out, without refreshing it.</summary>
+    private async Task<string?> UsableAccessTokenAsync()
+    {
+        await _lock.WaitAsync(CancellationToken.None);
+        try
+        {
+            await LoadAsync();
+            return _token is { NeedsReconnect: false } token && !token.NeedsRefresh(time.GetUtcNow()) ? token.AccessToken : null;
+        }
+        finally
+        {
+            _lock.Release();
+        }
     }
 
     private async Task LoadAsync()
