@@ -23,7 +23,7 @@ internal static class DriveApp
     /// The ID of the Web application OAuth client of the app in the browser, which is public and whose secret the app
     /// never uses.
     /// </summary>
-    public const string WebClientId = "WEB_CLIENT_ID_PENDING";
+    public const string WebClientId = "342233969311-lcfks2v67lkvockbsap2qm02qnah0mnm.apps.googleusercontent.com";
 
     /// <summary>
     /// The URI scheme Google registers for a mobile client: its ID with the parts in reverse order, such as

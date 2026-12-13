@@ -23,7 +23,7 @@ namespace PolhemMd.GoogleDrive;
 internal sealed class WebDriveSignIn(
     string redirectUri,
     Func<Uri, Uri, CancellationToken, Task<Uri>> authenticate,
-    Func<string, DrivePick, CancellationToken, Task<IReadOnlyList<string>?>> showPicker) : IDriveSignIn
+    Func<string, DrivePick, CancellationToken, Task<IReadOnlyList<string>?>> showPicker) : IDriveSignIn, IDrivePicker
 {
     public string RedirectUri => redirectUri;
 
@@ -46,10 +46,16 @@ internal sealed class WebDriveSignIn(
         {
             return authorization;
         }
+        var picked = await PickAsync(token.AccessToken, pick, cancellationToken);
+        return picked.Status == DriveAuthorizationStatus.Authorized ? picked with { Token = token } : picked;
+    }
+
+    public async Task<DriveAuthorization> PickAsync(string accessToken, DrivePick pick, CancellationToken cancellationToken)
+    {
         IReadOnlyList<string>? picked;
         try
         {
-            picked = await showPicker(token.AccessToken, pick, cancellationToken);
+            picked = await showPicker(accessToken, pick, cancellationToken);
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
@@ -57,7 +63,9 @@ internal sealed class WebDriveSignIn(
             return DriveAuthorization.Failed(ex.Message);
         }
         // Picking nothing ends as cancelled, as closing the picker in the authorization of the other apps does.
-        return picked is { Count: > 0 } ? authorization with { PickedFileIds = picked } : DriveAuthorization.Cancelled;
+        return picked is { Count: > 0 }
+            ? new DriveAuthorization(DriveAuthorizationStatus.Authorized, null, picked, null)
+            : DriveAuthorization.Cancelled;
     }
 
     /// <summary>

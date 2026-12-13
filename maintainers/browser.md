@@ -59,10 +59,11 @@ The app does not start from a `file:` address: the runtime downloads its files w
   secret, so `WebDriveSignIn` gets an access token with Polhem.OAuth2's implicit grant, in a popup that returns to the
   callback page `Polhem.OAuth2.Wasm` serves under `_content/Polhem.OAuth2.Wasm/` (the Web client's redirect URI). Google
   gives the browser no refresh token: after an hour the connection asks the user to reconnect, and Google asks for no
-  consent again. Files are picked with Google Picker on the same page (`pickFromDrive` in `main.js`), whose browser key
-  the build takes from the `DRIVE_PICKER_API_KEY` environment variable; a build without it connects but cannot pick
+  consent again. Files are picked with Google Picker on the same page (`pickFromDrive` in `main.js`), with the kept token
+  and no popup while that token lasts (`IDrivePicker`). The build takes the Picker's browser key from the
+  `DRIVE_PICKER_API_KEY` environment variable; a build without it connects but cannot pick
   ([#242](https://github.com/polhem-dev/polhem-md/issues/242)). The redirect must be `https`, so testing it locally
-  needs a server over `https` on an origin the Web client and the Picker key allow.
+  needs a server over `https` on an origin the Web client and the Picker key allow, which `https://localhost:5443` is.
 - **Data.** The app's data folder (settings, recent files, drafts, chat history) lives in the runtime's in-memory file
   system. `Program.cs` puts it back from IndexedDB before the app starts, and `FolderMirror` copies what changed back
   every second, so the code that writes those files is the same as on the desktop. The last second of changes before

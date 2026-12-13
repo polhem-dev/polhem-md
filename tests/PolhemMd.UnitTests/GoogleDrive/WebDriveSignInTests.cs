@@ -113,6 +113,20 @@ public sealed class WebDriveSignInTests
         Assert.Empty(_opened);
     }
 
+    [Fact(DisplayName = "Picking with a token the app holds shows the picker alone, with no popup, and returns no token")]
+    public async Task PicksWithHeldToken()
+    {
+        var signIn = SignIn(Granted, picked: ["d1"]);
+
+        var authorization = await signIn.PickAsync("held", DrivePick.Folder, TestContext.Current.CancellationToken);
+
+        Assert.Equal(DriveAuthorizationStatus.Authorized, authorization.Status);
+        Assert.Equal(["d1"], authorization.PickedFileIds);
+        Assert.Null(authorization.Token);
+        Assert.Equal(("held", DrivePick.Folder), Assert.Single(_picked));
+        Assert.Empty(_opened);
+    }
+
     private static string Granted(string state) =>
         $"access_token=a&token_type=Bearer&expires_in=3599&scope={Uri.EscapeDataString(DriveApp.Scope)}&state={state}";
 
