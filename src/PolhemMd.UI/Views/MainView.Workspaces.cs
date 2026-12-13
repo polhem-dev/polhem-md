@@ -179,7 +179,7 @@ internal sealed partial class MainView
     /// </summary>
     private async Task OpenRecentStoredFolderAsync(SavedWorkspace workspace, string bookmark)
     {
-        if (TopLevel.GetTopLevel(this)?.StorageProvider is { } storage && await StorageItemFolder.OpenAsync(storage, bookmark) is { } stored)
+        if (TopLevel.GetTopLevel(this)?.StorageProvider is { } storage && await StorageItemFolder.OpenAsync(storage, bookmark, name: workspace.StoredFolderName) is { } stored)
         {
             if (!await ShowStoredFolderAsync(stored))
             {

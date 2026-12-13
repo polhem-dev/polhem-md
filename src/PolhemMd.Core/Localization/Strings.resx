@@ -441,6 +441,9 @@
   <data name="Search_Draft" xml:space="preserve"><value>draft</value></data>
   <data name="Workspace_FolderGone" xml:space="preserve"><value>The folder {0} is no longer there.</value></data>
   <data name="Document_StoredGone" xml:space="preserve"><value>{0} is no longer there, or Polhem MD may no longer reach it. Open it again from the file picker.</value></data>
+  <data name="Stored_ReadFailed" xml:space="preserve"><value>This file may have been moved or deleted, or Polhem MD may no longer reach it. Open it again from the file picker.</value></data>
+  <data name="Stored_WriteFailed" xml:space="preserve"><value>This file may have been moved or deleted, or Polhem MD may no longer reach it. Save it again with Save As.</value></data>
+  <data name="Stored_ListFailed" xml:space="preserve"><value>This folder may have been moved or deleted, or Polhem MD may no longer reach it. Open it again from the folder picker.</value></data>
   <data name="Status_SavesByDownload" xml:space="preserve"><value>Saving downloads a new file</value></data>
   <data name="Action_Download" xml:space="preserve"><value>Download</value></data>
   <data name="Welcome_Recent" xml:space="preserve"><value>Recent</value></data>
