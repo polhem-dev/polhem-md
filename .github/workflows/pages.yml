@@ -96,8 +96,20 @@ jobs:
         with:
           dotnet-version: 10.0.x
 
+      # The runner's newest SDK, not 10, would be the default. The wasm-tools workload of that SDK does not build
+      # net10.0-browser natively, so SkiaSharp's native library is left out and the app stops at its first drawing.
+      # A global.json in the app's source keeps the workload and the build on the .NET 10 SDK set up above.
+      - name: Use the .NET 10 SDK
+        if: steps.app.outputs.tag != ''
+        working-directory: app-source
+        run: |
+          sdk=$(dotnet --list-sdks | awk '/^10\./ { version = $1 } END { print version }')
+          dotnet new globaljson --sdk-version "$sdk" --roll-forward disable --force
+          dotnet --version
+
       - name: Install the wasm-tools workload
         if: steps.app.outputs.tag != ''
+        working-directory: app-source
         run: dotnet workload install wasm-tools
 
       # The project embeds the Drive picker key from this variable, the same key the picker page above uses. The
@@ -109,7 +121,12 @@ jobs:
         env:
           DRIVE_PICKER_API_KEY: ${{ vars.DRIVE_PICKER_API_KEY }}
         run: |
-          dotnet publish app-source/src/PolhemMd.Browser/PolhemMd.Browser.csproj --configuration Release --output web
+          set -o pipefail
+          (cd app-source && dotnet publish src/PolhemMd.Browser/PolhemMd.Browser.csproj --configuration Release --output ../web) | tee publish.log
+          if grep -q "native references won't be linked in" publish.log; then
+            echo "::error::The web app was published without its native libraries."
+            exit 1
+          fi
           mkdir -p _site/app
           cp -R web/wwwroot/. _site/app/
           find _site/app -type f \( -name '*.br' -o -name '*.gz' \) -delete
