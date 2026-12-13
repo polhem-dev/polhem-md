@@ -96,7 +96,7 @@ internal sealed partial class DocumentWorkbench
         {
             _appSession.ForgetWorkspace(workspace);
             await this.ShowMessageAsync(
-                Loc.T(nameof(Strings.Dialog_CannotOpenTitle)),
+                Loc.T(nameof(Strings.Dialog_CannotOpenFolderTitle)),
                 Loc.F(nameof(Strings.Workspace_FolderGone), workspace.Folder),
                 Loc.T(nameof(Strings.Action_OK)));
             return;

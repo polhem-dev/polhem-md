@@ -64,6 +64,7 @@
   <data name="Picker_OpenFolder" xml:space="preserve"><value>フォルダを開く</value></data>
   <data name="Picker_SaveAs" xml:space="preserve"><value>別名で保存</value></data>
   <data name="Dialog_CannotOpenTitle" xml:space="preserve"><value>ファイルを開けません</value></data>
+  <data name="Dialog_CannotOpenFolderTitle" xml:space="preserve"><value>フォルダーを開けません</value></data>
   <data name="Dialog_CannotOpenMessage" xml:space="preserve"><value>{0} を読み込めませんでした。
 
 {1}</value></data>
@@ -441,6 +442,7 @@
   <data name="Search_Draft" xml:space="preserve"><value>下書き</value></data>
   <data name="Workspace_FolderGone" xml:space="preserve"><value>フォルダー {0} が見つかりません。</value></data>
   <data name="Document_StoredGone" xml:space="preserve"><value>{0} が見つからないか、Polhem MD からアクセスできなくなりました。ファイルの選択画面から開き直してください。</value></data>
+  <data name="Workspace_StoredFolderGone" xml:space="preserve"><value>{0} が見つからないか、Polhem MD からアクセスできなくなりました。フォルダーの選択画面から開き直してください。</value></data>
   <data name="Stored_ReadFailed" xml:space="preserve"><value>このファイルは移動または削除されたか、Polhem MD からアクセスできなくなった可能性があります。ファイルの選択画面から開き直してください。</value></data>
   <data name="Stored_WriteFailed" xml:space="preserve"><value>このファイルは移動または削除されたか、Polhem MD からアクセスできなくなった可能性があります。「別名で保存」で保存し直してください。</value></data>
   <data name="Stored_ListFailed" xml:space="preserve"><value>このフォルダーは移動または削除されたか、Polhem MD からアクセスできなくなった可能性があります。フォルダーの選択画面から開き直してください。</value></data>

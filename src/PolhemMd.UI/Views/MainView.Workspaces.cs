@@ -52,7 +52,7 @@ internal sealed partial class MainView
         catch (IOException ex)
         {
             await this.ShowMessageAsync(
-                Loc.T(nameof(Strings.Dialog_CannotOpenTitle)),
+                Loc.T(nameof(Strings.Dialog_CannotOpenFolderTitle)),
                 Loc.F(nameof(Strings.Dialog_CannotOpenMessage), folder.Name, ex.Message),
                 Loc.T(nameof(Strings.Action_OK)));
             return false;
@@ -167,7 +167,7 @@ internal sealed partial class MainView
         {
             _appSession.ForgetWorkspace(workspace);
             await this.ShowMessageAsync(
-                Loc.T(nameof(Strings.Dialog_CannotOpenTitle)),
+                Loc.T(nameof(Strings.Dialog_CannotOpenFolderTitle)),
                 Loc.F(nameof(Strings.Workspace_FolderGone), workspace.Folder ?? string.Empty),
                 Loc.T(nameof(Strings.Action_OK)));
         }
@@ -189,8 +189,8 @@ internal sealed partial class MainView
         }
         _appSession.ForgetWorkspace(workspace);
         await this.ShowMessageAsync(
-            Loc.T(nameof(Strings.Dialog_CannotOpenTitle)),
-            Loc.F(nameof(Strings.Document_StoredGone), workspace.StoredFolderName ?? string.Empty),
+            Loc.T(nameof(Strings.Dialog_CannotOpenFolderTitle)),
+            Loc.F(nameof(Strings.Workspace_StoredFolderGone), workspace.StoredFolderName ?? string.Empty),
             Loc.T(nameof(Strings.Action_OK)));
     }
 

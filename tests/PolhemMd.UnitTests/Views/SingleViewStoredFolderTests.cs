@@ -4,6 +4,7 @@ using Avalonia.Headless.XUnit;
 using Avalonia.Threading;
 using PolhemMd.Credentials;
 using PolhemMd.Folders;
+using PolhemMd.Localization;
 using PolhemMd.Settings;
 using PolhemMd.UnitTests.Folders;
 using PolhemMd.Views;
@@ -53,7 +54,7 @@ public sealed class SingleViewStoredFolderTests : IDisposable
         var folder = new MemoryStoredFolder("notes", "content://notes", "bookmark:notes") { Fails = true };
 
         var opening = main.ShowStoredFolderAsync(folder);
-        await AnsweredAsync(main);
+        await AnsweredAsync(main, Loc.T(nameof(Strings.Dialog_CannotOpenFolderTitle)));
 
         Assert.False(await opening);
         Assert.Same(main.Home, main.Pages.CurrentPage);
@@ -93,13 +94,13 @@ public sealed class SingleViewStoredFolderTests : IDisposable
 
         Directory.Delete(notes, recursive: true);
         var opening = main.OpenRecentWorkspaceAsync(appSession.Settings.RecentWorkspaces[0]);
-        await AnsweredAsync(main);
+        await AnsweredAsync(main, Loc.T(nameof(Strings.Dialog_CannotOpenFolderTitle)), Loc.F(nameof(Strings.Workspace_StoredFolderGone), "notes"));
         await opening;
         Assert.Empty(appSession.Settings.RecentWorkspaces);
         window.Close();
     }
 
-    private static async Task AnsweredAsync(MainView main)
+    private static async Task AnsweredAsync(MainView main, params string[] texts)
     {
         for (var i = 0; i < 200 && !main.Overlay.IsShowing; i++)
         {
@@ -107,6 +108,10 @@ public sealed class SingleViewStoredFolderTests : IDisposable
             await Task.Delay(5, TestContext.Current.CancellationToken);
         }
         Assert.True(main.Overlay.IsShowing);
+        foreach (var text in texts)
+        {
+            Assert.Contains(Dialogs.All<TextBlock>(main.Overlay), t => t.Text == text);
+        }
         Dialogs.Click(Dialogs.All<Button>(main.Overlay).Last());
         Dispatcher.UIThread.RunJobs();
     }

@@ -5,6 +5,7 @@ using Avalonia.Threading;
 using PolhemMd.Credentials;
 using PolhemMd.GitHub;
 using PolhemMd.GoogleDrive;
+using PolhemMd.Localization;
 using PolhemMd.UnitTests.GitHub;
 using PolhemMd.UnitTests.GoogleDrive;
 using PolhemMd.Settings;
@@ -109,6 +110,7 @@ public sealed class SingleViewHomeTests : IDisposable
         Dispatcher.UIThread.RunJobs();
 
         Assert.True(main.Overlay.IsShowing);
+        Assert.Contains(Dialogs.All<TextBlock>(main.Overlay), t => t.Text == Loc.T(nameof(Strings.Dialog_CannotOpenFolderTitle)));
         Assert.Contains(Dialogs.All<TextBlock>(main.Overlay), t => t.Text?.Contains(gone, StringComparison.Ordinal) == true);
         Assert.Empty(appSession.Settings.RecentWorkspaces);
         Assert.True(main.Home.ShowsEmpty);
