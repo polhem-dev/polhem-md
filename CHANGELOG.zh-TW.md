@@ -2,6 +2,21 @@
 
 [English](CHANGELOG.md) | **繁體中文**
 
+## [0.6.0] - 2026-12-13
+
+- **Polhem MD 可以在瀏覽器裡使用**，網址是 https://md.polhem.dev/app/，不需要安裝。它能開啟電腦上的檔案、GitHub
+  儲存庫或 Google 雲端硬碟資料夾，設定與草稿存在瀏覽器裡。在瀏覽器中，GitHub 以 fine-grained personal access token
+  連線，Google 雲端硬碟每隔一小時要重新連線，而無法直接存回原檔的瀏覽器（例如 Safari、Firefox）會改為下載檔案。
+  Apple Intelligence、AI 對話讀取網頁與更新檢查，只有桌面版提供。
+- 「設定 > 模型」的範本新增 **Meta 的 Model API**。
+- 在「設定 > 一般」選過其他語言後，再選「跟隨系統」會回到系統的語言。
+- Windows 11 上，把 Polhem MD 設為 Markdown 檔案的預設開啟程式後，「設定 > 一般」會正確顯示；Windows 的程式清單也會以
+  Polhem MD 這個名稱列出。
+- 編輯器會在游標處直接顯示輸入法正在組字的文字，macOS 上也是。
+- 編輯器旁的預覽，內容很短的文件也會使用完整的閱讀欄寬，不再縮成中間一窄條。
+- 中文介面完整寫出「Google 雲端硬碟」，開啟 GitHub 儲存庫與 Google 雲端硬碟資料夾的按鈕也變短了。
+- 無法開啟資料夾時，對話框的標題會寫「無法開啟資料夾」，不再寫成檔案。
+
 ## [0.5.2] - 2026-12-09
 
 - **可在「設定 > 一般」把 Polhem MD 設為 Markdown 檔案的預設開啟程式。** macOS 會由 Finder 跳出對話框請你確認；

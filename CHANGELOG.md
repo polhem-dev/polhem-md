@@ -2,6 +2,24 @@
 
 **English** | [繁體中文](CHANGELOG.zh-TW.md)
 
+## [0.6.0] - 2026-12-13
+
+- **Polhem MD runs in your browser** at https://md.polhem.dev/app/, with nothing to install. It opens files on your
+  computer, a GitHub repository or a Google Drive folder, and keeps its settings and drafts in the browser. There,
+  GitHub connects with a fine-grained personal access token, Google Drive asks you to connect again after an hour, and
+  a browser that cannot save a file in place, such as Safari or Firefox, downloads it instead. Apple Intelligence,
+  reading web pages in the AI chat and the update check are left to the desktop app.
+- **Meta's Model API** is among the model templates in Settings > Models.
+- Choosing Follow system in Settings > General after another language goes back to the system's language.
+- On Windows 11, Settings > General shows Polhem MD as the default app for Markdown files once you chose it, and
+  Windows lists the app as Polhem MD.
+- The editor shows text an input method is composing at the caret, on macOS too.
+- The preview beside the editor keeps its full reading column for a short document, instead of a narrow one in the
+  middle.
+- The Chinese interfaces name Google Drive in full, and the buttons that open a GitHub repository or a Google Drive
+  folder are shorter.
+- The dialog for a folder that cannot be opened says it is a folder, not a file.
+
 ## [0.5.2] - 2026-12-09
 
 - **Make Polhem MD the default app for Markdown files** in Settings > General. On macOS, confirm it in the dialog
