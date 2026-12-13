@@ -43,15 +43,18 @@ internal class SingleViewApp : Application
     {
         if (WideLayout)
         {
-            WorkbenchSession = new WorkbenchSession(CreateSettingsStore(), Task.Run(CreateCredentialStore), CreateBookmarks(), CreateDriveSignIn, ShowTitle);
+            WorkbenchSession = new WorkbenchSession(CreateSettingsStore(), Task.Run(CreateCredentialStore), CreateBookmarks(), CreateDriveSignIn, ShowTitle) { PickedFilesWritable = PickedFilesWritable };
             // The language is set before any text is shown, so the first page is drawn in it.
             Loc.SetCulture(Loc.Resolve(WorkbenchSession.Settings.Language));
             return WorkbenchSession.Show();
         }
-        Session = new SingleViewSession(CreateSettingsStore(), Task.Run(CreateCredentialStore), CreateBookmarks(), CreateDriveSignIn);
+        Session = new SingleViewSession(CreateSettingsStore(), Task.Run(CreateCredentialStore), CreateBookmarks(), CreateDriveSignIn) { PickedFilesWritable = PickedFilesWritable };
         Loc.SetCulture(Loc.Resolve(Session.Settings.Language));
         return Session.Show();
     }
+
+    /// <summary>Whether a file the picker hands over without a path can be written back in place; see <see cref="AppSessionBase.PickedFilesWritable"/>.</summary>
+    protected virtual bool PickedFilesWritable => true;
 
     /// <summary>Shows the title of the desktop layout where the front end has a place for it; nowhere, unless it has.</summary>
     protected virtual void ShowTitle(string title)

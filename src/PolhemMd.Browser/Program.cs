@@ -3,6 +3,7 @@ using Avalonia;
 using Avalonia.Browser;
 using Avalonia.Media;
 using PolhemMd;
+using PolhemMd.Settings;
 using PolhemMd.Theme;
 
 [assembly: SupportedOSPlatform("browser")]
@@ -28,6 +29,18 @@ using (var http = new HttpClient())
 const double wideWidth = 900;
 var wide = args.Length > 1 && double.TryParse(args[1], System.Globalization.CultureInfo.InvariantCulture, out var width) && width >= wideWidth;
 
+// The data folder is put back from IndexedDB before the app reads its settings, and what changes in it is copied back
+// every second (polhem-dev/polhem-md#240).
+var data = new FolderMirror(Path.GetDirectoryName(SettingsStore.ForCurrentUser().Path)!, BrowserData.Instance);
+try
+{
+    await data.RestoreAsync();
+}
+catch (System.Runtime.InteropServices.JavaScript.JSException ex)
+{
+    Console.WriteLine($"No saved data: {ex.Message}");
+}
+
 await AppBuilder.Configure(() => new BrowserApp { WideLayout = wide })
     .WithInterFont()
     .With(new FontManagerOptions
@@ -37,6 +50,7 @@ await AppBuilder.Configure(() => new BrowserApp { WideLayout = wide })
     })
     .AfterSetup(_ =>
     {
+        BrowserData.KeepSynced(data);
         if (cjkFont is not null)
         {
             // The public API reads a font from a file, so the font goes to the runtime's in-memory file system first.

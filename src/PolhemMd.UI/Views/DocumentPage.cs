@@ -20,6 +20,7 @@ internal sealed partial class DocumentPage : ContentPage
     private readonly AppSessionBase _appSession;
     private readonly TextBlock _title;
     private readonly TextBlock _status;
+    private bool _savesByDownload;
     private DocumentMode _mode = DocumentMode.Read;
     private bool _mayLeave;
     private TopLevel? _topLevel;
@@ -134,6 +135,12 @@ internal sealed partial class DocumentPage : ContentPage
         SplitButton.IsVisible = editing && _main.IsWide;
         SplitButton.IsChecked = View.SplitPreview;
         SaveButton.IsVisible = editing && NeedsSaveButton;
+        if (View.SavesByDownload != _savesByDownload)
+        {
+            // Where saving downloads a new file, the button says so.
+            _savesByDownload = View.SavesByDownload;
+            IconButtonLook.Apply(SaveButton, AppIcons.Save, _savesByDownload ? nameof(Strings.Action_Download) : nameof(Strings.Action_Save), Shortcuts.Save);
+        }
     }
 
     private bool CanEdit => !View.IsBlank && !View.Document.IsReadOnly;
@@ -172,6 +179,10 @@ internal sealed partial class DocumentPage : ContentPage
         {
             // Changes auto save writes, or uploads, in a moment are on their way rather than unsaved.
             return View.CanAutoSave || uploading ? Loc.T(nameof(Strings.Document_Saving)) : Loc.T(nameof(Strings.Document_Edited));
+        }
+        if (View.SavesByDownload)
+        {
+            return Loc.T(nameof(Strings.Status_SavesByDownload));
         }
         return document.Path is not null || document.Drive is not null || document.Stored is not null ? Loc.T(nameof(Strings.Document_Saved)) : null;
     }
