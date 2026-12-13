@@ -219,6 +219,54 @@ public sealed class DriveSessionTests : IDisposable
         Assert.Empty(_signIn.Refreshed);
     }
 
+    [Fact(DisplayName = "A sign-in that can pick on its own picks with the kept token while it lasts, keeps that token and opens no browser")]
+    public async Task PicksWithKeptToken()
+    {
+        var kept = new DriveToken("a", _time.GetUtcNow().AddMinutes(30), null, null, "octo@example.com");
+        _store.Set(DriveApp.CredentialAccount, kept.Serialize());
+        var signIn = new PickingSignIn(_signIn);
+        using var session = new DriveSession(Task.FromResult<ICredentialStore>(_store), signIn, _time);
+
+        var authorization = await session.AuthorizeAsync(DrivePick.Files);
+
+        Assert.Equal(DriveAuthorizationStatus.Authorized, authorization.Status);
+        Assert.Equal(["p1"], authorization.PickedFileIds);
+        Assert.Equal([("a", DrivePick.Files)], signIn.Picked);
+        Assert.Equal(0, _signIn.BrowserOpened);
+        Assert.Equal(kept, DriveToken.Deserialize(_store.Get(DriveApp.CredentialAccount)));
+    }
+
+    [Fact(DisplayName = "A sign-in that can pick on its own still asks Google when the kept token is about to run out, or when only connecting")]
+    public async Task AsksGoogleWithoutUsableToken()
+    {
+        _store.Set(DriveApp.CredentialAccount, new DriveToken("a", _time.GetUtcNow().AddMinutes(2), null, null, null).Serialize());
+        _signIn.Authorize = (_, _) => Task.FromResult(FakeDriveSignIn.Authorized("f1"));
+        var signIn = new PickingSignIn(_signIn);
+        using var session = new DriveSession(Task.FromResult<ICredentialStore>(_store), signIn, _time);
+
+        await session.AuthorizeAsync(DrivePick.Files);
+        await session.AuthorizeAsync(DrivePick.None);
+
+        Assert.Empty(signIn.Picked);
+        Assert.Equal([DrivePick.Files, DrivePick.None], _signIn.Picks);
+    }
+
+    /// <summary>A sign-in whose picker can show on its own, as the browser's can; it picks <c>p1</c>.</summary>
+    private sealed class PickingSignIn(FakeDriveSignIn inner) : IDriveSignIn, IDrivePicker
+    {
+        public List<(string Token, DrivePick Pick)> Picked { get; } = [];
+
+        public Task<DriveAuthorization> AuthorizeAsync(DrivePick pick, CancellationToken cancellationToken) => inner.AuthorizeAsync(pick, cancellationToken);
+
+        public Task<Polhem.OAuth2.TokenResponse> RefreshAsync(string refreshToken, CancellationToken cancellationToken) => inner.RefreshAsync(refreshToken, cancellationToken);
+
+        public Task<DriveAuthorization> PickAsync(string accessToken, DrivePick pick, CancellationToken cancellationToken)
+        {
+            Picked.Add((accessToken, pick));
+            return Task.FromResult(new DriveAuthorization(DriveAuthorizationStatus.Authorized, null, ["p1"], null));
+        }
+    }
+
     private static async Task WaitUntilAsync(Func<bool> condition)
     {
         for (var i = 0; i < 400 && !condition(); i++)

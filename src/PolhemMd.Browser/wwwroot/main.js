@@ -41,6 +41,53 @@ const dataImports = {
     removeItem: key => globalThis.localStorage.removeItem(key),
 };
 
+// Google Picker, which picks the Drive files the app may reach with its drive.file access. Google serves its script, so
+// it is loaded the first time the user picks. The promise ends with the picked IDs joined by commas, or an empty string
+// when the user closed the picker.
+let pickerScript;
+const loadPicker = () => pickerScript ??= new Promise((resolve, reject) => {
+    const script = globalThis.document.createElement('script');
+    script.src = 'https://apis.google.com/js/api.js';
+    script.onload = () => globalThis.gapi.load('picker', { callback: resolve, onerror: () => reject(new Error('Google Picker did not load.')) });
+    script.onerror = () => { pickerScript = undefined; reject(new Error('Google Picker did not load.')); };
+    globalThis.document.head.append(script);
+});
+const pickFromDrive = async (token, developerKey, appId, pick, locale) => {
+    await loadPicker();
+    const picker = globalThis.google.picker;
+    const markdown = 'text/markdown';
+    const folder = 'application/vnd.google-apps.folder';
+    const docs = new picker.DocsView(picker.ViewId.DOCS).setIncludeFolders(true);
+    if (pick === 'folder') {
+        docs.setMimeTypes(folder).setSelectFolderEnabled(true);
+    } else if (pick === 'filesAndFolders') {
+        docs.setMimeTypes(`${markdown},${folder}`).setSelectFolderEnabled(true);
+    } else {
+        docs.setMimeTypes(markdown);
+    }
+    return new Promise(resolve => {
+        const builder = new picker.PickerBuilder()
+            .setOAuthToken(token)
+            .setDeveloperKey(developerKey)
+            .setAppId(appId)
+            .setOrigin(globalThis.location.origin)
+            .setLocale(locale)
+            .addView(docs)
+            .setCallback(data => {
+                const action = data[picker.Response.ACTION];
+                if (action === picker.Action.PICKED) {
+                    resolve(data[picker.Response.DOCUMENTS].map(doc => doc[picker.Document.ID]).join(','));
+                } else if (action === picker.Action.CANCEL) {
+                    resolve('');
+                }
+            });
+        if (pick !== 'folder') {
+            builder.enableFeature(picker.Feature.MULTISELECT_ENABLED);
+        }
+        builder.build().setVisible(true);
+    });
+};
+
 // The runtime loads the resources of the browser's language only, and the app switches language while it runs.
 const runtime = await dotnet
     .withConfig({ loadAllSatelliteResources: true })
@@ -51,6 +98,7 @@ const runtime = await dotnet
 runtime.setModuleImports('main.js', {
     setTitle: title => { globalThis.document.title = title; },
     canSaveInPlace: () => 'showSaveFilePicker' in globalThis,
+    pickFromDrive,
     ...dataImports,
 });
 const config = runtime.getConfig();
