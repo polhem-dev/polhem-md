@@ -1,5 +1,6 @@
 using Avalonia.Platform.Storage;
 using PolhemMd.Documents;
+using PolhemMd.Localization;
 
 namespace PolhemMd.Folders;
 
@@ -11,15 +12,17 @@ internal sealed class StorageItemFolder : IStoredFolder
 {
     private readonly IStorageFolder _folder;
     private readonly bool _canWrite;
+    private readonly string? _name;
 
-    private StorageItemFolder(IStorageFolder folder, string? bookmark, bool canWrite)
+    private StorageItemFolder(IStorageFolder folder, string? bookmark, bool canWrite, string? name = null)
     {
         _folder = folder;
         Bookmark = bookmark;
         _canWrite = canWrite;
+        _name = name;
     }
 
-    public string Name => _folder.Name;
+    public string Name => _name ?? _folder.Name;
 
     public string Key => _folder.Path.ToString();
 
@@ -35,8 +38,15 @@ internal sealed class StorageItemFolder : IStoredFolder
         new(folder, folder is IStorageBookmarkItem { CanBookmark: true } item ? await item.SaveBookmarkAsync() : null, canWrite);
 
     /// <summary>Opens a folder again by the bookmark <see cref="CreateAsync"/> took, or <see langword="null"/> when it is gone.</summary>
-    public static async Task<StorageItemFolder?> OpenAsync(IStorageProvider storage, string bookmark, bool canWrite = true) =>
-        await storage.OpenFolderBookmarkAsync(bookmark) is { } folder ? new StorageItemFolder(folder, bookmark, canWrite) : null;
+    /// <param name="storage">The system's storage.</param>
+    /// <param name="bookmark">The bookmark.</param>
+    /// <param name="canWrite">Whether its files can be written in place.</param>
+    /// <param name="name">
+    /// The folder's name when it was picked. Android only tells a folder's name while it lets the app reach the folder, so
+    /// a folder it no longer does is still called by its name.
+    /// </param>
+    public static async Task<StorageItemFolder?> OpenAsync(IStorageProvider storage, string bookmark, bool canWrite = true, string? name = null) =>
+        await storage.OpenFolderBookmarkAsync(bookmark) is { } folder ? new StorageItemFolder(folder, bookmark, canWrite, name) : null;
 
     public async Task<StoredFolderItems> ListAsync(CancellationToken cancellationToken = default)
     {
@@ -60,8 +70,9 @@ internal sealed class StorageItemFolder : IStoredFolder
         catch (Exception ex) when (ex is not (IOException or OperationCanceledException or OutOfMemoryException))
         {
             // Boundary: the platform's storage throws its own exceptions, such as Java's on Android, which the shared
-            // code cannot name. They reach the listing as the IOException it catches for a folder that cannot be read.
-            throw new IOException(ex.Message, ex);
+            // code cannot name. They reach the listing as the IOException it catches for a folder that cannot be read,
+            // with a message the user can read in place of the platform's own text.
+            throw new IOException(Loc.T(nameof(Strings.Stored_ListFailed)), ex);
         }
         return new StoredFolderItems(folders, files);
     }
