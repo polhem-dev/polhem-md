@@ -37,7 +37,7 @@
 
   <main class="doc wrap">
     <h1>Privacy Policy</h1>
-    <p class="updated">Last updated: 8 December 2026</p>
+    <p class="updated">Last updated: 13 December 2026</p>
 
     <p>Polhem MD is a free, open-source Markdown reader and editor for macOS, Windows and Linux, made by the polhem-dev
       project. It runs on your computer. It has no server of its own and no accounts, and it collects no analytics: the
@@ -50,6 +50,7 @@
       <li>The services you connect (Google Drive, GitHub, an AI model) are reached straight from your computer. Nothing
         passes through a server of ours.</li>
       <li>Sign-in tokens and API keys are kept in your system's credential store, not in a file.</li>
+      <!-- web-app --><li>In the web version, they are kept in your browser's storage instead; see <a href="#web-app">The web version</a>.</li><!-- /web-app -->
       <li>Your documents go to an AI model only when you use AI on them, and only to the model you set up.</li>
       <li>We do not sell, share or advertise with anything, and we do not use your data to train AI models: we never
         receive it.</li>
@@ -176,6 +177,31 @@
     <p>They stay on your computer until you delete them; drafts are deleted by the app as described above. Deleting the
       folder, and the entries filed under "Polhem MD" in your credential store, removes everything the app kept.</p>
 
+    <!-- web-app -->
+    <h2 id="web-app">The web version</h2>
+    <p>The web version at <code>md.polhem.dev/app/</code> is the same app, running in your browser. GitHub Pages serves
+      its files, as it serves this site, and sees your IP address as with any web request. From then on it runs in your
+      browser, and this page holds for it, except for the following.</p>
+    <ul>
+      <li><strong>Where your data is kept.</strong> The settings, recent files, drafts, backups and chats are kept in
+        your browser's storage for this site, not in a folder. Clearing this site's data in your browser removes them.</li>
+      <li><strong>Keys and sign-ins.</strong> A browser has no credential store, so API keys and the Google Drive and
+        GitHub tokens are kept in this site's storage as plain text, which any page of this site can read. Turn off
+        "Keep keys and sign-ins in this browser" in Settings &gt; Models to keep them only until you close the tab.</li>
+      <li><strong>Files on your computer.</strong> The app reaches only the files you pick or drop into it. Where your
+        browser cannot save a file in place, saving downloads a new copy.</li>
+      <li><strong>Google Drive.</strong> You connect in a popup, on Google's own page, with the same
+        <code>drive.file</code> permission. Google gives the browser a token that lasts about an hour and no refresh
+        token, so the app asks you to connect again after that. Google's picker opens in the same page and loads its
+        script from Google.</li>
+      <li><strong>GitHub.</strong> You connect with a fine-grained personal access token you make on GitHub and paste
+        into the app. It reaches only what you allow when you make it, and you take it back by deleting it on GitHub.</li>
+      <li><strong>AI models.</strong> Requests go from your browser straight to the address you set. Apple Intelligence
+        is not offered, and the assistant does not read web pages.</li>
+      <li><strong>No update check.</strong> The web version is always the latest release.</li>
+    </ul>
+
+    <!-- /web-app -->
     <h2>Changes to this policy</h2>
     <p>When what the app does changes, this page changes with it, and the date at the top says when. Every earlier
       version is in the project's
