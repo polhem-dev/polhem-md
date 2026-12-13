@@ -91,3 +91,9 @@ Android's Noto Sans CJK is one font collection for Chinese, Japanese and Korean.
 languages, such as `Noto Sans CJK TC, Noto Sans CJK SC`, makes Avalonia 12.2.1 draw every CJK character in the app as
 empty boxes or wrong glyphs (polhem-dev/polhem-md#252). `AppFonts.CjkFamilies` therefore gives Android only the
 language's own Noto Sans CJK name; Android picks the face by the text's culture.
+
+Android lists Noto Sans CJK under languages rather than under a family name, so no family name finds it, and text in a
+fallback font loses bold within a line (AvaloniaUI/Avalonia#18199). `AndroidCjkFonts` asks Android for the language's
+face at each weight and keeps the faces in a font collection of the app's own, and `AppFonts.Cjk` and
+`AppFonts.Document` name that family. The faces are Android's own, so nothing is copied into memory. When Android
+answers with no such face, the names above are used instead.
