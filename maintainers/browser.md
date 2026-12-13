@@ -47,6 +47,10 @@ The app does not start from a `file:` address: the runtime downloads its files w
   `SettingsJsonContext` and the others for the app's data, `ToolJsonContext` for the arguments of the AI tools.
 - **HTTP.** There is no `SocketsHttpHandler`; requests go through the browser's `fetch`, which follows redirects itself and
   is bound by the browser's cross-origin rules.
+- **AI.** The hosted services in the model templates answer a web page's requests. Anthropic's does only with the
+  `anthropic-dangerous-direct-browser-access` header, which `ChatClientFactory` sends to it
+  ([#244](https://github.com/polhem-dev/polhem-md/issues/244)). A local server answers only once it allows the page's
+  origin, which the Models page says how to do for Ollama and LM Studio. Apple's on-device model is not offered.
 - **GitHub.** The device flow's endpoints on `github.com` refuse cross-origin requests, so `BrowserApp` sets
   `GitHubByToken` and GitHub connects with a fine-grained personal access token the user pastes
   ([#243](https://github.com/polhem-dev/polhem-md/issues/243)). `api.github.com` takes cross-origin requests. A personal

@@ -26,6 +26,8 @@ internal sealed class ModelSettingsPage : UserControl
     private readonly TextBlock _keyNote;
     private readonly CheckBox _keepKeys;
     private readonly TextBlock _appleNote;
+    private readonly TextBlock _localNote;
+    private readonly string? _pageOrigin;
     private readonly Control _form;
     private readonly TextBlock _empty;
     private readonly System.Runtime.CompilerServices.StrongBox<bool> _filling = new();
@@ -33,8 +35,11 @@ internal sealed class ModelSettingsPage : UserControl
     private string? _defaultId;
     private bool _updating;
 
-    public ModelSettingsPage(AppSettings settings)
+    /// <param name="settings">The settings whose models the page edits.</param>
+    /// <param name="pageOrigin">The origin of the web page the app runs in, if it runs in one.</param>
+    public ModelSettingsPage(AppSettings settings, string? pageOrigin = null)
     {
+        _pageOrigin = pageOrigin;
         _drafts = [.. settings.Models.Select(m => new Draft(m.Id) { Name = m.Name, BaseUrl = m.BaseUrl, ModelName = m.ModelName })];
         _savedIds = [.. settings.Models.Select(m => m.Id)];
         _defaultId = settings.DefaultModel?.Id;
@@ -76,6 +81,7 @@ internal sealed class ModelSettingsPage : UserControl
             }
         };
         _appleNote = AppTheme.Secondary(new TextBlock { TextWrapping = Avalonia.Media.TextWrapping.Wrap, FontSize = 12, IsVisible = false });
+        _localNote = AppTheme.Secondary(new TextBlock { TextWrapping = Avalonia.Media.TextWrapping.Wrap, FontSize = 12, IsVisible = false });
         foreach (var box in new[] { _name, _baseUrl, _apiKey, _modelName })
         {
             box.TextChanged += (_, _) => StoreFields();
@@ -86,7 +92,8 @@ internal sealed class ModelSettingsPage : UserControl
             (nameof(Strings.Label_Template), _preset),
             (nameof(Strings.Label_Name), _name),
             (nameof(Strings.Label_BaseUrl), _baseUrl),
-            (string.Empty, _appleNote),
+            // One row for both notes: a grid row left empty still takes its spacing.
+            (string.Empty, new StackPanel { Children = { _appleNote, _localNote } }),
             (nameof(Strings.Label_ApiKey), _apiKey),
             (string.Empty, _keyNote),
             (string.Empty, _keepKeys),
@@ -322,7 +329,17 @@ internal sealed class ModelSettingsPage : UserControl
         _keyNote.IsVisible = !apple && !choosing;
         _keepKeys.IsVisible = choosing;
         _appleNote.Text = apple ? AppleModelMessages.Availability(AppleModelSupport.CurrentAvailability()) : string.Empty;
+        var local = _pageOrigin is not null && Selected is { } selected && IsLocalServer(selected.BaseUrl);
+        _localNote.IsVisible = local;
+        _localNote.Text = local ? Loc.F(nameof(Strings.Model_LocalServerOrigin), _pageOrigin!) : string.Empty;
     }
+
+    /// <summary>The note a web page shows for a local server, which answers it only once it allows the page; for tests.</summary>
+    internal string? LocalServerNote => _localNote.IsVisible ? _localNote.Text : null;
+
+    /// <summary>Whether <paramref name="baseUrl"/> is a server on this computer, such as Ollama or LM Studio.</summary>
+    private static bool IsLocalServer(string baseUrl) =>
+        Uri.TryCreate(baseUrl, UriKind.Absolute, out var uri) && (uri.IsLoopback || string.Equals(uri.Host, "localhost", StringComparison.OrdinalIgnoreCase));
 
     private void StoreFields()
     {
