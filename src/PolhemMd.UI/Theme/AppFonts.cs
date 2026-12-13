@@ -58,7 +58,7 @@ internal static class AppFonts
     }
 
     /// <summary>The CJK families as one family list, for the viewer and the chat.</summary>
-    public static FontFamily Cjk(CultureInfo culture) => new(string.Join(", ", CjkFamilies(culture)));
+    public static FontFamily Cjk(CultureInfo culture) => new(CjkList(culture));
 
     /// <summary>The document's font: the chosen kind, then the CJK families for the characters it lacks.</summary>
     public static FontFamily Document(EditorFont font, CultureInfo culture)
@@ -69,7 +69,21 @@ internal static class AppFonts
             EditorFont.Mono => Mono,
             _ => Interface,
         };
-        return new FontFamily($"{main}, {string.Join(", ", CjkFamilies(culture))}");
+        return new FontFamily($"{main}, {CjkList(culture)}");
+    }
+
+    /// <summary>
+    /// The CJK families as a list, which on Android is the language's face of Noto Sans CJK loaded by
+    /// <see cref="AndroidCjkFonts"/> when the device has it.
+    /// </summary>
+    private static string CjkList(CultureInfo culture)
+    {
+        var families = CjkFamilies(culture);
+        if (OperatingSystem.IsAndroid() && AndroidCjkFonts.Family(families[0]) is { } loaded)
+        {
+            return loaded;
+        }
+        return string.Join(", ", families);
     }
 
     /// <summary>The font of code: inline code and code blocks in the preview, and the AI's text in the editor's cards.</summary>
