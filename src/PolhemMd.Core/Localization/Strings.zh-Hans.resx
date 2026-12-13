@@ -92,7 +92,7 @@
   <data name="Settings_AutoSave" xml:space="preserve"><value>自动保存更改</value></data>
   <data name="Settings_MarkAiText" xml:space="preserve"><value>以紫色显示 AI 写的文字，直到你修改为止</value></data>
   <data name="Settings_AppliesAtOnce" xml:space="preserve"><value>这些设置一改就会生效。</value></data>
-  <data name="Settings_ModelsIntro" xml:space="preserve"><value>可选。可连接任何提供 OpenAI 兼容 Chat Completions API 的服务，例如 OpenAI、OpenRouter，或本机的 Ollama、LM Studio 服务器。请求会从这台电脑直接发送到你输入的地址；Polhem MD 没有自己的服务器，也不收集任何数据。</value></data>
+  <data name="Settings_ModelsIntro" xml:space="preserve"><value>可选。可连接任何提供 OpenAI 兼容 Chat Completions API 的服务，例如 OpenAI、OpenRouter，或本机的 Ollama、LM Studio 服务器。请求会从这台设备直接发送到你输入的地址；Polhem MD 没有自己的服务器，也不收集任何数据。</value></data>
   <data name="Label_Template" xml:space="preserve"><value>模板</value></data>
   <data name="Label_Name" xml:space="preserve"><value>名称</value></data>
   <data name="Label_BaseUrl" xml:space="preserve"><value>基础 URL</value></data>
@@ -133,7 +133,7 @@
   <data name="Apple_FileNotSupported" xml:space="preserve"><value>Apple Intelligence 只能读取图片和文本文件，这段对话里有其他类型的文件（例如 PDF）。请开始新对话，或为这段对话改选其他模型。</value></data>
   <data name="Apple_PicturesNotSupported" xml:space="preserve"><value>这台 Mac 上的 Apple Intelligence 无法读取图片，需要 macOS 27 或更高版本。请开始一段不含图片的新对话，或为这段对话改选其他模型。</value></data>
   <data name="Apple_PicturesNotSupported_iOS" xml:space="preserve"><value>这台设备上的 Apple Intelligence 无法读取图片，需要 iOS 27 或更高版本。请开始一段不含图片的新对话，或为这段对话改选其他模型。</value></data>
-  <data name="Chat_ModelNotHere" xml:space="preserve"><value>{0}（这台电脑无法使用）</value></data>
+  <data name="Chat_ModelNotHere" xml:space="preserve"><value>{0}（这台设备无法使用）</value></data>
   <data name="Model_New" xml:space="preserve"><value>新模型</value></data>
   <data name="Store_Keychain" xml:space="preserve"><value>macOS 钥匙串</value></data>
   <data name="Store_KeychainIos" xml:space="preserve"><value>iOS 钥匙串</value></data>
@@ -455,7 +455,7 @@
   <data name="Connections_Unavailable" xml:space="preserve"><value>不可用</value></data>
   <data name="Drive_Connect" xml:space="preserve"><value>连接</value></data>
   <data name="Drive_Reconnect" xml:space="preserve"><value>重新连接</value></data>
-  <data name="Drive_ReconnectNeeded" xml:space="preserve"><value>与 Google 云端硬盘的连接已失效。重新连接后就能再把修改保存回 Google 云端硬盘；在此之前修改会保留在这台电脑上。</value></data>
+  <data name="Drive_ReconnectNeeded" xml:space="preserve"><value>与 Google 云端硬盘的连接已失效。重新连接后就能再把修改保存回 Google 云端硬盘；在此之前修改会保留在这台设备上。</value></data>
   <data name="Drive_Disconnect" xml:space="preserve"><value>断开连接</value></data>
   <data name="Drive_Connected" xml:space="preserve"><value>已连接：{0}</value></data>
   <data name="Drive_ConnectedNoAccount" xml:space="preserve"><value>已连接</value></data>
@@ -464,7 +464,7 @@
   <data name="Drive_ConnectFailed" xml:space="preserve"><value>无法连接 Google 云端硬盘：{0}</value></data>
   <data name="Drive_PrivacyPolicy" xml:space="preserve"><value>隐私政策</value></data>
   <data name="Drive_DisconnectedTitle" xml:space="preserve"><value>已断开 Google 云端硬盘</value></data>
-  <data name="Drive_DisconnectedMessage" xml:space="preserve"><value>Polhem MD 已不再在这台电脑上保留你的 Google 云端硬盘连接。若要完全收回它的访问权限，请在 Google 账号中移除 Polhem MD；这会让所有电脑一起断开连接。</value></data>
+  <data name="Drive_DisconnectedMessage" xml:space="preserve"><value>Polhem MD 已不再在这台设备上保留你的 Google 云端硬盘连接。若要完全收回它的访问权限，请在 Google 账号中移除 Polhem MD；这会让所有设备一起断开连接。</value></data>
   <data name="Drive_OpenGoogleAccount" xml:space="preserve"><value>打开 Google 账号</value></data>
   <data name="Drive_AiNoticeTitle" xml:space="preserve"><value>AI 与 Google 云端硬盘文件</value></data>
   <data name="Drive_AiNoticeMessage" xml:space="preserve"><value>对 Google 云端硬盘文件使用 AI 时，文件内容会发送到你在设置中设置的模型，与其他文档相同。</value></data>
@@ -473,13 +473,13 @@
   <data name="Drive_UploadFailed" xml:space="preserve"><value>无法保存回 Google 云端硬盘</value></data>
   <data name="Drive_ConflictTitle" xml:space="preserve"><value>Google 云端硬盘上的文件已更改</value></data>
   <data name="Drive_ConflictMessage" xml:space="preserve"><value>你打开 {0} 之后，它在 Google 云端硬盘上被修改了。你的内容已存成备份，窗口中现在是 Google 云端硬盘上的最新版本，请在上面重新修改。</value></data>
-  <data name="Drive_StatusReconnect" xml:space="preserve"><value>需要在设置中重新连接 Google 云端硬盘；你的修改保留在这台电脑上。</value></data>
-  <data name="Drive_StatusOffline" xml:space="preserve"><value>尚未保存回 Google 云端硬盘（{0}）；你的修改保留在这台电脑上。</value></data>
-  <data name="Drive_ReconnectMessage" xml:space="preserve"><value>与 Google 云端硬盘的连接已失效。请在设置的“连接”页重新连接；在此之前你的修改保留在这台电脑上。</value></data>
+  <data name="Drive_StatusReconnect" xml:space="preserve"><value>需要在设置中重新连接 Google 云端硬盘；你的修改保留在这台设备上。</value></data>
+  <data name="Drive_StatusOffline" xml:space="preserve"><value>尚未保存回 Google 云端硬盘（{0}）；你的修改保留在这台设备上。</value></data>
+  <data name="Drive_ReconnectMessage" xml:space="preserve"><value>与 Google 云端硬盘的连接已失效。请在设置的“连接”页重新连接；在此之前你的修改保留在这台设备上。</value></data>
   <data name="Drive_NotFoundMessage" xml:space="preserve"><value>这个文件已不在 Google 云端硬盘上，或 Polhem MD 已无法访问它。请用“文件 &gt; 打开 Google 云端硬盘文件…”重新挑选。</value></data>
   <data name="Drive_DraftFailed" xml:space="preserve"><value>无法保留尚未保存回 Google 云端硬盘的修改：{0}</value></data>
   <data name="Drive_GoneMessage" xml:space="preserve"><value>{0} 已不在 Google 云端硬盘上，或 Polhem MD 已无法访问它。你尚未保存回去的修改已存为备份。</value></data>
-  <data name="Drive_NotKeptMessage" xml:space="preserve"><value>{0} 的修改无法保存回 Google 云端硬盘，也无法保留在这台电脑上。继续的话，这些修改会丢失。</value></data>
+  <data name="Drive_NotKeptMessage" xml:space="preserve"><value>{0} 的修改无法保存回 Google 云端硬盘，也无法保留在这台设备上。继续的话，这些修改会丢失。</value></data>
   <data name="MenuItem_OpenDriveFolder" xml:space="preserve"><value>打开 Google 云端硬盘文件夹…</value></data>
   <data name="MenuItem_NewDriveFolder" xml:space="preserve"><value>新建 Google 云端硬盘文件夹…</value></data>
   <data name="Sidebar_ImportDriveFiles" xml:space="preserve"><value>导入现有文件…</value></data>

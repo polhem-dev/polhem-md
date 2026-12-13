@@ -92,7 +92,7 @@
   <data name="Settings_AutoSave" xml:space="preserve"><value>変更を自動的に保存</value></data>
   <data name="Settings_MarkAiText" xml:space="preserve"><value>AI が書いた文章を、編集するまで紫色で表示する</value></data>
   <data name="Settings_AppliesAtOnce" xml:space="preserve"><value>これらの設定は変更するとすぐに反映されます。</value></data>
-  <data name="Settings_ModelsIntro" xml:space="preserve"><value>任意です。OpenAI 互換の Chat Completions API を提供するサービス（OpenAI、OpenRouter、ローカルの Ollama や LM Studio サーバーなど）に接続できます。リクエストはこのコンピュータから入力したアドレスへ直接送られます。Polhem MD は独自のサーバーを持たず、何も収集しません。</value></data>
+  <data name="Settings_ModelsIntro" xml:space="preserve"><value>任意です。OpenAI 互換の Chat Completions API を提供するサービス（OpenAI、OpenRouter、ローカルの Ollama や LM Studio サーバーなど）に接続できます。リクエストはこのデバイスから入力したアドレスへ直接送られます。Polhem MD は独自のサーバーを持たず、何も収集しません。</value></data>
   <data name="Label_Template" xml:space="preserve"><value>テンプレート</value></data>
   <data name="Label_Name" xml:space="preserve"><value>名前</value></data>
   <data name="Label_BaseUrl" xml:space="preserve"><value>ベース URL</value></data>
@@ -133,7 +133,7 @@
   <data name="Apple_FileNotSupported" xml:space="preserve"><value>Apple Intelligence が読めるのは画像とテキストファイルだけですが、このチャットには PDF など別の種類のファイルがあります。新しいチャットを始めるか、このチャットで別のモデルを選んでください。</value></data>
   <data name="Apple_PicturesNotSupported" xml:space="preserve"><value>この Mac の Apple Intelligence は画像を読めません。macOS 27 以降が必要です。画像のない新しいチャットを始めるか、このチャットで別のモデルを選んでください。</value></data>
   <data name="Apple_PicturesNotSupported_iOS" xml:space="preserve"><value>このデバイスの Apple Intelligence は画像を読めません。iOS 27 以降が必要です。画像のない新しいチャットを始めるか、このチャットで別のモデルを選んでください。</value></data>
-  <data name="Chat_ModelNotHere" xml:space="preserve"><value>{0}（このコンピュータでは使用不可）</value></data>
+  <data name="Chat_ModelNotHere" xml:space="preserve"><value>{0}（このデバイスでは使用不可）</value></data>
   <data name="Model_New" xml:space="preserve"><value>新しいモデル</value></data>
   <data name="Store_Keychain" xml:space="preserve"><value>macOS のキーチェーン</value></data>
   <data name="Store_KeychainIos" xml:space="preserve"><value>iOS のキーチェーン</value></data>
@@ -455,7 +455,7 @@
   <data name="Connections_Unavailable" xml:space="preserve"><value>利用できません</value></data>
   <data name="Drive_Connect" xml:space="preserve"><value>接続</value></data>
   <data name="Drive_Reconnect" xml:space="preserve"><value>再接続</value></data>
-  <data name="Drive_ReconnectNeeded" xml:space="preserve"><value>Google ドライブとの接続が切れました。再接続すると変更を Google ドライブに保存できます。それまで変更はこのコンピューターに保存されます。</value></data>
+  <data name="Drive_ReconnectNeeded" xml:space="preserve"><value>Google ドライブとの接続が切れました。再接続すると変更を Google ドライブに保存できます。それまで変更はこのデバイスに保存されます。</value></data>
   <data name="Drive_Disconnect" xml:space="preserve"><value>接続を解除</value></data>
   <data name="Drive_Connected" xml:space="preserve"><value>{0} として接続中</value></data>
   <data name="Drive_ConnectedNoAccount" xml:space="preserve"><value>接続中</value></data>
@@ -464,7 +464,7 @@
   <data name="Drive_ConnectFailed" xml:space="preserve"><value>Google ドライブに接続できませんでした：{0}</value></data>
   <data name="Drive_PrivacyPolicy" xml:space="preserve"><value>プライバシーポリシー</value></data>
   <data name="Drive_DisconnectedTitle" xml:space="preserve"><value>Google ドライブの接続を解除しました</value></data>
-  <data name="Drive_DisconnectedMessage" xml:space="preserve"><value>Polhem MD はこのコンピューターで Google ドライブの接続を保持しなくなりました。アクセス権を完全に取り消すには、Google アカウントで Polhem MD を削除してください。すべてのコンピューターで接続が解除されます。</value></data>
+  <data name="Drive_DisconnectedMessage" xml:space="preserve"><value>Polhem MD はこのデバイスで Google ドライブの接続を保持しなくなりました。アクセス権を完全に取り消すには、Google アカウントで Polhem MD を削除してください。すべてのデバイスで接続が解除されます。</value></data>
   <data name="Drive_OpenGoogleAccount" xml:space="preserve"><value>Google アカウントを開く</value></data>
   <data name="Drive_AiNoticeTitle" xml:space="preserve"><value>AI と Google ドライブのファイル</value></data>
   <data name="Drive_AiNoticeMessage" xml:space="preserve"><value>Google ドライブのファイルで AI を使うと、ほかの文書と同じく、その内容は設定で指定したモデルに送られます。</value></data>
@@ -473,13 +473,13 @@
   <data name="Drive_UploadFailed" xml:space="preserve"><value>Google ドライブに保存できませんでした</value></data>
   <data name="Drive_ConflictTitle" xml:space="preserve"><value>Google ドライブ上で変更されました</value></data>
   <data name="Drive_ConflictMessage" xml:space="preserve"><value>{0} を開いた後に、Google ドライブ上で変更されました。あなたのテキストはバックアップに保存し、Google ドライブ上の最新の内容を開きました。変更をもう一度加えてください。</value></data>
-  <data name="Drive_StatusReconnect" xml:space="preserve"><value>設定で Google ドライブに再接続してください。変更はこのコンピューターに保存されています。</value></data>
-  <data name="Drive_StatusOffline" xml:space="preserve"><value>まだ Google ドライブに保存されていません（{0}）。変更はこのコンピューターに保存されています。</value></data>
-  <data name="Drive_ReconnectMessage" xml:space="preserve"><value>Google ドライブとの接続が切れました。設定の「接続」ページで再接続してください。それまで変更はこのコンピューターに保存されます。</value></data>
+  <data name="Drive_StatusReconnect" xml:space="preserve"><value>設定で Google ドライブに再接続してください。変更はこのデバイスに保存されています。</value></data>
+  <data name="Drive_StatusOffline" xml:space="preserve"><value>まだ Google ドライブに保存されていません（{0}）。変更はこのデバイスに保存されています。</value></data>
+  <data name="Drive_ReconnectMessage" xml:space="preserve"><value>Google ドライブとの接続が切れました。設定の「接続」ページで再接続してください。それまで変更はこのデバイスに保存されます。</value></data>
   <data name="Drive_NotFoundMessage" xml:space="preserve"><value>このファイルは Google ドライブ上にないか、Polhem MD がアクセスできなくなりました。「ファイル &gt; Google ドライブのファイルを開く…」でもう一度選んでください。</value></data>
   <data name="Drive_DraftFailed" xml:space="preserve"><value>まだ Google ドライブに保存していない変更を保存できませんでした：{0}</value></data>
   <data name="Drive_GoneMessage" xml:space="preserve"><value>{0} は Google ドライブにもうないか、Polhem MD がアクセスできなくなりました。まだアップロードしていない変更はバックアップに保存しました。</value></data>
-  <data name="Drive_NotKeptMessage" xml:space="preserve"><value>{0} の変更を Google ドライブにアップロードできず、このコンピューターにも保存できませんでした。続けると、変更は失われます。</value></data>
+  <data name="Drive_NotKeptMessage" xml:space="preserve"><value>{0} の変更を Google ドライブにアップロードできず、このデバイスにも保存できませんでした。続けると、変更は失われます。</value></data>
   <data name="MenuItem_OpenDriveFolder" xml:space="preserve"><value>Google ドライブのフォルダを開く…</value></data>
   <data name="MenuItem_NewDriveFolder" xml:space="preserve"><value>新規 Google ドライブ フォルダ…</value></data>
   <data name="Sidebar_ImportDriveFiles" xml:space="preserve"><value>既存のファイルを取り込む…</value></data>
