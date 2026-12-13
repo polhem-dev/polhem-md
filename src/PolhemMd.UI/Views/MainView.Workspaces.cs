@@ -190,7 +190,7 @@ internal sealed partial class MainView
         _appSession.ForgetWorkspace(workspace);
         await this.ShowMessageAsync(
             Loc.T(nameof(Strings.Dialog_CannotOpenFolderTitle)),
-            Loc.F(nameof(Strings.Document_StoredGone), workspace.StoredFolderName ?? string.Empty),
+            Loc.F(nameof(Strings.Workspace_StoredFolderGone), workspace.StoredFolderName ?? string.Empty),
             Loc.T(nameof(Strings.Action_OK)));
     }
 

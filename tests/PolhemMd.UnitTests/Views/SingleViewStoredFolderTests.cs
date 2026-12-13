@@ -94,13 +94,13 @@ public sealed class SingleViewStoredFolderTests : IDisposable
 
         Directory.Delete(notes, recursive: true);
         var opening = main.OpenRecentWorkspaceAsync(appSession.Settings.RecentWorkspaces[0]);
-        await AnsweredAsync(main);
+        await AnsweredAsync(main, Loc.T(nameof(Strings.Dialog_CannotOpenFolderTitle)), Loc.F(nameof(Strings.Workspace_StoredFolderGone), "notes"));
         await opening;
         Assert.Empty(appSession.Settings.RecentWorkspaces);
         window.Close();
     }
 
-    private static async Task AnsweredAsync(MainView main, string? title = null)
+    private static async Task AnsweredAsync(MainView main, params string[] texts)
     {
         for (var i = 0; i < 200 && !main.Overlay.IsShowing; i++)
         {
@@ -108,9 +108,9 @@ public sealed class SingleViewStoredFolderTests : IDisposable
             await Task.Delay(5, TestContext.Current.CancellationToken);
         }
         Assert.True(main.Overlay.IsShowing);
-        if (title is not null)
+        foreach (var text in texts)
         {
-            Assert.Contains(Dialogs.All<TextBlock>(main.Overlay), t => t.Text == title);
+            Assert.Contains(Dialogs.All<TextBlock>(main.Overlay), t => t.Text == text);
         }
         Dialogs.Click(Dialogs.All<Button>(main.Overlay).Last());
         Dispatcher.UIThread.RunJobs();
