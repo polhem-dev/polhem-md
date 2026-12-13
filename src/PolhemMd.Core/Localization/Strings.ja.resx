@@ -109,6 +109,7 @@
   <data name="Model_Empty" xml:space="preserve"><value>モデルが接続されていません。+ で追加すると AI に手伝ってもらえます。モデルがなくてもエディタは使えます。</value></data>
   <data name="Model_KeyKept" xml:space="preserve"><value>キーは設定ファイルではなく{0}に保存されます。</value></data>
   <data name="Model_KeyInMemory" xml:space="preserve"><value>このシステムにはキーリングがないため、キーはメモリにのみ保存され、Polhem MD を再起動したら入力し直す必要があります。</value></data>
+  <data name="Model_LocalServerOrigin" xml:space="preserve"><value>Web ページからこのコンピューター上のサーバーに接続するには、サーバーがこのページのアドレス {0} を許可している必要があります。Ollama：環境変数 OLLAMA_ORIGINS を {0} に設定して Ollama を再起動してください。LM Studio：サーバー設定で Enable CORS をオンにしてください。</value></data>
   <data name="Model_KeyNotNeeded" xml:space="preserve"><value>ローカルサーバーでは不要</value></data>
   <data name="Model_BaseUrlError" xml:space="preserve"><value>ベース URL は https://api.openai.com/v1 のように、http または https の完全なアドレスで入力してください。</value></data>
   <data name="Model_NameError" xml:space="preserve"><value>使用するモデルの名前を入力してください。</value></data>

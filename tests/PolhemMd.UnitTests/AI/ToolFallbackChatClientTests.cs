@@ -104,6 +104,37 @@ public sealed class ToolFallbackChatClientTests
         Assert.NotNull(client.GetService<ToolFallbackChatClient>());
     }
 
+    [Theory(DisplayName = "Requests to Anthropic carry the header that lets a web page call it, and requests to other services do not")]
+    [InlineData("https://api.anthropic.com/v1", true)]
+    [InlineData("https://api.openai.com/v1", false)]
+    public async Task AnthropicBrowserAccess(string baseUrl, bool expected)
+    {
+        using var handler = new RecordingHandler();
+        using var http = new HttpClient(handler);
+        using var client = ChatClientFactory.Create(
+            new ModelSettings { Name = "M", BaseUrl = baseUrl, ModelName = "m" },
+            "key",
+            new System.ClientModel.Primitives.HttpClientPipelineTransport(http));
+
+        await client.GetResponseAsync("Hi", cancellationToken: TestContext.Current.CancellationToken);
+
+        var request = Assert.Single(handler.Requests);
+        Assert.Equal(expected, request.Headers.TryGetValues(ChatClientFactory.AnthropicBrowserAccessHeader, out var values) && values.Single() == "true");
+    }
+
+    /// <summary>Keeps the requests sent, and answers each with a short completion.</summary>
+    private sealed class RecordingHandler : HttpMessageHandler
+    {
+        public List<HttpRequestMessage> Requests { get; } = [];
+
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+        {
+            Requests.Add(request);
+            const string json = """{"id":"c","object":"chat.completion","created":0,"model":"m","choices":[{"index":0,"message":{"role":"assistant","content":"Hello"},"finish_reason":"stop"}]}""";
+            return Task.FromResult(new HttpResponseMessage(System.Net.HttpStatusCode.OK) { Content = new StringContent(json, System.Text.Encoding.UTF8, "application/json") });
+        }
+    }
+
     /// <summary>Refuses the first requests with the given error, then answers each with its number.</summary>
     private sealed class RefusingClient(Exception? refusal, int refusals = 1) : IChatClient
     {

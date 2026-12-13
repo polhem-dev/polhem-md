@@ -13,6 +13,12 @@ namespace PolhemMd;
 internal abstract partial class AppSessionBase(SettingsStore settingsStore, Task<ICredentialStore> credentialStore, IFolderBookmarks bookmarks)
     : AppState(settingsStore, credentialStore, bookmarks)
 {
+    /// <summary>
+    /// The origin of the web page the app runs in, which a local model server must allow before it answers the page
+    /// (polhem-dev/polhem-md#244); outside a browser, none.
+    /// </summary>
+    public string? PageOrigin { get; init; }
+
     /// <summary>Gives the app the light or dark theme the settings ask for, or the system's.</summary>
     public void ApplyTheme()
     {

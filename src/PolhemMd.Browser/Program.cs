@@ -41,7 +41,7 @@ catch (System.Runtime.InteropServices.JavaScript.JSException ex)
     Console.WriteLine($"No saved data: {ex.Message}");
 }
 
-await AppBuilder.Configure(() => new BrowserApp { WideLayout = wide })
+await AppBuilder.Configure(() => new BrowserApp { WideLayout = wide, PageOrigin = new Uri(args[0]).GetLeftPart(UriPartial.Authority) })
     .WithInterFont()
     .With(new FontManagerOptions
     {

@@ -88,7 +88,7 @@ internal sealed class SettingsEditor
         // Selectable, so the version can be copied into a bug report.
         Version = new SelectableTextBlock { Text = Updates.AppVersion.Text, VerticalAlignment = VerticalAlignment.Center };
 
-        _models = new ModelSettingsPage(settings);
+        _models = new ModelSettingsPage(settings, appSession.PageOrigin);
         _commands = new CommandSettingsPage(settings, _models.Models);
         _models.ModelsChanged += (_, _) => _commands.RefreshModels();
         _models.Edited += (_, _) => MarkEdited();
