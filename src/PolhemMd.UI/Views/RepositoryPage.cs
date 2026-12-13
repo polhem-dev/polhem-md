@@ -12,7 +12,7 @@ namespace PolhemMd.Views;
 /// <summary>
 /// The single-view UI's way to pick a GitHub repository to open, from those the app is installed on, with a filter, as
 /// the desktop's repository dialog does. Until GitHub is connected it points to the settings' Connections page, which
-/// connects it.
+/// connects it, or takes a pasted personal access token in place where the app asks for one.
 /// </summary>
 internal sealed class RepositoryPage : ContentPage
 {
@@ -48,11 +48,20 @@ internal sealed class RepositoryPage : ContentPage
                 LocBindings.Bind(
                     AppTheme.Secondary(new TextBlock { FontSize = 12, TextWrapping = TextWrapping.Wrap, TextAlignment = TextAlignment.Center }),
                     TextBlock.TextProperty,
-                    nameof(Strings.Repository_SignInHint)),
+                    appSession.GitHubByToken ? nameof(Strings.Repository_SignInHintToken) : nameof(Strings.Repository_SignInHint)),
                 new Border { Height = AppTheme.Space1 },
-                connect,
             },
         };
+        if (appSession.GitHubByToken)
+        {
+            TokenForm = new GitHubTokenForm(appSession.GitHubSession, () => appSession.GitHubClient, brief: true);
+            TokenForm.Connected += (_, _) => Loading = LoadAsync();
+            ((StackPanel)_notConnected).Children.Add(TokenForm);
+        }
+        else
+        {
+            ((StackPanel)_notConnected).Children.Add(connect);
+        }
 
         Filter = LocBindings.Bind(new TextBox { Margin = new Thickness(AppTheme.Space4, AppTheme.Space2) }, TextBox.PlaceholderTextProperty, nameof(Strings.GitHub_Filter));
         Filter.TextChanged += (_, _) => Fill();
@@ -74,6 +83,9 @@ internal sealed class RepositoryPage : ContentPage
 
     /// <summary>Opens the settings at GitHub's card while GitHub is not connected.</summary>
     internal Button ConnectButton { get; }
+
+    /// <summary>Where the token is pasted, when GitHub connects with one.</summary>
+    internal GitHubTokenForm? TokenForm { get; }
 
     /// <summary>Whether the page points to the settings to connect GitHub.</summary>
     internal bool ShowsNotConnected => _notConnected.IsVisible;
@@ -108,7 +120,9 @@ internal sealed class RepositoryPage : ContentPage
         _status.IsVisible = true;
         try
         {
-            _repositories = await _appSession.GitHubClient.InstalledRepositoriesAsync(CancellationToken.None);
+            _repositories = _appSession.GitHubByToken
+                ? await _appSession.GitHubClient.UserRepositoriesAsync(CancellationToken.None)
+                : await _appSession.GitHubClient.InstalledRepositoriesAsync(CancellationToken.None);
             _status.Text = Loc.T(nameof(Strings.GitHub_RepositoryNone));
             _status.IsVisible = _repositories.Count == 0;
             Fill();

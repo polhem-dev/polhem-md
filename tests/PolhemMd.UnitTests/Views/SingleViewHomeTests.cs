@@ -134,6 +134,29 @@ public sealed class SingleViewHomeTests : IDisposable
         window.Close();
     }
 
+    [AvaloniaFact(DisplayName = "Where GitHub connects with a token, the repository page takes one in place and then lists the repositories it reaches")]
+    public async Task RepositoryPageWithToken()
+    {
+        using var github = new FakeGitHub();
+        github.On("GET user", """{"login":"octo"}""")
+            .On("GET user/repos?per_page=100&page=1", """[{"name":"notes","owner":{"login":"octo"},"default_branch":"main"}]""");
+        var (window, main, _) = Show(a => a.Http = new HttpClient(github, disposeHandler: false), gitHubByToken: true);
+
+        await main.ShowRepositoriesAsync();
+        await MainViewTests.SettledAsync(main);
+        var repositories = Assert.IsType<RepositoryPage>(main.Pages.CurrentPage);
+        await repositories.Loading;
+        Assert.True(repositories.ShowsNotConnected);
+        var form = Assert.IsType<GitHubTokenForm>(repositories.TokenForm);
+        form.Token.Text = "github_pat_x";
+        await form.ConnectAsync();
+        await repositories.Loading;
+
+        Assert.False(repositories.ShowsNotConnected);
+        Assert.Equal(["notes"], repositories.Rows.Select(r => AutomationProperties.GetName(r)));
+        window.Close();
+    }
+
     [AvaloniaFact(DisplayName = "A repository picked from the list opens in place of the list, at its default branch, and is remembered")]
     public async Task RepositoryPicked()
     {
@@ -280,12 +303,13 @@ public sealed class SingleViewHomeTests : IDisposable
         appSession.DriveSession = new DriveSession(credentials, signIn, TimeProvider.System);
     }
 
-    private (Window Window, MainView Main, AppSession AppSession) Show(Action<AppSession>? setUp = null)
+    private (Window Window, MainView Main, AppSession AppSession) Show(Action<AppSession>? setUp = null, bool gitHubByToken = false)
     {
         var appSession = new AppSession(
             new SettingsStore(Path.Combine(_temp.Path, "settings.json")),
             Task.FromResult<ICredentialStore>(new InMemoryCredentialStore()))
         {
+            GitHubByToken = gitHubByToken,
             // No test reaches the web.
             Http = new FakeHttpHandler().Client(),
         };

@@ -43,15 +43,18 @@ internal class SingleViewApp : Application
     {
         if (WideLayout)
         {
-            WorkbenchSession = new WorkbenchSession(CreateSettingsStore(), Task.Run(CreateCredentialStore), CreateBookmarks(), CreateDriveSignIn, ShowTitle) { PickedFilesWritable = PickedFilesWritable };
+            WorkbenchSession = new WorkbenchSession(CreateSettingsStore(), Task.Run(CreateCredentialStore), CreateBookmarks(), CreateDriveSignIn, ShowTitle) { GitHubByToken = GitHubByToken, PickedFilesWritable = PickedFilesWritable };
             // The language is set before any text is shown, so the first page is drawn in it.
             Loc.SetCulture(Loc.Resolve(WorkbenchSession.Settings.Language));
             return WorkbenchSession.Show();
         }
-        Session = new SingleViewSession(CreateSettingsStore(), Task.Run(CreateCredentialStore), CreateBookmarks(), CreateDriveSignIn) { PickedFilesWritable = PickedFilesWritable };
+        Session = new SingleViewSession(CreateSettingsStore(), Task.Run(CreateCredentialStore), CreateBookmarks(), CreateDriveSignIn) { GitHubByToken = GitHubByToken, PickedFilesWritable = PickedFilesWritable };
         Loc.SetCulture(Loc.Resolve(Session.Settings.Language));
         return Session.Show();
     }
+
+    /// <summary>Whether GitHub connects with a pasted personal access token; with the device flow, unless overridden.</summary>
+    protected virtual bool GitHubByToken => false;
 
     /// <summary>Whether a file the picker hands over without a path can be written back in place; see <see cref="AppSessionBase.PickedFilesWritable"/>.</summary>
     protected virtual bool PickedFilesWritable => true;

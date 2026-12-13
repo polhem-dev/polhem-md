@@ -14,7 +14,8 @@ namespace PolhemMd.Views;
 
 /// <summary>
 /// Asks which GitHub repository to open as the workspace, from those the app is installed on, with a filter. Until
-/// GitHub is connected it connects it in place, with the code GitHub asks for; the settings' Connections page manages
+/// GitHub is connected it connects it in place, with the code GitHub asks for, or with a pasted personal access token
+/// where the app asks for one, which then decides the repositories listed; the settings' Connections page manages
 /// the repositories reached. A desktop window holds it, or a card over a browser page; it says when it is done through
 /// <see cref="Finished"/>, and the holder calls <see cref="LoadAsync"/> once it shows.
 /// </summary>
@@ -36,12 +37,17 @@ internal sealed class RepositoryPicker : UserControl
     private readonly TextBlock _signInError;
     private CancellationTokenSource? _signingIn;
     private GitHubDeviceCode? _device;
+    private readonly bool _byToken;
     private IReadOnlyList<GitHubRepository> _repositories = [];
 
-    public RepositoryPicker(GitHubSession session, Func<GitHubClient> client)
+    /// <param name="session">The GitHub sign-in.</param>
+    /// <param name="client">The client that lists the repositories.</param>
+    /// <param name="byToken">Whether GitHub connects with a pasted personal access token, in place of the device flow.</param>
+    public RepositoryPicker(GitHubSession session, Func<GitHubClient> client, bool byToken = false)
     {
         _session = session;
         _client = client;
+        _byToken = byToken;
 
         _connect = LocBindings.Bind(new Button { HorizontalAlignment = HorizontalAlignment.Center }, ContentProperty, nameof(Strings.GitHub_Connect));
         _connect.Classes.Add("accent");
@@ -82,13 +88,20 @@ internal sealed class RepositoryPicker : UserControl
                 LocBindings.Bind(
                     AppTheme.Secondary(new TextBlock { FontSize = 12, TextWrapping = TextWrapping.Wrap, TextAlignment = TextAlignment.Center }),
                     TextBlock.TextProperty,
-                    nameof(Strings.Repository_SignInHint)),
+                    byToken ? nameof(Strings.Repository_SignInHintToken) : nameof(Strings.Repository_SignInHint)),
                 new Border { Height = AppTheme.Space1 },
-                _connect,
-                _code,
-                _signInError,
             },
         };
+        if (byToken)
+        {
+            TokenForm = new GitHubTokenForm(session, client, brief: true) { MaxWidth = 360 };
+            TokenForm.Connected += (_, _) => _ = LoadAsync();
+            ((StackPanel)_notConnectedView).Children.Add(TokenForm);
+        }
+        else
+        {
+            ((StackPanel)_notConnectedView).Children.AddRange([_connect, _code, _signInError]);
+        }
 
         _filter = LocBindings.Bind(new TextBox(), TextBox.PlaceholderTextProperty, nameof(Strings.GitHub_Filter));
         _filter.TextChanged += (_, _) => ApplyFilter();
@@ -176,6 +189,9 @@ internal sealed class RepositoryPicker : UserControl
 
     /// <summary>Whether the picker ended to show the settings' Connections page.</summary>
     public bool SettingsRequested { get; private set; }
+
+    /// <summary>Where the token is pasted, when GitHub connects with one; for tests.</summary>
+    internal GitHubTokenForm? TokenForm { get; }
 
     /// <summary>Whether the picker points to the settings to connect GitHub; for tests.</summary>
     internal bool ShowsNotConnected => _notConnectedView.IsVisible;
@@ -300,7 +316,9 @@ internal sealed class RepositoryPicker : UserControl
         _listStatus.IsVisible = true;
         try
         {
-            _repositories = await _client().InstalledRepositoriesAsync(CancellationToken.None);
+            _repositories = _byToken
+                ? await _client().UserRepositoriesAsync(CancellationToken.None)
+                : await _client().InstalledRepositoriesAsync(CancellationToken.None);
             _listStatus.Text = Loc.T(nameof(Strings.GitHub_RepositoryNone));
             _listStatus.IsVisible = _repositories.Count == 0;
             ApplyFilter();
