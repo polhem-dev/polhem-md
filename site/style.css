@@ -225,9 +225,9 @@ img { max-width: 100%; height: auto; display: block; }
 
 .downloads {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
   gap: 16px;
-  max-width: 940px;
+  max-width: 1080px;
   margin: 0 auto;
   text-align: left;
 }
