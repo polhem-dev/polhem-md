@@ -31,6 +31,9 @@ internal sealed partial class DocumentWorkbench
     /// back and forward and a dot beside it while there are unsaved changes; on Windows and Linux it sits under the
     /// system's title bar, which shows the name, and in a browser under the tab, which does.
     /// </summary>
+    /// <summary>The button that exports the document shown, where the app has no menu bar to do it from.</summary>
+    internal Button? ExportButton { get; private set; }
+
     private Border BuildToolbar(bool mac)
     {
         var modes = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 2, VerticalAlignment = VerticalAlignment.Center };
@@ -46,6 +49,11 @@ internal sealed partial class DocumentWorkbench
             VerticalAlignment = VerticalAlignment.Center,
             Children = { _gitHubSubmit, _chatButton },
         };
+        if (!_appSession.HasMenuBar)
+        {
+            ExportButton = Views.ExportButton.Create(() => ActiveDocument);
+            right.Children.Insert(right.Children.IndexOf(_chatButton), ExportButton);
+        }
         var left = new StackPanel
         {
             Orientation = Orientation.Horizontal,

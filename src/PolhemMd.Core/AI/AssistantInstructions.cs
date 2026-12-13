@@ -43,7 +43,8 @@ internal static class AssistantInstructions
         """;
 
     /// <summary>
-    /// Added for Apple's on-device model, which is not offered the web page tool: a page would not fit in its context.
+    /// Added where the web page tool is not offered: for Apple's on-device model, whose context a page would not fit, and
+    /// in the browser, which cannot fetch most pages.
     /// </summary>
     public const string NoWebPagesText = """
 

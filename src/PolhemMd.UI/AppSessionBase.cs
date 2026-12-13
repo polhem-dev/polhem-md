@@ -77,6 +77,18 @@ internal abstract partial class AppSessionBase(SettingsStore settingsStore, Task
     /// </summary>
     public bool GitHubByToken { get; init; }
 
+    /// <summary>
+    /// Whether the assistant may read a web page the user names. A web page cannot: most sites do not let another
+    /// site's page fetch them (polhem-dev/polhem-md#245).
+    /// </summary>
+    public bool ReadsWebPages { get; init; } = true;
+
+    /// <summary>
+    /// Whether the app has a menu bar, which holds what the toolbars leave out, such as exporting. Without one, as in the
+    /// browser and on a phone, the toolbars offer it (polhem-dev/polhem-md#245).
+    /// </summary>
+    public virtual bool HasMenuBar => false;
+
     /// <summary>Disconnects GitHub, and offers GitHub's page where the app's access can be taken back.</summary>
     /// <param name="owner">Where the message about it shows.</param>
     public async Task SignOutOfGitHubAsync(IDialogHost owner)

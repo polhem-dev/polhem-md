@@ -50,11 +50,12 @@ internal sealed partial class DocumentPage : ContentPage
         ReadButton = new IconButton(AppIcons.BookOpen, nameof(Strings.Mode_Read), Shortcuts.ToggleMode);
         ReadButton.Click += (_, _) => SetMode(DocumentMode.Read);
         ChatButton = CreateChatButton();
+        ExportButton = Views.ExportButton.Create(() => View);
         MainView.SetCommandBar(this, new StackPanel
         {
             Orientation = Orientation.Horizontal,
             Spacing = AppTheme.Space1,
-            Children = { SaveButton, SplitButton, ChatButton, EditButton, ReadButton },
+            Children = { SaveButton, ExportButton, SplitButton, ChatButton, EditButton, ReadButton },
         });
         KeyBindings.Add(new KeyBinding { Gesture = Shortcuts.ToggleMode, Command = new RelayCommand(ToggleMode) });
         KeyBindings.Add(new KeyBinding { Gesture = Shortcuts.Save, Command = new RelayCommand(() => _ = SaveAsync()) });
@@ -79,6 +80,9 @@ internal sealed partial class DocumentPage : ContentPage
 
     /// <summary>Saves what auto save does not: shown while editing with auto save off, or a document with no file yet.</summary>
     internal IconButton SaveButton { get; }
+
+    /// <summary>Exports the document as an HTML page or a PDF.</summary>
+    internal IconButton ExportButton { get; }
 
     /// <summary>Puts the preview beside the editor or takes it away; shown while editing on a wide screen.</summary>
     internal IconToggleButton SplitButton { get; }

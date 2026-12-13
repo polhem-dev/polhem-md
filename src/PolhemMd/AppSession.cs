@@ -18,6 +18,9 @@ internal sealed partial class AppSession(SettingsStore settingsStore, Task<ICred
     : AppSessionBase(settingsStore, credentialStore, Folders.FolderBookmarks.Shared)
 {
     /// <inheritdoc/>
+    public override bool HasMenuBar => true;
+
+    /// <inheritdoc/>
     protected override GoogleDrive.IDriveSignIn? CreateDriveSignIn() =>
         GoogleDrive.DriveApp.ClientSecret is { } secret ? new GoogleDrive.DriveSignIn(Http, secret) : null;
 
