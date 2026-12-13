@@ -105,6 +105,8 @@ internal sealed partial class DocumentWorkbench
         }
         DockPanel.SetDock(_counts, Dock.Right);
         statusBar.Children.Add(_counts);
+        DockPanel.SetDock(_downloadNote, Dock.Left);
+        statusBar.Children.Add(_downloadNote);
         DockPanel.SetDock(_folderPlace, Dock.Left);
         statusBar.Children.Add(_folderPlace);
         DockPanel.SetDock(_gitHubPlace, Dock.Left);

@@ -141,6 +141,9 @@
   <data name="Store_CredentialManager" xml:space="preserve"><value>Windows 凭据管理器</value></data>
   <data name="Store_SecretService" xml:space="preserve"><value>系统密钥环（Secret Service）</value></data>
   <data name="Store_Memory" xml:space="preserve"><value>内存（仅限本次运行）</value></data>
+  <data name="Store_Browser" xml:space="preserve"><value>这个浏览器的网站数据</value></data>
+  <data name="Model_KeepKeys" xml:space="preserve"><value>在这个浏览器保存密钥与登录</value></data>
+  <data name="Model_KeepKeysNote" xml:space="preserve"><value>密钥以明文存在这个浏览器的网站数据里，能使用这个浏览器配置文件的人都读得到。取消勾选后，密钥只留在这个标签页，重新加载后要再输入一次。</value></data>
   <data name="Command_DefaultModel" xml:space="preserve"><value>默认模型</value></data>
   <data name="Command_Add" xml:space="preserve"><value>添加指令</value></data>
   <data name="Command_Remove" xml:space="preserve"><value>移除指令</value></data>
@@ -437,6 +440,8 @@
   <data name="Search_Draft" xml:space="preserve"><value>草稿</value></data>
   <data name="Workspace_FolderGone" xml:space="preserve"><value>文件夹 {0} 已不存在。</value></data>
   <data name="Document_StoredGone" xml:space="preserve"><value>{0} 已不存在，或 Polhem MD 已无法访问。请从文件选择器重新打开。</value></data>
+  <data name="Status_SavesByDownload" xml:space="preserve"><value>保存会下载新的文件</value></data>
+  <data name="Action_Download" xml:space="preserve"><value>下载</value></data>
   <data name="Welcome_Recent" xml:space="preserve"><value>最近使用</value></data>
   <data name="Welcome_More" xml:space="preserve"><value>更多…</value></data>
   <data name="Repository_SignInHint" xml:space="preserve"><value>连接 GitHub 即可打开仓库中的 Markdown 文件。请在 GitHub 页面输入显示的代码。</value></data>
