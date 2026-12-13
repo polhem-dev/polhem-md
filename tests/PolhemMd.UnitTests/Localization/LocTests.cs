@@ -65,15 +65,24 @@ public sealed partial class LocTests
     [InlineData("xx-XX", "en-GB", "en-GB")]
     public void Resolves(string? chosen, string system, string expected)
     {
-        var before = CultureInfo.CurrentUICulture;
+        Assert.Equal(expected, Loc.ResolveAgainst(chosen, CultureInfo.GetCultureInfo(system)).Name);
+    }
+
+    [AvaloniaFact(DisplayName = "Following the system after choosing another language gives the system's language, not the one shown")]
+    public void FollowsSystemAfterAnotherLanguage()
+    {
+        var before = Loc.Culture;
+        var other = Loc.Resolve(null).Name == "ja-JP" ? "zh-TW" : "ja-JP";
         try
         {
-            CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo(system);
-            Assert.Equal(expected, Loc.Resolve(chosen).Name);
+            Loc.SetCulture(CultureInfo.GetCultureInfo(other));
+
+            Assert.Equal(Loc.ResolveAgainst(null, Loc.SystemCulture).Name, Loc.Resolve(null).Name);
+            Assert.NotEqual(other, Loc.Resolve(null).Name);
         }
         finally
         {
-            CultureInfo.CurrentUICulture = before;
+            Loc.SetCulture(before);
         }
     }
 
