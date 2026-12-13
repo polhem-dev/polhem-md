@@ -22,7 +22,7 @@ internal static class AndroidCjkFonts
 
     private static readonly Lock s_lock = new();
 
-    private static readonly Dictionary<string, string?> s_families = new(StringComparer.Ordinal);
+    private static readonly Dictionary<string, string?> s_families = [];
 
     /// <summary>
     /// Gets the family name of the named Noto Sans CJK language, gathering it the first time, or <see langword="null"/>
@@ -52,8 +52,9 @@ internal static class AndroidCjkFonts
 
     private static string? Load(string notoName)
     {
+        var culture = new CultureInfo(LanguageTag(notoName));
         var collection = new FaceCollection(new Uri("fonts:PolhemCjk" + notoName[^2..]), notoName);
-        if (!collection.TryGather(new CultureInfo(LanguageTag(notoName))))
+        if (!collection.TryGather(weight => MatchedFace(culture, weight)))
         {
             return null;
         }
@@ -61,25 +62,36 @@ internal static class AndroidCjkFonts
         return collection.Key + "#" + notoName;
     }
 
-    private sealed class FaceCollection(Uri key, string familyName) : FontCollectionBase
+    /// <summary>The face the platform draws a Han character in for the language and weight.</summary>
+    private static GlyphTypeface? MatchedFace(CultureInfo culture, FontWeight weight)
+    {
+        // NOTE: Avalonia answers a request from its cache when a face cached there has exactly the requested style,
+        // weight and width, whatever its language, so the plain weights already drawn come back as the face of another
+        // language. A width no text uses is never cached, so Android is asked each time, and Android ignores it for
+        // these fonts, which have one width.
+        var fonts = FontManager.Current;
+        return fonts.TryMatchCharacter(Han, FontStyle.Normal, weight, FontStretch.UltraCondensed, null, culture, out var typeface)
+            && fonts.TryGetGlyphTypeface(typeface, out var face)
+            ? face
+            : null;
+    }
+
+    /// <summary>A family of faces gathered by weight.</summary>
+    internal sealed class FaceCollection(Uri key, string familyName) : FontCollectionBase
     {
         public override Uri Key => key;
 
-        /// <summary>Asks Android for the face at each weight, and keeps those of the family.</summary>
-        public bool TryGather(CultureInfo culture)
+        /// <summary>
+        /// Keeps the face <paramref name="faceAt"/> gives for each weight from 100 to 900 under that weight, when it is
+        /// of the family; a face of another family is left out rather than drawn in place of this one.
+        /// </summary>
+        /// <returns>Whether any face was kept.</returns>
+        public bool TryGather(Func<FontWeight, GlyphTypeface?> faceAt)
         {
-            var fonts = FontManager.Current;
             var gathered = false;
             for (var weight = 100; weight <= 900; weight += 100)
             {
-                // NOTE: Avalonia answers a request from its cache when a face cached there has exactly the requested
-                // style, weight and width, whatever its language, so the plain weights already drawn come back as the
-                // face of another language. A width no text uses is never cached, so Android is asked each time, and
-                // Android ignores it for these fonts, which have one width. A face of another family is left out
-                // rather than drawn in place of this one.
-                if (fonts.TryMatchCharacter(Han, FontStyle.Normal, (FontWeight)weight, FontStretch.UltraCondensed, null, culture, out var typeface)
-                    && fonts.TryGetGlyphTypeface(typeface, out var face)
-                    && string.Equals(face.FamilyName, familyName, StringComparison.Ordinal))
+                if (faceAt((FontWeight)weight) is { } face && string.Equals(face.FamilyName, familyName, StringComparison.Ordinal))
                 {
                     gathered |= TryAddGlyphTypeface(familyName, new FontCollectionKey(FontStyle.Normal, (FontWeight)weight, FontStretch.Normal), face);
                 }
