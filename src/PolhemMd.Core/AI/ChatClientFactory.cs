@@ -1,4 +1,5 @@
 using System.ClientModel;
+using System.ClientModel.Primitives;
 using Microsoft.Extensions.AI;
 using OpenAI;
 using PolhemMd.Settings;
@@ -25,10 +26,31 @@ internal static class ChatClientFactory
     /// A client for the model's OpenAI-compatible Chat Completions endpoint, wrapped so the model can call the tools
     /// given in the chat options. A model that refuses tools is sent its requests again without them.
     /// </summary>
-    public static IChatClient Create(ModelSettings model, string? apiKey) => Create(model, apiKey, null);
+    public static IChatClient Create(ModelSettings model, string? apiKey) => Create(model, apiKey, s_transport.Value);
 
-    /// <summary>A client as <see cref="Create(ModelSettings, string?)"/> makes it, sending its requests through <paramref name="transport"/>; for tests.</summary>
-    internal static IChatClient Create(ModelSettings model, string? apiKey, System.ClientModel.Primitives.PipelineTransport? transport)
+    /// <summary>
+    /// The transport every model's client sends through outside the browser, made once so they share its connections.
+    /// </summary>
+    private static readonly Lazy<PipelineTransport?> s_transport = new(() => CreateHandler(OperatingSystem.IsBrowser()) is { } handler
+        ? new HttpClientPipelineTransport(new HttpClient(handler) { Timeout = Timeout.InfiniteTimeSpan })
+        : null);
+
+    /// <summary>
+    /// The handler the models' requests go through: <see cref="SocketsHttpHandler"/>, as for documents, or
+    /// <see langword="null"/> in the browser, where the client's own default goes through <c>fetch</c>.
+    /// </summary>
+    /// <remarks>
+    /// The default on Android and iOS is the platform's handler, which refuses plain <c>http</c> unless the app opts out,
+    /// so a model on the local network, such as Ollama or LM Studio, could not be reached there
+    /// (polhem-dev/polhem-md#279).
+    /// </remarks>
+    internal static HttpMessageHandler? CreateHandler(bool browser) => browser ? null : new SocketsHttpHandler();
+
+    /// <summary>
+    /// A client as <see cref="Create(ModelSettings, string?)"/> makes it, sending its requests through
+    /// <paramref name="transport"/>, or through the OpenAI client's own default when it is <see langword="null"/>; for tests.
+    /// </summary>
+    internal static IChatClient Create(ModelSettings model, string? apiKey, PipelineTransport? transport)
     {
         if (model.IsAppleOnDevice)
         {
@@ -47,7 +69,7 @@ internal static class ChatClientFactory
         }
         if (string.Equals(options.Endpoint.Host, "api.anthropic.com", StringComparison.OrdinalIgnoreCase))
         {
-            options.AddPolicy(new RequestHeaderPolicy(AnthropicBrowserAccessHeader, "true"), System.ClientModel.Primitives.PipelinePosition.PerCall);
+            options.AddPolicy(new RequestHeaderPolicy(AnthropicBrowserAccessHeader, "true"), PipelinePosition.PerCall);
         }
         var openAi = new OpenAIClient(new ApiKeyCredential(string.IsNullOrWhiteSpace(apiKey) ? PlaceholderKey : apiKey), options);
         return openAi.GetChatClient(model.ModelName).AsIChatClient().AsBuilder()

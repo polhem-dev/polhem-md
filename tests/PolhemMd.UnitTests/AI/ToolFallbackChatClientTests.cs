@@ -104,6 +104,15 @@ public sealed class ToolFallbackChatClientTests
         Assert.NotNull(client.GetService<ToolFallbackChatClient>());
     }
 
+    [Fact(DisplayName = "Outside the browser a model's requests go through SocketsHttpHandler, which the platform's http policy does not stop")]
+    public void ModelsUseSocketsHandler()
+    {
+        using var handler = ChatClientFactory.CreateHandler(browser: false);
+
+        Assert.IsType<SocketsHttpHandler>(handler);
+        Assert.Null(ChatClientFactory.CreateHandler(browser: true));
+    }
+
     [Theory(DisplayName = "Requests to Anthropic carry the header that lets a web page call it, and requests to other services do not")]
     [InlineData("https://api.anthropic.com/v1", true)]
     [InlineData("https://api.openai.com/v1", false)]
