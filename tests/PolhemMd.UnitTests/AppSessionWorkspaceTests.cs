@@ -137,6 +137,7 @@ public sealed class AppSessionWorkspaceTests : IDisposable
 
         var opening = appSession.OpenRecentWorkspaceAsync(gone, window.Workbench);
         var dialog = await Dialogs.NextAsync(window);
+        Assert.Equal(Loc.T(nameof(Strings.Dialog_CannotOpenFolderTitle)), dialog.Title);
         Assert.Contains(Loc.F(nameof(Strings.Workspace_FolderGone), gone.Folder), Dialogs.All<TextBlock>(dialog).Select(t => t.Text));
         await Dialogs.ClickAsync(window, dialog, Loc.T(nameof(Strings.Action_OK)));
         await opening;

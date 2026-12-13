@@ -64,6 +64,7 @@
   <data name="Picker_OpenFolder" xml:space="preserve"><value>Open Folder</value></data>
   <data name="Picker_SaveAs" xml:space="preserve"><value>Save As</value></data>
   <data name="Dialog_CannotOpenTitle" xml:space="preserve"><value>Cannot Open the File</value></data>
+  <data name="Dialog_CannotOpenFolderTitle" xml:space="preserve"><value>Cannot Open the Folder</value></data>
   <data name="Dialog_CannotOpenMessage" xml:space="preserve"><value>{0} could not be read.
 
 {1}</value></data>

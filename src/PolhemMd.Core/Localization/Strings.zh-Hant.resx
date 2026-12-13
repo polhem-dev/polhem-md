@@ -64,6 +64,7 @@
   <data name="Picker_OpenFolder" xml:space="preserve"><value>開啟資料夾</value></data>
   <data name="Picker_SaveAs" xml:space="preserve"><value>另存新檔</value></data>
   <data name="Dialog_CannotOpenTitle" xml:space="preserve"><value>無法開啟檔案</value></data>
+  <data name="Dialog_CannotOpenFolderTitle" xml:space="preserve"><value>無法開啟資料夾</value></data>
   <data name="Dialog_CannotOpenMessage" xml:space="preserve"><value>無法讀取 {0}。
 
 {1}</value></data>

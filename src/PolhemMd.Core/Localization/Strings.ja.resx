@@ -64,6 +64,7 @@
   <data name="Picker_OpenFolder" xml:space="preserve"><value>フォルダを開く</value></data>
   <data name="Picker_SaveAs" xml:space="preserve"><value>別名で保存</value></data>
   <data name="Dialog_CannotOpenTitle" xml:space="preserve"><value>ファイルを開けません</value></data>
+  <data name="Dialog_CannotOpenFolderTitle" xml:space="preserve"><value>フォルダーを開けません</value></data>
   <data name="Dialog_CannotOpenMessage" xml:space="preserve"><value>{0} を読み込めませんでした。
 
 {1}</value></data>
