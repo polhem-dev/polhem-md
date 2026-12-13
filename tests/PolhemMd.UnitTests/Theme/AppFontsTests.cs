@@ -36,6 +36,21 @@ public sealed class AppFontsTests
         Assert.Equal([only], families);
     }
 
+    [Theory(DisplayName = "In the browser the CJK fonts are the downloaded Noto Sans subsets, the language's own first, and its file is the one downloaded")]
+    [InlineData("zh-TW", "TC")]
+    [InlineData("zh-CN", "SC")]
+    [InlineData("ja-JP", "JP")]
+    [InlineData("en-US", "TC")]
+    public void CjkInBrowser(string culture, string code)
+    {
+        var families = AppFonts.BrowserCjkFamilies(CultureInfo.GetCultureInfo(culture));
+
+        Assert.Equal($"fonts:cjk-{code.ToLowerInvariant()}#Noto Sans {code}", families[0]);
+        Assert.Equal(new Uri($"fonts:cjk-{code.ToLowerInvariant()}"), AppFonts.BrowserCjkCollection(CultureInfo.GetCultureInfo(culture)));
+        Assert.Equal(["JP", "SC", "TC"], families.Select(f => f[^2..]).Order());
+        Assert.Equal($"NotoSans{code}-Regular.otf", AppFonts.BrowserCjkFile(CultureInfo.GetCultureInfo(culture)));
+    }
+
     [Theory(DisplayName = "The document's font starts with the kind chosen and falls back to the CJK fonts")]
     [InlineData("Sans", "Inter")]
     [InlineData("Serif", "Georgia")]
