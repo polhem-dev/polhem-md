@@ -142,6 +142,9 @@
   <data name="Store_CredentialManager" xml:space="preserve"><value>Windows 資格情報マネージャー</value></data>
   <data name="Store_SecretService" xml:space="preserve"><value>システムのキーリング（Secret Service）</value></data>
   <data name="Store_Memory" xml:space="preserve"><value>メモリ（今回の実行中のみ）</value></data>
+  <data name="Store_Browser" xml:space="preserve"><value>このブラウザーのサイトデータ</value></data>
+  <data name="Model_KeepKeys" xml:space="preserve"><value>このブラウザーにキーとサインインを保存</value></data>
+  <data name="Model_KeepKeysNote" xml:space="preserve"><value>キーはこのブラウザーのサイトデータに平文で保存され、このブラウザーのプロファイルを使う人なら誰でも読めます。オフにすると、キーはこのタブにだけ残り、再読み込み後にもう一度入力します。</value></data>
   <data name="Command_DefaultModel" xml:space="preserve"><value>既定のモデル</value></data>
   <data name="Command_Add" xml:space="preserve"><value>コマンドを追加</value></data>
   <data name="Command_Remove" xml:space="preserve"><value>コマンドを削除</value></data>
@@ -308,6 +311,17 @@
   <data name="GitHub_SignInAgain" xml:space="preserve"><value>GitHub へのサインインの期限が切れました。もう一度サインインしてから、やり直してください。</value></data>
   <data name="GitHub_SignedOutTitle" xml:space="preserve"><value>GitHub との接続を解除しました</value></data>
   <data name="GitHub_SignedOutMessage" xml:space="preserve"><value>Polhem MD は GitHub のサインイン情報を保持しなくなりました。アクセス権を完全に取り消すには、GitHub の設定で Polhem MD を取り消してください。</value></data>
+  <data name="GitHub_TokenHint" xml:space="preserve"><value>GitHub で fine-grained 個人用アクセストークンを作成し、開くリポジトリを選んで、次の権限を付与してください：Contents の読み取りと書き込み、Pull requests の読み取りと書き込み。</value></data>
+  <data name="GitHub_TokenHintShort" xml:space="preserve"><value>fine-grained 個人用アクセストークンを貼り付けてください（Contents と Pull requests：読み取りと書き込み）。</value></data>
+  <data name="GitHub_TokenCreate" xml:space="preserve"><value>GitHub でトークンを作成</value></data>
+  <data name="GitHub_TokenConnect" xml:space="preserve"><value>接続</value></data>
+  <data name="GitHub_TokenKept" xml:space="preserve"><value>トークンは「モデル」ページの設定に従ってこのブラウザーに保存されます。</value></data>
+  <data name="GitHub_TokenTitle" xml:space="preserve"><value>アクセストークン</value></data>
+  <data name="GitHub_TokenScope" xml:space="preserve"><value>開けるリポジトリはトークンで決まります。リポジトリや権限を変えるには、GitHub でトークンを編集してください。</value></data>
+  <data name="GitHub_TokenManage" xml:space="preserve"><value>GitHub でトークンを管理</value></data>
+  <data name="GitHub_TokenRefused" xml:space="preserve"><value>GitHub はこのトークンを受け付けませんでした：{0}</value></data>
+  <data name="GitHub_SignedOutTokenMessage" xml:space="preserve"><value>Polhem MD はトークンを保存しなくなりました。アクセスを完全に取り消すには、GitHub の設定でこのトークンを削除してください。</value></data>
+  <data name="Repository_SignInHintToken" xml:space="preserve"><value>GitHub に接続すると、開けるリポジトリがここに表示されます。</value></data>
   <data name="GitHub_OpenSettings" xml:space="preserve"><value>GitHub の設定を開く</value></data>
   <data name="GitHub_SubmitTitle" xml:space="preserve"><value>変更を送信</value></data>
   <data name="GitHub_SubmitDirect" xml:space="preserve"><value>変更は {0} の {1} ブランチに直接コミットされます。</value></data>
@@ -427,6 +441,8 @@
   <data name="Search_Draft" xml:space="preserve"><value>下書き</value></data>
   <data name="Workspace_FolderGone" xml:space="preserve"><value>フォルダー {0} が見つかりません。</value></data>
   <data name="Document_StoredGone" xml:space="preserve"><value>{0} が見つからないか、Polhem MD からアクセスできなくなりました。ファイルの選択画面から開き直してください。</value></data>
+  <data name="Status_SavesByDownload" xml:space="preserve"><value>保存すると新しいファイルとしてダウンロードされます</value></data>
+  <data name="Action_Download" xml:space="preserve"><value>ダウンロード</value></data>
   <data name="Welcome_Recent" xml:space="preserve"><value>最近使用した項目</value></data>
   <data name="Welcome_More" xml:space="preserve"><value>その他…</value></data>
   <data name="Repository_SignInHint" xml:space="preserve"><value>GitHub に接続すると、リポジトリの Markdown ファイルを開けます。GitHub のページに表示されるコードを入力します。</value></data>

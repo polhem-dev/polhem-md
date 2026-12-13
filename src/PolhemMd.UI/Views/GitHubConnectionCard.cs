@@ -12,8 +12,10 @@ using PolhemMd.Theme;
 namespace PolhemMd.Views;
 
 /// <summary>
-/// The Connections page's GitHub card: connects with GitHub's device code, shows the account connected with a way to
-/// disconnect, and lists where the GitHub App is installed. Changes apply at once, so the card keeps no draft.
+/// The Connections page's GitHub card: connects with GitHub's device code, or with a pasted personal access token where
+/// the app asks for one (<see cref="AppSessionBase.GitHubByToken"/>), shows the account connected with a way to
+/// disconnect, and lists where the GitHub App is installed, or says the token decides. Changes apply at once, so the card
+/// keeps no draft.
 /// </summary>
 internal sealed class GitHubConnectionCard : ConnectionCard
 {
@@ -61,7 +63,15 @@ internal sealed class GitHubConnectionCard : ConnectionCard
             },
         };
         _error = AppTheme.Bind(new TextBlock { FontSize = 12, TextWrapping = TextWrapping.Wrap, IsVisible = false }, TextBlock.ForegroundProperty, AppTheme.ErrorText);
-        _signedOut = new StackPanel { Spacing = AppTheme.Space3, Children = { _connect, _code } };
+        if (appSession.GitHubByToken)
+        {
+            TokenForm = new GitHubTokenForm(appSession.GitHubSession, () => appSession.GitHubClient, brief: false);
+            _signedOut = TokenForm;
+        }
+        else
+        {
+            _signedOut = new StackPanel { Spacing = AppTheme.Space3, Children = { _connect, _code } };
+        }
 
         _account = new TextBlock { VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis };
         var disconnect = LocBindings.Bind(new Button { VerticalAlignment = VerticalAlignment.Center }, ContentProperty, nameof(Strings.GitHub_Disconnect));
@@ -93,7 +103,7 @@ internal sealed class GitHubConnectionCard : ConnectionCard
                 install,
             },
         };
-        _signedIn = new StackPanel { Spacing = AppTheme.Space3, IsVisible = false, Children = { Section(accountRow), Section(app) } };
+        _signedIn = new StackPanel { Spacing = AppTheme.Space3, IsVisible = false, Children = { Section(accountRow), Section(appSession.GitHubByToken ? TokenSection() : app) } };
 
         Content = Body(singleView ? nameof(Strings.Connections_GitHubHintSingleView) : nameof(Strings.Connections_GitHubHint), _signedOut, _signedIn, _error);
         _appSession.GitHubSession.Changed += OnSessionChanged;
@@ -111,6 +121,9 @@ internal sealed class GitHubConnectionCard : ConnectionCard
         false => Loc.T(nameof(Strings.Connections_NotConnected)),
         null => string.Empty,
     };
+
+    /// <summary>Where the token is pasted, when GitHub connects with one; for tests.</summary>
+    internal GitHubTokenForm? TokenForm { get; }
 
     /// <summary>Whether the card offers to connect GitHub; for tests.</summary>
     internal bool ShowsConnect => _signedOut.IsVisible;
@@ -165,6 +178,12 @@ internal sealed class GitHubConnectionCard : ConnectionCard
             _login = login;
             _account.Text = Loc.F(nameof(Strings.GitHub_Connected), login);
             OnStatusChanged();
+            if (_appSession.GitHubByToken)
+            {
+                // A personal access token cannot list the app's installations; the token itself decides the repositories.
+                _installationsStatus.IsVisible = false;
+                return;
+            }
             var installations = await client.InstallationsAsync(CancellationToken.None);
             if (activation != _activation)
             {
@@ -181,6 +200,23 @@ internal sealed class GitHubConnectionCard : ConnectionCard
                 _installationsStatus.Text = ex.Message;
             }
         }
+    }
+
+    /// <summary>What a token connected with decides, in place of the GitHub App's installations.</summary>
+    private StackPanel TokenSection()
+    {
+        var manage = LocBindings.Bind(new Button { HorizontalAlignment = HorizontalAlignment.Left }, ContentProperty, nameof(Strings.GitHub_TokenManage));
+        manage.Click += (_, _) => _ = TopLevel.GetTopLevel(this)?.Launcher.LaunchUriAsync(GitHubApp.TokensPage);
+        return new StackPanel
+        {
+            Spacing = AppTheme.Space2,
+            Children =
+            {
+                LocBindings.Bind(new TextBlock { FontWeight = FontWeight.SemiBold }, TextBlock.TextProperty, nameof(Strings.GitHub_TokenTitle)),
+                LocBindings.Bind(AppTheme.Secondary(new TextBlock { FontSize = 12, TextWrapping = TextWrapping.Wrap }), TextBlock.TextProperty, nameof(Strings.GitHub_TokenScope)),
+                manage,
+            },
+        };
     }
 
     /// <summary>Connects GitHub, as the Connect button does; returns once connected, or once it ended otherwise.</summary>

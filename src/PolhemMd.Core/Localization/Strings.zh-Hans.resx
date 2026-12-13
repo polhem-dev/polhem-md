@@ -142,6 +142,9 @@
   <data name="Store_CredentialManager" xml:space="preserve"><value>Windows 凭据管理器</value></data>
   <data name="Store_SecretService" xml:space="preserve"><value>系统密钥环（Secret Service）</value></data>
   <data name="Store_Memory" xml:space="preserve"><value>内存（仅限本次运行）</value></data>
+  <data name="Store_Browser" xml:space="preserve"><value>这个浏览器的网站数据</value></data>
+  <data name="Model_KeepKeys" xml:space="preserve"><value>在这个浏览器保存密钥与登录</value></data>
+  <data name="Model_KeepKeysNote" xml:space="preserve"><value>密钥以明文存在这个浏览器的网站数据里，能使用这个浏览器配置文件的人都读得到。取消勾选后，密钥只留在这个标签页，重新加载后要再输入一次。</value></data>
   <data name="Command_DefaultModel" xml:space="preserve"><value>默认模型</value></data>
   <data name="Command_Add" xml:space="preserve"><value>添加指令</value></data>
   <data name="Command_Remove" xml:space="preserve"><value>移除指令</value></data>
@@ -308,6 +311,17 @@
   <data name="GitHub_SignInAgain" xml:space="preserve"><value>GitHub 的登录已失效。请重新登录后再试一次。</value></data>
   <data name="GitHub_SignedOutTitle" xml:space="preserve"><value>已断开 GitHub 连接</value></data>
   <data name="GitHub_SignedOutMessage" xml:space="preserve"><value>Polhem MD 已不再保留你的 GitHub 登录。若要完全收回它的访问权限，请在 GitHub 设置中撤销 Polhem MD。</value></data>
+  <data name="GitHub_TokenHint" xml:space="preserve"><value>请到 GitHub 创建一个 fine-grained 访问令牌，选好要打开的 repository，并授予这些权限：Contents 读取与写入；Pull requests 读取与写入。</value></data>
+  <data name="GitHub_TokenHintShort" xml:space="preserve"><value>粘贴 fine-grained 访问令牌（Contents 与 Pull requests：读取与写入）。</value></data>
+  <data name="GitHub_TokenCreate" xml:space="preserve"><value>在 GitHub 创建令牌</value></data>
+  <data name="GitHub_TokenConnect" xml:space="preserve"><value>连接</value></data>
+  <data name="GitHub_TokenKept" xml:space="preserve"><value>令牌按“模型”页的设置保存在这个浏览器。</value></data>
+  <data name="GitHub_TokenTitle" xml:space="preserve"><value>访问令牌</value></data>
+  <data name="GitHub_TokenScope" xml:space="preserve"><value>能打开哪些 repository，由令牌决定。要增减 repository 或权限，请到 GitHub 修改令牌。</value></data>
+  <data name="GitHub_TokenManage" xml:space="preserve"><value>在 GitHub 管理令牌</value></data>
+  <data name="GitHub_TokenRefused" xml:space="preserve"><value>GitHub 不接受这个令牌：{0}</value></data>
+  <data name="GitHub_SignedOutTokenMessage" xml:space="preserve"><value>Polhem MD 已不再保存你的令牌。若要完全收回它的访问权限，请到 GitHub 设置删除这个令牌。</value></data>
+  <data name="Repository_SignInHintToken" xml:space="preserve"><value>连接 GitHub 后，这里会列出可以打开的 repository。</value></data>
   <data name="GitHub_OpenSettings" xml:space="preserve"><value>打开 GitHub 设置</value></data>
   <data name="GitHub_SubmitTitle" xml:space="preserve"><value>提交更改</value></data>
   <data name="GitHub_SubmitDirect" xml:space="preserve"><value>更改会直接 commit 到 {0} 的 {1} 分支。</value></data>
@@ -427,6 +441,8 @@
   <data name="Search_Draft" xml:space="preserve"><value>草稿</value></data>
   <data name="Workspace_FolderGone" xml:space="preserve"><value>文件夹 {0} 已不存在。</value></data>
   <data name="Document_StoredGone" xml:space="preserve"><value>{0} 已不存在，或 Polhem MD 已无法访问。请从文件选择器重新打开。</value></data>
+  <data name="Status_SavesByDownload" xml:space="preserve"><value>保存会下载新的文件</value></data>
+  <data name="Action_Download" xml:space="preserve"><value>下载</value></data>
   <data name="Welcome_Recent" xml:space="preserve"><value>最近使用</value></data>
   <data name="Welcome_More" xml:space="preserve"><value>更多…</value></data>
   <data name="Repository_SignInHint" xml:space="preserve"><value>连接 GitHub 即可打开仓库中的 Markdown 文件。请在 GitHub 页面输入显示的代码。</value></data>

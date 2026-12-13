@@ -1,4 +1,5 @@
 using Avalonia.Controls;
+using Avalonia.Input;
 using Avalonia.Platform.Storage;
 using PolhemMd.GitHub;
 using PolhemMd.Localization;
@@ -24,6 +25,9 @@ internal sealed class WorkbenchView : UserControl, IWorkbenchHost, IDisposable
         _showTitle = showTitle;
         Workbench = new DocumentWorkbench(appSession, this);
         Content = new Panel { Children = { Workbench, _overlay } };
+        // The desktop's menu holds Save and Save As; the page has no menu, so its keys do them here.
+        KeyBindings.Add(new KeyBinding { Gesture = Shortcuts.Save, Command = new RelayCommand(() => _ = Workbench.ActiveDocument.SaveAsync()) });
+        KeyBindings.Add(new KeyBinding { Gesture = Shortcuts.Command(Key.S, shift: true), Command = new RelayCommand(() => _ = Workbench.ActiveDocument.SaveAsAsync()) });
     }
 
     /// <summary>The documents, the sidebar, the chat and the bars around them.</summary>
@@ -44,7 +48,7 @@ internal sealed class WorkbenchView : UserControl, IWorkbenchHost, IDisposable
     /// <inheritdoc/>
     public async Task<GitHubRepository?> PickRepositoryAsync()
     {
-        var picker = new RepositoryPicker(_appSession.GitHubSession, () => _appSession.GitHubClient) { Height = 440 };
+        var picker = new RepositoryPicker(_appSession.GitHubSession, () => _appSession.GitHubClient, _appSession.GitHubByToken) { Height = 440 };
         var form = new DialogForm<GitHubRepository?>(Loc.T(nameof(Strings.Repository_Title)), 460, null) { Content = picker };
         picker.Finished += (_, _) => form.Close(picker.Result);
         picker.AttachedToVisualTree += (_, _) => _ = picker.LoadAsync();

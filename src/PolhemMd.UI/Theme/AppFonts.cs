@@ -24,7 +24,16 @@ internal static class AppFonts
     /// The CJK families, the language's own first: Simplified Chinese, Japanese, or else Traditional Chinese. A
     /// Chinese character shared by the languages is drawn in the form that language's readers expect.
     /// </summary>
-    public static IReadOnlyList<string> CjkFamilies(CultureInfo culture)
+    public static IReadOnlyList<string> CjkFamilies(CultureInfo culture) => CjkFamilies(culture, OperatingSystem.IsAndroid());
+
+    /// <summary>The CJK families, for Android or for the other platforms.</summary>
+    /// <remarks>
+    /// On Android a family list that names two of Noto Sans CJK's languages, such as TC and SC, makes Avalonia 12.2.1 draw
+    /// every CJK character in the app as empty boxes or wrong glyphs, not only in that list (polhem-dev/polhem-md#252).
+    /// Android's Noto Sans CJK is one font collection for all of them, and Android finds the language's face by the text's
+    /// culture rather than by name, so the list there is the language's own name alone.
+    /// </remarks>
+    internal static IReadOnlyList<string> CjkFamilies(CultureInfo culture, bool android)
     {
         string[] traditional = ["PingFang TC", "Microsoft JhengHei UI", "Microsoft JhengHei", "Noto Sans CJK TC"];
         string[] simplified = ["PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC"];
@@ -40,6 +49,10 @@ internal static class AppFonts
         else if (isSimplified)
         {
             first = simplified;
+        }
+        if (android)
+        {
+            return [first[^1]];
         }
         return [.. first, .. new[] { traditional, simplified, japanese }.Where(f => f != first).SelectMany(f => f)];
     }

@@ -98,6 +98,35 @@ internal sealed class GitHubClient(HttpClient http, GitHubSession session)
         return GitHubHttp.String(json, LoginProperty) ?? throw new GitHubException(GitHubFailure.Other, "GitHub did not say which account is signed in.");
     }
 
+    /// <summary>
+    /// The account a personal access token belongs to, asked with that token before it is kept, so a token GitHub
+    /// refuses never signs the user in.
+    /// </summary>
+    /// <exception cref="GitHubException">
+    /// GitHub refused the token (<see cref="GitHubFailure.SignInNeeded"/>), or could not be asked.
+    /// </exception>
+    public async Task<string> TokenLoginAsync(string token, CancellationToken cancellationToken)
+    {
+        using var request = Request(HttpMethod.Get, "user", token);
+        var (status, json) = await GitHubHttp.SendAsync(http, request, cancellationToken);
+        if (status == HttpStatusCode.Unauthorized)
+        {
+            throw new GitHubException(GitHubFailure.SignInNeeded, GitHubHttp.Message(json, "GitHub did not accept the token."));
+        }
+        await CheckStatusAsync(status, json);
+        return GitHubHttp.String(json, LoginProperty) ?? throw new GitHubException(GitHubFailure.Other, "GitHub did not say which account the token belongs to.");
+    }
+
+    /// <summary>
+    /// The repositories the signed-in user may read, by name. For a personal access token these are the ones the token
+    /// was given; the app's installations are only known to a GitHub App's token.
+    /// </summary>
+    public async Task<IReadOnlyList<GitHubRepository>> UserRepositoriesAsync(CancellationToken cancellationToken)
+    {
+        var pages = await GetPagesAsync("user/repos", null, cancellationToken);
+        return [.. pages.Select(ReadRepository).OfType<GitHubRepository>().DistinctBy(r => r.FullName, StringComparer.OrdinalIgnoreCase).Order(Comparer<GitHubRepository>.Create((a, b) => StringComparer.OrdinalIgnoreCase.Compare(a.FullName, b.FullName)))];
+    }
+
     /// <summary>The accounts and organizations the app is installed on that the signed-in user can see, by name.</summary>
     public async Task<IReadOnlyList<GitHubInstallation>> InstallationsAsync(CancellationToken cancellationToken)
     {
@@ -377,6 +406,11 @@ internal sealed class GitHubClient(HttpClient http, GitHubSession session)
     private async Task<HttpRequestMessage> RequestAsync(HttpMethod method, string path, CancellationToken cancellationToken)
     {
         var token = await session.AccessTokenAsync(cancellationToken);
+        return Request(method, path, token);
+    }
+
+    private static HttpRequestMessage Request(HttpMethod method, string path, string token)
+    {
         var request = new HttpRequestMessage(method, new Uri(GitHubApp.Api, path));
         request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
         request.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("application/vnd.github+json"));

@@ -22,6 +22,12 @@ internal static class GitHubApp
     /// <summary>Where the user sees and revokes the apps they authorized.</summary>
     public static Uri AuthorizationsPage { get; } = new("https://github.com/settings/apps/authorizations");
 
+    /// <summary>Where the user creates a fine-grained personal access token, which the web app signs in with.</summary>
+    public static Uri NewTokenPage { get; } = new("https://github.com/settings/personal-access-tokens/new");
+
+    /// <summary>Where the user sees, changes and deletes their fine-grained personal access tokens.</summary>
+    public static Uri TokensPage { get; } = new("https://github.com/settings/personal-access-tokens");
+
     public static Uri Web { get; } = new("https://github.com/");
 
     public static Uri Api { get; } = new("https://api.github.com/");

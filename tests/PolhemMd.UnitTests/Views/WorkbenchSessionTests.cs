@@ -9,6 +9,8 @@ using PolhemMd.Credentials;
 using PolhemMd.Folders;
 using PolhemMd.Localization;
 using PolhemMd.Settings;
+using PolhemMd.UnitTests.Documents;
+using PolhemMd.UnitTests.GitHub;
 using PolhemMd.Views;
 
 namespace PolhemMd.UnitTests.Views;
@@ -87,6 +89,32 @@ public sealed class WorkbenchSessionTests : IDisposable
         window.Close();
     }
 
+    [AvaloniaFact(DisplayName = "Where GitHub connects with a token, the repository picker takes one in place and then lists the repositories it reaches")]
+    public async Task RepositoryPickerWithToken()
+    {
+        using var github = new FakeGitHub();
+        github.On("GET user", """{"login":"octo"}""")
+            .On("GET user/repos?per_page=100&page=1", """[{"name":"site","owner":{"login":"acme"}},{"name":"notes","owner":{"login":"octo"}}]""");
+        using var session = new WorkbenchSession(new SettingsStore(Path.Combine(_temp.Path, "settings.json")), Task.FromResult<ICredentialStore>(new InMemoryCredentialStore()), NoFolderBookmarks.Instance)
+        {
+            GitHubByToken = true,
+            Http = new HttpClient(github, disposeHandler: false),
+        };
+        var window = Host(session);
+
+        _ = session.View.PickRepositoryAsync();
+        Dispatcher.UIThread.RunJobs();
+        var picker = session.View.Overlay.GetVisualDescendants().OfType<RepositoryPicker>().Single();
+        await UntilAsync(() => picker.ShowsNotConnected);
+        var form = Assert.IsType<GitHubTokenForm>(picker.TokenForm);
+        form.Token.Text = "github_pat_x";
+        await form.ConnectAsync();
+
+        await UntilAsync(() => picker.Repositories.Any());
+        Assert.Equal(["acme/site", "octo/notes"], picker.Repositories.Select(r => r.FullName));
+        window.Close();
+    }
+
     [AvaloniaFact(DisplayName = "A recent folder that is gone is said so and taken off the list")]
     public async Task RecentFolderGone()
     {
@@ -104,6 +132,50 @@ public sealed class WorkbenchSessionTests : IDisposable
         Assert.DoesNotContain(gone, session.Settings.RecentWorkspaces);
         Assert.Null(session.View.Workbench.Workspace);
         window.Close();
+    }
+
+    [AvaloniaFact(DisplayName = "The status bar says when saving the document shown downloads a new file, and only then")]
+    public async Task DownloadNote()
+    {
+        using var session = NewSession();
+        var window = Host(session);
+        var workbench = session.View.Workbench;
+
+        await workbench.OpenStoredFileAsync(new MemoryStoredFile("down.md", "# Down"u8.ToArray(), null) { CanWrite = false });
+        Assert.True(workbench.ActiveDocument.SavesByDownload);
+        Assert.True(workbench.ShowsDownloadNote);
+
+        await workbench.OpenStoredFileAsync(new MemoryStoredFile("place.md", "# Place"u8.ToArray()));
+        Assert.False(workbench.ActiveDocument.SavesByDownload);
+        Assert.False(workbench.ShowsDownloadNote);
+        window.Close();
+    }
+
+    [AvaloniaFact(DisplayName = "A picked file that has a path opens as a file of this computer, in a tab of the workbench")]
+    public async Task OpensPickedFile()
+    {
+        var path = _temp.File("local.md", "# Local\n");
+        using var session = NewSession();
+        var window = Host(session);
+        var workbench = session.View.Workbench;
+        var local = await window.StorageProvider.TryGetFileFromPathAsync(new Uri(path));
+
+        await workbench.OpenPickedAsync([local!]);
+
+        Assert.Same(workbench.ActiveDocument, session.FindDocument(path));
+        Assert.Null(workbench.ActiveDocument.Document.Stored);
+        window.Close();
+    }
+
+    [AvaloniaFact(DisplayName = "The session takes whether picked files are written in place from the app")]
+    public void PickedFilesWritableFromApp()
+    {
+        var app = new TestApp(new SettingsStore(Path.Combine(_temp.Path, "settings.json")), writable: false) { WideLayout = true };
+        app.Start();
+        Assert.False(app.WorkbenchSession!.PickedFilesWritable);
+        app.WorkbenchSession.Dispose();
+
+        Assert.True(NewSession().PickedFilesWritable);
     }
 
     [AvaloniaFact(DisplayName = "A change of settings is saved, gives the app its theme, and reaches the workbench")]
@@ -176,8 +248,10 @@ public sealed class WorkbenchSessionTests : IDisposable
     }
 
     // The settings file names the language, so starting the app leaves the tests in English.
-    private sealed class TestApp(SettingsStore store) : SingleViewApp
+    private sealed class TestApp(SettingsStore store, bool writable = true) : SingleViewApp
     {
+        protected override bool PickedFilesWritable => writable;
+
         public List<string> Titles { get; } = [];
 
         protected override SettingsStore CreateSettingsStore()

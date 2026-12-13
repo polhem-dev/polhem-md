@@ -51,5 +51,19 @@ The app does not start from a `file:` address: the runtime downloads its files w
   `anthropic-dangerous-direct-browser-access` header, which `ChatClientFactory` sends to it
   ([#244](https://github.com/polhem-dev/polhem-md/issues/244)). A local server answers only once it allows the page's
   origin, which the Models page says how to do for Ollama and LM Studio. Apple's on-device model is not offered.
-- **Data.** For now the settings, drafts and credentials live in the runtime's in-memory file system and are gone after a
-  reload. Keeping them in the browser's storage is [#240](https://github.com/polhem-dev/polhem-md/issues/240).
+- **GitHub.** The device flow's endpoints on `github.com` refuse cross-origin requests, so `BrowserApp` sets
+  `GitHubByToken` and GitHub connects with a fine-grained personal access token the user pastes
+  ([#243](https://github.com/polhem-dev/polhem-md/issues/243)). `api.github.com` takes cross-origin requests. A personal
+  access token cannot list the GitHub App's installations, so the repositories come from `/user/repos`.
+- **Data.** The app's data folder (settings, recent files, drafts, chat history) lives in the runtime's in-memory file
+  system. `Program.cs` puts it back from IndexedDB before the app starts, and `FolderMirror` copies what changed back
+  every second, so the code that writes those files is the same as on the desktop. The last second of changes before
+  the tab closes can be lost.
+- **Keys.** Keys and sign-ins go to `localStorage` through `SiteCredentialStore`, as plain text, which is all a browser
+  offers. The Models page lets the user turn that off; the keys then stay in memory for the tab only.
+- **Files.** A picked file has no path; it is read and written through Avalonia's storage item (`StorageItemFile`). With
+  the File System Access API (Chromium browsers) saving writes the file in place. Without it (Safari, Firefox)
+  Avalonia.Browser downloads a new file instead, so `main.js` tells the app (`canSaveInPlace`), such a document is
+  never auto-saved, Save asks where to download, and the status bar says so
+  ([#241](https://github.com/polhem-dev/polhem-md/issues/241)). The wide layout has no menu, so `WorkbenchView` binds
+  Save and Save As to their keys.
