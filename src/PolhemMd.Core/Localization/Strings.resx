@@ -92,7 +92,7 @@
   <data name="Settings_AutoSave" xml:space="preserve"><value>Save changes automatically</value></data>
   <data name="Settings_MarkAiText" xml:space="preserve"><value>Show text written by AI in violet until you change it</value></data>
   <data name="Settings_AppliesAtOnce" xml:space="preserve"><value>These settings apply as soon as you change them.</value></data>
-  <data name="Settings_ModelsIntro" xml:space="preserve"><value>Optional. Connect any service with an OpenAI-compatible Chat Completions API, such as OpenAI, OpenRouter, or a local Ollama or LM Studio server. Requests go straight from this computer to the address you enter; Polhem MD has no server of its own and collects nothing.</value></data>
+  <data name="Settings_ModelsIntro" xml:space="preserve"><value>Optional. Connect any service with an OpenAI-compatible Chat Completions API, such as OpenAI, OpenRouter, or a local Ollama or LM Studio server. Requests go straight from this device to the address you enter; Polhem MD has no server of its own and collects nothing.</value></data>
   <data name="Label_Template" xml:space="preserve"><value>Template</value></data>
   <data name="Label_Name" xml:space="preserve"><value>Name</value></data>
   <data name="Label_BaseUrl" xml:space="preserve"><value>Base URL</value></data>
@@ -134,7 +134,7 @@
   <data name="Apple_FileNotSupported" xml:space="preserve"><value>Apple Intelligence reads only pictures and text files, and this chat has another kind of file, such as a PDF. Start a new chat, or choose another model for this one.</value></data>
   <data name="Apple_PicturesNotSupported" xml:space="preserve"><value>Apple Intelligence on this Mac cannot read pictures, which needs macOS 27 or later. Start a new chat without the picture, or choose another model for this one.</value></data>
   <data name="Apple_PicturesNotSupported_iOS" xml:space="preserve"><value>Apple Intelligence on this device cannot read pictures, which needs iOS 27 or later. Start a new chat without the picture, or choose another model for this one.</value></data>
-  <data name="Chat_ModelNotHere" xml:space="preserve"><value>{0} (not available on this computer)</value></data>
+  <data name="Chat_ModelNotHere" xml:space="preserve"><value>{0} (not available on this device)</value></data>
   <data name="Model_New" xml:space="preserve"><value>New model</value></data>
   <data name="Store_Keychain" xml:space="preserve"><value>the macOS Keychain</value></data>
   <data name="Store_KeychainIos" xml:space="preserve"><value>the iOS Keychain</value></data>
@@ -456,7 +456,7 @@
   <data name="Connections_Unavailable" xml:space="preserve"><value>Not available</value></data>
   <data name="Drive_Connect" xml:space="preserve"><value>Connect</value></data>
   <data name="Drive_Reconnect" xml:space="preserve"><value>Reconnect</value></data>
-  <data name="Drive_ReconnectNeeded" xml:space="preserve"><value>The connection to Google Drive stopped working. Reconnect to save your changes to it again; until then they are kept on this computer.</value></data>
+  <data name="Drive_ReconnectNeeded" xml:space="preserve"><value>The connection to Google Drive stopped working. Reconnect to save your changes to it again; until then they are kept on this device.</value></data>
   <data name="Drive_Disconnect" xml:space="preserve"><value>Disconnect</value></data>
   <data name="Drive_Connected" xml:space="preserve"><value>Connected as {0}</value></data>
   <data name="Drive_ConnectedNoAccount" xml:space="preserve"><value>Connected</value></data>
@@ -465,7 +465,7 @@
   <data name="Drive_ConnectFailed" xml:space="preserve"><value>Could not connect to Google Drive: {0}</value></data>
   <data name="Drive_PrivacyPolicy" xml:space="preserve"><value>Privacy Policy</value></data>
   <data name="Drive_DisconnectedTitle" xml:space="preserve"><value>Google Drive disconnected</value></data>
-  <data name="Drive_DisconnectedMessage" xml:space="preserve"><value>Polhem MD no longer keeps your Google Drive connection on this computer. To take back its access altogether, remove Polhem MD in your Google Account; that disconnects it on every computer.</value></data>
+  <data name="Drive_DisconnectedMessage" xml:space="preserve"><value>Polhem MD no longer keeps your Google Drive connection on this device. To take back its access altogether, remove Polhem MD in your Google Account; that disconnects it on every device.</value></data>
   <data name="Drive_OpenGoogleAccount" xml:space="preserve"><value>Open Google Account</value></data>
   <data name="Drive_AiNoticeTitle" xml:space="preserve"><value>AI and Google Drive files</value></data>
   <data name="Drive_AiNoticeMessage" xml:space="preserve"><value>The content of a Google Drive file you use AI on is sent to the model you set up in Settings, as for any other document.</value></data>
@@ -474,13 +474,13 @@
   <data name="Drive_UploadFailed" xml:space="preserve"><value>Could not save to Google Drive</value></data>
   <data name="Drive_ConflictTitle" xml:space="preserve"><value>Changed on Google Drive</value></data>
   <data name="Drive_ConflictMessage" xml:space="preserve"><value>{0} was changed on Google Drive after you opened it. Your text is kept in a backup, and the file as it is on Google Drive now is open, to make your changes to again.</value></data>
-  <data name="Drive_StatusReconnect" xml:space="preserve"><value>Google Drive needs reconnecting in Settings; your changes are kept on this computer.</value></data>
-  <data name="Drive_StatusOffline" xml:space="preserve"><value>Not yet saved to Google Drive ({0}); your changes are kept on this computer.</value></data>
-  <data name="Drive_ReconnectMessage" xml:space="preserve"><value>The connection to Google Drive stopped working. Reconnect on the Connections page of Settings; your changes are kept on this computer meanwhile.</value></data>
+  <data name="Drive_StatusReconnect" xml:space="preserve"><value>Google Drive needs reconnecting in Settings; your changes are kept on this device.</value></data>
+  <data name="Drive_StatusOffline" xml:space="preserve"><value>Not yet saved to Google Drive ({0}); your changes are kept on this device.</value></data>
+  <data name="Drive_ReconnectMessage" xml:space="preserve"><value>The connection to Google Drive stopped working. Reconnect on the Connections page of Settings; your changes are kept on this device meanwhile.</value></data>
   <data name="Drive_NotFoundMessage" xml:space="preserve"><value>The file is no longer on Google Drive, or Polhem MD may no longer reach it. Pick it again with File &gt; Open Google Drive File….</value></data>
   <data name="Drive_DraftFailed" xml:space="preserve"><value>Changes not yet saved to Google Drive could not be kept: {0}</value></data>
   <data name="Drive_GoneMessage" xml:space="preserve"><value>{0} is no longer on Google Drive, or Polhem MD may no longer reach it. The changes you had not uploaded yet are kept in a backup.</value></data>
-  <data name="Drive_NotKeptMessage" xml:space="preserve"><value>The changes to {0} could not be uploaded to Google Drive or kept on this computer. If you go on, they are lost.</value></data>
+  <data name="Drive_NotKeptMessage" xml:space="preserve"><value>The changes to {0} could not be uploaded to Google Drive or kept on this device. If you go on, they are lost.</value></data>
   <data name="MenuItem_OpenDriveFolder" xml:space="preserve"><value>Open Google Drive Folder…</value></data>
   <data name="MenuItem_NewDriveFolder" xml:space="preserve"><value>New Google Drive Folder…</value></data>
   <data name="Sidebar_ImportDriveFiles" xml:space="preserve"><value>Import Existing Files…</value></data>
