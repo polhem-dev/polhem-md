@@ -67,3 +67,10 @@ The app does not start from a `file:` address: the runtime downloads its files w
   never auto-saved, Save asks where to download, and the status bar says so
   ([#241](https://github.com/polhem-dev/polhem-md/issues/241)). The wide layout has no menu, so `WorkbenchView` binds
   Save and Save As to their keys.
+- **Left out.** The assistant does not read web pages: most sites refuse another site's `fetch`, so `BrowserApp` turns
+  off `ReadsWebPages` and the model is told it cannot. Apple's on-device model is not offered, because
+  `AppleModelSupport` needs macOS or iOS. A single instance, the default app and the update check belong to the desktop
+  front end; no app started by `SingleViewApp` offers update checks
+  ([#245](https://github.com/polhem-dev/polhem-md/issues/245)).
+- **Export.** With no menu bar, the toolbar has an export button for HTML and PDF. The exported file is written through
+  the picked storage item, so a browser without the File System Access API downloads it.

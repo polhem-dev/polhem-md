@@ -46,12 +46,12 @@ internal class SingleViewApp : Application
     {
         if (WideLayout)
         {
-            WorkbenchSession = new WorkbenchSession(CreateSettingsStore(), Task.Run(CreateCredentialStore), CreateBookmarks(), CreateDriveSignIn, ShowTitle) { GitHubByToken = GitHubByToken, PickedFilesWritable = PickedFilesWritable, PageOrigin = PageOrigin };
+            WorkbenchSession = new WorkbenchSession(CreateSettingsStore(), Task.Run(CreateCredentialStore), CreateBookmarks(), CreateDriveSignIn, ShowTitle) { GitHubByToken = GitHubByToken, PickedFilesWritable = PickedFilesWritable, PageOrigin = PageOrigin, ReadsWebPages = ReadsWebPages, OffersUpdates = false };
             // The language is set before any text is shown, so the first page is drawn in it.
             Loc.SetCulture(Loc.Resolve(WorkbenchSession.Settings.Language));
             return WorkbenchSession.Show();
         }
-        Session = new SingleViewSession(CreateSettingsStore(), Task.Run(CreateCredentialStore), CreateBookmarks(), CreateDriveSignIn) { GitHubByToken = GitHubByToken, PickedFilesWritable = PickedFilesWritable, PageOrigin = PageOrigin };
+        Session = new SingleViewSession(CreateSettingsStore(), Task.Run(CreateCredentialStore), CreateBookmarks(), CreateDriveSignIn) { GitHubByToken = GitHubByToken, PickedFilesWritable = PickedFilesWritable, PageOrigin = PageOrigin, ReadsWebPages = ReadsWebPages, OffersUpdates = false };
         Loc.SetCulture(Loc.Resolve(Session.Settings.Language));
         return Session.Show();
     }
@@ -61,6 +61,9 @@ internal class SingleViewApp : Application
 
     /// <summary>Whether a file the picker hands over without a path can be written back in place; see <see cref="AppSessionBase.PickedFilesWritable"/>.</summary>
     protected virtual bool PickedFilesWritable => true;
+
+    /// <summary>Whether the assistant may read a web page the user names; see <see cref="AppSessionBase.ReadsWebPages"/>.</summary>
+    protected virtual bool ReadsWebPages => true;
 
     /// <summary>Shows the title of the desktop layout where the front end has a place for it; nowhere, unless it has.</summary>
     protected virtual void ShowTitle(string title)

@@ -441,6 +441,30 @@ public sealed class ChatPanelTests : IDisposable
         window.Close();
     }
 
+    [AvaloniaFact(DisplayName = "Where the app cannot read web pages, the model is not offered the tool and is told it cannot read them")]
+    public async Task NoWebPages()
+    {
+        var model = new ScriptedChatClient(ScriptedChatClient.Text("I cannot read web pages here."));
+        var appSession = new AppSession(
+            new SettingsStore(Path.Combine(_temp.Path, "settings.json")),
+            Task.FromResult<ICredentialStore>(new InMemoryCredentialStore()))
+        {
+            ReadsWebPages = false,
+        };
+        appSession.Settings.Mode = DocumentMode.Edit;
+        appSession.Settings.Models = [new ModelSettings { Name = "Test", BaseUrl = "http://localhost:1/v1", ModelName = "test" }];
+        appSession.CreateChatClient = (_, _) => model.AsBuilder().UseFunctionInvocation().Build();
+        var window = appSession.NewWindow();
+        await window.Workbench.ChatPanel.UpdateModelAsync();
+
+        await window.Workbench.ChatPanel.Runner!.SendAsync("Summarize https://example.com/post");
+
+        var options = Assert.Single(model.Options);
+        Assert.DoesNotContain(options!.Tools ?? [], t => t.Name == AssistantInstructions.ReadWebPageToolName);
+        Assert.EndsWith(AssistantInstructions.NoWebPagesText, options.Instructions, StringComparison.Ordinal);
+        window.Close();
+    }
+
     [Fact(DisplayName = "A tool call is shown by what it does, and an unknown tool by its name")]
     public void ToolCallTitles()
     {

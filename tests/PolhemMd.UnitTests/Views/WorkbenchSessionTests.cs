@@ -178,6 +178,34 @@ public sealed class WorkbenchSessionTests : IDisposable
         Assert.True(NewSession().PickedFilesWritable);
     }
 
+    [AvaloniaFact(DisplayName = "The sessions the app starts offer no update checks, and read web pages unless the app says not")]
+    public void SessionChoicesFromApp()
+    {
+        var app = new TestApp(new SettingsStore(Path.Combine(_temp.Path, "settings.json")), readsWebPages: false) { WideLayout = true };
+        app.Start();
+        Assert.False(app.WorkbenchSession!.ReadsWebPages);
+        Assert.False(app.WorkbenchSession.OffersUpdates);
+        app.WorkbenchSession.Dispose();
+
+        var narrow = new TestApp(new SettingsStore(Path.Combine(_temp.Path, "settings.json")));
+        narrow.Start();
+        Assert.True(narrow.Session!.ReadsWebPages);
+        Assert.False(narrow.Session.OffersUpdates);
+    }
+
+    [AvaloniaFact(DisplayName = "Without a menu bar the workbench's toolbar exports the document, as an HTML page or a PDF")]
+    public void ExportButton()
+    {
+        using var session = NewSession();
+        var window = Host(session);
+        var workbench = window.GetVisualDescendants().OfType<DocumentWorkbench>().Single();
+
+        var flyout = Assert.IsType<MenuFlyout>(workbench.ExportButton?.Flyout);
+        Assert.Equal(["HTML…", "PDF…"], flyout.Items.Cast<MenuItem>().Select(i => i.Header as string));
+        Assert.Equal("Export", ToolTip.GetTip(workbench.ExportButton!) as string);
+        window.Close();
+    }
+
     [AvaloniaFact(DisplayName = "A change of settings is saved, gives the app its theme, and reaches the workbench")]
     public void SettingsChangeAppliesTheme()
     {
@@ -248,9 +276,11 @@ public sealed class WorkbenchSessionTests : IDisposable
     }
 
     // The settings file names the language, so starting the app leaves the tests in English.
-    private sealed class TestApp(SettingsStore store, bool writable = true) : SingleViewApp
+    private sealed class TestApp(SettingsStore store, bool writable = true, bool readsWebPages = true) : SingleViewApp
     {
         protected override bool PickedFilesWritable => writable;
+
+        protected override bool ReadsWebPages => readsWebPages;
 
         public List<string> Titles { get; } = [];
 

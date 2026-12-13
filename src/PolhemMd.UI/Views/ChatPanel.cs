@@ -472,7 +472,7 @@ internal sealed class ChatPanel : UserControl
     {
         var runner = new ChatRunner(client)
         {
-            Options = Options(session, offerEdits: true),
+            Options = Options(session, offerEdits: true, _appSession.ReadsWebPages),
             // Each prompt attaches the document again, so earlier copies go by their labels alone.
             SupersedesEarlierContext = c => IsDocumentContext(c.Label),
         };
@@ -532,26 +532,30 @@ internal sealed class ChatPanel : UserControl
         session.WebPages.Allow(runner.Conversation.Entries.OfType<UserPromptEntry>().Select(p => p.Text).Append(e.Text));
         // A document shown to read only takes no edits, and one being read in Read is only summarized and discussed, so
         // the model is not offered the tool that proposes them then.
-        runner.Options = Options(session, SeesDocument(runner, e) && !session.Host.IsReadOnly && !session.Host.IsReading);
+        runner.Options = Options(session, SeesDocument(runner, e) && !session.Host.IsReadOnly && !session.Host.IsReading, _appSession.ReadsWebPages);
     }
 
     /// <summary>
     /// The request's options. The tool that proposes edits is offered only once the model has seen the document or a
     /// selection of it, because without the text it cannot quote the originals the edits replace; the one that reads web
-    /// pages only once the user wrote an address.
+    /// pages only once the user wrote an address, and never where the app cannot read them.
     /// </summary>
-    private static ChatOptions Options(ChatSession session, bool offerEdits)
+    private static ChatOptions Options(ChatSession session, bool offerEdits, bool readsWebPages)
     {
         List<AITool> tools = [];
         if (offerEdits)
         {
             tools.Add(session.ProposeEdits);
         }
-        if (session.WebPages.HasAddresses)
+        if (readsWebPages && session.WebPages.HasAddresses)
         {
             tools.Add(session.WebPages.Function);
         }
         var instructions = AssistantInstructions.Text;
+        if (!readsWebPages)
+        {
+            instructions += AssistantInstructions.NoWebPagesText;
+        }
         if (session.Host.IsReadOnly)
         {
             instructions += AssistantInstructions.ReadOnly(Loc.T(nameof(Strings.Menu_File)), MenuName(nameof(Strings.MenuItem_SaveAs)));

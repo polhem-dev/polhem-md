@@ -59,10 +59,18 @@ internal sealed partial class DocumentView
             FileTypeChoices = [type],
             ShowOverwritePrompt = true,
         });
-        if (file is null || await _appSession.PathOfPickedAsync(file) is not { } path)
+        if (file is not null)
         {
-            return;
+            await ExportToAsync(file, await _appSession.PathOfPickedAsync(file), write);
         }
+    }
+
+    /// <summary>
+    /// Writes what <paramref name="write"/> makes to the picked <paramref name="file"/>, by its <paramref name="path"/>
+    /// where it has one, telling the user if it fails.
+    /// </summary>
+    internal async Task ExportToAsync(IStorageFile file, string? path, Func<Task<byte[]>> write)
+    {
         try
         {
             byte[] bytes;
@@ -70,7 +78,16 @@ internal sealed partial class DocumentView
             {
                 bytes = await write();
             }
-            DocumentFile.Write(path, bytes);
+            if (path is not null)
+            {
+                DocumentFile.Write(path, bytes);
+            }
+            else
+            {
+                // A file handed over without a path, as Android's picker and the browser's do, is written through the
+                // picker's item; a browser that cannot write a picked file downloads it.
+                await (await StorageItemFile.CreateAsync(file, _appSession.PickedFilesWritable)).WriteAsync(bytes);
+            }
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {

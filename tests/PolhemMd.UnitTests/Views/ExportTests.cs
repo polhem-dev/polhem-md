@@ -41,6 +41,27 @@ public sealed class ExportTests : IDisposable
         window.Close();
     }
 
+    [AvaloniaFact(DisplayName = "On the desktop the menu bar exports, so the toolbar has no export button")]
+    public void NoToolbarButtonWithMenuBar()
+    {
+        var window = NewAppSession().NewWindow();
+        Assert.Null(window.Workbench.ExportButton);
+        window.Close();
+    }
+
+    [AvaloniaFact(DisplayName = "An export to a file handed over without a path is written through the picked item")]
+    public async Task PickedItemWithoutPath()
+    {
+        var path = _temp.File("guide.pdf", "an older and longer export");
+        var window = NewAppSession().NewWindow();
+        var picked = await window.StorageProvider.TryGetFileFromPathAsync(new Uri(path));
+
+        await window.Workbench.ActiveDocument.ExportToAsync(picked!, null, () => Task.FromResult("%PDF"u8.ToArray()));
+
+        Assert.Equal("%PDF", File.ReadAllText(path));
+        window.Close();
+    }
+
     [AvaloniaFact(DisplayName = "A web document exports the images of its own site, and those of other sites only once the user lets them load")]
     public async Task WebDocument()
     {
