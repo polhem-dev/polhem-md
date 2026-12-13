@@ -25,9 +25,10 @@
     <PackageReference Include="HtmlAgilityPack" Version="1.13.1" />
     <!-- Apple's on-device model on macOS and iOS, behind the same IChatClient as the services above. -->
     <PackageReference Include="Polhem.AI.Apple" Version="0.5.0" />
-    <!-- Google Drive sign-in: the system browser, a loopback redirect and PKCE. The range stops before 1.7 because
-         Polhem.OAuth2's 1.x minor versions may contain breaking changes. -->
-    <PackageReference Include="Polhem.OAuth2" Version="[1.6,1.7)" />
+    <!-- Google Drive sign-in: the system browser with a loopback redirect and PKCE, an app's browser session, or the
+         implicit grant in the browser. The range stops before 1.8 because Polhem.OAuth2's 1.x minor versions may contain
+         breaking changes. -->
+    <PackageReference Include="Polhem.OAuth2" Version="[1.7,1.8)" />
   </ItemGroup>
 
   <!-- Google requires the Desktop client's secret to connect to Google Drive (polhem-dev/polhem-md#157). It never goes into

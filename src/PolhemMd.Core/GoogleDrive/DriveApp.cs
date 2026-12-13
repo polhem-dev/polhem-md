@@ -20,6 +20,12 @@ internal static class DriveApp
     public const string IosClientId = "342233969311-9d8742dpvk83akalfrk671en9rtb9k5b.apps.googleusercontent.com";
 
     /// <summary>
+    /// The ID of the Web application OAuth client of the app in the browser, which is public and whose secret the app
+    /// never uses.
+    /// </summary>
+    public const string WebClientId = "WEB_CLIENT_ID_PENDING";
+
+    /// <summary>
     /// The URI scheme Google registers for a mobile client: its ID with the parts in reverse order, such as
     /// <c>com.googleusercontent.apps.123-abc</c> for <c>123-abc.apps.googleusercontent.com</c>.
     /// </summary>

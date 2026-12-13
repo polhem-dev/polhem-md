@@ -6,7 +6,7 @@ namespace PolhemMd;
 /// <summary>
 /// The app in the browser, which names the document shown in the browser's tab, says whether the browser writes a
 /// picked file back in place, keeps the keys in the site's storage while the user lets it, connects GitHub with a
-/// pasted token, and does not let the assistant read web pages.
+/// pasted token and Google Drive in a popup, and does not let the assistant read web pages.
 /// </summary>
 internal sealed partial class BrowserApp : SingleViewApp
 {
@@ -27,6 +27,16 @@ internal sealed partial class BrowserApp : SingleViewApp
 
     /// <inheritdoc/>
     protected override ICredentialStore CreateCredentialStore() => new SiteCredentialStore(BrowserData.Instance);
+
+    /// <summary>The page's address, which the callback page of the Google sign-in is found under.</summary>
+    public required Uri PageAddress { get; init; }
+
+    /// <inheritdoc/>
+    protected override GoogleDrive.IDriveSignIn? CreateDriveSignIn(HttpClient http) =>
+        new GoogleDrive.WebDriveSignIn(
+            new Uri(PageAddress, "_content/Polhem.OAuth2.Wasm/callback.html").AbsoluteUri,
+            Polhem.OAuth2.Wasm.BrowserPopup.AuthenticateAsync,
+            BrowserDrivePicker.PickAsync);
 
     [JSImport("setTitle", "main.js")]
     private static partial void SetTitle(string title);
