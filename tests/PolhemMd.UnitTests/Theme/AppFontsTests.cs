@@ -51,6 +51,16 @@ public sealed class AppFontsTests
         Assert.Equal($"NotoSans{code}-Regular.otf", AppFonts.BrowserCjkFile(CultureInfo.GetCultureInfo(culture)));
     }
 
+    [Fact(DisplayName = "In the browser the emoji font falls back after every CJK font")]
+    public void EmojiInBrowser()
+    {
+        var fallbacks = AppFonts.BrowserFallbacks(CultureInfo.GetCultureInfo("zh-TW"));
+
+        Assert.Equal(AppFonts.BrowserCjkFamilies(CultureInfo.GetCultureInfo("zh-TW")), fallbacks.Take(3));
+        Assert.Equal("fonts:emoji#Noto Color Emoji", fallbacks[^1]);
+        Assert.Equal(new Uri("fonts:emoji"), AppFonts.BrowserEmojiCollection);
+    }
+
     [Theory(DisplayName = "The document's font starts with the kind chosen and falls back to the CJK fonts")]
     [InlineData("Sans", "Inter")]
     [InlineData("Serif", "Georgia")]
