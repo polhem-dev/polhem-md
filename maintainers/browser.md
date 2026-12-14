@@ -80,7 +80,10 @@ install it, and an installed app opens in a window of its own and starts without
   another when the user switches language, before the interface changes: text laid out before its font arrives keeps
   its boxes (polhem-dev/polhem-md#323). Each subset sits in a font collection of its own, because a collection
   remembers a family it did not have when it was first asked, while a collection added later is found. Korean, and the
-  characters the loaded subset lacks, show as boxes. The sizes a user downloads once, compressed with Brotli: about
+  characters the loaded subset lacks, show as boxes, except in the language list: it names each language in its own
+  script, so `Assets/LanguageNames/` carries subsets of a few kilobytes with only those names, the last CJK fallbacks
+  (polhem-dev/polhem-md#328). `tools/fonts/make-language-name-fonts.sh` makes them, and `LanguageNameFontsTests`
+  fails when a name in `Loc.Languages` has a character they lack. The sizes a user downloads once, compressed with Brotli: about
   4.2 MB for Traditional Chinese, 6.1 MB for Simplified Chinese and 3.4 MB for Japanese.
 - **Emoji.** For the same reason the page serves Noto Color Emoji, in its COLRv1 form
   ([#293](https://github.com/polhem-dev/polhem-md/issues/293)); without it a keycap such as `1️⃣` shows as `1` and a

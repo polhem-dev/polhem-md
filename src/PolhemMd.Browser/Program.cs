@@ -41,7 +41,10 @@ await AppBuilder.Configure(() => new BrowserApp { WideLayout = wide, PageAddress
     .With(new FontManagerOptions
     {
         DefaultFamilyName = AppFonts.Interface,
-        FontFallbacks = [.. AppFonts.BrowserFallbacks(culture).Select(name => new FontFallback { FontFamily = new FontFamily(name) })],
+        // The language list names each language in its own script, so small fonts with only those names come after the
+        // downloaded ones (polhem-dev/polhem-md#328); tools/fonts/make-language-name-fonts.sh makes them.
+        FontFallbacks = [.. AppFonts.BrowserFallbacks(culture).Concat(new[] { "TC", "SC", "JP" }.Select(code => $"avares://PolhemMd.Browser/Assets/LanguageNames#Noto Sans {code}"))
+            .Select(name => new FontFallback { FontFamily = new FontFamily(name) })],
     })
     .AfterSetup(builder =>
     {
