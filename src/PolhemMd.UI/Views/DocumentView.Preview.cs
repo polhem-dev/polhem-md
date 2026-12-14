@@ -23,6 +23,8 @@ internal sealed partial class DocumentView
     {
         var reader = new MarkdownReader
         {
+            // The text sits where it does beside the editor, so switching modes does not move it.
+            TextPadding = PreviewColumn.TextPadding,
             // A frame too narrow for the column takes the pin away; the setting stays for the frames that can pin it.
             CanPinOutline = _window.CanPinOutline,
             OutlinePinned = _appSession.Settings.PinOutline,

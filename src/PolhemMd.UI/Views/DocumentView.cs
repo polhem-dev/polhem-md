@@ -90,7 +90,7 @@ internal sealed partial class DocumentView : UserControl, IDocumentHost, IDispos
         // starts at the same left edge.
         _viewerColumn = new Border
         {
-            Padding = new Thickness(PreviewColumn.SidePadding, PreviewColumn.TopPadding, PreviewColumn.SidePadding, PreviewColumn.BottomPadding),
+            Padding = PreviewColumn.TextPadding,
             HorizontalAlignment = HorizontalAlignment.Stretch,
             Child = _viewer,
         };
