@@ -110,15 +110,21 @@ if ('serviceWorker' in globalThis.navigator) {
         cache: [globalThis.location.href.split('?')[0], ...globalThis.performance.getEntriesByType('resource').map(entry => entry.name)],
     });
     workers.addEventListener('message', event => {
-        if (event.data === 'send-loaded-files') {
+        if (event.origin === globalThis.location.origin && event.data === 'send-loaded-files') {
             sendLoadedFiles(event.source);
         }
     });
     workers.startMessages();
-    workers.register('./sw.js')
-        .then(() => workers.ready)
-        .then(registration => sendLoadedFiles(registration.active))
-        .catch(error => console.warn('No service worker:', error));
+    // Not awaited: the app starts whether or not the worker installs.
+    const registerWorker = async () => {
+        try {
+            await workers.register('./sw.js');
+            sendLoadedFiles((await workers.ready).active);
+        } catch (error) {
+            console.warn('No service worker:', error);
+        }
+    };
+    registerWorker();
 }
 const config = runtime.getConfig();
 // The page's width at start picks the layout: the desktop's in a wide window, the phone's in a narrow one.

@@ -21,11 +21,8 @@ self.addEventListener('install', () => self.skipWaiting());
 
 self.addEventListener('activate', event => {
     event.waitUntil((async () => {
-        for (const name of await caches.keys()) {
-            if (name.startsWith('polhem-md-') && name !== cacheName) {
-                await caches.delete(name);
-            }
-        }
+        const names = await caches.keys();
+        await Promise.all(names.filter(name => name.startsWith('polhem-md-') && name !== cacheName).map(name => caches.delete(name)));
         await self.clients.claim();
         // The pages of the release before have their files in the cache just deleted; they send their addresses again.
         for (const client of await self.clients.matchAll({ type: 'window' })) {
@@ -69,7 +66,8 @@ self.addEventListener('fetch', event => {
 // The page loads most of its files before this worker controls it, the first time it opens; it sends their addresses
 // once the worker is ready, and when the worker asks for them, so they are in the cache for a start without the network.
 self.addEventListener('message', event => {
-    if (!Array.isArray(event.data?.cache)) {
+    // Only the app's own pages send this; their origin is the worker's.
+    if (event.origin !== self.location.origin || !Array.isArray(event.data?.cache)) {
         return;
     }
     event.waitUntil(Promise.all(event.data.cache
