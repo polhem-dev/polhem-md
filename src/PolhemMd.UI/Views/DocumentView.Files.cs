@@ -256,15 +256,15 @@ internal sealed partial class DocumentView
     /// <summary>
     /// Whether closing the app now would lose changes: ones auto-save has not written yet, or ones nothing writes or
     /// keeps, as in a new document, a file saved by download, or with auto-save off. A GitHub or Google Drive file keeps
-    /// its changes as a draft.
+    /// its changes as a draft, and so does a document whose text the session keeps.
     /// </summary>
     internal bool WouldLoseChanges =>
-        _document.IsDirty && (_autoSave.IsPending || !(CanAutoSave || _document.GitHub is not null || _document.Drive is not null));
+        _document.IsDirty && (_autoSave.IsPending || !(CanAutoSave || KeepsUnsavedText || _document.GitHub is not null || _document.Drive is not null));
 
     private void ScheduleAutoSave()
     {
         // A GitHub or Drive file's draft is kept whatever the auto save setting, and dropped once the changes are undone.
-        if ((CanAutoSave && _document.IsDirty) || _document.GitHub is not null || _document.Drive is not null)
+        if ((CanAutoSave && _document.IsDirty) || KeepsUnsavedText || _document.GitHub is not null || _document.Drive is not null)
         {
             _autoSave.Trigger();
         }
@@ -288,6 +288,7 @@ internal sealed partial class DocumentView
 
     private void AutoSaveNow()
     {
+        KeepUnsavedText();
         if (_document.GitHub is not null)
         {
             KeepGitHubDraft();

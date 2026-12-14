@@ -36,6 +36,11 @@ internal sealed class WorkbenchSession(
     {
         ApplyTheme();
         _view = new WorkbenchView(this, showTitle);
+        if (KeepsUnsavedTexts)
+        {
+            var workbench = _view.Workbench;
+            Post(() => _ = workbench.RestoreUnsavedAsync(UnsavedDocuments.LoadAll()));
+        }
         return _view;
     }
 

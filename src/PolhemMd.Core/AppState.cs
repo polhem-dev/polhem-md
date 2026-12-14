@@ -90,6 +90,12 @@ internal abstract partial class AppState(SettingsStore settingsStore, Task<ICred
         Path.Combine(Path.GetDirectoryName(settingsStore.Path) ?? ".", "Google Drive Drafts"),
         Path.Combine(Path.GetDirectoryName(settingsStore.Path) ?? ".", "Google Drive Backups"));
 
+    /// <summary>
+    /// The text of the documents nothing else writes or keeps, beside the settings file, which the web app keeps so a
+    /// reload does not lose it (polhem-dev/polhem-md#304).
+    /// </summary>
+    public Documents.UnsavedTextStore UnsavedDocuments { get; } = new(Path.Combine(Path.GetDirectoryName(settingsStore.Path) ?? ".", "Unsaved Documents"));
+
     public void SaveSettings() => settingsStore.Save(Settings);
 
     private Folders.FolderAccess? _folderAccess;
