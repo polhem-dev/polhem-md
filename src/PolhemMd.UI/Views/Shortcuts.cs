@@ -65,6 +65,9 @@ internal static class Shortcuts
         return string.Join("+", names);
     }
 
+    /// <inheritdoc cref="Display(KeyGesture, bool)"/>
+    public static string Display(KeyGesture gesture) => Display(gesture, IsMac);
+
     // The character on the key where Avalonia's name is not what the key shows (OemComma, D0), as menus write it.
     private static string KeyName(Key key) => key switch
     {
@@ -83,9 +86,6 @@ internal static class Shortcuts
         Key.Escape => "Esc",
         _ => key.ToString(),
     };
-
-    /// <inheritdoc cref="Display(KeyGesture, bool)"/>
-    public static string Display(KeyGesture gesture) => Display(gesture, IsMac);
 
     /// <summary>Replace, as the editor itself takes it: Option+Cmd+F on macOS, Ctrl+H on Windows and Linux.</summary>
     public static KeyGesture Replace =>
