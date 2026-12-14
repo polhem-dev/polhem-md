@@ -91,4 +91,7 @@ internal interface IDocumentFrame : IDialogHost
 
     /// <summary>Called by a view before another document takes its place, so the conversation goes with it.</summary>
     void OnDocumentReplacing(DocumentView view, string? path);
+
+    /// <summary>Closes the view's tab or page, as its own Discard asks once it has no changes left.</summary>
+    Task CloseDocumentAsync(DocumentView view);
 }

@@ -1,5 +1,6 @@
 using Avalonia.Controls;
 using Avalonia.Input;
+using PolhemMd.Documents;
 using PolhemMd.Settings;
 
 namespace PolhemMd.Views;
@@ -167,6 +168,27 @@ internal sealed partial class DocumentWorkbench
         return true;
     }
 
+    /// <summary>
+    /// Opens the texts kept in an earlier run in tabs, a blank tab taking the first, and shows the last
+    /// (polhem-dev/polhem-md#304).
+    /// </summary>
+    internal async Task RestoreUnsavedAsync(IReadOnlyList<UnsavedText> kept)
+    {
+        DocumentView? last = null;
+        foreach (var text in kept)
+        {
+            last = _active.IsBlank ? _active : NewTab();
+            await last.RestoreUnsavedAsync(text);
+        }
+        if (last is not null)
+        {
+            ShowTab(last);
+        }
+    }
+
+    /// <inheritdoc/>
+    Task IDocumentFrame.CloseDocumentAsync(DocumentView view) => CloseTabAsync(view);
+
     /// <summary>Closes the tab without asking about its changes, which the caller did. The last tab leaves a new, empty document.</summary>
     private void RemoveTab(DocumentView view)
     {
@@ -182,6 +204,7 @@ internal sealed partial class DocumentWorkbench
         _tabs.Remove(view);
         _documents.Children.Remove(view);
         _chatPanel.Forget(view);
+        view.OnClosing();
         view.Dispose();
         if (view == _active)
         {

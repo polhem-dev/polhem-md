@@ -170,6 +170,62 @@ public sealed class WorkbenchSessionTests : IDisposable
         window.Close();
     }
 
+    [AvaloniaFact(DisplayName = "Where the session keeps unsaved texts, a new document and a picked file come back in the next run with a bar")]
+    public async Task RestoresUnsavedTexts()
+    {
+        using (var first = NewSession(keepsUnsavedTexts: true))
+        {
+            var window = Host(first);
+            var workbench = first.View.Workbench;
+            workbench.ActiveDocument.Editor.Markdown = "draft";
+            Dispatcher.UIThread.RunJobs();
+            workbench.ActiveDocument.FlushAutoSave();
+            await workbench.OpenStoredFileAsync(new MemoryStoredFile("down.md", "# Down"u8.ToArray(), null) { CanWrite = false });
+            workbench.ActiveDocument.Editor.Replace(6, 0, "!");
+            Dispatcher.UIThread.RunJobs();
+            workbench.ActiveDocument.FlushAutoSave();
+
+            // Kept, the changes are not lost when the page goes.
+            Assert.False(first.HasChangesToLose());
+            Assert.False(workbench.ActiveDocument.ShowsRestoredBar);
+            window.Close();
+        }
+
+        using var second = NewSession(keepsUnsavedTexts: true);
+        var again = Host(second);
+        Dispatcher.UIThread.RunJobs();
+        var tabs = second.View.Workbench.Tabs;
+        Assert.Equal(2, tabs.Count);
+        Assert.Equal(("draft", "# Down!"), (tabs[0].Document.Text, tabs[1].Document.Text));
+        Assert.Equal("down.md", tabs[1].Document.DisplayName);
+        Assert.True(tabs[1].SavesByDownload);
+        Assert.All(tabs, t => Assert.True(t.ShowsRestoredBar));
+
+        // Discard takes a file back to its text, and closes a new document's tab.
+        var file = tabs[1];
+        await file.DiscardRestoredAsync();
+        Assert.Equal("# Down", file.Document.Text);
+        Assert.False(file.ShowsRestoredBar);
+        await tabs[0].DiscardRestoredAsync();
+        Assert.Same(file, Assert.Single(second.View.Workbench.Tabs));
+        Assert.Empty(second.UnsavedDocuments.LoadAll());
+        again.Close();
+    }
+
+    [AvaloniaFact(DisplayName = "Without a session that keeps unsaved texts, a new document's text is not kept")]
+    public void KeepsNothingByDefault()
+    {
+        using var session = NewSession();
+        var window = Host(session);
+        session.View.Workbench.ActiveDocument.Editor.Markdown = "draft";
+        Dispatcher.UIThread.RunJobs();
+        session.View.Workbench.ActiveDocument.FlushAutoSave();
+
+        Assert.Empty(session.UnsavedDocuments.LoadAll());
+        Assert.True(session.HasChangesToLose());
+        window.Close();
+    }
+
     [AvaloniaFact(DisplayName = "A picked file that has a path opens as a file of this computer, in a tab of the workbench")]
     public async Task OpensPickedFile()
     {
@@ -283,8 +339,8 @@ public sealed class WorkbenchSessionTests : IDisposable
         Assert.True(condition());
     }
 
-    private WorkbenchSession NewSession(Action<string>? showTitle = null) =>
-        new(new SettingsStore(Path.Combine(_temp.Path, "settings.json")), Task.FromResult<ICredentialStore>(new InMemoryCredentialStore()), NoFolderBookmarks.Instance, showTitle: showTitle);
+    private WorkbenchSession NewSession(Action<string>? showTitle = null, bool keepsUnsavedTexts = false) =>
+        new(new SettingsStore(Path.Combine(_temp.Path, "settings.json")), Task.FromResult<ICredentialStore>(new InMemoryCredentialStore()), NoFolderBookmarks.Instance, showTitle: showTitle) { KeepsUnsavedTexts = keepsUnsavedTexts };
 
     private static Window Host(WorkbenchSession session)
     {
