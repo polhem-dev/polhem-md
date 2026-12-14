@@ -72,9 +72,7 @@ internal sealed class DriveConnectionCard : ConnectionCard
         _error = AppTheme.Bind(new TextBlock { FontSize = 12, TextWrapping = TextWrapping.Wrap, IsVisible = false }, TextBlock.ForegroundProperty, AppTheme.ErrorText);
         _unavailable = LocBindings.Bind(AppTheme.Secondary(new TextBlock { FontSize = 12, TextWrapping = TextWrapping.Wrap, IsVisible = false }), TextBlock.TextProperty, nameof(Strings.Drive_Unavailable));
 
-        // The address is taken when clicked, so the page is in the language the interface has then.
-        var privacy = LocBindings.Bind(new HyperlinkButton { Padding = new Thickness(0), FontSize = 12, HorizontalAlignment = HorizontalAlignment.Left }, ContentProperty, nameof(Strings.Drive_PrivacyPolicy));
-        privacy.Click += (_, _) => _ = TopLevel.GetTopLevel(this)?.Launcher.LaunchUriAsync(ProjectLinks.PrivacyPolicy(Loc.Language));
+        var privacy = PrivacyPolicyLink.Create(HorizontalAlignment.Left);
 
         Content = Body(singleView ? nameof(Strings.Connections_DriveHintSingleView) : nameof(Strings.Connections_DriveHint), _connect, _waiting, _connected, _reconnect, _unavailable, _error, privacy);
         _appSession.DriveSession.Changed += OnSessionChanged;

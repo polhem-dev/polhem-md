@@ -44,6 +44,7 @@ internal static class AboutWindow
                         ],
                     },
                     RepositoryLink.Create(),
+                    PrivacyPolicyLink.Create(HorizontalAlignment.Center),
                     NoticesButton(),
                 },
             },

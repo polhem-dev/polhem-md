@@ -87,6 +87,7 @@ internal sealed class SettingsEditor
         CheckForUpdates = CheckBox(settings.CheckForUpdates, nameof(Strings.Settings_CheckForUpdates));
         // Selectable, so the version can be copied into a bug report.
         Version = new SelectableTextBlock { Text = Updates.AppVersion.Text, VerticalAlignment = VerticalAlignment.Center };
+        PrivacyPolicy = PrivacyPolicyLink.Create(HorizontalAlignment.Left);
 
         _models = new ModelSettingsPage(settings, appSession.PageOrigin);
         _commands = new CommandSettingsPage(settings, _models.Models);
@@ -127,6 +128,9 @@ internal sealed class SettingsEditor
 
     /// <summary>The version of the running app the General page shows.</summary>
     public SelectableTextBlock Version { get; }
+
+    /// <summary>The link to the privacy policy under the version.</summary>
+    internal HyperlinkButton PrivacyPolicy { get; }
 
     /// <summary>Completes once the stored keys are read; see <see cref="LoadKeys"/>.</summary>
     public Task KeysLoaded { get; private set; } = Task.CompletedTask;
@@ -210,6 +214,7 @@ internal sealed class SettingsEditor
             (string.Empty, _showFrontMatter),
             .. platformRows,
             (nameof(Strings.Settings_Version), Version),
+            (string.Empty, PrivacyPolicy),
         ];
         if (_appSession.OffersUpdates)
         {
