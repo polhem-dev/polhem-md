@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Runtime.InteropServices.JavaScript;
 using Avalonia.Threading;
 using PolhemMd.Credentials;
@@ -25,6 +26,12 @@ internal sealed partial class BrowserApp : SingleViewApp
 
     /// <inheritdoc/>
     protected override bool ReadsWebPages => false;
+
+    /// <summary>The fonts the page serves, which a language switched to downloads its CJK font from.</summary>
+    internal DownloadedFonts? Fonts { get; init; }
+
+    /// <inheritdoc/>
+    protected override Task PrepareLanguageAsync(CultureInfo culture) => Fonts?.EnsureAsync(culture) ?? Task.CompletedTask;
 
     /// <summary>
     /// Whether leaving the page would lose changes, which <c>main.js</c> asks before the page unloads
