@@ -125,6 +125,10 @@ install it, and an installed app opens in a window of its own and starts without
   never auto-saved, Save asks where to download, and the status bar says so
   ([#241](https://github.com/polhem-dev/polhem-md/issues/241)). The wide layout has no menu, so `WorkbenchView` binds
   Save and Save As to their keys.
+- **Loading.** Until the app draws, `index.html` shows a loading screen in the scheme's colors, with the runtime's files
+  arriving as progress; `splash.js` says the app couldn't start when `main.js`, the runtime or the app fails first, in the
+  browser's language as the app's settings are not read yet. `BrowserApp` takes the screen away after its first view
+  ([#303](https://github.com/polhem-dev/polhem-md/issues/303)).
 - **Leaving.** A tab closes without the app's own question about changes, so `main.js` asks the browser's "Leave site?"
   question while `BrowserApp.HasChangesToLose` says a document has changes nothing writes or keeps
   ([#302](https://github.com/polhem-dev/polhem-md/issues/302)). A new document, and a picked file whose handle a reload
