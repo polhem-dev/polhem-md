@@ -53,6 +53,11 @@
   <data name="Action_ReloadFromDisk" xml:space="preserve"><value>Reload from Disk</value></data>
   <data name="Action_KeepMine" xml:space="preserve"><value>Keep My Version</value></data>
   <data name="Document_RestoredUnsaved" xml:space="preserve"><value>Restored changes you hadn't saved</value></data>
+  <data name="DownloadSave_DesktopApp" xml:space="preserve"><value>Get the desktop app</value></data>
+  <data name="DownloadSave_Direct" xml:space="preserve"><value>To save into files directly, use the desktop app, or a browser that allows it such as Chrome or Edge.</value></data>
+  <data name="DownloadSave_Kept" xml:space="preserve"><value>The file you opened stays as it was.</value></data>
+  <data name="DownloadSave_Text" xml:space="preserve"><value>This browser can't write to files on your computer, so saving downloads {0} to your Downloads folder.</value></data>
+  <data name="DownloadSave_Title" xml:space="preserve"><value>Saving downloads a copy</value></data>
   <data name="Document_Untitled" xml:space="preserve"><value>Untitled</value></data>
   <data name="Document_Edited" xml:space="preserve"><value>Edited</value></data>
   <data name="Document_EditedTitle" xml:space="preserve"><value>{0} — Edited</value></data>

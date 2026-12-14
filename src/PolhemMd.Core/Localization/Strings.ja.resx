@@ -53,6 +53,11 @@
   <data name="Action_ReloadFromDisk" xml:space="preserve"><value>ディスクから再読み込み</value></data>
   <data name="Action_KeepMine" xml:space="preserve"><value>自分の版を残す</value></data>
   <data name="Document_RestoredUnsaved" xml:space="preserve"><value>前回保存しなかった変更を復元しました</value></data>
+  <data name="DownloadSave_DesktopApp" xml:space="preserve"><value>デスクトップ版を入手</value></data>
+  <data name="DownloadSave_Direct" xml:space="preserve"><value>ファイルに直接保存するには、デスクトップ版か、Chrome や Edge などファイルへの書き込みができるブラウザーをお使いください。</value></data>
+  <data name="DownloadSave_Kept" xml:space="preserve"><value>開いた元のファイルは変更されません。</value></data>
+  <data name="DownloadSave_Text" xml:space="preserve"><value>このブラウザーはコンピューター上のファイルに書き込めないため、保存すると {0} が「ダウンロード」フォルダーにダウンロードされます。</value></data>
+  <data name="DownloadSave_Title" xml:space="preserve"><value>保存するとコピーがダウンロードされます</value></data>
   <data name="Document_Untitled" xml:space="preserve"><value>名称未設定</value></data>
   <data name="Document_Edited" xml:space="preserve"><value>編集済み</value></data>
   <data name="Document_EditedTitle" xml:space="preserve"><value>{0} — 編集済み</value></data>
