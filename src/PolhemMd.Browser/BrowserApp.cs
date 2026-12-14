@@ -70,4 +70,11 @@ internal sealed partial class BrowserApp : SingleViewApp
 
     [JSImport("setTitle", "main.js")]
     private static partial void SetTitle(string title);
+
+    /// <summary>
+    /// Sets the page's <c>lang</c> to the interface language, for the browser's offer to translate and for what reads
+    /// the page aloud (polhem-dev/polhem-md#317).
+    /// </summary>
+    [JSImport("setLanguage", "main.js")]
+    internal static partial void SetPageLanguage(string language);
 }

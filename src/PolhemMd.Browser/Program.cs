@@ -50,6 +50,8 @@ await AppBuilder.Configure(() => new BrowserApp { WideLayout = wide, PageAddress
         {
             fonts.Add(culture, cjkFont);
         }
+        BrowserApp.SetPageLanguage(culture.Name);
+        Loc.CultureChanged += (_, _) => BrowserApp.SetPageLanguage(Loc.Culture.Name);
         // The emoji font is large and few documents need it at once, so it does not hold up the start.
         _ = fonts.AddEmojiAsync();
     })
