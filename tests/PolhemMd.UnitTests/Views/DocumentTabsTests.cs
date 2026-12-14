@@ -298,6 +298,30 @@ public sealed class DocumentTabsTests : IDisposable
         CloseAll(appSession);
     }
 
+    [AvaloniaFact(DisplayName = "Changes count as lost on closing until auto-save writes them, and always in a new document")]
+    public async Task ChangesToLose()
+    {
+        var a = _temp.File("a.md", "a");
+        var appSession = NewAppSession();
+        appSession.Settings.AutoSave = true;
+        var window = appSession.NewWindow();
+        await window.Workbench.OpenFileHereAsync(a, preview: false);
+        var file = window.Workbench.ActiveDocument;
+        Assert.False(appSession.HasChangesToLose());
+
+        file.Editor.Replace(1, 0, "b");
+        Dispatcher.UIThread.RunJobs();
+        Assert.True(appSession.HasChangesToLose());
+        file.FlushAutoSave();
+        Assert.False(appSession.HasChangesToLose());
+
+        var draft = window.Workbench.NewTab();
+        draft.Editor.Markdown = "new";
+        Dispatcher.UIThread.RunJobs();
+        Assert.True(appSession.HasChangesToLose());
+        CloseAll(appSession);
+    }
+
     [AvaloniaFact(DisplayName = "Moving between tabs goes round at the ends, and closing the tab shown shows the next")]
     public async Task MoveBetweenTabs()
     {
