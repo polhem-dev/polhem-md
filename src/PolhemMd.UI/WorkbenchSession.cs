@@ -28,6 +28,9 @@ internal sealed class WorkbenchSession(
 {
     private WorkbenchView? _view;
 
+    /// <inheritdoc/>
+    public override bool BlankTabStartsOnWelcome => true;
+
     /// <summary>The view the session shows, once <see cref="Show"/> made it.</summary>
     public WorkbenchView View => _view ?? throw new InvalidOperationException("The session shows no view yet.");
 

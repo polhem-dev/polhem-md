@@ -277,8 +277,10 @@
   <data name="Welcome_AiText" xml:space="preserve"><value>在對話中詢問你選的模型，或按 {0} 改寫選取的文字。每項修改都由你確認後才會套用。</value></data>
   <data name="Welcome_FolderTitle" xml:space="preserve"><value>以資料夾或 repository 工作</value></data>
   <data name="Welcome_FolderText" xml:space="preserve"><value>開啟資料夾、GitHub repository 或 Google 雲端硬碟資料夾瀏覽其中的 Markdown 檔，也能把其他文件交給 AI 參考。</value></data>
+  <data name="Welcome_NewDocument" xml:space="preserve"><value>新文件</value></data>
   <data name="Welcome_OpenFile" xml:space="preserve"><value>開啟檔案…</value></data>
   <data name="Welcome_OpenFolder" xml:space="preserve"><value>開啟資料夾…</value></data>
+  <data name="Welcome_OpenWebAddress" xml:space="preserve"><value>網址…</value></data>
   <data name="Welcome_OpenFrom" xml:space="preserve"><value>從線上開啟</value></data>
   <data name="Welcome_OpenGitHub" xml:space="preserve"><value>GitHub…</value></data>
   <data name="Welcome_OpenDrive" xml:space="preserve"><value>Google 雲端硬碟…</value></data>
