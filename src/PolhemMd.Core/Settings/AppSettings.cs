@@ -52,6 +52,12 @@ internal sealed class AppSettings : IJsonOnDeserialized
     /// </summary>
     public bool ShowFrontMatter { get; set; }
 
+    /// <summary>
+    /// Whether the web app has said, at the first save by download, where the file goes; it says so once
+    /// (polhem-dev/polhem-md#312).
+    /// </summary>
+    public bool ExplainedDownloadSave { get; set; }
+
     /// <summary>Whether the app asks GitHub once a day for a newer version and says when there is one.</summary>
     public bool CheckForUpdates { get; set; } = true;
 

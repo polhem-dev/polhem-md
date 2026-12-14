@@ -303,6 +303,36 @@ public sealed class WorkbenchSessionTests : IDisposable
         }
     }
 
+    [AvaloniaFact(DisplayName = "Where saving downloads a copy, the first save says so and can be cancelled, and later saves do not ask")]
+    public async Task ExplainsDownloadSaveOnce()
+    {
+        using var session = new WorkbenchSession(new SettingsStore(Path.Combine(_temp.Path, "settings.json")), Task.FromResult<ICredentialStore>(new InMemoryCredentialStore()), NoFolderBookmarks.Instance) { PickedFilesWritable = false };
+        var window = Host(session);
+        var view = session.View.Workbench.ActiveDocument;
+        view.Editor.Markdown = "draft";
+        Dispatcher.UIThread.RunJobs();
+
+        var cancelled = view.SaveAsync();
+        Dispatcher.UIThread.RunJobs();
+        Assert.True(session.View.Overlay.IsShowing);
+        Click(session.View, "Cancel");
+        Assert.False(await cancelled);
+        Assert.False(session.Settings.ExplainedDownloadSave);
+
+        var saving = view.SaveAsync();
+        Dispatcher.UIThread.RunJobs();
+        Click(session.View, "Download");
+        await saving;
+        Assert.True(session.Settings.ExplainedDownloadSave);
+
+        // Asked once, the next save goes straight to the download.
+        var again = view.SaveAsync();
+        Dispatcher.UIThread.RunJobs();
+        Assert.False(session.View.Overlay.IsShowing);
+        await again;
+        window.Close();
+    }
+
     [AvaloniaFact(DisplayName = "With the wide layout the app starts the workbench's session, which names the page through the app")]
     public async Task AppStartsWideLayout()
     {
