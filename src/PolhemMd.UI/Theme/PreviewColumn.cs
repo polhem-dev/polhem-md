@@ -1,3 +1,5 @@
+using Avalonia;
+
 namespace PolhemMd.Theme;
 
 /// <summary>
@@ -21,6 +23,9 @@ internal static class PreviewColumn
 
     /// <summary>The space below the text.</summary>
     public const double BottomPadding = 40;
+
+    /// <summary>The space around the text, in the preview beside the editor and in the reader alike.</summary>
+    public static Thickness TextPadding => new(SidePadding, TopPadding, SidePadding, BottomPadding);
 
     /// <summary>The widest the text itself grows, at the given font size.</summary>
     /// <param name="fontSize">The size of the document's text, in pixels.</param>
