@@ -69,10 +69,15 @@ internal sealed partial class DocumentView
 
     public async Task<bool> SaveAsAsync()
     {
+        var suggested = _document.Path is null && _document.Stored is null ? Loc.T(nameof(Strings.Document_Untitled)) + ".md" : _document.DisplayName;
+        if (!await ExplainDownloadSaveAsync(suggested))
+        {
+            return false;
+        }
         var file = await _window.StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
         {
             Title = Loc.T(nameof(Strings.Picker_SaveAs)),
-            SuggestedFileName = _document.Path is null && _document.Stored is null ? Loc.T(nameof(Strings.Document_Untitled)) + ".md" : _document.DisplayName,
+            SuggestedFileName = suggested,
             DefaultExtension = "md",
             FileTypeChoices = [MarkdownFiles],
             ShowOverwritePrompt = true,
@@ -86,6 +91,25 @@ internal sealed partial class DocumentView
             return await SaveAsAsync(path);
         }
         return await SaveAsStoredAsync(await StorageItemFile.CreateAsync(file, _appSession.PickedFilesWritable));
+    }
+
+    /// <summary>
+    /// Says, the first time, that saving downloads a copy where the browser cannot write files, and asks whether to go on
+    /// (polhem-dev/polhem-md#312). Returns whether to save; elsewhere, and after the first time, it always does.
+    /// </summary>
+    private async Task<bool> ExplainDownloadSaveAsync(string fileName)
+    {
+        if (_appSession.PickedFilesWritable || _appSession.Settings.ExplainedDownloadSave)
+        {
+            return true;
+        }
+        if (!await _window.ShowAsync(DownloadSaveDialog.Create(fileName, opened: _document.Stored is not null)))
+        {
+            return false;
+        }
+        _appSession.Settings.ExplainedDownloadSave = true;
+        _appSession.SaveSettings();
+        return true;
     }
 
     /// <summary>Saves the document as a file the system's picker handed over without a path, which the user chose.</summary>
