@@ -303,6 +303,37 @@ public sealed class WorkbenchSessionTests : IDisposable
         }
     }
 
+    [AvaloniaFact(DisplayName = "A blank tab starts on the welcome alone, without the document's tools, until New Document or a file")]
+    public async Task StartPage()
+    {
+        using var session = NewSession();
+        var window = Host(session);
+        var workbench = session.View.Workbench;
+        var view = workbench.ActiveDocument;
+
+        Assert.True(view.ShowsStartPage);
+        Assert.True(view.ShowsWelcome);
+        Assert.False(view.Editor.IsEffectivelyVisible);
+        Assert.False(workbench.ShowsDocumentTools);
+        // The sidebar shows, so the welcome leaves the workspaces to it; hidden, the welcome offers them.
+        Assert.False(view.WelcomeOffersWorkspaces);
+        workbench.ToggleSidebar();
+        Assert.True(view.WelcomeOffersWorkspaces);
+        workbench.ToggleSidebar();
+
+        view.StartDocument();
+        Dispatcher.UIThread.RunJobs();
+        Assert.False(view.ShowsStartPage);
+        Assert.Equal(DocumentMode.Edit, workbench.Mode);
+        Assert.True(view.Editor.IsEffectivelyVisible);
+        Assert.True(workbench.ShowsDocumentTools);
+
+        await session.OpenFileAsync(_temp.File("notes.md", "# Notes"), workbench);
+        Assert.False(workbench.ActiveDocument.ShowsStartPage);
+        Assert.True(workbench.ShowsDocumentTools);
+        window.Close();
+    }
+
     [AvaloniaFact(DisplayName = "With the wide layout the app starts the workbench's session, which names the page through the app")]
     public async Task AppStartsWideLayout()
     {

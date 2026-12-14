@@ -272,8 +272,10 @@
   <data name="Welcome_AiText" xml:space="preserve"><value>チャットで選んだモデルに相談するか、{0} で選択した文章を書き換えます。変更はすべて確認してから反映されます。</value></data>
   <data name="Welcome_FolderTitle" xml:space="preserve"><value>フォルダーやリポジトリで作業</value></data>
   <data name="Welcome_FolderText" xml:space="preserve"><value>フォルダー、GitHub リポジトリ、Google ドライブのフォルダーを開いて Markdown ファイルを一覧し、ほかの文書を AI に参照させることもできます。</value></data>
+  <data name="Welcome_NewDocument" xml:space="preserve"><value>新規ドキュメント</value></data>
   <data name="Welcome_OpenFile" xml:space="preserve"><value>ファイルを開く…</value></data>
   <data name="Welcome_OpenFolder" xml:space="preserve"><value>フォルダーを開く…</value></data>
+  <data name="Welcome_OpenWebAddress" xml:space="preserve"><value>Web アドレス…</value></data>
   <data name="Welcome_OpenFrom" xml:space="preserve"><value>オンラインから開く</value></data>
   <data name="Welcome_OpenGitHub" xml:space="preserve"><value>GitHub…</value></data>
   <data name="Welcome_OpenDrive" xml:space="preserve"><value>Google ドライブ…</value></data>
