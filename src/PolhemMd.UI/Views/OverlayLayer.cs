@@ -17,6 +17,7 @@ namespace PolhemMd.Views;
 internal sealed class OverlayLayer : Panel
 {
     private static readonly IBrush s_scrim = new SolidColorBrush(Color.FromArgb(0x66, 0, 0, 0));
+    private static readonly BoxShadows s_cardShadow = BoxShadows.Parse("0 8 32 0 #66000000");
     private IInputPane? _inputPane;
     private Rect _occluded;
 
@@ -93,6 +94,8 @@ internal sealed class OverlayLayer : Panel
         var card = new Border
         {
             CornerRadius = new CornerRadius(12),
+            BorderThickness = new Thickness(1),
+            BoxShadow = s_cardShadow,
             Padding = new Thickness(AppTheme.Space4 + AppTheme.Space1),
             Margin = new Thickness(AppTheme.Space4),
             MaxWidth = form.Width,
@@ -103,6 +106,7 @@ internal sealed class OverlayLayer : Panel
             Child = form.Content,
         };
         AppTheme.Bind(card, Border.BackgroundProperty, "SystemControlBackgroundAltHighBrush");
+        AppTheme.Bind(card, Border.BorderBrushProperty, AppTheme.DialogBorder);
         // The scrim takes the pointer, so the page under it cannot be used while the dialog is open.
         var scrim = new Border { Background = s_scrim, Padding = new Thickness(0, 0, 0, KeyboardInset), Child = card };
         KeyboardNavigation.SetTabNavigation(scrim, KeyboardNavigationMode.Cycle);
