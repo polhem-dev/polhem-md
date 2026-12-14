@@ -91,7 +91,8 @@ install it, and an installed app opens in a window of its own and starts without
   types the key of an unhandled `keydown` as text. `wwwroot/main.js` stops those events (`isComposing`, or key code
   229) before Avalonia sees them; the composed text still arrives when the composition ends.
 - **Languages.** The runtime loads only the resources of the browser's language unless asked for all, which `main.js`
-  does, so the language can be changed while the app runs.
+  does, so the language can be changed while the app runs. The page's `lang` follows the interface language:
+  `Program.cs` sets it at start and again when the user switches language.
 - **JSON.** A trimmed build turns off reflection-based JSON, so every type serialized needs a source-generated context:
   `SettingsJsonContext` and the others for the app's data, `ToolJsonContext` for the arguments of the AI tools.
 - **HTTP.** There is no `SocketsHttpHandler`; requests go through the browser's `fetch`, which follows redirects itself and
