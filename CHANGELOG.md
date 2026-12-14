@@ -2,6 +2,10 @@
 
 **English** | [繁體中文](CHANGELOG.zh-TW.md)
 
+## [0.6.1] - 2026-12-14
+
+- In the web version, emoji show as emoji instead of boxes or stray marks, such as `1≣` for `1️⃣` in a heading.
+
 ## [0.6.0] - 2026-12-13
 
 - **Polhem MD runs in your browser** at https://md.polhem.dev/app/, with nothing to install. It opens files on your
