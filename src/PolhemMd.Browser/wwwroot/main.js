@@ -135,5 +135,6 @@ globalThis.addEventListener('beforeunload', event => {
         event.preventDefault();
     }
 });
-// The page's width at start picks the layout: the desktop's in a wide window, the phone's in a narrow one.
-await runtime.runMain(config.mainAssemblyName, [globalThis.location.href, String(globalThis.innerWidth)]);
+// The page's width at start picks the layout: the desktop's in a wide window, the phone's in a narrow one. On a Mac
+// the app takes Cmd for its commands rather than Ctrl (polhem-dev/polhem-md#311).
+await runtime.runMain(config.mainAssemblyName, [globalThis.location.href, String(globalThis.innerWidth), String(/Mac|iPhone|iPad/.test(globalThis.navigator.platform))]);

@@ -19,13 +19,14 @@ public sealed class IconButtonTests : IDisposable
 
     public void Dispose() => _temp.Dispose();
 
-    [AvaloniaFact(DisplayName = "An icon button is named for screen readers and shows its name and keys in a tooltip")]
+    [AvaloniaFact(DisplayName = "An icon button is named for screen readers and shows its name and keys, as the platform writes them, in a tooltip")]
     public void NameAndTooltip()
     {
         var button = new IconButton(AppIcons.Plus, "Add a model", new KeyGesture(Key.N, KeyModifiers.Control));
 
         Assert.Equal("Add a model", AutomationProperties.GetName(button));
-        Assert.Equal("Add a model (Ctrl+N)", ToolTip.GetTip(button));
+        // The keys are written as the platform writes them, the same as in the welcome page and the settings.
+        Assert.Equal($"Add a model ({PolhemMd.Views.Shortcuts.Display(new KeyGesture(Key.N, KeyModifiers.Control))})", ToolTip.GetTip(button));
         Assert.Equal("Add a model", ToolTip.GetTip(new IconToggleButton(AppIcons.Minus, "Add a model")));
     }
 

@@ -61,7 +61,9 @@ internal sealed partial class DocumentWorkbench
     /// <summary>Asks for a web address and opens the Markdown document there.</summary>
     public async Task OpenAddressAsync()
     {
-        var clipboard = Clipboard is { } board ? await Avalonia.Input.Platform.ClipboardExtensions.TryGetTextAsync(board) : null;
+        // A browser asks the user before a page reads the clipboard, which would hold up the question for an address
+        // that is rarely there; the field takes a paste instead.
+        var clipboard = !OperatingSystem.IsBrowser() && Clipboard is { } board ? await Avalonia.Input.Platform.ClipboardExtensions.TryGetTextAsync(board) : null;
         if (await this.AskAddressAsync(clipboard) is { } address)
         {
             await _appSession.OpenAddressAsync(address, this);

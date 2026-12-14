@@ -37,5 +37,5 @@ internal static class IconButtonLook
 
     /// <summary>The tooltip of an icon button: its name, and its keys when it has some.</summary>
     public static string Tooltip(string name, KeyGesture? shortcut) =>
-        shortcut is null ? name : $"{name} ({shortcut.ToString("p", null)})";
+        shortcut is null ? name : $"{name} ({Views.Shortcuts.Display(shortcut)})";
 }

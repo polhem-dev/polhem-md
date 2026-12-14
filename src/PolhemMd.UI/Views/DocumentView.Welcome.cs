@@ -20,6 +20,21 @@ internal sealed partial class DocumentView
     internal const int WelcomeRecentShown = 5;
 
     private TextBlock _welcomeTypingHint = null!;
+    private Control[] _welcomeWorkspaceButtons = [];
+    private Button _welcomeNewDocument = null!;
+
+    // Whether New Document left the start page for the editor; a blank tab that did not starts there
+    // (polhem-dev/polhem-md#310).
+    private bool _started;
+
+    // Whether the tab is laid out as the start page, so a change of it lays the tab out again.
+    private bool _laidOutAsStart;
+
+    /// <summary>
+    /// Whether the tab shows the start page: the welcome over the whole tab, with no editor, while it holds a blank
+    /// document in a session that starts blank tabs there (polhem-dev/polhem-md#310).
+    /// </summary>
+    internal bool ShowsStartPage => IsBlank && !_started && _window.OffersWelcome && _appSession.BlankTabStartsOnWelcome;
     private StackPanel _welcomeRecent = null!;
     private StackPanel _welcomeRecentList = null!;
     private TextBlock _welcomeVersion = null!;
@@ -44,6 +59,9 @@ internal sealed partial class DocumentView
         openDriveFolder.Click += (_, _) => _ = _window.OpenDriveFolderAsync();
         var openFile = LocBindings.Bind(new Button(), ContentProperty, nameof(Strings.Welcome_OpenFile));
         openFile.Click += (_, _) => _ = _window.OpenAsync();
+        _welcomeNewDocument = LocBindings.Bind(new Button { IsVisible = false }, ContentProperty, nameof(Strings.Welcome_NewDocument));
+        _welcomeNewDocument.Classes.Add("accent");
+        _welcomeNewDocument.Click += (_, _) => StartDocument();
         _welcomeRecentList = new StackPanel { Spacing = 2 };
         _welcomeRecent = new StackPanel
         {
@@ -64,6 +82,17 @@ internal sealed partial class DocumentView
             AppTheme.Secondary(new TextBlock { FontSize = 12, HorizontalAlignment = HorizontalAlignment.Center }),
             TextBlock.TextProperty,
             () => Loc.F(nameof(Strings.About_Version), Updates.AppVersion.Text));
+
+        var onlineCaption = OnlineSourceButton.Caption(HorizontalAlignment.Center);
+        var onlineButtons = new WrapPanel
+        {
+            Orientation = Orientation.Horizontal,
+            ItemSpacing = AppTheme.Space2,
+            LineSpacing = AppTheme.Space2,
+            HorizontalAlignment = HorizontalAlignment.Center,
+            Children = { openRepository, openDriveFolder },
+        };
+        _welcomeWorkspaceButtons = [openFolder, onlineCaption, onlineButtons];
 
         var editWithAi = Shortcuts.Display(Shortcuts.Command(Key.J));
         var features = new StackPanel
@@ -104,17 +133,10 @@ internal sealed partial class DocumentView
                     ItemSpacing = AppTheme.Space2,
                     LineSpacing = AppTheme.Space2,
                     HorizontalAlignment = HorizontalAlignment.Center,
-                    Children = { openFolder, openFile },
+                    Children = { _welcomeNewDocument, openFolder, openFile },
                 },
-                OnlineSourceButton.Caption(HorizontalAlignment.Center),
-                new WrapPanel
-                {
-                    Orientation = Orientation.Horizontal,
-                    ItemSpacing = AppTheme.Space2,
-                    LineSpacing = AppTheme.Space2,
-                    HorizontalAlignment = HorizontalAlignment.Center,
-                    Children = { openRepository, openDriveFolder },
-                },
+                onlineCaption,
+                onlineButtons,
                 _welcomeTypingHint,
                 _welcomeRecent,
                 new Border { Height = AppTheme.Space4 },
@@ -218,16 +240,49 @@ internal sealed partial class DocumentView
         return new Grid { ColumnDefinitions = new ColumnDefinitions("32,*"), Children = { glyph, words } };
     }
 
-    /// <summary>Shows the welcome while the view holds only a new, empty document, and the document otherwise.</summary>
-    private void UpdateWelcome()
+    /// <summary>
+    /// Shows the welcome while the view holds only a new, empty document, and the document otherwise. On the start page
+    /// it offers New Document, and leaves the workspaces to the sidebar while the sidebar shows.
+    /// </summary>
+    internal void UpdateWelcome()
     {
+        var start = ShowsStartPage;
+        if (start != _laidOutAsStart)
+        {
+            _laidOutAsStart = start;
+            // ApplyMode comes back here, with the layout up to date.
+            ApplyMode(_window.Mode);
+            return;
+        }
         _welcome.IsVisible = IsBlank && _window.OffersWelcome;
         _previewContent.IsVisible = !IsBlank;
-        _welcomeTypingHint.IsVisible = _window.Mode == DocumentMode.Edit;
+        _welcomeTypingHint.IsVisible = !start && _window.Mode == DocumentMode.Edit;
+        _welcomeNewDocument.IsVisible = start;
+        var workspaces = !start || !_appSession.Settings.ShowSidebar;
+        foreach (var control in _welcomeWorkspaceButtons)
+        {
+            control.IsVisible = workspaces;
+        }
+    }
+
+    /// <summary>Leaves the start page for the editor, to write a new document in the tab.</summary>
+    internal void StartDocument()
+    {
+        _started = true;
+        if (_window.Mode != DocumentMode.Edit)
+        {
+            _window.SetMode(DocumentMode.Edit);
+        }
+        UpdateWelcome();
+        ShowState();
+        _editor.Focus();
     }
 
     /// <summary>The version line at the foot of the welcome; for tests.</summary>
     internal string? WelcomeVersion => _welcomeVersion.Text;
+
+    /// <summary>Whether the welcome offers to open a workspace itself, rather than leaving it to the sidebar; for tests.</summary>
+    internal bool WelcomeOffersWorkspaces => _welcomeWorkspaceButtons[0].IsVisible;
 
     /// <summary>Whether the welcome asks to start typing; for tests.</summary>
     internal bool WelcomeAsksToType => _welcomeTypingHint.IsVisible;

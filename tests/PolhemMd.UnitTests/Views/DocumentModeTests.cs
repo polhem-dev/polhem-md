@@ -126,6 +126,18 @@ public sealed class DocumentModeTests : IDisposable
         window.Close();
     }
 
+    [AvaloniaFact(DisplayName = "The desktop window's blank tab keeps the welcome in the preview, with no start page")]
+    public void NoStartPageOnDesktop()
+    {
+        var appSession = NewAppSession();
+        var window = appSession.NewWindow();
+
+        Assert.False(window.Workbench.ActiveDocument.ShowsStartPage);
+        Assert.True(window.Workbench.ShowsDocumentTools);
+        Assert.True(window.Workbench.ActiveDocument.WelcomeOffersWorkspaces);
+        window.Close();
+    }
+
     [AvaloniaFact(DisplayName = "The welcome asks to start typing only while the editor shows")]
     public void WelcomeTypingHint()
     {

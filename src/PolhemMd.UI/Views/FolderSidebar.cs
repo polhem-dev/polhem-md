@@ -151,6 +151,11 @@ internal sealed partial class FolderSidebar : UserControl, IDisposable
         openDriveFolder.HorizontalAlignment = HorizontalAlignment.Stretch;
         openDriveFolder.HorizontalContentAlignment = HorizontalAlignment.Center;
         openDriveFolder.Click += (_, _) => OpenDriveFolderRequested?.Invoke(this, EventArgs.Empty);
+        _openAddress = OnlineSourceButton.Create(AppIcons.Globe, nameof(Strings.Welcome_OpenWebAddress), nameof(Strings.MenuItem_OpenUrl));
+        _openAddress.HorizontalAlignment = HorizontalAlignment.Stretch;
+        _openAddress.HorizontalContentAlignment = HorizontalAlignment.Center;
+        _openAddress.IsVisible = false;
+        _openAddress.Click += (_, _) => OpenAddressRequested?.Invoke(this, EventArgs.Empty);
         var emptyIcon = AppTheme.Bind(new IconGlyph(AppIcons.FolderOpen, 32) { HorizontalAlignment = HorizontalAlignment.Center }, TextElement.ForegroundProperty, AppTheme.SecondaryText);
         _empty = new StackPanel
         {
@@ -170,6 +175,7 @@ internal sealed partial class FolderSidebar : UserControl, IDisposable
                 OnlineSourceButton.Caption(HorizontalAlignment.Center),
                 openRepository,
                 openDriveFolder,
+                _openAddress,
             },
         };
 
@@ -216,6 +222,21 @@ internal sealed partial class FolderSidebar : UserControl, IDisposable
 
     /// <summary>The empty explorer's Open Google Drive Folder was clicked.</summary>
     public event EventHandler? OpenDriveFolderRequested;
+
+    /// <summary>Raised when the empty explorer's Web Address… is clicked, to open a document from a web address.</summary>
+    public event EventHandler? OpenAddressRequested;
+
+    private readonly Button _openAddress;
+
+    /// <summary>
+    /// Whether the empty explorer offers to open a web address, for a layout with no menu bar to do it
+    /// (polhem-dev/polhem-md#310).
+    /// </summary>
+    public bool OffersWebAddress
+    {
+        get => _openAddress.IsVisible;
+        set => _openAddress.IsVisible = value;
+    }
 
     /// <summary>Close Workspace was picked in the header's menu.</summary>
     public event EventHandler? CloseWorkspaceRequested;

@@ -117,8 +117,9 @@ internal sealed partial class DocumentWorkbench
             _holdFloating = _sidebarButton.IsPointerOver;
         }
         _showSidebar = pin;
-        ApplySidebar();
+        // Kept first, as the welcome reads it while the sidebar is laid out.
         _appSession.Settings.ShowSidebar = _showSidebar;
+        ApplySidebar();
         _appSession.SaveSettings();
     }
 
@@ -142,6 +143,10 @@ internal sealed partial class DocumentWorkbench
         _sidebarEdge.IsVisible = !shown;
         _sidebarButton.IsChecked = pinned;
         _activityBar.Mark(shown ? _panel : null);
+        foreach (var tab in _tabs)
+        {
+            tab.UpdateWelcome();
+        }
         ViewChanged?.Invoke(this, EventArgs.Empty);
     }
 

@@ -23,7 +23,7 @@ internal static class RecentDocumentList
     /// <summary>
     /// The names the menu shows the documents by: a document with a front matter title by its title, else a file by its
     /// name, a GitHub file by its name and repository, with the branch when it is not the default one, and a web document
-    /// by its address. Where two would read the same, each adds as much of its folder as tells them apart.
+    /// by its file name and site. Where two would read the same, each adds as much of its folder as tells them apart.
     /// </summary>
     public static List<string> Labels(IReadOnlyList<RecentDocument> documents)
     {
@@ -104,7 +104,16 @@ internal static class RecentDocumentList
             var taken = Math.Min(depth, folders.Length);
             return taken == 0 ? name : $"{name} — {string.Join(Path.DirectorySeparatorChar, folders.TakeLast(taken))}";
         }
+        if (document.Address is { } address)
+        {
+            // A web document is known by its file name and site, as an address is too long to read in a list.
+            var folders = address.Segments[..^1].Select(s => Uri.UnescapeDataString(s.Trim('/'))).Where(s => s.Length > 0).ToArray();
+            exhausted = depth > folders.Length;
+            var place = address.Host + string.Concat(folders.TakeLast(Math.Min(depth, folders.Length)).Select(f => "/" + f));
+            var name = document.Title ?? (address.Segments.Length > 1 ? Documents.RemoteAddress.DisplayName(address) : null);
+            return name is null ? place : $"{name} — {place}";
+        }
         exhausted = depth > 0;
-        return document.Title ?? document.Address?.ToString() ?? string.Empty;
+        return document.Title ?? string.Empty;
     }
 }
