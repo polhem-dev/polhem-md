@@ -17,6 +17,20 @@ public sealed class ShortcutsTests
         Assert.Equal(KeyModifiers.Control, Shortcuts.CommandModifier(isMacOS: false));
     }
 
+    [Theory(DisplayName = "A shortcut is written with the character on its key, not Avalonia's name for the key")]
+    [InlineData(Key.OemComma, true, "⌘,")]
+    [InlineData(Key.OemComma, false, "Ctrl+,")]
+    [InlineData(Key.OemOpenBrackets, true, "⌘[")]
+    [InlineData(Key.OemCloseBrackets, false, "Ctrl+]")]
+    [InlineData(Key.D0, true, "⌘0")]
+    [InlineData(Key.J, true, "⌘J")]
+    [InlineData(Key.Tab, false, "Ctrl+Tab")]
+    public void KeyCharacter(Key key, bool isMacOS, string expected) =>
+        Assert.Equal(expected, Shortcuts.Display(new KeyGesture(key, Shortcuts.CommandModifier(isMacOS)), isMacOS));
+
+    [Fact(DisplayName = "Escape is written as Esc")]
+    public void EscapeName() => Assert.Equal("Esc", Shortcuts.Display(new KeyGesture(Key.Escape), isMacOS: false));
+
     [AvaloniaTheory(DisplayName = "A window without a menu bar of its own closes with the command key and W, and with Escape when asked")]
     [InlineData(false, PhysicalKey.W, true)]
     [InlineData(true, PhysicalKey.Escape, false)]

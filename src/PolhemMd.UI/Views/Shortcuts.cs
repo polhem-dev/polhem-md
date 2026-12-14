@@ -40,7 +40,7 @@ internal static class Shortcuts
     /// </summary>
     public static string Display(KeyGesture gesture, bool isMacOS)
     {
-        var key = gesture.Key.ToString();
+        var key = KeyName(gesture.Key);
         var modifiers = gesture.KeyModifiers;
         if (isMacOS)
         {
@@ -64,6 +64,25 @@ internal static class Shortcuts
         names.Add(key);
         return string.Join("+", names);
     }
+
+    // The character on the key where Avalonia's name is not what the key shows (OemComma, D0), as menus write it.
+    private static string KeyName(Key key) => key switch
+    {
+        >= Key.D0 and <= Key.D9 => ((char)('0' + (key - Key.D0))).ToString(),
+        >= Key.NumPad0 and <= Key.NumPad9 => ((char)('0' + (key - Key.NumPad0))).ToString(),
+        Key.OemComma => ",",
+        Key.OemPeriod => ".",
+        Key.OemMinus => "-",
+        Key.OemOpenBrackets => "[",
+        Key.OemCloseBrackets => "]",
+        Key.OemSemicolon => ";",
+        Key.OemQuotes => "'",
+        Key.OemQuestion => "/",
+        Key.OemPipe => "\\",
+        Key.OemTilde => "`",
+        Key.Escape => "Esc",
+        _ => key.ToString(),
+    };
 
     /// <inheritdoc cref="Display(KeyGesture, bool)"/>
     public static string Display(KeyGesture gesture) => Display(gesture, IsMac);
