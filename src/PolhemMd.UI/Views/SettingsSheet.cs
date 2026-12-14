@@ -2,6 +2,7 @@ using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
+using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Media;
 using PolhemMd.Localization;
@@ -27,7 +28,11 @@ internal sealed class SettingsSheet : UserControl
 
     /// <param name="appSession">The app's session.</param>
     /// <param name="platformRows">Rows the front end adds to the General page, such as the default app on the desktop.</param>
-    public SettingsSheet(AppSessionBase appSession, IEnumerable<(string Label, Control Control)> platformRows)
+    /// <param name="closeButton">
+    /// Whether the header has a close button: a card over a page has no title bar to close it from, and not everyone
+    /// thinks of Escape. A window has its own.
+    /// </param>
+    public SettingsSheet(AppSessionBase appSession, IEnumerable<(string Label, Control Control)> platformRows, bool closeButton = false)
     {
         _editor = new SettingsEditor(appSession, platformRows);
         _editor.KeysFailed += (_, error) => ShowError(error);
@@ -48,8 +53,20 @@ internal sealed class SettingsSheet : UserControl
             Margin = new Thickness(0, AppTheme.Space2),
         };
         pageBar.Children.AddRange(_pageButtons);
+        var headerContent = new Panel { Children = { pageBar } };
+        if (closeButton)
+        {
+            CloseButton = new IconButton(AppIcons.X, nameof(Strings.Action_Close), new KeyGesture(Key.Escape))
+            {
+                HorizontalAlignment = HorizontalAlignment.Right,
+                VerticalAlignment = VerticalAlignment.Center,
+                Margin = new Thickness(0, 0, AppTheme.Space2, 0),
+            };
+            CloseButton.Click += (_, _) => CloseRequested?.Invoke(this, EventArgs.Empty);
+            headerContent.Children.Add(CloseButton);
+        }
         var header = AppTheme.Bind(
-            AppTheme.Bind(new Border { Child = pageBar, BorderThickness = new Thickness(0, 0, 0, 1) }, Border.BorderBrushProperty, AppTheme.Divider),
+            AppTheme.Bind(new Border { Child = headerContent, BorderThickness = new Thickness(0, 0, 0, 1) }, Border.BorderBrushProperty, AppTheme.Divider),
             Border.BackgroundProperty,
             AppTheme.PanelBackground);
         _page = new ContentControl { Margin = new Thickness(AppTheme.Space4 * 2, AppTheme.Space4 + AppTheme.Space1, AppTheme.Space4 * 2, AppTheme.Space3) };
@@ -87,6 +104,9 @@ internal sealed class SettingsSheet : UserControl
 
     /// <summary>Lets go of what the pages listen to; called by the holder once the sheet closed.</summary>
     public void Detach() => _editor.Close();
+
+    /// <summary>The close button in the header, when the sheet has one.</summary>
+    internal IconButton? CloseButton { get; }
 
     /// <summary>The page shown.</summary>
     internal SettingsPage SelectedPage => _selectedPage;

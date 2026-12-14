@@ -72,6 +72,25 @@ public sealed class WorkbenchSessionTests : IDisposable
         window.Close();
     }
 
+    [AvaloniaFact(DisplayName = "The settings card has a close button, which closes it on any page")]
+    public void SettingsCardCloseButton()
+    {
+        using var session = NewSession();
+        var window = Host(session);
+
+        session.ShowSettings(null, SettingsPage.General);
+        Dispatcher.UIThread.RunJobs();
+        var sheet = Assert.IsType<SettingsSheet>(session.View.Settings);
+        var close = Assert.IsType<PolhemMd.Theme.IconButton>(sheet.CloseButton);
+        Assert.True(close.IsEffectivelyVisible);
+
+        close.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        Dispatcher.UIThread.RunJobs();
+        Assert.Null(session.View.Settings);
+        Assert.False(session.View.Overlay.IsShowing);
+        window.Close();
+    }
+
     [AvaloniaFact(DisplayName = "The repository picker shows as a card, which Cancel closes without a repository")]
     public async Task RepositoryPickerAsCard()
     {
