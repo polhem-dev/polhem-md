@@ -49,7 +49,12 @@ await AppBuilder.Configure(() => new BrowserApp { WideLayout = wide, PageAddress
         }
         // Another language's font is downloaded when the user switches to it; until it arrives that language's own
         // characters show as boxes.
-        Loc.CultureChanged += (_, _) => _ = fonts.EnsureAsync(Loc.Culture);
+        BrowserApp.SetPageLanguage(culture.Name);
+        Loc.CultureChanged += (_, _) =>
+        {
+            _ = fonts.EnsureAsync(Loc.Culture);
+            BrowserApp.SetPageLanguage(Loc.Culture.Name);
+        };
         // The emoji font is large and few documents need it at once, so it does not hold up the start.
         _ = fonts.AddEmojiAsync();
     })

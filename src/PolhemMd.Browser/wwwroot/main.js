@@ -97,6 +97,7 @@ const runtime = await dotnet
 // Without the File System Access API (Safari, Firefox), a picked file cannot be written back: saving downloads one.
 runtime.setModuleImports('main.js', {
     setTitle: title => { globalThis.document.title = title; },
+    setLanguage: language => { globalThis.document.documentElement.lang = language; },
     canSaveInPlace: () => 'showSaveFilePicker' in globalThis,
     pickFromDrive,
     ...dataImports,
