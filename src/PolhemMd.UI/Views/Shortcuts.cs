@@ -8,7 +8,13 @@ internal static class Shortcuts
 {
     public static KeyModifiers CommandModifier(bool isMacOS) => isMacOS ? KeyModifiers.Meta : KeyModifiers.Control;
 
-    public static KeyModifiers CommandModifier() => CommandModifier(OperatingSystem.IsMacOS());
+    /// <summary>
+    /// Whether the keyboard is a Mac's, which takes ⌘ for commands. The app on macOS is; the web app sets it from the
+    /// browser's platform before it starts, so a page on a Mac takes ⌘ too (polhem-dev/polhem-md#311).
+    /// </summary>
+    public static bool IsMac { get; set; } = OperatingSystem.IsMacOS();
+
+    public static KeyModifiers CommandModifier() => CommandModifier(IsMac);
 
     public static KeyGesture Command(Key key, bool shift = false) =>
         new(key, CommandModifier() | (shift ? KeyModifiers.Shift : KeyModifiers.None));
@@ -60,21 +66,21 @@ internal static class Shortcuts
     }
 
     /// <inheritdoc cref="Display(KeyGesture, bool)"/>
-    public static string Display(KeyGesture gesture) => Display(gesture, OperatingSystem.IsMacOS());
+    public static string Display(KeyGesture gesture) => Display(gesture, IsMac);
 
     /// <summary>Replace, as the editor itself takes it: Option+Cmd+F on macOS, Ctrl+H on Windows and Linux.</summary>
     public static KeyGesture Replace =>
-        OperatingSystem.IsMacOS() ? new(Key.F, KeyModifiers.Meta | KeyModifiers.Alt) : new(Key.H, KeyModifiers.Control);
+        IsMac ? new(Key.F, KeyModifiers.Meta | KeyModifiers.Alt) : new(Key.H, KeyModifiers.Control);
 
     /// <summary>The keys that switch between reading and editing.</summary>
-    public static KeyGesture ToggleMode { get; } = Command(Key.E);
+    public static KeyGesture ToggleMode => Command(Key.E);
 
     /// <summary>The keys that show or hide the AI chat.</summary>
-    public static KeyGesture ToggleChat { get; } = Command(Key.J, shift: true);
+    public static KeyGesture ToggleChat => Command(Key.J, shift: true);
 
     /// <summary>The keys that save the document.</summary>
-    public static KeyGesture Save { get; } = Command(Key.S);
+    public static KeyGesture Save => Command(Key.S);
 
     /// <summary>The keys that show or hide the preview beside the editor in the tab shown.</summary>
-    public static KeyGesture SplitPreview { get; } = new(Key.P, CommandModifier() | KeyModifiers.Alt);
+    public static KeyGesture SplitPreview => new(Key.P, CommandModifier() | KeyModifiers.Alt);
 }
