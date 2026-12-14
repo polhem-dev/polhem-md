@@ -52,6 +52,7 @@
   <data name="Action_OpenSettings" xml:space="preserve"><value>Open Settings</value></data>
   <data name="Action_ReloadFromDisk" xml:space="preserve"><value>Reload from Disk</value></data>
   <data name="Action_KeepMine" xml:space="preserve"><value>Keep My Version</value></data>
+  <data name="Document_RestoredUnsaved" xml:space="preserve"><value>Restored changes you hadn't saved</value></data>
   <data name="Document_Untitled" xml:space="preserve"><value>Untitled</value></data>
   <data name="Document_Edited" xml:space="preserve"><value>Edited</value></data>
   <data name="Document_EditedTitle" xml:space="preserve"><value>{0} — Edited</value></data>

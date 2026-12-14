@@ -17,6 +17,9 @@ internal sealed partial class BrowserApp : SingleViewApp
     protected override bool GitHubByToken => true;
 
     /// <inheritdoc/>
+    protected override bool KeepsUnsavedTexts => true;
+
+    /// <inheritdoc/>
     protected override bool PickedFilesWritable => CanSaveInPlace();
 
     /// <inheritdoc/>

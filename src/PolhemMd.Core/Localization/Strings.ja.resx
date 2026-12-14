@@ -52,6 +52,7 @@
   <data name="Action_OpenSettings" xml:space="preserve"><value>設定を開く</value></data>
   <data name="Action_ReloadFromDisk" xml:space="preserve"><value>ディスクから再読み込み</value></data>
   <data name="Action_KeepMine" xml:space="preserve"><value>自分の版を残す</value></data>
+  <data name="Document_RestoredUnsaved" xml:space="preserve"><value>前回保存しなかった変更を復元しました</value></data>
   <data name="Document_Untitled" xml:space="preserve"><value>名称未設定</value></data>
   <data name="Document_Edited" xml:space="preserve"><value>編集済み</value></data>
   <data name="Document_EditedTitle" xml:space="preserve"><value>{0} — 編集済み</value></data>

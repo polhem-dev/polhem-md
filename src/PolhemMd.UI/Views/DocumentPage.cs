@@ -318,6 +318,7 @@ internal sealed partial class DocumentPage : ContentPage
         {
             _chat?.Forget(View);
             View.FlushAutoSave();
+            View.OnClosing();
             View.Dispose();
         }
     }
