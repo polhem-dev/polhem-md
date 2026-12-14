@@ -2,6 +2,11 @@
 
 **English** | [繁體中文](CHANGELOG.zh-TW.md)
 
+## [0.7.1] - 2026-12-14
+
+- In the web version, the language list in Settings > General draws every language's name, such as 简体中文 in
+  English, instead of boxes.
+
 ## [0.7.0] - 2026-12-14
 
 - **Install the web version as an app.** Chrome and Edge offer to install https://md.polhem.dev/app/; it then opens in
