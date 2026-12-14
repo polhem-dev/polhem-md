@@ -122,8 +122,9 @@ if ('serviceWorker' in globalThis.navigator) {
     workers.startMessages();
     // Registering waits only for the worker's script, not for it to install, and the app starts whether or not it
     // installs. A worker that activates asks this page for its files through the message above.
+    // The worker's own scripts are checked against the server, not the HTTP cache, so a release is noticed at once.
     try {
-        await workers.register('./sw.js');
+        await workers.register('./sw.js', { updateViaCache: 'none' });
     } catch (error) {
         console.warn('No service worker:', error);
     }

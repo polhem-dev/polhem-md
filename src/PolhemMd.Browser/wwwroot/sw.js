@@ -5,7 +5,8 @@
 //   pinned to a SHA-256 by the build.
 // - Every other file of the app (the page, main.js, _framework/dotnet.js, which lists the hashed files) comes from the
 //   network first, and from the cache only when the network fails. So the app starts the version deployed last, and a
-//   new release reaches an installed app at its next start.
+//   new release reaches an installed app at its next start. The browser is asked to check its HTTP cache with the
+//   server, as GitHub Pages lets it keep a file ten minutes (polhem-dev/polhem-md#331).
 // - Requests to other sites (Google, GitHub, AI models) are left to the browser.
 //
 // The cache is named after the release, which sw-version.js, written by the build, gives. A new release changes that
@@ -41,9 +42,12 @@ const store = async (request, response) => {
 
 const cacheFirst = async request => (await caches.match(request)) ?? store(request, await fetch(request));
 
+// A navigation cannot be fetched again with options of its own, so it is fetched by its address.
+const revalidate = request => fetch(request.mode === 'navigate' ? request.url : request, { cache: 'no-cache' });
+
 const networkFirst = async request => {
     try {
-        return await store(request, await fetch(request));
+        return await store(request, await revalidate(request));
     } catch (error) {
         // The page is opened with the arguments in its query, which a page from the cache may not have had.
         const cached = await caches.match(request, { ignoreSearch: request.mode === 'navigate' });
