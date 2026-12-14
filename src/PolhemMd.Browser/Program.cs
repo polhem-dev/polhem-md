@@ -12,6 +12,9 @@ using PolhemMd.Theme;
 // A window this wide or wider starts with the desktop layout (polhem-dev/polhem-md#255); args[1] is its width in CSS
 // pixels. The layout stays as it is when the window is resized afterwards.
 const double wideWidth = 900;
+// args[2] says whether the browser runs on a Mac, whose keyboard takes Cmd for the app's commands
+// (polhem-dev/polhem-md#311). It is set before any shortcut is made.
+PolhemMd.Views.Shortcuts.IsMac = args.Length > 2 && args[2] == "true";
 var wide = args.Length > 1 && double.TryParse(args[1], System.Globalization.CultureInfo.InvariantCulture, out var width) && width >= wideWidth;
 
 // The data folder is put back from IndexedDB before the app reads its settings, and what changes in it is copied back

@@ -330,7 +330,9 @@ internal sealed partial class DocumentView : UserControl, IDocumentHost, IDispos
     /// </summary>
     internal void ApplyMode(DocumentMode mode)
     {
-        var read = mode == DocumentMode.Read;
+        // The start page shows the welcome alone, as Read does (polhem-dev/polhem-md#310).
+        _laidOutAsStart = ShowsStartPage;
+        var read = mode == DocumentMode.Read || _laidOutAsStart;
         // A frame too narrow for two columns shows the editor alone, keeping the choice for when it is wide again.
         var split = _splitPreview && _window.CanSplitPreview;
         var showPreview = read || split;
@@ -342,7 +344,7 @@ internal sealed partial class DocumentView : UserControl, IDocumentHost, IDispos
         ShowPreviewIn(read ? _reader : _viewerScroll);
         UpdateWelcome();
         _panes.Children[1].IsVisible = !read && split;
-        _splitButton.IsVisible = !read && !_window.ShowsSplitButton;
+        _splitButton.IsVisible = mode == DocumentMode.Edit && !_laidOutAsStart && !_window.ShowsSplitButton;
         _splitButton.IsChecked = _splitPreview;
         Control? under = null;
         if (_splitButton.IsVisible)

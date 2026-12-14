@@ -91,6 +91,13 @@ internal abstract partial class AppSessionBase(SettingsStore settingsStore, Task
     public bool KeepsUnsavedTexts { get; init; }
 
     /// <summary>
+    /// Whether a blank tab starts on a page of its own: the welcome over the whole tab, with New Document and Open File,
+    /// and no editor or document tools until a document is started or opened. The sidebar then offers the workspaces and
+    /// web addresses alone. The web app's wide layout does, as it has no menu bar (polhem-dev/polhem-md#310).
+    /// </summary>
+    public virtual bool BlankTabStartsOnWelcome => false;
+
+    /// <summary>
     /// Whether the assistant may read a web page the user names. A web page cannot: most sites do not let another
     /// site's page fetch them (polhem-dev/polhem-md#245).
     /// </summary>

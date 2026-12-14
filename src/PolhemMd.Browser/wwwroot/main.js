@@ -89,15 +89,19 @@ const pickFromDrive = async (token, developerKey, appId, pick, locale) => {
 };
 
 // The runtime loads the resources of the browser's language only, and the app switches language while it runs.
+// The loading screen of index.html shows the runtime's files arriving, and the app's fonts take the rest of the bar.
 const runtime = await dotnet
     .withConfig({ loadAllSatelliteResources: true })
+    .withModuleConfig({ onDownloadResourceProgress: (loaded, total) => globalThis.polhemSplash?.progress(0.9 * loaded / total) })
     .withApplicationArgumentsFromQuery()
     .create();
+globalThis.polhemSplash?.progress(0.9);
 // The app names the document shown in the browser's tab.
 // Without the File System Access API (Safari, Firefox), a picked file cannot be written back: saving downloads one.
 runtime.setModuleImports('main.js', {
     setTitle: title => { globalThis.document.title = title; },
     setLanguage: language => { globalThis.document.documentElement.lang = language; },
+    appStarted: () => globalThis.polhemSplash?.started(),
     canSaveInPlace: () => 'showSaveFilePicker' in globalThis,
     pickFromDrive,
     ...dataImports,
@@ -132,5 +136,6 @@ globalThis.addEventListener('beforeunload', event => {
         event.preventDefault();
     }
 });
-// The page's width at start picks the layout: the desktop's in a wide window, the phone's in a narrow one.
-await runtime.runMain(config.mainAssemblyName, [globalThis.location.href, String(globalThis.innerWidth)]);
+// The page's width at start picks the layout: the desktop's in a wide window, the phone's in a narrow one. On a Mac
+// the app takes Cmd for its commands rather than Ctrl (polhem-dev/polhem-md#311).
+await runtime.runMain(config.mainAssemblyName, [globalThis.location.href, String(globalThis.innerWidth), String(/Mac|iPhone|iPad/.test(globalThis.navigator.platform))]);

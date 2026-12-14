@@ -85,6 +85,8 @@ internal sealed partial class DocumentWorkbench : UserControl, IDocumentFrame, I
         _sidebar.OpenFolderRequested += (_, _) => _ = OpenFolderAsync();
         _sidebar.OpenRepositoryRequested += (_, _) => _ = OpenGitHubRepositoryAsync();
         _sidebar.OpenDriveFolderRequested += (_, _) => _ = OpenDriveFolderAsync();
+        _sidebar.OpenAddressRequested += (_, _) => _ = OpenAddressAsync();
+        _sidebar.OffersWebAddress = appSession.BlankTabStartsOnWelcome;
         _sidebar.CloseWorkspaceRequested += (_, _) => _ = CloseWorkspaceAsync();
         _sidebar.RepositoryFileActivated += (sender, path) => _ = OpenFromRepositoryAsync(path, preview: true);
         _sidebar.RepositoryFileActivatedInNewTab += (sender, path) => _ = OpenFromRepositoryAsync(path, preview: false);
@@ -236,6 +238,9 @@ internal sealed partial class DocumentWorkbench : UserControl, IDocumentFrame, I
 
     /// <summary>Whether the workbench is for reading its document or editing its documents.</summary>
     public DocumentMode Mode => _mode;
+
+    /// <summary>Whether the toolbar and the status bar show the tools that act on the document; for tests.</summary>
+    internal bool ShowsDocumentTools => _counts.IsVisible && _modeButtons.Values.All(b => b.IsVisible);
 
     /// <summary>The keys that switch between Read and Edit.</summary>
     internal static KeyGesture ModeGesture => Shortcuts.ToggleMode;
@@ -492,6 +497,17 @@ internal sealed partial class DocumentWorkbench : UserControl, IDocumentFrame, I
             ?? (document.IsMissingOnDisk ? Loc.T(nameof(Strings.Status_Missing)) : null)
             ?? _note;
         _downloadNote.IsVisible = _active.SavesByDownload;
+        // The start page has no document for the mode, export and counts to act on (polhem-dev/polhem-md#310).
+        var start = _active.ShowsStartPage;
+        foreach (var button in _modeButtons.Values)
+        {
+            button.IsVisible = !start;
+        }
+        if (ExportButton is not null)
+        {
+            ExportButton.IsVisible = !start;
+        }
+        _counts.IsVisible = !start;
         var text = document.Text;
         _counts.Text = Loc.F(nameof(Strings.Status_Counts), TextStatistics.CountWords(text), text.Length);
     }
