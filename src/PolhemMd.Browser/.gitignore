@@ -1,2 +1,4 @@
 # Downloaded by the build; see DownloadCjkFont in PolhemMd.Browser.csproj.
 /wwwroot/fonts/
+# Written by the build; see WriteServiceWorkerVersion in PolhemMd.Browser.csproj.
+/wwwroot/sw-version.js

@@ -101,6 +101,25 @@ runtime.setModuleImports('main.js', {
     pickFromDrive,
     ...dataImports,
 });
+// The service worker caches the app's files, so that an installed app starts without the network (polhem-dev/polhem-md#297).
+// The files this page loaded before the worker took it over are sent to it to cache, and sent again when a worker of a
+// new release asks for them, as it starts with an empty cache.
+if ('serviceWorker' in globalThis.navigator) {
+    const workers = globalThis.navigator.serviceWorker;
+    const sendLoadedFiles = worker => worker?.postMessage({
+        cache: [globalThis.location.href.split('?')[0], ...globalThis.performance.getEntriesByType('resource').map(entry => entry.name)],
+    });
+    workers.addEventListener('message', event => {
+        if (event.data === 'send-loaded-files') {
+            sendLoadedFiles(event.source);
+        }
+    });
+    workers.startMessages();
+    workers.register('./sw.js')
+        .then(() => workers.ready)
+        .then(registration => sendLoadedFiles(registration.active))
+        .catch(error => console.warn('No service worker:', error));
+}
 const config = runtime.getConfig();
 // The page's width at start picks the layout: the desktop's in a wide window, the phone's in a narrow one.
 await runtime.runMain(config.mainAssemblyName, [globalThis.location.href, String(globalThis.innerWidth)]);

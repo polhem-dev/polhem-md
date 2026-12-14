@@ -47,6 +47,28 @@ release rebuilds it: `release.yml` starts `pages.yml`, and a release published b
   ([#288](https://github.com/polhem-dev/polhem-md/issues/288)). When the latest release has no browser head,
   `tools/site/remove-web-app.py` takes those links out of the built site, so no page points at a missing `/app/`.
 
+## Installing and starting offline
+
+The page is a Progressive Web App ([#297](https://github.com/polhem-dev/polhem-md/issues/297)): browsers offer to
+install it, and an installed app opens in a window of its own and starts without the network.
+
+- `wwwroot/manifest.webmanifest` names the app and lists its icons, which `tools/icon/build-icon.swift` draws (see
+  [app-icon.md](app-icon.md)). `index.html` links it, with the Apple touch icon and the theme colours.
+- `wwwroot/sw.js`, the service worker, caches the app's files as the page fetches them. Files whose name carries a
+  content hash (under `_framework/`), the fonts and the icons come from the cache first; the page, `main.js`,
+  `_framework/dotnet.js` and every other file come from the network first, and from the cache only when the network
+  fails. So the app always starts the release deployed last, and a release that comes out while it is open is taken at
+  its next start. Requests to other sites are left to the browser.
+- The cache is named after the version, which the build writes into `wwwroot/sw-version.js` (target
+  `WriteServiceWorkerVersion`, git ignores the file). A new release changes that file, so the browser installs the
+  worker again, and the worker deletes the old release's cache.
+- The page loads most of its files before the worker controls it, so `main.js` sends the worker the addresses the page
+  loaded, and sends them again when a new release's worker asks.
+- One service worker controls a scope, so Avalonia's own (`RegisterAvaloniaServiceWorker`, a save picker fallback)
+  stays off.
+- The built-in browser pane of some tools cannot register a service worker; try it in Chrome, Edge or Safari. To start
+  again from nothing, unregister the worker and clear the site's storage in the browser's developer tools.
+
 ## What differs from the other front ends
 
 - **Fonts.** A canvas cannot reach the system's fonts, so the page serves its own fonts for Chinese, Japanese and Korean

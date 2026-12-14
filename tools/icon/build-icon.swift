@@ -1,7 +1,8 @@
 #!/usr/bin/env swift
 // Draws the Polhem MD app icon and writes every file the app ships it in:
 //   AppIcon.iconset/ (for iconutil, which makes the macOS .icns), AppIcon.png (1024 px), AppIcon.ico (Windows),
-//   AppIcon-iOS.png (1024 px, opaque and square to the edges, as iOS masks the corners itself).
+//   AppIcon-iOS.png (1024 px, opaque and square to the edges, as iOS masks the corners itself), and web/ for the web
+//   app's manifest: icon-192.png and icon-512.png, icon-maskable-512.png and apple-touch-icon.png.
 // Usage: swift tools/icon/build-icon.swift <output folder>
 // The design is drawn on Apple's 1024-unit icon grid: a rounded square of 824 units with a soft shadow, a blue
 // gradient, a white page with a folded corner bearing the Markdown mark, and a gold four-pointed star for the AI.
@@ -45,17 +46,25 @@ func squircle(_ rect: CGRect, radius: CGFloat) -> CGPath {
 }
 
 /// Draws the icon on a 1024-unit canvas, origin at the bottom left. With `fullBleed` the body fills the canvas, with
-/// no corners, shadow or edge of its own, as iOS wants.
-func draw(_ c: CGContext, fullBleed: Bool = false) {
+/// no corners, shadow or edge of its own, as iOS wants. With `maskable` the body's gradient fills the canvas too, and the
+/// page and the stars shrink into the circle of 80% of the canvas that a maskable web app icon keeps whatever the mask.
+func draw(_ c: CGContext, fullBleed: Bool = false, maskable: Bool = false) {
     let body = CGRect(x: 100, y: 100, width: 824, height: 824)
-    let shape = fullBleed ? CGPath(rect: body, transform: nil) : squircle(body, radius: 185)
+    let edgeless = fullBleed || maskable
+    let shape = maskable ? CGPath(rect: body.insetBy(dx: -400, dy: -400), transform: nil)
+        : fullBleed ? CGPath(rect: body, transform: nil) : squircle(body, radius: 185)
     if fullBleed {
         c.scaleBy(x: 1024 / body.width, y: 1024 / body.height)
         c.translateBy(x: -body.minX, y: -body.minY)
     }
+    if maskable {
+        c.translateBy(x: 512, y: 512)
+        c.scaleBy(x: 0.86, y: 0.86)
+        c.translateBy(x: -512, y: -512)
+    }
 
     // Shadow under the body.
-    if !fullBleed {
+    if !edgeless {
     c.saveGState()
     c.setShadow(offset: CGSize(width: 0, height: -14), blur: 30, color: color(0x000000, 0.32))
     c.addPath(shape)
@@ -69,13 +78,17 @@ func draw(_ c: CGContext, fullBleed: Bool = false) {
     c.addPath(shape)
     c.clip()
     linear(c, [color(0x2F95EE), color(0x0A5BB0), color(0x07386F)], from: CGPoint(x: 512, y: 924), to: CGPoint(x: 512, y: 100))
-    c.addEllipse(in: CGRect(x: -80, y: 560, width: 1184, height: 620))
-    c.clip()
+    // The highlight is an ellipse cut by the body; past the body's edges, as in the maskable icon, it would show its
+    // own edge, so there it spans the canvas.
+    if !maskable {
+        c.addEllipse(in: CGRect(x: -80, y: 560, width: 1184, height: 620))
+        c.clip()
+    }
     linear(c, [color(0xFFFFFF, 0.18), color(0xFFFFFF, 0.0)], from: CGPoint(x: 512, y: 1000), to: CGPoint(x: 512, y: 620))
     c.restoreGState()
 
     // Inner edge, a hairline of light around the body.
-    if !fullBleed {
+    if !edgeless {
     c.saveGState()
     c.addPath(squircle(body.insetBy(dx: 3, dy: 3), radius: 182))
     c.setStrokeColor(color(0xFFFFFF, 0.16))
@@ -207,14 +220,15 @@ func png(_ pixels: Int) -> Data {
     return rep.representation(using: .png, properties: [:])!
 }
 
-/// The iOS icon: full bleed, and with no alpha channel, as the App Store takes no transparency in it.
-func iOSPng(_ pixels: Int) -> Data {
+/// The iOS icon: full bleed, and with no alpha channel, as the App Store takes no transparency in it. With `maskable`,
+/// the web app's maskable icon, which has no transparency either.
+func iOSPng(_ pixels: Int, maskable: Bool = false) -> Data {
     let c = CGContext(data: nil, width: pixels, height: pixels, bitsPerComponent: 8, bytesPerRow: 0,
                       space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue)!
     c.interpolationQuality = .high
     c.setShouldAntialias(true)
     c.scaleBy(x: CGFloat(pixels) / 1024, y: CGFloat(pixels) / 1024)
-    draw(c, fullBleed: true)
+    draw(c, fullBleed: !maskable, maskable: maskable)
     return NSBitmapImageRep(cgImage: c.makeImage()!).representation(using: .png, properties: [:])!
 }
 
@@ -228,6 +242,15 @@ for (name, pixels) in iconsetSizes {
 }
 try png(1024).write(to: output.appendingPathComponent("AppIcon.png"))
 try iOSPng(1024).write(to: output.appendingPathComponent("AppIcon-iOS.png"))
+
+// The web app's icons: the icon as on the desktop, a maskable one for the platforms that cut their own shape, and the
+// full-bleed one for iOS and iPadOS, which round its corners and would fill transparent ones with black.
+let web = output.appendingPathComponent("web")
+try FileManager.default.createDirectory(at: web, withIntermediateDirectories: true)
+try png(192).write(to: web.appendingPathComponent("icon-192.png"))
+try png(512).write(to: web.appendingPathComponent("icon-512.png"))
+try iOSPng(512, maskable: true).write(to: web.appendingPathComponent("icon-maskable-512.png"))
+try iOSPng(180).write(to: web.appendingPathComponent("apple-touch-icon.png"))
 
 // A Windows icon holding PNG images, as Windows Vista and later read them.
 let icoSizes = [16, 24, 32, 48, 64, 128, 256]
