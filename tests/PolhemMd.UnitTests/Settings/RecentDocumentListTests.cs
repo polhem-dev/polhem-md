@@ -75,7 +75,7 @@ public sealed class RecentDocumentListTests
         ];
 
         Assert.Equal(
-            ["a.md", "guide.md — octo/notes", "b.md — octo/notes (next)", "https://example.test/c.md"],
+            ["a.md", "guide.md — octo/notes", "b.md — octo/notes (next)", "c.md — example.test"],
             RecentDocumentList.Labels(list));
     }
 
@@ -111,7 +111,22 @@ public sealed class RecentDocumentListTests
         ];
 
         Assert.Equal(
-            ["Hello — a", "Hello — b", "Web post", "Docs — octo/notes"],
+            ["Hello — a", "Hello — b", "Web post — example.test", "Docs — octo/notes"],
+            RecentDocumentList.Labels(list));
+    }
+
+    [Fact(DisplayName = "Web documents of the same name and site add as much of their address as tells them apart")]
+    public void WebNamesApart()
+    {
+        List<RecentDocument> list =
+        [
+            Web("https://raw.githubusercontent.com/octo/notes/main/README.zh-TW.md"),
+            Web("https://raw.githubusercontent.com/octo/other/main/README.zh-TW.md"),
+            Web("https://example.test/"),
+        ];
+
+        Assert.Equal(
+            ["README.zh-TW.md — raw.githubusercontent.com/notes/main", "README.zh-TW.md — raw.githubusercontent.com/other/main", "example.test"],
             RecentDocumentList.Labels(list));
     }
 
