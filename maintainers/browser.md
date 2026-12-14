@@ -59,6 +59,12 @@ release rebuilds it: `release.yml` starts `pages.yml`, and a release published b
   remembers a family it did not have when it was first asked, while a collection added later is found. Korean, and the
   characters the loaded subset lacks, show as boxes. The sizes a user downloads once, compressed with Brotli: about
   4.2 MB for Traditional Chinese, 6.1 MB for Simplified Chinese and 3.4 MB for Japanese.
+- **Emoji.** For the same reason the page serves Noto Color Emoji, in its COLRv1 form
+  ([#293](https://github.com/polhem-dev/polhem-md/issues/293)); without it a keycap such as `1️⃣` shows as `1` and a
+  stray glyph. The build downloads it from a fixed commit of `googlefonts/noto-emoji` and checks its SHA-256 (target
+  `DownloadEmojiFont`), and adds `.ttf` to the files it compresses. `Program.cs` starts downloading it once the app has
+  started, about 2.4 MB with Brotli, and it is the last font fallback, after the CJK families, because it also has digits.
+  Text laid out before it arrives keeps its boxes until it is laid out again.
 - **Input methods.** While an input method composes, the browser still sends `keydown` for each key, and Avalonia.Browser
   types the key of an unhandled `keydown` as text. `wwwroot/main.js` stops those events (`isComposing`, or key code
   229) before Avalonia sees them; the composed text still arrives when the composition ends.

@@ -53,6 +53,24 @@ internal static class AppFonts
     // The region code of the Noto Sans CJK subset for the language: SC, JP, or else TC, as CjkFamilies orders them.
     private static string BrowserCjkCode(CultureInfo culture) => CjkFamilies(culture, android: true)[0][^2..];
 
+    /// <summary>
+    /// The browser's emoji family, Noto Color Emoji, in a font collection of its own, <see cref="BrowserEmojiCollection"/>.
+    /// It comes last among the fallbacks, after the CJK families, because it also has digits and a few symbols.
+    /// </summary>
+    internal const string BrowserEmojiFamily = "fonts:emoji#Noto Color Emoji";
+
+    /// <summary>The key of the font collection the browser adds the emoji font to.</summary>
+    public static Uri BrowserEmojiCollection { get; } = new("fonts:emoji");
+
+    /// <summary>The file the browser downloads for the emoji font, as the page serves it under <c>fonts/</c>.</summary>
+    public const string BrowserEmojiFile = "Noto-COLRv1.ttf";
+
+    /// <summary>
+    /// The browser's font fallbacks: the CJK families, the language's own first, then the emoji family
+    /// (polhem-dev/polhem-md#293).
+    /// </summary>
+    public static IReadOnlyList<string> BrowserFallbacks(CultureInfo culture) => [.. BrowserCjkFamilies(culture), BrowserEmojiFamily];
+
     /// <summary>The CJK families, for Android or for the other platforms.</summary>
     /// <remarks>
     /// On Android a family list that names two of Noto Sans CJK's languages, such as TC and SC, makes Avalonia 12.2.1 draw

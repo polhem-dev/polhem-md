@@ -48,7 +48,7 @@
   -->
   <PropertyGroup>
     <CjkFontSource>https://raw.githubusercontent.com/notofonts/noto-cjk/f8d157532fbfaeda587e826d4cd5b21a49186f7c/Sans</CjkFontSource>
-    <CjkFontFolder>$(MSBuildProjectDirectory)/wwwroot/fonts</CjkFontFolder>
+    <FontFolder>$(MSBuildProjectDirectory)/wwwroot/fonts</FontFolder>
   </PropertyGroup>
 
   <ItemGroup>
@@ -64,20 +64,49 @@
       <_CjkFontSha256>%(CjkFont.Sha256)</_CjkFontSha256>
       <_CjkFontHash />
     </PropertyGroup>
-    <DownloadFile Condition="!Exists('$(CjkFontFolder)/$(_CjkFontFile)')" SourceUrl="$(CjkFontSource)/SubsetOTF/%(CjkFont.Identity)/$(_CjkFontFile)" DestinationFolder="$(IntermediateOutputPath)fonts" />
-    <GetFileHash Condition="!Exists('$(CjkFontFolder)/$(_CjkFontFile)')" Files="$(IntermediateOutputPath)fonts/$(_CjkFontFile)" Algorithm="SHA256">
+    <DownloadFile Condition="!Exists('$(FontFolder)/$(_CjkFontFile)')" SourceUrl="$(CjkFontSource)/SubsetOTF/%(CjkFont.Identity)/$(_CjkFontFile)" DestinationFolder="$(IntermediateOutputPath)fonts" />
+    <GetFileHash Condition="!Exists('$(FontFolder)/$(_CjkFontFile)')" Files="$(IntermediateOutputPath)fonts/$(_CjkFontFile)" Algorithm="SHA256">
       <Output TaskParameter="Hash" PropertyName="_CjkFontHash" />
     </GetFileHash>
-    <Error Condition="!Exists('$(CjkFontFolder)/$(_CjkFontFile)') And '$(_CjkFontHash)' != '$(_CjkFontSha256)'" Code="PMD9101" Text="The downloaded font $(_CjkFontFile) does not match its SHA-256 ($(_CjkFontHash))." />
-    <Copy Condition="!Exists('$(CjkFontFolder)/$(_CjkFontFile)')" SourceFiles="$(IntermediateOutputPath)fonts/$(_CjkFontFile)" DestinationFolder="$(CjkFontFolder)" />
+    <Error Condition="!Exists('$(FontFolder)/$(_CjkFontFile)') And '$(_CjkFontHash)' != '$(_CjkFontSha256)'" Code="PMD9101" Text="The downloaded font $(_CjkFontFile) does not match its SHA-256 ($(_CjkFontHash))." />
+    <Copy Condition="!Exists('$(FontFolder)/$(_CjkFontFile)')" SourceFiles="$(IntermediateOutputPath)fonts/$(_CjkFontFile)" DestinationFolder="$(FontFolder)" />
     <ItemGroup>
       <Content Include="wwwroot/fonts/$(_CjkFontFile)" Exclude="@(Content)" />
     </ItemGroup>
   </Target>
 
-  <!-- The fonts' licence, once for all of them. -->
-  <Target Name="DownloadCjkFontLicense" BeforeTargets="BeforeBuild;AssignTargetPaths" Condition="!Exists('$(CjkFontFolder)/LICENSE.txt')">
-    <DownloadFile SourceUrl="$(CjkFontSource)/LICENSE" DestinationFolder="$(CjkFontFolder)" DestinationFileName="LICENSE.txt" />
+  <!--
+    Nor can a canvas reach the system's emoji font (polhem-dev/polhem-md#293), so the build also downloads Noto Color
+    Emoji, in its COLRv1 form, from a fixed commit of googlefonts/noto-emoji, with its licence, and checks its SHA-256.
+    The bitmap form is twice the size and blurs when scaled.
+  -->
+  <PropertyGroup>
+    <EmojiFontSource>https://raw.githubusercontent.com/googlefonts/noto-emoji/99701e07d3d1fe1bdbcdb14964547f0fd592966f/2D/fonts</EmojiFontSource>
+    <EmojiFontFile>Noto-COLRv1.ttf</EmojiFontFile>
+    <EmojiFontSha256>B8E25EA68DB82F9E4D0AEE921F4420BE2BE39887BD5C893A2AD98710531F9D0C</EmojiFontSha256>
+    <!-- The SDK compresses .otf files but not .ttf ones; Brotli halves this one. -->
+    <CompressionIncludePatterns>$(CompressionIncludePatterns);**/*.ttf</CompressionIncludePatterns>
+  </PropertyGroup>
+
+  <Target Name="DownloadEmojiFont" BeforeTargets="BeforeBuild;AssignTargetPaths">
+    <PropertyGroup>
+      <_EmojiFontHash />
+    </PropertyGroup>
+    <DownloadFile Condition="!Exists('$(FontFolder)/$(EmojiFontFile)')" SourceUrl="$(EmojiFontSource)/$(EmojiFontFile)" DestinationFolder="$(IntermediateOutputPath)fonts" />
+    <GetFileHash Condition="!Exists('$(FontFolder)/$(EmojiFontFile)')" Files="$(IntermediateOutputPath)fonts/$(EmojiFontFile)" Algorithm="SHA256">
+      <Output TaskParameter="Hash" PropertyName="_EmojiFontHash" />
+    </GetFileHash>
+    <Error Condition="!Exists('$(FontFolder)/$(EmojiFontFile)') And '$(_EmojiFontHash)' != '$(EmojiFontSha256)'" Code="PMD9101" Text="The downloaded font $(EmojiFontFile) does not match its SHA-256 ($(_EmojiFontHash))." />
+    <Copy Condition="!Exists('$(FontFolder)/$(EmojiFontFile)')" SourceFiles="$(IntermediateOutputPath)fonts/$(EmojiFontFile)" DestinationFolder="$(FontFolder)" />
+    <DownloadFile Condition="!Exists('$(FontFolder)/LICENSE-emoji.txt')" SourceUrl="$(EmojiFontSource)/LICENSE" DestinationFolder="$(FontFolder)" DestinationFileName="LICENSE-emoji.txt" />
+    <ItemGroup>
+      <Content Include="wwwroot/fonts/$(EmojiFontFile);wwwroot/fonts/LICENSE-emoji.txt" Exclude="@(Content)" />
+    </ItemGroup>
+  </Target>
+
+  <!-- The CJK fonts' licence, once for all of them. -->
+  <Target Name="DownloadCjkFontLicense" BeforeTargets="BeforeBuild;AssignTargetPaths" Condition="!Exists('$(FontFolder)/LICENSE.txt')">
+    <DownloadFile SourceUrl="$(CjkFontSource)/LICENSE" DestinationFolder="$(FontFolder)" DestinationFileName="LICENSE.txt" />
     <ItemGroup>
       <Content Include="wwwroot/fonts/LICENSE.txt" Exclude="@(Content)" />
     </ItemGroup>
