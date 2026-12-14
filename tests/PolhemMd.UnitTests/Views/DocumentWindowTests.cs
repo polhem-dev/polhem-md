@@ -306,7 +306,7 @@ public sealed class DocumentWindowTests : IDisposable
         window.Close();
     }
 
-    [AvaloniaFact(DisplayName = "The reading column widens with the document's font size, the same text width in the editor, the preview and the reader")]
+    [AvaloniaFact(DisplayName = "The reading column widens with the document's font size, the editor, the preview and the reader keeping the same text width, and the reader the preview's padding")]
     public void ReadingColumnFollowsFontSize()
     {
         var appSession = NewAppSession();
@@ -319,6 +319,7 @@ public sealed class DocumentWindowTests : IDisposable
 
         Assert.Equal(PolhemMd.Theme.PreviewColumn.TextMaxWidth(20), document.Editor.TextMaxWidth);
         Assert.Equal(document.Editor.TextMaxWidth, document.Reader.TextMaxWidth);
+        Assert.Equal(PolhemMd.Theme.PreviewColumn.TextPadding, document.Reader.TextPadding);
         Assert.True(document.Editor.TextMaxWidth > before);
         window.Close();
     }
