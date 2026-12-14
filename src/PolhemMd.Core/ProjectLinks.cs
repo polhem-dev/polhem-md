@@ -15,6 +15,15 @@ internal static class ProjectLinks
     [SuppressMessage("Minor Code Smell", "S1075:URIs should not be hardcoded", Justification = "The project's own address, shown to people as a link.")]
     public static Uri Site { get; } = new("https://md.polhem.dev/");
 
+    /// <summary>The download site's home page in <paramref name="language"/> when the site has it, else in English.</summary>
+    public static Uri SiteIn(string language) => new(Site, language switch
+    {
+        "zh-Hant" => "zh-TW/",
+        "zh-Hans" => "zh-CN/",
+        "ja" => "ja/",
+        _ => string.Empty,
+    });
+
     /// <summary>
     /// The privacy policy on the download site, in <paramref name="language"/> (one of <see cref="Localization.Loc.Language"/>'s
     /// values) when the site has it, else in English.
