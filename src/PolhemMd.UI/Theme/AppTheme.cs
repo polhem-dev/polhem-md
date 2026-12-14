@@ -60,6 +60,12 @@ internal static class AppTheme
     /// <summary>Text that says something went wrong.</summary>
     public const string ErrorText = "PolhemErrorTextBrush";
 
+    /// <summary>
+    /// The edge of a dialog shown as a card over the page. The dark card has the editor's background, so without an
+    /// edge it runs into the dimmed page behind it.
+    /// </summary>
+    public const string DialogBorder = "PolhemDialogBorderBrush";
+
     /// <summary>The theme resources the keys above name, added to the application's resources at start.</summary>
     public static ResourceDictionary CreateResources() => new()
     {
@@ -67,7 +73,7 @@ internal static class AppTheme
         ["ControlContentThemeFontSize"] = FontSize,
         ThemeDictionaries =
         {
-            // sideBar.background, descriptionForeground, panel.border and errorForeground of each theme. The light
+            // sideBar.background, descriptionForeground, panel.border, errorForeground and editorWidget.border of each theme. The light
             // secondary text is darker than VS Code's #717171, which reads faint on white at this size.
             [ThemeVariant.Light] = new ResourceDictionary
             {
@@ -75,6 +81,7 @@ internal static class AppTheme
                 [SecondaryText] = Brush(0xFF, 0x55, 0x55, 0x55),
                 [Divider] = Brush(0x59, 0x80, 0x80, 0x80),
                 [ErrorText] = Brush(0xFF, 0xE5, 0x14, 0x00),
+                [DialogBorder] = Brush(0xFF, 0xC8, 0xC8, 0xC8),
             },
             [ThemeVariant.Dark] = new ResourceDictionary
             {
@@ -82,6 +89,7 @@ internal static class AppTheme
                 [SecondaryText] = Brush(0xB3, 0xCC, 0xCC, 0xCC),
                 [Divider] = Brush(0x59, 0x80, 0x80, 0x80),
                 [ErrorText] = Brush(0xFF, 0xF4, 0x87, 0x71),
+                [DialogBorder] = Brush(0xFF, 0x45, 0x45, 0x45),
             },
         },
     };
