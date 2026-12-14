@@ -39,6 +39,11 @@
     <ProjectReference Include="..\PolhemMd.UI\PolhemMd.UI.csproj" />
   </ItemGroup>
 
+  <!-- The fonts of the languages' own names in the language list, a few kilobytes each (polhem-dev/polhem-md#328). -->
+  <ItemGroup>
+    <AvaloniaResource Include="Assets/LanguageNames/*.otf" />
+  </ItemGroup>
+
   <!--
     A canvas cannot reach the system's fonts, so the page serves the fonts for Chinese, Japanese and Korean text, and the
     app downloads the interface language's before it starts (polhem-dev/polhem-md#246). The fonts are not committed: the
