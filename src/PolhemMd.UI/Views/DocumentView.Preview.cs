@@ -23,8 +23,6 @@ internal sealed partial class DocumentView
     {
         var reader = new MarkdownReader
         {
-            // The same column of text as beside the editor: the pane's reading width less its side padding.
-            TextMaxWidth = PreviewColumn.TextMaxWidth,
             // A frame too narrow for the column takes the pin away; the setting stays for the frames that can pin it.
             CanPinOutline = _window.CanPinOutline,
             OutlinePinned = _appSession.Settings.PinOutline,

@@ -58,7 +58,9 @@ install it, and an installed app opens in a window of its own and starts without
   content hash (under `_framework/`), the fonts and the icons come from the cache first; the page, `main.js`,
   `_framework/dotnet.js` and every other file come from the network first, and from the cache only when the network
   fails. So the app always starts the release deployed last, and a release that comes out while it is open is taken at
-  its next start. Requests to other sites are left to the browser.
+  its next start. Requests to other sites are left to the browser. GitHub Pages lets the browser keep a file ten
+  minutes, so the worker fetches those files with `cache: 'no-cache'`, and `main.js` registers it with
+  `updateViaCache: 'none'`: both ask the server before using the HTTP cache (polhem-dev/polhem-md#331).
 - The cache is named after the version, which the build writes into `wwwroot/sw-version.js` (target
   `WriteServiceWorkerVersion`, git ignores the file). A new release changes that file, so the browser installs the
   worker again, and the worker deletes the old release's cache.

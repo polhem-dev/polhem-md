@@ -78,7 +78,7 @@ internal sealed partial class DocumentView : UserControl, IDocumentHost, IDispos
         _driveUploadTimer = new Debouncer(DriveUploadDelay, () => Dispatcher.Post(() => _ = UploadToDriveAsync(quiet: true)));
 
         // The Edit menu's Find and Replace take the find keys, so the editor leaves them to it.
-        _editor = new MarkdownEditor { WordWrap = true, ShowToolbar = appSession.Settings.ShowFormattingBar, HandleFindShortcuts = false, LineSpacing = ProseLineSpacing, TextMaxWidth = PreviewColumn.TextMaxWidth };
+        _editor = new MarkdownEditor { WordWrap = true, ShowToolbar = appSession.Settings.ShowFormattingBar, HandleFindShortcuts = false, LineSpacing = ProseLineSpacing };
         // The toolbar's undo and redo are disabled until there is a step to take, and the theme fills a disabled button
         // with gray; the other toolbar buttons have no fill, so neither do these.
         _editor.Resources["ButtonBackgroundDisabled"] = Brushes.Transparent;
@@ -91,7 +91,6 @@ internal sealed partial class DocumentView : UserControl, IDocumentHost, IDispos
         _viewerColumn = new Border
         {
             Padding = new Thickness(PreviewColumn.SidePadding, PreviewColumn.TopPadding, PreviewColumn.SidePadding, PreviewColumn.BottomPadding),
-            MaxWidth = PreviewColumn.MaxWidth,
             HorizontalAlignment = HorizontalAlignment.Stretch,
             Child = _viewer,
         };
@@ -384,6 +383,11 @@ internal sealed partial class DocumentView : UserControl, IDocumentHost, IDispos
         Avalonia.Controls.Documents.TextElement.SetFontSize(_editor, settings.EditorFontSize);
         Avalonia.Controls.Documents.TextElement.SetFontFamily(_viewer, family);
         Avalonia.Controls.Documents.TextElement.SetFontSize(_viewer, settings.EditorFontSize);
+        // The reading column is counted in the font size, so a larger font keeps about as many characters to a line.
+        var textWidth = PreviewColumn.TextMaxWidth(settings.EditorFontSize);
+        _editor.TextMaxWidth = textWidth;
+        _viewerColumn.MaxWidth = PreviewColumn.MaxWidth(settings.EditorFontSize);
+        _reader.TextMaxWidth = textWidth;
     }
 
     /// <summary>Called when the settings change, from this window or another.</summary>

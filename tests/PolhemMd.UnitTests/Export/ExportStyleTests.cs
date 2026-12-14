@@ -34,7 +34,7 @@ public sealed class ExportStyleTests
             var css = ExportStyle.StyleSheet(EditorFont.Sans, 15.5, ThemePreference.System, s_english);
 
             Assert.Contains("font-size: 15.5px;", css, StringComparison.Ordinal);
-            Assert.Contains("@media screen { body > .pmd { max-width: 756px; padding: 20px 32px 40px; } }", css, StringComparison.Ordinal);
+            Assert.Contains("@media screen { body > .pmd { max-width: 775px; padding: 20px 32px 40px; } }", css, StringComparison.Ordinal);
         }
         finally
         {
