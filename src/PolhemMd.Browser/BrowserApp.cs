@@ -1,4 +1,5 @@
 using System.Runtime.InteropServices.JavaScript;
+using Avalonia.Threading;
 using PolhemMd.Credentials;
 
 namespace PolhemMd;
@@ -29,6 +30,17 @@ internal sealed partial class BrowserApp : SingleViewApp
     [JSExport]
     internal static bool HasChangesToLose() =>
         Current is BrowserApp app && ((AppSessionBase?)app.WorkbenchSession ?? app.Session)?.HasChangesToLose() == true;
+
+    /// <inheritdoc/>
+    public override void OnFrameworkInitializationCompleted()
+    {
+        base.OnFrameworkInitializationCompleted();
+        // The page's loading screen goes once the first view is laid out and drawn (polhem-dev/polhem-md#303).
+        Dispatcher.UIThread.Post(AppStarted, DispatcherPriority.Background);
+    }
+
+    [JSImport("appStarted", "main.js")]
+    private static partial void AppStarted();
 
     [JSImport("canSaveInPlace", "main.js")]
     private static partial bool CanSaveInPlace();

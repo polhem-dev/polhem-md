@@ -14,6 +14,21 @@
 </head>
 <body>
   <div id="out"></div>
-  <script type="module" src="./main.js"></script>
+  <div id="splash" role="status" aria-live="polite">
+    <img src="./icons/icon-192.png" alt="" width="64" height="64">
+    <div id="splash-name">Polhem MD</div>
+    <div id="splash-loading">
+      <div id="splash-bar"><div id="splash-progress"></div></div>
+      <div id="splash-text">Loading…</div>
+    </div>
+    <div id="splash-failed" hidden>
+      <div id="splash-failed-title">Polhem MD couldn't start</div>
+      <div id="splash-failed-text">The browser may be too old, or the page didn't finish downloading.</div>
+      <button id="splash-reload" type="button">Reload</button>
+      <a id="splash-desktop" href="https://md.polhem.dev/">Use the desktop app</a>
+    </div>
+  </div>
+  <script id="main" type="module" src="./main.js"></script>
+  <script src="./splash.js"></script>
 </body>
 </html>
