@@ -1,3 +1,4 @@
+using System.Globalization;
 using PolhemMd.Credentials;
 using PolhemMd.Folders;
 using PolhemMd.Localization;
@@ -102,6 +103,12 @@ internal abstract partial class AppSessionBase(SettingsStore settingsStore, Task
     /// site's page fetch them (polhem-dev/polhem-md#245).
     /// </summary>
     public bool ReadsWebPages { get; init; } = true;
+
+    /// <summary>
+    /// Gets ready for an interface language before the interface switches to it. The web app downloads the language's
+    /// font there: text laid out before its font arrives keeps its boxes (polhem-dev/polhem-md#323).
+    /// </summary>
+    public Func<CultureInfo, Task> PrepareLanguageAsync { get; init; } = _ => Task.CompletedTask;
 
     /// <summary>
     /// Whether the app has a menu bar, which holds what the toolbars leave out, such as exporting. Without one, as in the

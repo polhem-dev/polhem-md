@@ -55,7 +55,7 @@ internal sealed class DownloadedFonts(Uri page)
         }
     }
 
-    /// <summary>Downloads and adds the font of a language the user switched to, unless it is there already.</summary>
+    /// <summary>Downloads and adds the font of a language the user switches to, unless it is there already.</summary>
     public async Task EnsureAsync(CultureInfo culture)
     {
         if (_added.Contains(AppFonts.BrowserCjkCollection(culture)) || await DownloadAsync(culture) is not { } font)
