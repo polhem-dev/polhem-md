@@ -53,6 +53,11 @@
   <data name="Action_ReloadFromDisk" xml:space="preserve"><value>从磁盘重新载入</value></data>
   <data name="Action_KeepMine" xml:space="preserve"><value>保留我的版本</value></data>
   <data name="Document_RestoredUnsaved" xml:space="preserve"><value>已恢复上次没有保存的更改</value></data>
+  <data name="DownloadSave_DesktopApp" xml:space="preserve"><value>下载桌面版</value></data>
+  <data name="DownloadSave_Direct" xml:space="preserve"><value>如需直接保存到文件，请使用桌面版，或改用允许写入文件的浏览器，例如 Chrome 或 Edge。</value></data>
+  <data name="DownloadSave_Kept" xml:space="preserve"><value>你打开的原始文件不会改变。</value></data>
+  <data name="DownloadSave_Text" xml:space="preserve"><value>此浏览器无法写入电脑上的文件，因此保存时会把 {0} 下载到“下载”文件夹。</value></data>
+  <data name="DownloadSave_Title" xml:space="preserve"><value>保存会下载一份副本</value></data>
   <data name="Document_Untitled" xml:space="preserve"><value>未命名</value></data>
   <data name="Document_Edited" xml:space="preserve"><value>已编辑</value></data>
   <data name="Document_EditedTitle" xml:space="preserve"><value>{0} — 已编辑</value></data>
