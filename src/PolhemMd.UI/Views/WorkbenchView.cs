@@ -74,7 +74,7 @@ internal sealed class WorkbenchView : UserControl, IWorkbenchHost, IDisposable
     {
         if (_settings is null)
         {
-            var sheet = new SettingsSheet(_appSession, []) { Height = 560 };
+            var sheet = new SettingsSheet(_appSession, [], closeButton: true) { Height = 560 };
             var form = new DialogForm<bool>(Loc.T(nameof(Strings.Settings_Title)), 680, false) { Content = sheet };
             sheet.CloseRequested += (_, _) => form.Close(true);
             _settings = sheet;
