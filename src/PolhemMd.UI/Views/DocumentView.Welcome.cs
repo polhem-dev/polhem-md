@@ -123,6 +123,7 @@ internal sealed partial class DocumentView
                     TextBlock.TextProperty,
                     nameof(Strings.Welcome_Star)),
                 RepositoryLink.Create(),
+                PrivacyPolicyLink.Create(HorizontalAlignment.Center),
                 _welcomeVersion,
             },
         };

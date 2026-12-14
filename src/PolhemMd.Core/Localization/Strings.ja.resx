@@ -468,7 +468,7 @@
   <data name="Drive_WaitingForBrowser" xml:space="preserve"><value>ブラウザーで続けてください：Google のページで Polhem MD を許可します。</value></data>
   <data name="Drive_Unavailable" xml:space="preserve"><value>このビルドの Polhem MD は Google ドライブに接続できません。</value></data>
   <data name="Drive_ConnectFailed" xml:space="preserve"><value>Google ドライブに接続できませんでした：{0}</value></data>
-  <data name="Drive_PrivacyPolicy" xml:space="preserve"><value>プライバシーポリシー</value></data>
+  <data name="PrivacyPolicy" xml:space="preserve"><value>プライバシーポリシー</value></data>
   <data name="Drive_DisconnectedTitle" xml:space="preserve"><value>Google ドライブの接続を解除しました</value></data>
   <data name="Drive_DisconnectedMessage" xml:space="preserve"><value>Polhem MD はこのデバイスで Google ドライブの接続を保持しなくなりました。アクセス権を完全に取り消すには、Google アカウントで Polhem MD を削除してください。すべてのデバイスで接続が解除されます。</value></data>
   <data name="Drive_OpenGoogleAccount" xml:space="preserve"><value>Google アカウントを開く</value></data>

@@ -3,6 +3,7 @@ using Avalonia.Headless.XUnit;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using PolhemMd.Credentials;
+using PolhemMd.Localization;
 using PolhemMd.Settings;
 using PolhemMd.Theme;
 using PolhemMd.Views;
@@ -44,6 +45,20 @@ public sealed class SettingsWindowTests : IDisposable
 
         Assert.Equal(PolhemMd.Updates.AppVersion.Text, window.Sheet.VersionText);
         Assert.NotEmpty(window.Sheet.VersionText!);
+        window.Close();
+    }
+
+    [AvaloniaFact(DisplayName = "The General page links to the privacy policy under the version")]
+    public void LinksPrivacyPolicy()
+    {
+        var appSession = new AppSession(
+            new SettingsStore(Path.Combine(_temp.Path, "settings.json")),
+            Task.FromResult<ICredentialStore>(new InMemoryCredentialStore()));
+        var window = new SettingsWindow(appSession);
+        window.Show();
+        Dispatcher.UIThread.RunJobs();
+
+        Assert.Contains(Dialogs.All<HyperlinkButton>(window), b => b.IsEffectivelyVisible && b.Content as string == Loc.T(nameof(Strings.PrivacyPolicy)));
         window.Close();
     }
 

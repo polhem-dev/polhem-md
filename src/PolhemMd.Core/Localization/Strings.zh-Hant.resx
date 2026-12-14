@@ -468,7 +468,7 @@
   <data name="Drive_WaitingForBrowser" xml:space="preserve"><value>請在瀏覽器中繼續：在 Google 的頁面上允許 Polhem MD。</value></data>
   <data name="Drive_Unavailable" xml:space="preserve"><value>這個版本的 Polhem MD 無法連線 Google 雲端硬碟。</value></data>
   <data name="Drive_ConnectFailed" xml:space="preserve"><value>無法連線 Google 雲端硬碟：{0}</value></data>
-  <data name="Drive_PrivacyPolicy" xml:space="preserve"><value>隱私權政策</value></data>
+  <data name="PrivacyPolicy" xml:space="preserve"><value>隱私權政策</value></data>
   <data name="Drive_DisconnectedTitle" xml:space="preserve"><value>已中斷 Google 雲端硬碟</value></data>
   <data name="Drive_DisconnectedMessage" xml:space="preserve"><value>Polhem MD 已不再在這台裝置上保留你的 Google 雲端硬碟連線。若要完全收回它的存取權，請在 Google 帳戶中移除 Polhem MD；這會讓所有裝置一起中斷連線。</value></data>
   <data name="Drive_OpenGoogleAccount" xml:space="preserve"><value>開啟 Google 帳戶</value></data>
