@@ -52,6 +52,7 @@
   <data name="Action_OpenSettings" xml:space="preserve"><value>打开设置</value></data>
   <data name="Action_ReloadFromDisk" xml:space="preserve"><value>从磁盘重新载入</value></data>
   <data name="Action_KeepMine" xml:space="preserve"><value>保留我的版本</value></data>
+  <data name="Document_RestoredUnsaved" xml:space="preserve"><value>已恢复上次没有保存的更改</value></data>
   <data name="Document_Untitled" xml:space="preserve"><value>未命名</value></data>
   <data name="Document_Edited" xml:space="preserve"><value>已编辑</value></data>
   <data name="Document_EditedTitle" xml:space="preserve"><value>{0} — 已编辑</value></data>
