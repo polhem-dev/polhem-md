@@ -10,7 +10,8 @@
   a closed tab, with a bar to save or discard it, and leaving the page with changes that would be lost asks first.
 - The web version shows a loading screen while it starts, and a message when it cannot.
 - On a Mac, the web version takes Cmd for its commands and for the editor's select all, undo, copy, cut and paste,
-  and tooltips write shortcuts as ⌘E, ⌘, and so on.
+  and its tooltips write shortcuts as ⌘E.
+- Tooltips write a shortcut with the character on its key, such as ⌘, for Settings, instead of OemComma.
 - In the web version's wide layout, a blank tab shows only the welcome page, and the sidebar opens a web address.
 - The first time the web version saves by download, it says where the file goes.
 - Switching the web version to Simplified Chinese or Japanese while it runs shows every character, instead of boxes.
