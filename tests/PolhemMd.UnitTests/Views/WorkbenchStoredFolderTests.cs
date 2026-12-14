@@ -89,6 +89,24 @@ public sealed class WorkbenchStoredFolderTests : IDisposable
         window.Close();
     }
 
+    [AvaloniaFact(DisplayName = "Where the system cannot pick a folder, as Safari and Firefox cannot, opening one says so and opens nothing")]
+    public async Task CannotPickFolder()
+    {
+        var appSession = NewAppSession();
+        var window = appSession.NewWindow();
+        Assert.False(window.StorageProvider.CanPickFolder);
+
+        var opening = window.Workbench.OpenFolderAsync();
+        var dialog = await Dialogs.NextAsync(window);
+        Assert.Contains(Dialogs.All<Avalonia.Controls.TextBlock>(dialog), t => t.Text == Loc.T(nameof(Strings.Dialog_CannotPickFolder)));
+        await Dialogs.ClickAsync(window, dialog, Loc.T(nameof(Strings.Action_OK)));
+        await opening;
+
+        Assert.Null(window.Workbench.Sidebar.Workspace);
+        Assert.Empty(appSession.Settings.RecentWorkspaces);
+        window.Close();
+    }
+
     [AvaloniaFact(DisplayName = "Opening another workspace replaces the folder in the explorer")]
     public async Task Replaced()
     {
