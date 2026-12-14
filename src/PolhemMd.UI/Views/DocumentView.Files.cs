@@ -253,6 +253,14 @@ internal sealed partial class DocumentView
     internal bool CanAutoSave =>
         _appSession.Settings.AutoSave && ((_document.Path is not null && !_document.IsMissingOnDisk) || _document.Stored is { CanWrite: true });
 
+    /// <summary>
+    /// Whether closing the app now would lose changes: ones auto-save has not written yet, or ones nothing writes or
+    /// keeps, as in a new document, a file saved by download, or with auto-save off. A GitHub or Google Drive file keeps
+    /// its changes as a draft.
+    /// </summary>
+    internal bool WouldLoseChanges =>
+        _document.IsDirty && (_autoSave.IsPending || !(CanAutoSave || _document.GitHub is not null || _document.Drive is not null));
+
     private void ScheduleAutoSave()
     {
         // A GitHub or Drive file's draft is kept whatever the auto save setting, and dropped once the changes are undone.
