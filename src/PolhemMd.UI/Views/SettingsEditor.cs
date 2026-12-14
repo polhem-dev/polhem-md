@@ -58,7 +58,7 @@ internal sealed class SettingsEditor
             () => [Loc.T(nameof(Strings.Choice_System)), .. Loc.Languages.Select(l => l.Name)],
             1 + Loc.Languages.ToList().FindIndex(l => string.Equals(l.Culture, settings.Language, StringComparison.OrdinalIgnoreCase)),
             _filling);
-        _language.SelectionChanged += (_, _) => ApplyLanguage();
+        _language.SelectionChanged += (_, _) => _ = ApplyLanguageAsync();
         _theme = new ComboBox { MinWidth = 160 };
         SettingsLayout.Choices(
             _theme,
@@ -240,16 +240,23 @@ internal sealed class SettingsEditor
         CanSaveChanged?.Invoke(this, EventArgs.Empty);
     }
 
-    private void ApplyLanguage()
+    private async Task ApplyLanguageAsync()
     {
         if (_filling.Value || _language.SelectedIndex < 0)
         {
             return;
         }
-        var language = _language.SelectedIndex == 0 ? null : Loc.Languages[_language.SelectedIndex - 1].Culture;
+        var index = _language.SelectedIndex;
+        var language = index == 0 ? null : Loc.Languages[index - 1].Culture;
         _appSession.Settings.Language = language;
         _appSession.SaveSettings();
-        Loc.SetCulture(Loc.Resolve(language));
+        var culture = Loc.Resolve(language);
+        await _appSession.PrepareLanguageAsync(culture);
+        // Another language picked while this one got ready wins.
+        if (_language.SelectedIndex == index)
+        {
+            Loc.SetCulture(culture);
+        }
     }
 
     private void ApplyGeneral()

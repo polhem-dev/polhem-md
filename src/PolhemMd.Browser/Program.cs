@@ -36,7 +36,7 @@ var culture = Loc.Resolve(SettingsStore.ForCurrentUser().Load().Language);
 var fonts = new DownloadedFonts(new Uri(args[0]));
 var cjkFont = await fonts.DownloadAsync(culture);
 
-await AppBuilder.Configure(() => new BrowserApp { WideLayout = wide, PageAddress = new Uri(args[0]), PageOrigin = new Uri(args[0]).GetLeftPart(UriPartial.Authority) })
+await AppBuilder.Configure(() => new BrowserApp { WideLayout = wide, PageAddress = new Uri(args[0]), PageOrigin = new Uri(args[0]).GetLeftPart(UriPartial.Authority), Fonts = fonts })
     .WithInterFont()
     .With(new FontManagerOptions
     {
@@ -50,14 +50,8 @@ await AppBuilder.Configure(() => new BrowserApp { WideLayout = wide, PageAddress
         {
             fonts.Add(culture, cjkFont);
         }
-        // Another language's font is downloaded when the user switches to it; until it arrives that language's own
-        // characters show as boxes.
         BrowserApp.SetPageLanguage(culture.Name);
-        Loc.CultureChanged += (_, _) =>
-        {
-            _ = fonts.EnsureAsync(Loc.Culture);
-            BrowserApp.SetPageLanguage(Loc.Culture.Name);
-        };
+        Loc.CultureChanged += (_, _) => BrowserApp.SetPageLanguage(Loc.Culture.Name);
         // The emoji font is large and few documents need it at once, so it does not hold up the start.
         _ = fonts.AddEmojiAsync();
     })

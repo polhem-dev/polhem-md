@@ -77,7 +77,8 @@ install it, and an installed app opens in a window of its own and starts without
   file's SHA-256 (target `DownloadCjkFonts` in the project file). They are the static Regular weight: a variable font is
   drawn at its default instance, which for Noto Sans CJK is the thinnest. `Program.cs` downloads the interface
   language's subset before the app starts (English takes the Traditional Chinese one), and `DownloadedFonts` adds
-  another when the user switches language. Each subset sits in a font collection of its own, because a collection
+  another when the user switches language, before the interface changes: text laid out before its font arrives keeps
+  its boxes (polhem-dev/polhem-md#323). Each subset sits in a font collection of its own, because a collection
   remembers a family it did not have when it was first asked, while a collection added later is found. Korean, and the
   characters the loaded subset lacks, show as boxes. The sizes a user downloads once, compressed with Brotli: about
   4.2 MB for Traditional Chinese, 6.1 MB for Simplified Chinese and 3.4 MB for Japanese.
