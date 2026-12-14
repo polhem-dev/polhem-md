@@ -115,16 +115,13 @@ if ('serviceWorker' in globalThis.navigator) {
         }
     });
     workers.startMessages();
-    // Not awaited: the app starts whether or not the worker installs.
-    const registerWorker = async () => {
-        try {
-            await workers.register('./sw.js');
-            sendLoadedFiles((await workers.ready).active);
-        } catch (error) {
-            console.warn('No service worker:', error);
-        }
-    };
-    registerWorker();
+    // Registering waits only for the worker's script, not for it to install, and the app starts whether or not it
+    // installs. A worker that activates asks this page for its files through the message above.
+    try {
+        await workers.register('./sw.js');
+    } catch (error) {
+        console.warn('No service worker:', error);
+    }
 }
 const config = runtime.getConfig();
 // The page's width at start picks the layout: the desktop's in a wide window, the phone's in a narrow one.
