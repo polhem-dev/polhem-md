@@ -46,18 +46,21 @@ internal class SingleViewApp : Application
     {
         if (WideLayout)
         {
-            WorkbenchSession = new WorkbenchSession(CreateSettingsStore(), Task.Run(CreateCredentialStore), CreateBookmarks(), CreateDriveSignIn, ShowTitle) { GitHubByToken = GitHubByToken, PickedFilesWritable = PickedFilesWritable, PageOrigin = PageOrigin, ReadsWebPages = ReadsWebPages, OffersUpdates = false };
+            WorkbenchSession = new WorkbenchSession(CreateSettingsStore(), Task.Run(CreateCredentialStore), CreateBookmarks(), CreateDriveSignIn, ShowTitle) { GitHubByToken = GitHubByToken, KeepsUnsavedTexts = KeepsUnsavedTexts, PickedFilesWritable = PickedFilesWritable, PageOrigin = PageOrigin, ReadsWebPages = ReadsWebPages, OffersUpdates = false };
             // The language is set before any text is shown, so the first page is drawn in it.
             Loc.SetCulture(Loc.Resolve(WorkbenchSession.Settings.Language));
             return WorkbenchSession.Show();
         }
-        Session = new SingleViewSession(CreateSettingsStore(), Task.Run(CreateCredentialStore), CreateBookmarks(), CreateDriveSignIn) { GitHubByToken = GitHubByToken, PickedFilesWritable = PickedFilesWritable, PageOrigin = PageOrigin, ReadsWebPages = ReadsWebPages, OffersUpdates = false };
+        Session = new SingleViewSession(CreateSettingsStore(), Task.Run(CreateCredentialStore), CreateBookmarks(), CreateDriveSignIn) { GitHubByToken = GitHubByToken, KeepsUnsavedTexts = KeepsUnsavedTexts, PickedFilesWritable = PickedFilesWritable, PageOrigin = PageOrigin, ReadsWebPages = ReadsWebPages, OffersUpdates = false };
         Loc.SetCulture(Loc.Resolve(Session.Settings.Language));
         return Session.Show();
     }
 
     /// <summary>Whether GitHub connects with a pasted personal access token; with the device flow, unless overridden.</summary>
     protected virtual bool GitHubByToken => false;
+
+    /// <summary>Whether the text nothing writes or keeps is kept for the next run; see <see cref="AppSessionBase.KeepsUnsavedTexts"/>.</summary>
+    protected virtual bool KeepsUnsavedTexts => false;
 
     /// <summary>Whether a file the picker hands over without a path can be written back in place; see <see cref="AppSessionBase.PickedFilesWritable"/>.</summary>
     protected virtual bool PickedFilesWritable => true;

@@ -296,5 +296,27 @@ internal sealed partial class MainView : IDocumentFrame, IDisposable
         }
     }
 
+    /// <summary>Opens the texts kept in an earlier run, each on a page of its own (polhem-dev/polhem-md#304).</summary>
+    internal async Task RestoreUnsavedAsync(IReadOnlyList<UnsavedText> kept)
+    {
+        foreach (var text in kept)
+        {
+            await ShowDocumentAsync(text.Name ?? Loc.T(nameof(Strings.Document_Untitled)), async view =>
+            {
+                await view.RestoreUnsavedAsync(text);
+                return true;
+            });
+        }
+    }
+
+    /// <inheritdoc/>
+    async Task IDocumentFrame.CloseDocumentAsync(DocumentView view)
+    {
+        if (PageOf(view) is { } page && ReferenceEquals(_pages.CurrentPage, page))
+        {
+            await _pages.PopAsync();
+        }
+    }
+
     private DocumentPage? PageOf(DocumentView view) => _pages.NavigationStack.OfType<DocumentPage>().FirstOrDefault(p => p.View == view);
 }

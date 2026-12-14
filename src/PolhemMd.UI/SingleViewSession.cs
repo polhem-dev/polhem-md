@@ -35,6 +35,11 @@ internal sealed class SingleViewSession(
     {
         ApplyTheme();
         _main = new MainView(this);
+        if (KeepsUnsavedTexts)
+        {
+            var main = _main;
+            Post(() => _ = main.RestoreUnsavedAsync(UnsavedDocuments.LoadAll()));
+        }
         return _main;
     }
 

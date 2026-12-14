@@ -158,7 +158,9 @@ internal sealed partial class DocumentView : UserControl, IDocumentHost, IDispos
         _panes.Children.Add(paneSplitter);
         Grid.SetColumn(_preview, 2);
         _panes.Children.Add(_preview);
-        _root = new Panel { Children = { _panes, _splitButton } };
+        var restoredBar = CreateRestoredBar();
+        DockPanel.SetDock(restoredBar, Dock.Top);
+        _root = new DockPanel { Children = { restoredBar, new Panel { Children = { _panes, _splitButton } } } };
         Content = _root;
 
         // The texts set in code, rather than bound, are set again in the new language.
@@ -405,7 +407,11 @@ internal sealed partial class DocumentView : UserControl, IDocumentHost, IDispos
     }
 
     /// <summary>Tells the window that what it shows of the document, its name, unsaved changes or status, may have changed.</summary>
-    private void ShowState() => _window.ShowDocumentState(this);
+    private void ShowState()
+    {
+        UpdateRestoredBar();
+        _window.ShowDocumentState(this);
+    }
 
     public void Dispose()
     {

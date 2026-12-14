@@ -131,7 +131,10 @@ install it, and an installed app opens in a window of its own and starts without
   ([#303](https://github.com/polhem-dev/polhem-md/issues/303)).
 - **Leaving.** A tab closes without the app's own question about changes, so `main.js` asks the browser's "Leave site?"
   question while `BrowserApp.HasChangesToLose` says a document has changes nothing writes or keeps
-  ([#302](https://github.com/polhem-dev/polhem-md/issues/302)).
+  ([#302](https://github.com/polhem-dev/polhem-md/issues/302)). A new document, and a picked file whose handle a reload
+  takes away, keep their text in the data folder as it is typed (`UnsavedTextStore`), and come back in the next run with a
+  bar to save or discard it ([#304](https://github.com/polhem-dev/polhem-md/issues/304)); only auto-save's last second
+  is then at risk.
 - **Left out.** The assistant does not read web pages: most sites refuse another site's `fetch`, so `BrowserApp` turns
   off `ReadsWebPages` and the model is told it cannot. Apple's on-device model is not offered, because
   `AppleModelSupport` needs macOS or iOS. A single instance, the default app and the update check belong to the desktop

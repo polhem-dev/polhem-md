@@ -84,6 +84,13 @@ internal abstract partial class AppSessionBase(SettingsStore settingsStore, Task
     public bool GitHubByToken { get; init; }
 
     /// <summary>
+    /// Whether the text of a document that nothing writes or keeps, a new document or a picked file the app cannot write
+    /// back, is kept as it is typed and opened again in the next run. A web page needs it, as a reload or a closed tab
+    /// loses that text without the app's question (polhem-dev/polhem-md#304).
+    /// </summary>
+    public bool KeepsUnsavedTexts { get; init; }
+
+    /// <summary>
     /// Whether the assistant may read a web page the user names. A web page cannot: most sites do not let another
     /// site's page fetch them (polhem-dev/polhem-md#245).
     /// </summary>
