@@ -125,6 +125,9 @@ install it, and an installed app opens in a window of its own and starts without
   never auto-saved, Save asks where to download, and the status bar says so
   ([#241](https://github.com/polhem-dev/polhem-md/issues/241)). The wide layout has no menu, so `WorkbenchView` binds
   Save and Save As to their keys.
+- **Leaving.** A tab closes without the app's own question about changes, so `main.js` asks the browser's "Leave site?"
+  question while `BrowserApp.HasChangesToLose` says a document has changes nothing writes or keeps
+  ([#302](https://github.com/polhem-dev/polhem-md/issues/302)).
 - **Left out.** The assistant does not read web pages: most sites refuse another site's `fetch`, so `BrowserApp` turns
   off `ReadsWebPages` and the model is told it cannot. Apple's on-device model is not offered, because
   `AppleModelSupport` needs macOS or iOS. A single instance, the default app and the update check belong to the desktop

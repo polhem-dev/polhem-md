@@ -22,6 +22,14 @@ internal sealed partial class BrowserApp : SingleViewApp
     /// <inheritdoc/>
     protected override bool ReadsWebPages => false;
 
+    /// <summary>
+    /// Whether leaving the page would lose changes, which <c>main.js</c> asks before the page unloads
+    /// (polhem-dev/polhem-md#302); none before the app has started.
+    /// </summary>
+    [JSExport]
+    internal static bool HasChangesToLose() =>
+        Current is BrowserApp app && ((AppSessionBase?)app.WorkbenchSession ?? app.Session)?.HasChangesToLose() == true;
+
     [JSImport("canSaveInPlace", "main.js")]
     private static partial bool CanSaveInPlace();
 

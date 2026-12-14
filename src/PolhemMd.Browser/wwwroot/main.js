@@ -124,5 +124,12 @@ if ('serviceWorker' in globalThis.navigator) {
     }
 }
 const config = runtime.getConfig();
+// Leaving or reloading the page asks first while a document has changes that would be lost (polhem-dev/polhem-md#302).
+const exports = await runtime.getAssemblyExports(config.mainAssemblyName);
+globalThis.addEventListener('beforeunload', event => {
+    if (exports.PolhemMd.BrowserApp.HasChangesToLose()) {
+        event.preventDefault();
+    }
+});
 // The page's width at start picks the layout: the desktop's in a wide window, the phone's in a narrow one.
 await runtime.runMain(config.mainAssemblyName, [globalThis.location.href, String(globalThis.innerWidth)]);

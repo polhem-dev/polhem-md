@@ -9,6 +9,9 @@ internal abstract partial class AppSessionBase
     /// <summary>The views of every document open, in every frame.</summary>
     protected abstract IEnumerable<DocumentView> AllDocuments();
 
+    /// <summary>Whether a document open in any frame has changes that closing the app now would lose.</summary>
+    public bool HasChangesToLose() => AllDocuments().Any(v => v.WouldLoseChanges);
+
     /// <summary>The view that has the file open, in any frame.</summary>
     public DocumentView? FindDocument(string fullPath) =>
         AllDocuments().FirstOrDefault(v => v.DocumentPath is { } p && FilePaths.AreEqual(p, fullPath));

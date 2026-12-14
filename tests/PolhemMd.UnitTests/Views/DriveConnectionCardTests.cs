@@ -105,7 +105,7 @@ public sealed class DriveConnectionCardTests : IDisposable
     {
         var (_, card) = Open(new InMemoryCredentialStore());
 
-        Assert.Contains(Dialogs.All<HyperlinkButton>(card), b => b.IsEffectivelyVisible && b.Content as string == Loc.T(nameof(Strings.Drive_PrivacyPolicy)));
+        Assert.Contains(Dialogs.All<HyperlinkButton>(card), b => b.IsEffectivelyVisible && b.Content as string == Loc.T(nameof(Strings.PrivacyPolicy)));
     }
 
     private (AppSession AppSession, DriveConnectionCard Card) Open(InMemoryCredentialStore store, bool signIn = true)
