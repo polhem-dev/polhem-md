@@ -61,7 +61,7 @@ internal sealed class CommandSettingsPage : UserControl
                 new Panel { Children = { _form, _empty } },
                 SettingsLayout.Note(() => Loc.F(
                     nameof(Strings.Command_Note),
-                    Shortcuts.Command(Avalonia.Input.Key.J).ToString("p", null),
+                    Shortcuts.Display(Shortcuts.Command(Avalonia.Input.Key.J)),
                     string.Join(Loc.T(nameof(Strings.List_Separator)), CommandLibrary.BuiltIn.Select(c => c.Name)))),
             },
         };
