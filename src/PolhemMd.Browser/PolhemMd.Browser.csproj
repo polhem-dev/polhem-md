@@ -104,6 +104,18 @@
     </ItemGroup>
   </Target>
 
+  <!--
+    The service worker, wwwroot/sw.js, names its cache after the release (polhem-dev/polhem-md#297). The build writes the
+    version into wwwroot/sw-version.js, which the worker imports, so a new release also makes the browser install the
+    worker again and drop the old cache.
+  -->
+  <Target Name="WriteServiceWorkerVersion" BeforeTargets="BeforeBuild;AssignTargetPaths">
+    <WriteLinesToFile File="wwwroot/sw-version.js" Lines="self.appVersion = '$(Version)'%3B" Overwrite="true" WriteOnlyWhenDifferent="true" />
+    <ItemGroup>
+      <Content Include="wwwroot/sw-version.js" Exclude="@(Content)" />
+    </ItemGroup>
+  </Target>
+
   <!-- The CJK fonts' licence, once for all of them. -->
   <Target Name="DownloadCjkFontLicense" BeforeTargets="BeforeBuild;AssignTargetPaths" Condition="!Exists('$(FontFolder)/LICENSE.txt')">
     <DownloadFile SourceUrl="$(CjkFontSource)/LICENSE" DestinationFolder="$(FontFolder)" DestinationFileName="LICENSE.txt" />

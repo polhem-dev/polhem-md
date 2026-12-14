@@ -37,7 +37,7 @@
 
   <main class="doc wrap">
     <h1>隐私政策</h1>
-    <p class="updated">最后更新：2026 年 12 月 13 日</p>
+    <p class="updated">最后更新：2026 年 12 月 14 日</p>
 
     <p>Polhem MD 是 polhem-dev 项目制作的免费、开源 Markdown 阅读器与编辑器，支持 macOS、Windows 和 Linux，在你的电脑上运行。它没有自己的服务器、没有账号，也不收集使用统计：项目不会收到任何关于你或你的文档的数据。本页说明这个应用会读取什么、发送到哪里，以及在你的电脑上保留什么。源代码公开在<a href="https://github.com/polhem-dev/polhem-md">GitHub</a>，以下内容都可以对照核实。</p>
 
@@ -133,13 +133,13 @@
     <h2 id="web-app">网页版</h2>
     <p>网页版（<code>md.polhem.dev/app/</code>）就是同一个应用，在你的浏览器中运行。它的文件和这个网站一样由 GitHub Pages 提供，GitHub 会像处理任何网页请求一样看到你的 IP 地址。加载之后它就在浏览器中运行，本页内容同样适用，只有以下不同。</p>
     <ul>
-      <li><strong>数据存放位置。</strong>设置、最近打开的文件、草稿、备份和对话，保存在浏览器中这个网站的存储空间，而不是文件夹。在浏览器中清除这个网站的数据，就会移除它们。</li>
+      <li><strong>数据存放位置。</strong>设置、最近打开的文件、草稿、备份和对话，保存在浏览器中这个网站的存储空间，而不是文件夹。应用本身的文件和字体也会缓存在那里，让它不联网也能启动。在浏览器中清除这个网站的数据，就会移除它们。</li>
       <li><strong>密钥与登录。</strong>浏览器没有凭据存储，所以 API 密钥以及 Google 云端硬盘和 GitHub 的 token，以纯文本保存在这个网站的存储空间中，这个网站的任何网页都能读取。在“设置 &gt; 模型”中关闭“在这个浏览器保存密钥与登录”，就只保留到关闭标签页为止。</li>
       <li><strong>电脑上的文件。</strong>应用只能访问你选择或拖进来的文件。浏览器无法直接保存回原文件时，保存会下载一份新文件。</li>
       <li><strong>Google 云端硬盘。</strong>在弹出窗口中、在 Google 自己的页面上连接，权限同样只有 <code>drive.file</code>。Google 给浏览器的 token 大约一小时有效，而且没有 refresh token，所以之后应用会请你重新连接。Google 的选择器在同一页面中打开，并从 Google 加载它的脚本。</li>
       <li><strong>GitHub。</strong>使用你在 GitHub 创建、再粘贴到应用中的 fine-grained personal access token 连接。它只能访问你创建时允许的范围；在 GitHub 删除它即可收回访问权限。</li>
       <li><strong>AI 模型。</strong>请求从你的浏览器直接发送到你设置的地址。网页版不提供 Apple Intelligence，助手也不会读取网页。</li>
-      <li><strong>没有更新检查。</strong>网页版始终是最新的正式版本。</li>
+      <li><strong>没有更新检查。</strong>网页版启动时就是最新的正式版本；打开期间发布的新版，下次启动时应用。你可以从浏览器把它安装为应用，那仍是同一个网页版。</li>
     </ul>
 
     <!-- /web-app -->

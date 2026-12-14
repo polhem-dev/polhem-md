@@ -101,6 +101,28 @@ runtime.setModuleImports('main.js', {
     pickFromDrive,
     ...dataImports,
 });
+// The service worker caches the app's files, so that an installed app starts without the network (polhem-dev/polhem-md#297).
+// The files this page loaded before the worker took it over are sent to it to cache, and sent again when a worker of a
+// new release asks for them, as it starts with an empty cache.
+if ('serviceWorker' in globalThis.navigator) {
+    const workers = globalThis.navigator.serviceWorker;
+    const sendLoadedFiles = worker => worker?.postMessage({
+        cache: [globalThis.location.href.split('?')[0], ...globalThis.performance.getEntriesByType('resource').map(entry => entry.name)],
+    });
+    workers.addEventListener('message', event => {
+        if (event.origin === globalThis.location.origin && event.data === 'send-loaded-files') {
+            sendLoadedFiles(event.source);
+        }
+    });
+    workers.startMessages();
+    // Registering waits only for the worker's script, not for it to install, and the app starts whether or not it
+    // installs. A worker that activates asks this page for its files through the message above.
+    try {
+        await workers.register('./sw.js');
+    } catch (error) {
+        console.warn('No service worker:', error);
+    }
+}
 const config = runtime.getConfig();
 // Leaving or reloading the page asks first while a document has changes that would be lost (polhem-dev/polhem-md#302).
 const exports = await runtime.getAssemblyExports(config.mainAssemblyName);
