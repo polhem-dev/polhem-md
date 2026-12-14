@@ -2,6 +2,23 @@
 
 **English** | [繁體中文](CHANGELOG.zh-TW.md)
 
+## [0.7.0] - 2026-12-14
+
+- **Install the web version as an app.** Chrome and Edge offer to install https://md.polhem.dev/app/; it then opens in
+  a window of its own, and starts offline once it has loaded.
+- **The web version keeps text you have not saved.** A new document or a file you picked comes back after a reload or
+  a closed tab, with a bar to save or discard it, and leaving the page with changes that would be lost asks first.
+- The web version shows a loading screen while it starts, and a message when it cannot.
+- On a Mac, the web version takes Cmd for its commands and for the editor's select all, undo, copy, cut and paste,
+  and tooltips write shortcuts as ⌘E, ⌘, and so on.
+- In the web version's wide layout, a blank tab shows only the welcome page, and the sidebar opens a web address.
+- The first time the web version saves by download, it says where the file goes.
+- Switching the web version to Simplified Chinese or Japanese while it runs shows every character, instead of boxes.
+- The web page's language follows the interface language.
+- The privacy policy is linked from Settings > General, About and the welcome page.
+- The settings card in the web version has a close button.
+- Open Recent names a document from the web by its file name and site.
+
 ## [0.6.1] - 2026-12-14
 
 - In the web version, emoji show as emoji instead of boxes or stray marks, such as `1≣` for `1️⃣` in a heading.
