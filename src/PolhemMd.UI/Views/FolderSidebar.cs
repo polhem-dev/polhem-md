@@ -271,6 +271,10 @@ internal sealed partial class FolderSidebar : UserControl, IDisposable
             {
                 return new Workspaces.DriveWorkspace(drive.Folder.Id, drive.Folder.Name) { Folders = drive.Folders };
             }
+            if (_stored is { } stored)
+            {
+                return new Workspaces.StoredFolderWorkspace(stored.Folder) { Files = stored.Files };
+            }
             return _repository is { } repository && _branch is { } branch ? new Workspaces.RepositoryWorkspace(repository, branch) : null;
         }
     }
@@ -281,6 +285,7 @@ internal sealed partial class FolderSidebar : UserControl, IDisposable
         ClearIncluded();
         SetRepositoryMode(null, null, [], false);
         _drive = null;
+        _stored = null;
         _folder = Path.GetFullPath(folder);
         _expanded.Clear();
         _title.Text = Path.GetFileName(Path.TrimEndingDirectorySeparator(_folder));
@@ -310,6 +315,7 @@ internal sealed partial class FolderSidebar : UserControl, IDisposable
         }
         _folder = null;
         _drive = null;
+        _stored = null;
         SetRepositoryMode(repository, branch, branches.Contains(branch, StringComparer.Ordinal) ? branches : [branch, .. branches], truncated);
         _title.Text = repository.FullName;
         _kind.Icon = AppIcons.GitHub;
@@ -333,6 +339,7 @@ internal sealed partial class FolderSidebar : UserControl, IDisposable
         SetRepositoryMode(null, null, [], false);
         _folder = null;
         _drive = null;
+        _stored = null;
         _highlighted = null;
         _expanded.Clear();
         _tree.ItemsSource = null;
@@ -356,7 +363,7 @@ internal sealed partial class FolderSidebar : UserControl, IDisposable
         {
             return;
         }
-        var chain = FindChain(entries, path, _repository is null && _drive is null ? FilePaths.AreEqual : string.Equals);
+        var chain = FindChain(entries, path, _repository is null && _drive is null && _stored is null ? FilePaths.AreEqual : string.Equals);
         if (chain is null)
         {
             return;
@@ -434,6 +441,10 @@ internal sealed partial class FolderSidebar : UserControl, IDisposable
         {
             (inNewTab ? DriveFileActivatedInNewTab : DriveFileActivated)?.Invoke(this, path);
         }
+        else if (_stored is not null)
+        {
+            (inNewTab ? StoredFileActivatedInNewTab : StoredFileActivated)?.Invoke(this, path);
+        }
         else if (_repository is null && inNewTab)
         {
             FileActivatedInNewTab?.Invoke(this, path);
@@ -461,6 +472,10 @@ internal sealed partial class FolderSidebar : UserControl, IDisposable
         else if (_drive is not null)
         {
             DriveRefreshRequested?.Invoke(this, EventArgs.Empty);
+        }
+        else if (_stored is not null)
+        {
+            StoredRefreshRequested?.Invoke(this, EventArgs.Empty);
         }
         else
         {

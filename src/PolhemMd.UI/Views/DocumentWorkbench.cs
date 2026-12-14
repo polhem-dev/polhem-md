@@ -93,6 +93,9 @@ internal sealed partial class DocumentWorkbench : UserControl, IDocumentFrame, I
         _sidebar.RepositoryRefreshRequested += (_, _) => _ = ListRepositoryAsync(_sidebar.Repository!, _sidebar.Branch);
         _sidebar.DriveFileActivated += (sender, id) => _ = OpenFromDriveAsync(id, preview: true);
         _sidebar.DriveFileActivatedInNewTab += (sender, id) => _ = OpenFromDriveAsync(id, preview: false);
+        _sidebar.StoredFileActivated += (sender, key) => _ = OpenFromStoredAsync(key, preview: true);
+        _sidebar.StoredFileActivatedInNewTab += (sender, key) => _ = OpenFromStoredAsync(key, preview: false);
+        _sidebar.StoredRefreshRequested += (_, _) => _ = RefreshStoredFolderAsync();
         _sidebar.DriveRefreshRequested += (_, _) => _ = RefreshDriveFolderAsync(quiet: false);
         _sidebar.DriveImportRequested += (_, _) => _ = ImportDriveFilesAsync();
         _sidebar.CreateDriveFile = CreateDriveFileAsync;
