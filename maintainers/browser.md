@@ -96,6 +96,11 @@ install it, and an installed app opens in a window of its own and starts without
 - **Input methods.** While an input method composes, the browser still sends `keydown` for each key, and Avalonia.Browser
   types the key of an unhandled `keydown` as text. `wwwroot/main.js` stops those events (`isComposing`, or key code
   229) before Avalonia sees them; the composed text still arrives when the composition ends.
+- **Emoji picker.** Ctrl+Cmd+Space opens the macOS emoji picker as the default action of its `keydown`, which
+  Avalonia.Browser prevents for a key it reports as handled, so `main.js` keeps that key from Avalonia. While no input
+  method composes, the picker inserts its emoji with a `beforeinput` of `insertText`, whose text Avalonia.Browser does
+  not pass on; `main.js` hands text inserted with no key press of its own to Avalonia as the end of a composition
+  ([#344](https://github.com/polhem-dev/polhem-md/issues/344)).
 - **Languages.** The runtime loads only the resources of the browser's language unless asked for all, which `main.js`
   does, so the language can be changed while the app runs. The page's `lang` follows the interface language:
   `Program.cs` sets it at start and again when the user switches language.
