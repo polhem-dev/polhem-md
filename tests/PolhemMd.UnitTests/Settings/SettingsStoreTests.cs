@@ -21,6 +21,7 @@ public sealed class SettingsStoreTests : IDisposable
             ShowSidebar = false,
             EditorFont = EditorFont.Serif,
             EditorFontSize = 18,
+            ReadingWidth = ReadingWidth.Full,
             Language = "ja-JP",
             RecentWorkspaces = [new SavedWorkspace { Folder = "/notes" }, new SavedWorkspace { Owner = "o", Repository = "r", Branch = "dev" }],
             Models = [new ModelSettings { Name = "Local", BaseUrl = "http://localhost:11434/v1", ModelName = "llama3.2" }],
@@ -54,6 +55,7 @@ public sealed class SettingsStoreTests : IDisposable
         Assert.False(loaded.ShowSidebar);
         Assert.Equal(EditorFont.Serif, loaded.EditorFont);
         Assert.Equal(18, loaded.EditorFontSize);
+        Assert.Equal(ReadingWidth.Full, loaded.ReadingWidth);
         Assert.Equal("ja-JP", loaded.Language);
         Assert.Null(loaded.LastFolder);
         Assert.Equal(["/notes", "o/r"], loaded.RecentWorkspaces.Select(w => w.Folder ?? w.FullName));
@@ -162,6 +164,7 @@ public sealed class SettingsStoreTests : IDisposable
         var loaded = store.Load();
 
         Assert.Equal(ThemePreference.System, loaded.Theme);
+        Assert.Equal(ReadingWidth.Standard, loaded.ReadingWidth);
         Assert.Empty(loaded.Models);
     }
 

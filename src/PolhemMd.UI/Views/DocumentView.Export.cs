@@ -102,7 +102,7 @@ internal sealed partial class DocumentView
         return HtmlExport.WritePageAsync(
             _editor.Markdown ?? string.Empty,
             CreateExportOptions,
-            ExportStyle.StyleSheet(settings.EditorFont, settings.EditorFontSize, settings.Theme, Loc.Culture),
+            ExportStyle.StyleSheet(settings.EditorFont, settings.EditorFontSize, settings.ReadingWidth, settings.Theme, Loc.Culture),
             ImageFilter(),
             ReadImageAsync,
             cancellationToken);

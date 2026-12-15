@@ -371,7 +371,7 @@ internal sealed partial class DocumentView : UserControl, IDocumentHost, IDispos
     /// <summary>The space the preview's bars leave on their right; for tests.</summary>
     internal double PreviewBarsRightPadding => _imagesBar.Padding.Right;
 
-    /// <summary>Draws the document in the font and size the user chose, in the editor and the preview alike.</summary>
+    /// <summary>Draws the document in the font, size and reading width the user chose, in the editor and the preview alike.</summary>
     private void ApplyDocumentFont()
     {
         var settings = _appSession.Settings;
@@ -383,10 +383,11 @@ internal sealed partial class DocumentView : UserControl, IDocumentHost, IDispos
         Avalonia.Controls.Documents.TextElement.SetFontSize(_editor, settings.EditorFontSize);
         Avalonia.Controls.Documents.TextElement.SetFontFamily(_viewer, family);
         Avalonia.Controls.Documents.TextElement.SetFontSize(_viewer, settings.EditorFontSize);
-        // The reading column is counted in the font size, so a larger font keeps about as many characters to a line.
-        var textWidth = PreviewColumn.TextMaxWidth(settings.EditorFontSize);
+        // The reading column is counted in the font size, so a larger font keeps about as many characters to a line; the
+        // editor, the preview beside it and the reader keep their text in a column of the same width.
+        var textWidth = PreviewColumn.TextMaxWidth(settings.ReadingWidth, settings.EditorFontSize);
         _editor.TextMaxWidth = textWidth;
-        _viewerColumn.MaxWidth = PreviewColumn.MaxWidth(settings.EditorFontSize);
+        _viewerColumn.MaxWidth = PreviewColumn.MaxWidth(settings.ReadingWidth, settings.EditorFontSize);
         _reader.TextMaxWidth = textWidth;
     }
 

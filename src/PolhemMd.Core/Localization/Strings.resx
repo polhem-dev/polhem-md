@@ -96,6 +96,10 @@
   <data name="Settings_Theme" xml:space="preserve"><value>Theme</value></data>
   <data name="Settings_DocumentFont" xml:space="preserve"><value>Document font</value></data>
   <data name="Settings_FontSize" xml:space="preserve"><value>Font size</value></data>
+  <data name="Settings_ReadingWidth" xml:space="preserve"><value>Reading width</value></data>
+  <data name="ReadingWidth_Standard" xml:space="preserve"><value>Standard</value></data>
+  <data name="ReadingWidth_Wide" xml:space="preserve"><value>Wide</value></data>
+  <data name="ReadingWidth_Full" xml:space="preserve"><value>Full</value></data>
   <data name="Settings_Version" xml:space="preserve"><value>Version</value></data>
   <data name="Settings_AutoSave" xml:space="preserve"><value>Save changes automatically</value></data>
   <data name="Settings_MarkAiText" xml:space="preserve"><value>Show text written by AI in violet until you change it</value></data>

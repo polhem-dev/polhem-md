@@ -15,7 +15,7 @@ public sealed class ExportStyleTests
     [InlineData("Mono", "\"Menlo\"", "monospace")]
     public void Font(string font, string first, string generic)
     {
-        var css = ExportStyle.StyleSheet(Enum.Parse<EditorFont>(font), 15, ThemePreference.System, s_english);
+        var css = ExportStyle.StyleSheet(Enum.Parse<EditorFont>(font), 15, ReadingWidth.Standard, ThemePreference.System, s_english);
 
         var family = css.Split('\n').Single(l => l.StartsWith("body {", StringComparison.Ordinal));
         Assert.StartsWith("body { font-family: " + first + ",", family, StringComparison.Ordinal);
@@ -31,7 +31,7 @@ public sealed class ExportStyleTests
         {
             // A culture that writes a decimal comma must not reach the CSS.
             CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("de-DE");
-            var css = ExportStyle.StyleSheet(EditorFont.Sans, 15.5, ThemePreference.System, s_english);
+            var css = ExportStyle.StyleSheet(EditorFont.Sans, 15.5, ReadingWidth.Standard, ThemePreference.System, s_english);
 
             Assert.Contains("font-size: 15.5px;", css, StringComparison.Ordinal);
             Assert.Contains("@media screen { body > .pmd { max-width: 775px; padding: 20px 32px 40px; } }", css, StringComparison.Ordinal);
@@ -42,13 +42,24 @@ public sealed class ExportStyleTests
         }
     }
 
+    [Theory(DisplayName = "The page's column on screen follows the reading width in the font size, and Full leaves it as wide as the window")]
+    [InlineData("Standard", "1000px")]
+    [InlineData("Wide", "1260px")]
+    [InlineData("Full", "none")]
+    public void Column(string width, string maxWidth)
+    {
+        var css = ExportStyle.StyleSheet(EditorFont.Sans, 20, Enum.Parse<ReadingWidth>(width), ThemePreference.System, s_english);
+
+        Assert.Contains("@media screen { body > .pmd { max-width: " + maxWidth + "; padding: 20px 32px 40px; } }", css, StringComparison.Ordinal);
+    }
+
     [Theory(DisplayName = "A fixed theme fixes the page's colors on screen only, and following the system leaves them to the browser")]
     [InlineData("System", null)]
     [InlineData("Light", "@media screen { html { color-scheme: light; } }")]
     [InlineData("Dark", "@media screen { html { color-scheme: dark; } }")]
     public void Theme(string theme, string? rule)
     {
-        var css = ExportStyle.StyleSheet(EditorFont.Sans, 15, Enum.Parse<ThemePreference>(theme), s_english);
+        var css = ExportStyle.StyleSheet(EditorFont.Sans, 15, ReadingWidth.Standard, Enum.Parse<ThemePreference>(theme), s_english);
 
         if (rule is null)
         {
@@ -68,7 +79,7 @@ public sealed class ExportStyleTests
     [InlineData("Mono", "Light", "ja-JP")]
     public void AcceptedByThePage(string font, string theme, string culture)
     {
-        var css = ExportStyle.StyleSheet(Enum.Parse<EditorFont>(font), 17, Enum.Parse<ThemePreference>(theme), CultureInfo.GetCultureInfo(culture));
+        var css = ExportStyle.StyleSheet(Enum.Parse<EditorFont>(font), 17, ReadingWidth.Standard, Enum.Parse<ThemePreference>(theme), CultureInfo.GetCultureInfo(culture));
 
         Assert.DoesNotContain("</style", css, StringComparison.OrdinalIgnoreCase);
         var page = MarkdownHtml.ToPage("# Title", htmlOptions: new MarkdownHtmlOptions { StyleSheet = css });
