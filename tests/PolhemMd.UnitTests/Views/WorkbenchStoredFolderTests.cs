@@ -74,12 +74,31 @@ public sealed class WorkbenchStoredFolderTests : IDisposable
         window.Close();
     }
 
+    [AvaloniaFact(DisplayName = "An empty file of the folder is not taken for a blank tab: it opens in a new tab, which stays, and in the preview tab")]
+    public async Task EmptyFile()
+    {
+        var appSession = NewAppSession();
+        var window = appSession.NewWindow();
+        Assert.True(await window.Workbench.ListStoredFolderAsync(new MemoryStoredFolder("notes", "web://notes").File("empty.md").File("other.md", "# Other\n")));
+
+        await window.Workbench.OpenFromStoredAsync("web://notes/other.md", preview: false);
+        await window.Workbench.OpenFromStoredAsync("web://notes/empty.md", preview: false);
+        Assert.Equal("web://notes/empty.md", window.Workbench.ActiveDocument.Document.Stored?.Key);
+        Assert.False(window.Workbench.ActiveDocument.IsBlank);
+        Assert.Contains(window.Workbench.Tabs, t => t.Document.Stored?.Key == "web://notes/other.md");
+
+        await window.Workbench.CloseTabAsync(window.Workbench.ActiveDocument);
+        await window.Workbench.OpenFromStoredAsync("web://notes/empty.md", preview: true);
+        Assert.Equal("web://notes/empty.md", window.Workbench.ActiveDocument.Document.Stored?.Key);
+        Assert.True(window.Workbench.ActiveDocument.IsPreview);
+        window.Close();
+    }
+
     [AvaloniaFact(DisplayName = "A file opened in the preview tab and then on its own keeps that tab, no longer as a preview")]
     public async Task KeepsPreview()
     {
         var appSession = NewAppSession();
         var window = appSession.NewWindow();
-        // A blank document leaves the preview tab, so this one has text.
         Assert.True(await window.Workbench.ListStoredFolderAsync(new MemoryStoredFolder("notes", "web://notes").File("alpha.md", "# Alpha\n")));
 
         await window.Workbench.OpenFromStoredAsync("web://notes/alpha.md", preview: true);

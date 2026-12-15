@@ -178,7 +178,7 @@ internal sealed partial class DocumentView : UserControl, IDocumentHost, IDispos
     public string? DocumentPath => _document.Path;
 
     /// <summary>Whether the view holds only a new document that nothing was typed into, so a file can take its place.</summary>
-    public bool IsBlank => _document.Path is null && _document.Address is null && _document.Drive is null && _document.Text.Length == 0;
+    public bool IsBlank => _document.Path is null && _document.Address is null && _document.Drive is null && _document.Stored is null && _document.Text.Length == 0;
 
     /// <summary>
     /// Whether the tab is the window's preview tab, its name in italics: one a click in the sidebar or on a link opened,
