@@ -468,6 +468,57 @@ public sealed class DocumentWindowTests : IDisposable
         window.Close();
     }
 
+    [AvaloniaFact(DisplayName = "The Edit menu's clipboard commands go to a text box that has the focus, not to the document")]
+    public async Task EditMenuClipboardTextBox()
+    {
+        var path = _temp.File("a.md", "# Notes\n\nA paragraph.\n");
+        var appSession = NewAppSession();
+        var window = appSession.NewWindow();
+        window.Show();
+        await window.Workbench.ActiveDocument.LoadFileAsync(path);
+        window.Workbench.SetMode(DocumentMode.Edit);
+        window.Workbench.ActiveDocument.Editor.CaretOffset = 12;
+        Assert.True(window.Workbench.ActiveDocument.Inline.Open());
+        var box = window.Workbench.ActiveDocument.Inline.Input;
+        box.Text = "Shorten it";
+        box.Focus();
+        Dispatcher.UIThread.RunJobs();
+        Assert.Same(box, window.Workbench.FocusTarget());
+
+        window.Workbench.SelectAll();
+        Assert.Equal("Shorten it", box.SelectedText);
+        await window.Workbench.CopyAsync();
+        window.Workbench.Cut();
+        Dispatcher.UIThread.RunJobs();
+        Assert.Equal(string.Empty, box.Text);
+        await window.Workbench.PasteAsync();
+        Dispatcher.UIThread.RunJobs();
+
+        Assert.Equal("Shorten it", box.Text);
+        Assert.Equal("# Notes\n\nA paragraph.\n", window.Workbench.ActiveDocument.Editor.Markdown);
+        window.Close();
+    }
+
+    [AvaloniaFact(DisplayName = "The Edit menu's clipboard commands do nothing when no control that takes them has the focus")]
+    public async Task EditMenuClipboardNothingFocused()
+    {
+        var path = _temp.File("a.md", "one two");
+        var appSession = NewAppSession();
+        var window = appSession.NewWindow();
+        await window.Workbench.ActiveDocument.LoadFileAsync(path);
+        window.Focus();
+        Dispatcher.UIThread.RunJobs();
+        Assert.Null(window.Workbench.FocusTarget());
+
+        window.Workbench.SelectAll();
+        window.Workbench.Cut();
+        await window.Workbench.CopyAsync();
+        await window.Workbench.PasteAsync();
+
+        Assert.Equal("one two", window.Workbench.ActiveDocument.Editor.Markdown);
+        window.Close();
+    }
+
     [AvaloniaFact(DisplayName = "Select All and Copy from the Edit menu work in the preview, through its own commands")]
     public async Task EditMenuCopiesPreview()
     {

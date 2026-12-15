@@ -53,9 +53,11 @@ internal static class AppleModelMessages
         {
             return Loc.T(nameof(Strings.Apple_FileNotSupported));
         }
-        return files.Exists(f => f.HasTopLevelMediaType("image"))
-            ? Loc.T(OnIos ? nameof(Strings.Apple_PicturesNotSupported_iOS) : nameof(Strings.Apple_PicturesNotSupported))
-            : Loc.F(nameof(Strings.Apple_Failed), exception.Message);
+        if (!files.Exists(f => f.HasTopLevelMediaType("image")))
+        {
+            return Loc.F(nameof(Strings.Apple_Failed), exception.Message);
+        }
+        return Loc.T(OnIos ? nameof(Strings.Apple_PicturesNotSupported_iOS) : nameof(Strings.Apple_PicturesNotSupported));
     }
 
     // The types the on-device client reads as text.

@@ -129,7 +129,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           version=${GITHUB_REF_NAME#v}
-          section() { awk -v v="$version" '/^## /{found = index($0, "[" v "]") > 0; next} found' "$1"; }
+          section() { local file="$1"; awk -v v="$version" '/^## /{found = index($0, "[" v "]") > 0; next} found' "$file"; }
           section CHANGELOG.md > notes.md
           if [ ! -s notes.md ]; then
             echo "::error::CHANGELOG.md has no section for $version."

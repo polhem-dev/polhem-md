@@ -83,11 +83,11 @@ internal abstract partial class AppSessionBase
     public IReadOnlyDictionary<string, string> UnsavedDriveTexts()
     {
         var texts = new Dictionary<string, string>(StringComparer.Ordinal);
-        foreach (var view in AllDocuments())
+        foreach (var document in AllDocuments().Select(view => view.Document))
         {
-            if (view.Document.Drive is { } drive && view.Document.IsDirty)
+            if (document.Drive is { } drive && document.IsDirty)
             {
-                texts[drive.File.Id] = view.Document.Text;
+                texts[drive.File.Id] = document.Text;
             }
         }
         return texts;

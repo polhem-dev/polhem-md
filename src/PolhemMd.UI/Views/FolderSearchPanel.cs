@@ -347,7 +347,7 @@ internal sealed partial class FolderSearchPanel : UserControl, IDisposable
         var searchable = IsSearchable;
         var tabsLabel = Loc.F(nameof(Strings.Search_OpenTabs), _tabs().Count);
         _scopeText.Text = scope == SearchScope.Workspace ? _workspace!.Name : tabsLabel;
-        _scopeIcon.Icon = scope != SearchScope.Workspace ? AppIcons.Columns2 : _workspace is Workspaces.DriveWorkspace ? AppIcons.Cloud : AppIcons.Folder;
+        _scopeIcon.Icon = scope == SearchScope.Workspace ? WorkspaceIcon() : AppIcons.Columns2;
         _scopeChevron.IsVisible = searchable;
         if (searchable)
         {
@@ -370,6 +370,8 @@ internal sealed partial class FolderSearchPanel : UserControl, IDisposable
         };
         _hint.IsVisible = _hint.Text is not null;
     }
+
+    private Geometry WorkspaceIcon() => _workspace is Workspaces.DriveWorkspace ? AppIcons.Cloud : AppIcons.Folder;
 
     /// <summary>
     /// Runs the search for the field's text, cancelling the one running. The results show as files are read, or, with
