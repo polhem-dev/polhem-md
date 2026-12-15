@@ -430,6 +430,7 @@
   <data name="Update_Failed" xml:space="preserve"><value>無法檢查更新</value></data>
   <data name="Activity_Search" xml:space="preserve"><value>搜尋</value></data>
   <data name="MenuItem_FindInFolder" xml:space="preserve"><value>在資料夾中尋找…</value></data>
+  <data name="MenuItem_EmojiSymbols" xml:space="preserve"><value>表情符號與符號</value></data>
   <data name="Search_Field" xml:space="preserve"><value>搜尋資料夾</value></data>
   <data name="Search_NoResults" xml:space="preserve"><value>沒有結果</value></data>
   <data name="Search_SummaryOne" xml:space="preserve"><value>1 個檔案中有 1 筆符合</value></data>
