@@ -2,6 +2,18 @@
 
 **English** | [繁體中文](CHANGELOG.zh-TW.md)
 
+## [0.8.0] - 2026-12-15
+
+- **Reading width.** Settings > General has a Reading width: Standard, Wide, about as wide as GitHub shows a file, or
+  Full, the whole pane. The preview, the reader and an exported HTML page follow it.
+- **The preview is laid out with GitHub's proportions**: larger headings, a rule under the first two levels, and a line
+  of space between blocks. An exported HTML page looks the same.
+- **More Actions in the web version.** In the wide layout, the toolbar's More Actions menu holds what the desktop app
+  has in its menu bar: Open Recent, the Google Drive commands, Find, Replace, Find in Folder, the formatting bar and the
+  split preview, and the menu bar's keyboard shortcuts work.
+- On macOS, the Edit menu has Emoji & Symbols (Ctrl+Cmd+Space), and the emoji chosen goes into the editor.
+- In the web version on a Mac, Ctrl+Cmd+Space opens the emoji picker, and the emoji chosen goes into the editor.
+
 ## [0.7.2] - 2026-12-15
 
 - The reading column is counted in the document's font size, so a line holds about as many characters at any size,
