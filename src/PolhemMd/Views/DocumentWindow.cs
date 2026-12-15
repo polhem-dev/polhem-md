@@ -114,7 +114,7 @@ internal sealed partial class DocumentWindow : Window, IWorkbenchHost
     /// Shrinks and moves the window, when it is neither maximized nor minimized, so that all of it, the title bar
     /// included, is inside the work area of its screen (#354).
     /// </summary>
-    private void FitRestoredBoundsToScreen()
+    internal void FitRestoredBoundsToScreen()
     {
         if (WindowState != WindowState.Normal || !IsVisible || Screens.ScreenFromWindow(this) is not { } screen)
         {
