@@ -139,6 +139,7 @@
       <li><strong>Google 云端硬盘。</strong>在弹出窗口中、在 Google 自己的页面上连接，权限同样只有 <code>drive.file</code>。Google 给浏览器的 token 大约一小时有效，而且没有 refresh token，所以之后应用会请你重新连接。Google 的选择器在同一页面中打开，并从 Google 加载它的脚本。</li>
       <li><strong>GitHub。</strong>使用你在 GitHub 创建、再粘贴到应用中的 fine-grained personal access token 连接。它只能访问你创建时允许的范围；在 GitHub 删除它即可收回访问权限。</li>
       <li><strong>AI 模型。</strong>请求从你的浏览器直接发送到你设置的地址。网页版不提供 Apple Intelligence，助手也不会读取网页。</li>
+      <li><strong>GitHub 工作流徽章。</strong>GitHub 不允许网页读取它的工作流状态徽章，所以网页版改向 Shields.io（<code>img.shields.io</code>）获取同一个工作流的徽章。Shields.io 会看到徽章所指的仓库与工作流，以及你的 IP 地址。以网址打开的文档中，这个徽章会和其他网站的图片一起等你选择后才加载。</li>
       <li><strong>没有更新检查。</strong>网页版启动时就是最新的正式版本；打开期间发布的新版，下次启动时应用。你可以从浏览器把它安装为应用，那仍是同一个网页版。</li>
     </ul>
 

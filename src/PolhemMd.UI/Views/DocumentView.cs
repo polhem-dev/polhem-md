@@ -113,6 +113,8 @@ internal sealed partial class DocumentView : UserControl, IDocumentHost, IDispos
         _preview = new DockPanel { Children = { loadingBar, imagesBar, accessBar, new Panel { Children = { _previewContent, _welcome } } } };
         _ = new SourceSync(_editor, _viewer, _viewerScroll);
         AcceptImages();
+        // A blank document shows images too, once text is typed or pasted into it.
+        UpdatePreviewImageLoader();
         _editor.PropertyChanged += (_, e) =>
         {
             if (e.Property == MarkdownEditor.MarkdownProperty)

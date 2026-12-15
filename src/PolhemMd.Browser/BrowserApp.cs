@@ -8,7 +8,8 @@ namespace PolhemMd;
 /// <summary>
 /// The app in the browser, which names the document shown in the browser's tab, says whether the browser writes a
 /// picked file back in place, keeps the keys in the site's storage while the user lets it, connects GitHub with a
-/// pasted token and Google Drive in a popup, and does not let the assistant read web pages.
+/// pasted token and Google Drive in a popup, does not let the assistant read web pages, and reads
+/// images as a web page may.
 /// </summary>
 internal sealed partial class BrowserApp : SingleViewApp
 {
@@ -26,6 +27,9 @@ internal sealed partial class BrowserApp : SingleViewApp
 
     /// <inheritdoc/>
     protected override bool ReadsWebPages => false;
+
+    /// <inheritdoc/>
+    protected override bool ReadsImagesAsWebPage => true;
 
     /// <summary>The fonts the page serves, which a language switched to downloads its CJK font from.</summary>
     internal DownloadedFonts? Fonts { get; init; }

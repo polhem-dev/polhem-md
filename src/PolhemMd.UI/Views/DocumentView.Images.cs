@@ -285,12 +285,13 @@ internal sealed partial class DocumentView
 
     /// <summary>
     /// Has the preview load a GitHub file's images here: those waiting to be submitted, which the repository does not have
-    /// yet, and those in a private repository, as the signed-in user; and a Google Drive file's, from Drive. Any other
-    /// document's are given back to the viewer.
+    /// yet, and those in a private repository, as the signed-in user; a Google Drive file's, from Drive; and every
+    /// document's where images are read as a web page reads them, as a workflow badge is read from another address
+    /// there. Any other document's are given back to the viewer.
     /// </summary>
     private void UpdatePreviewImageLoader()
     {
-        if (_document.GitHub is not null || _document.Drive is not null)
+        if (_document.GitHub is not null || _document.Drive is not null || _appSession.ReadsImagesAsWebPage)
         {
             var read = ImageReader();
             _viewer.ImageLoader = async (source, token) =>
@@ -311,10 +312,22 @@ internal sealed partial class DocumentView
     /// <summary>
     /// Makes a reader of the images the document shows. For a GitHub file it reads one waiting to be submitted from
     /// here, then one in the file's own repository as the signed-in user, and any other as the web serves it; for a
-    /// Google Drive file one beside it from Drive; for any other document, as its folder or the web serves it.
+    /// Google Drive file one beside it from Drive; for any other document, as its folder or the web serves it. Where
+    /// images are read as a web page reads them, a GitHub workflow badge is read from the address
+    /// <see cref="WorkflowBadge"/> gives.
     /// </summary>
     /// <remarks>The preview's loader runs on a background thread, so the reader holds the file, the images and the rules as they are now.</remarks>
     private Func<Uri, CancellationToken, Task<MarkdownImageContent?>> ImageReader()
+    {
+        var read = SourceReader();
+        return _appSession.ReadsImagesAsWebPage ? (source, token) => read(RequestedAddress(source), token) : read;
+    }
+
+    /// <summary>The address an image is asked for at: its own, or where a workflow badge is read from instead.</summary>
+    private Uri RequestedAddress(Uri image) =>
+        _appSession.ReadsImagesAsWebPage && WorkflowBadge.ReadableAddress(image) is { } badge ? badge : image;
+
+    private Func<Uri, CancellationToken, Task<MarkdownImageContent?>> SourceReader()
     {
         var http = _appSession.Http;
         if (_document.Drive is { } driveContent)

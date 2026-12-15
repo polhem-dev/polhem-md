@@ -14,6 +14,8 @@ public sealed class RemoteDocumentTests : IDisposable
         "# Project\n\n![logo](images/logo.png)\n\n![badge](https://user-images.githubusercontent.com/1/badge.png)\n\n" +
         "![pixel](https://tracker.test/pixel.gif)\n";
 
+    private const string BadgeText = "# Project\n\n![CI](https://github.com/o/r/actions/workflows/ci.yml/badge.svg)\n";
+
     private readonly TempDirectory _temp = new();
 
     public void Dispose() => _temp.Dispose();
@@ -383,11 +385,68 @@ public sealed class RemoteDocumentTests : IDisposable
         window.Close();
     }
 
-    private (AppSession AppSession, FakeHttpHandler Handler) NewAppSession()
+    private const string Badge = "https://github.com/o/r/actions/workflows/ci.yml/badge.svg";
+
+    private const string ShieldsBadge = "https://img.shields.io/github/actions/workflow/status/o/r/ci.yml?label=ci";
+
+    [AvaloniaFact(DisplayName = "Where images are read as a web page reads them, a GitHub workflow badge is read from Shields.io")]
+    public async Task ReadsWorkflowBadgeFromShields()
+    {
+        var (appSession, handler) = NewAppSession(readsImagesAsWebPage: true);
+        handler.Text(ShieldsBadge, "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"1\" height=\"1\"/>", "image/svg+xml");
+        var window = appSession.NewWindow();
+        window.Show();
+
+        var loader = window.Workbench.ActiveDocument.Viewer.ImageLoader;
+        Assert.NotNull(loader);
+        await using var badge = await loader(new Uri(Badge), CancellationToken.None);
+
+        Assert.NotNull(badge);
+        Assert.Equal(new Uri(ShieldsBadge), Assert.Single(handler.Requests));
+        window.Close();
+    }
+
+    [AvaloniaFact(DisplayName = "Elsewhere the viewer reads a document's images itself, a workflow badge from GitHub")]
+    public void LeavesWorkflowBadgeToViewer()
+    {
+        var (appSession, _) = NewAppSession();
+        var window = appSession.NewWindow();
+        window.Show();
+
+        Assert.Null(window.Workbench.ActiveDocument.Viewer.ImageLoader);
+        window.Close();
+    }
+
+    [AvaloniaFact(DisplayName = "A workflow badge read from Shields.io is held back with the other sites' images of a web document")]
+    public async Task HoldsBackWorkflowBadgeReadElsewhere()
+    {
+        var (appSession, handler) = NewAppSession(readsImagesAsWebPage: true);
+        handler.Text(Raw, BadgeText);
+        var window = appSession.NewWindow();
+        window.Show();
+        await window.Workbench.ActiveDocument.LoadAddressAsync(new Uri(Raw));
+        Dispatcher.UIThread.RunJobs();
+        window.UpdateLayout();
+        Dispatcher.UIThread.RunJobs();
+
+        // The badge is of the document's own site, and the site it is read from is not.
+        Assert.False(window.Workbench.ActiveDocument.Viewer.ImageRequestFilter!(new Uri(Badge)));
+        Assert.DoesNotContain(new Uri(ShieldsBadge), handler.Requests);
+        // The bar names the site that would be asked.
+        Assert.True(window.Workbench.ActiveDocument.ShowsImagesBar);
+        Assert.Contains("img.shields.io", window.Workbench.ActiveDocument.ImagesBarText, StringComparison.Ordinal);
+        Assert.DoesNotContain("github.com", window.Workbench.ActiveDocument.ImagesBarText, StringComparison.Ordinal);
+
+        window.Workbench.ActiveDocument.LoadHeldBackImages();
+        Assert.True(window.Workbench.ActiveDocument.Viewer.ImageRequestFilter!(new Uri(Badge)));
+        window.Close();
+    }
+
+    private (AppSession AppSession, FakeHttpHandler Handler) NewAppSession(bool readsImagesAsWebPage = false)
     {
         var appSession = new AppSession(
             new SettingsStore(Path.Combine(_temp.Path, "settings.json")),
-            Task.FromResult<ICredentialStore>(new InMemoryCredentialStore()));
+            Task.FromResult<ICredentialStore>(new InMemoryCredentialStore())) { ReadsImagesAsWebPage = readsImagesAsWebPage };
         var handler = new FakeHttpHandler().Text(Raw, Text);
         appSession.Http = handler.Client();
         return (appSession, handler);
