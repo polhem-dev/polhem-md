@@ -224,6 +224,54 @@ public sealed class DocumentWindowTests : IDisposable
         window.Close();
     }
 
+    [AvaloniaFact(DisplayName = "On macOS the Edit menu ends with Emoji & Symbols on Ctrl+Cmd+Space; elsewhere it has no such item")]
+    public void EmojiMenuItem()
+    {
+        var appSession = NewAppSession();
+        var window = appSession.NewWindow();
+        var edit = Avalonia.Controls.NativeMenu.GetMenu(window)!.Items.OfType<Avalonia.Controls.NativeMenuItem>()
+            .Single(i => (i.Header as string) == "Edit").Menu!;
+
+        var emoji = edit.Items.OfType<Avalonia.Controls.NativeMenuItem>().SingleOrDefault(i => (i.Header as string) == "Emoji & Symbols");
+
+        if (OperatingSystem.IsMacOS())
+        {
+            Assert.Same(edit.Items[^1], emoji);
+            Assert.Equal(new Avalonia.Input.KeyGesture(Avalonia.Input.Key.Space, Avalonia.Input.KeyModifiers.Control | Avalonia.Input.KeyModifiers.Meta), emoji!.Gesture);
+        }
+        else
+        {
+            Assert.Null(emoji);
+        }
+        window.Close();
+    }
+
+    [AvaloniaFact(DisplayName = "Text that arrives while nothing has the focus, as the macOS emoji picker sends it, goes to the editor that last had it")]
+    public void TextWithoutFocus()
+    {
+        var appSession = NewAppSession();
+        var window = appSession.NewWindow();
+        window.Show();
+        window.Workbench.SetMode(DocumentMode.Edit);
+        var editor = window.Workbench.ActiveDocument.Editor;
+        editor.Markdown = "ab";
+        window.Workbench.ActiveDocument.FocusEditor();
+        Dispatcher.UIThread.RunJobs();
+        editor.CaretOffset = 2;
+
+        // Another window in front leaves this one with no focused element, as the picker does.
+        var other = new Avalonia.Controls.Window();
+        other.Show();
+        other.Activate();
+        Dispatcher.UIThread.RunJobs();
+        Assert.Null(window.FocusManager!.GetFocusedElement());
+        window.RaiseEvent(new Avalonia.Input.TextInputEventArgs { RoutedEvent = Avalonia.Input.InputElement.TextInputEvent, Text = "\U0001F600" });
+
+        Assert.Equal("ab\U0001F600", editor.Markdown);
+        other.Close();
+        window.Close();
+    }
+
     [AvaloniaFact(DisplayName = "The View and AI menus check Read or Edit, the preview beside the editor, and whether the sidebar is pinned and the formatting bar and the chat are shown")]
     public void MenuChecks()
     {

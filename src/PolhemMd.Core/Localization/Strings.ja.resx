@@ -430,6 +430,7 @@
   <data name="Update_Failed" xml:space="preserve"><value>アップデートを確認できませんでした</value></data>
   <data name="Activity_Search" xml:space="preserve"><value>検索</value></data>
   <data name="MenuItem_FindInFolder" xml:space="preserve"><value>フォルダー内を検索…</value></data>
+  <data name="MenuItem_EmojiSymbols" xml:space="preserve"><value>絵文字と記号</value></data>
   <data name="Search_Field" xml:space="preserve"><value>フォルダー内を検索</value></data>
   <data name="Search_NoResults" xml:space="preserve"><value>一致する結果はありません</value></data>
   <data name="Search_SummaryOne" xml:space="preserve"><value>1 件のファイルに 1 件一致</value></data>

@@ -1,5 +1,7 @@
 using Avalonia.Controls;
 using Avalonia.Controls.Chrome;
+using Avalonia.Input;
+using Avalonia.Interactivity;
 using PolhemMd.GitHub;
 
 namespace PolhemMd.Views;
@@ -13,9 +15,43 @@ internal sealed partial class DocumentWindow : Window, IWorkbenchHost
     private readonly AppSession _appSession;
     private bool _closeConfirmed;
 
+    /// <summary>The element that last had the keyboard focus, for text that arrives while nothing has it.</summary>
+    private InputElement? _lastFocused;
+
+    /// <summary>Whether text is being given to <see cref="_lastFocused"/>, whose event comes back up to the window.</summary>
+    private bool _forwardingText;
+
+    /// <summary>
+    /// Gives text that arrived while nothing had the focus to the element that last had it, as text the macOS emoji
+    /// picker inserts does: the picker runs in a process of its own, and while it is in front the window has no focused
+    /// element (#346).
+    /// </summary>
+    private void OnUnfocusedTextInput(object? sender, TextInputEventArgs e)
+    {
+        if (_forwardingText || e.Handled || string.IsNullOrEmpty(e.Text) || FocusManager?.GetFocusedElement() is not null
+            || _lastFocused is not { IsEffectivelyVisible: true, IsEffectivelyEnabled: true } target
+            || target == this || TopLevel.GetTopLevel(target) != this)
+        {
+            return;
+        }
+        var forwarded = new TextInputEventArgs { RoutedEvent = TextInputEvent, Text = e.Text };
+        _forwardingText = true;
+        try
+        {
+            target.RaiseEvent(forwarded);
+        }
+        finally
+        {
+            _forwardingText = false;
+        }
+        e.Handled = forwarded.Handled;
+    }
+
     public DocumentWindow(AppSession appSession)
     {
         _appSession = appSession;
+        AddHandler(GotFocusEvent, (_, e) => _lastFocused = e.Source as InputElement, RoutingStrategies.Bubble, true);
+        AddHandler(TextInputEvent, OnUnfocusedTextInput, RoutingStrategies.Bubble);
         Width = 1200;
         Height = 800;
         MinWidth = 480;

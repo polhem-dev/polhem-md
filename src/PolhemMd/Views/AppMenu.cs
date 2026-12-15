@@ -107,6 +107,14 @@ internal static class AppMenu
             Item(nameof(Strings.MenuItem_Replace), window.Workbench.Replace, Shortcuts.Replace),
             Item(nameof(Strings.MenuItem_FindInFolder), window.Workbench.FindInFolder, DocumentWorkbench.FindInFolderGesture),
         };
+        // NOTE: macOS adds Emoji & Symbols, with Ctrl+Cmd+Space, only to an Edit menu whose items carry AppKit's own
+        // actions, which Avalonia's do not, so the item is added here (#346).
+        if (OperatingSystem.IsMacOS())
+        {
+            edit.Add(new NativeMenuItemSeparator());
+            edit.Add(Item(nameof(Strings.MenuItem_EmojiSymbols), MacCharacterPalette.Show,
+                new KeyGesture(Key.Space, KeyModifiers.Control | KeyModifiers.Meta)));
+        }
 
         // Read and Edit are marked as a pair of choices, which Cmd+E, bound by the window, switches between; what the
         // window shows beside the document is marked with a check.
