@@ -11,15 +11,20 @@ internal static partial class MacCharacterPalette
 {
     private const string ObjectiveCLibrary = "/usr/lib/libobjc.A.dylib";
 
+    /// <summary>The action of AppKit's own Emoji &amp; Symbols item.</summary>
+    private const string ShowAction = "orderFrontCharacterPalette:";
+
     /// <summary>
     /// Opens the palette, as AppKit's own Emoji &amp; Symbols item does. What is chosen there goes to the control that
-    /// has the keyboard focus. Call it on the main thread, as a menu item's action runs.
+    /// had the keyboard focus. Call it on the main thread, as a menu item's action runs.
     /// </summary>
-    public static void Show()
-    {
-        var application = SendMessage(GetClass("NSApplication"), RegisterSelector("sharedApplication"));
-        SendMessage(application, RegisterSelector("orderFrontCharacterPalette:"), IntPtr.Zero);
-    }
+    public static void Show() => SendMessage(Application(), RegisterSelector(ShowAction), IntPtr.Zero);
+
+    /// <summary>Whether the application object answers the action that <see cref="Show"/> sends.</summary>
+    internal static bool CanShow() =>
+        SendBoolMessage(Application(), RegisterSelector("respondsToSelector:"), RegisterSelector(ShowAction)) != 0;
+
+    private static IntPtr Application() => SendMessage(GetClass("NSApplication"), RegisterSelector("sharedApplication"));
 
     [LibraryImport(ObjectiveCLibrary, EntryPoint = "objc_getClass", StringMarshalling = StringMarshalling.Utf8)]
     private static partial IntPtr GetClass(string name);
@@ -32,4 +37,7 @@ internal static partial class MacCharacterPalette
 
     [LibraryImport(ObjectiveCLibrary, EntryPoint = "objc_msgSend")]
     private static partial IntPtr SendMessage(IntPtr receiver, IntPtr selector, IntPtr argument);
+
+    [LibraryImport(ObjectiveCLibrary, EntryPoint = "objc_msgSend")]
+    private static partial byte SendBoolMessage(IntPtr receiver, IntPtr selector, IntPtr argument);
 }

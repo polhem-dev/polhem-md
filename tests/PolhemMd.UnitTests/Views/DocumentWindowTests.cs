@@ -246,6 +246,38 @@ public sealed class DocumentWindowTests : IDisposable
         window.Close();
     }
 
+    [AvaloniaFact(DisplayName = "On macOS the application object answers the action the Emoji & Symbols item sends")]
+    public void CharacterPaletteAction()
+    {
+        Assert.SkipUnless(OperatingSystem.IsMacOS(), "The character palette is macOS's.");
+
+        if (OperatingSystem.IsMacOS())
+        {
+            Assert.True(MacCharacterPalette.CanShow());
+        }
+    }
+
+    [AvaloniaFact(DisplayName = "Text the window gets while an element has the focus is not given to another")]
+    public void TextWithFocus()
+    {
+        var appSession = NewAppSession();
+        var window = appSession.NewWindow();
+        window.Show();
+        window.Workbench.SetMode(DocumentMode.Edit);
+        var editor = window.Workbench.ActiveDocument.Editor;
+        editor.Markdown = "ab";
+        window.Workbench.ActiveDocument.FocusEditor();
+        Dispatcher.UIThread.RunJobs();
+
+        var text = new Avalonia.Input.TextInputEventArgs { RoutedEvent = Avalonia.Input.InputElement.TextInputEvent, Text = "x" };
+        window.RaiseEvent(text);
+
+        Assert.NotNull(window.FocusManager!.GetFocusedElement());
+        Assert.False(text.Handled);
+        Assert.Equal("ab", editor.Markdown);
+        window.Close();
+    }
+
     [AvaloniaFact(DisplayName = "Text that arrives while nothing has the focus, as the macOS emoji picker sends it, goes to the editor that last had it")]
     public void TextWithoutFocus()
     {
