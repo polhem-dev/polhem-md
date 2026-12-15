@@ -2,6 +2,17 @@
 
 **English** | [繁體中文](CHANGELOG.zh-TW.md)
 
+## [0.7.2] - 2026-12-15
+
+- The reading column is counted in the document's font size, so a line holds about as many characters at any size,
+  and the reader shows its text as wide and in the same place as the preview beside the editor, with more space above
+  the first line.
+- In the web version's wide layout, Open Folder opens a folder in Chrome and Edge, and a browser that cannot open
+  folders, such as Safari or Firefox, says so instead of doing nothing.
+- In the web version, a dialog has an edge and a shadow, so it stands out from the dimmed page.
+- The web version asks the server before it takes its files from the browser's cache, so it starts with the latest
+  version.
+
 ## [0.7.1] - 2026-12-14
 
 - In the web version, the language list in Settings > General draws every language's name, such as 简体中文 in
