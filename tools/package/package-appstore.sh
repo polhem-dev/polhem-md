@@ -13,6 +13,11 @@
 #   MAS_BUILD_NUMBER          Optional CFBundleVersion. App Store Connect takes each build number of a version once,
 #                             so a second upload of the same version needs a higher one. Defaults to the version.
 #
+# POLHEM_MD_GOOGLE_CLIENT_SECRET, the Google Drive client's secret, must be in the environment too when the script packs
+# a .pkg (see PolhemMd.Core.csproj). Without it Google Drive is unavailable in the build, and the network.server
+# entitlement, which only Google Drive sign-in uses, has nothing behind it: App Review rejected 0.5.1 for that
+# (Guideline 2.4.5). A build to try on this Mac may go without it.
+#
 # The app is built for Apple silicon only. A universal app would need every native library and the single-file
 # executable merged from two builds, and the on-device Apple model runs only on Apple silicon anyway.
 #
@@ -23,6 +28,11 @@ set -euo pipefail
 version=$1
 out=$2
 root=$(cd "$(dirname "$0")/../.." && pwd)
+if [[ -n "${MAS_INSTALLER_IDENTITY:-}" && -z "${POLHEM_MD_GOOGLE_CLIENT_SECRET:-}" ]]; then
+  echo "POLHEM_MD_GOOGLE_CLIENT_SECRET is not set: the store build would have no Google Drive, and App Review rejects" >&2
+  echo "its network.server entitlement. Set it to the Google Drive client's secret and run the script again." >&2
+  exit 1
+fi
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 mkdir -p "$out"

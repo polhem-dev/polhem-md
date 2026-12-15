@@ -43,7 +43,17 @@ document opened on its own, GitHub, Google Drive sign-in, a model with an API ke
 
 ## Uploading
 
-With the Mac App Store certificates and the provisioning profile in the environment, the script writes
-`PolhemMD-<version>-appstore.pkg`. Upload it with Apple's Transporter app, or with
-`xcrun altool --upload-app --type macos`. The version page in App Store Connect must name the same version as the
-build's `CFBundleShortVersionString`, which is the project version.
+With the Mac App Store certificates, the provisioning profile and `POLHEM_MD_GOOGLE_CLIENT_SECRET` in the
+environment, the script writes `PolhemMD-<version>-appstore.pkg`. The release workflow passes that secret to the
+download from an Actions secret; a local store build needs it set by hand, and the script stops without it. A build
+without it has no Google Drive, so the `network.server` entitlement has nothing behind it, and App Review rejected
+0.5.1 for that. Before uploading, check in a build signed with an Apple Development certificate that Settings >
+Connections > Google Drive does not say "Not available".
+
+Google shows a client's secret only when it is made. To build where the secret is not at hand, add another secret to
+the Desktop client in Google Cloud; the one the release workflow uses keeps working.
+
+Upload the `.pkg` with Apple's Transporter app, or with `xcrun altool --upload-app --type macos`. The version page in
+App Store Connect must name the same version as the build's `CFBundleShortVersionString`, which is the project
+version. App Review reads why the app needs `network.server` in the version's App Sandbox Information and in the notes
+for App Review; keep both when making a new version.
