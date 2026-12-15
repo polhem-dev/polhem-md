@@ -62,7 +62,7 @@ public sealed class ExportStyleTests
             CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("de-DE");
             var css = ExportStyle.StyleSheet(EditorFont.Sans, 16, ReadingWidth.Standard, ThemePreference.System, s_english);
 
-            Assert.Contains("body > .pmd > * + * { margin-top: 16px; }", css, StringComparison.Ordinal);
+            Assert.Contains("body > .pmd > * + :is(*, .pmd-alert, .pmd-footnotes) { margin-top: 16px; }", css, StringComparison.Ordinal);
             Assert.Contains("body > .pmd h1 { font-size: 2em; }", css, StringComparison.Ordinal);
             Assert.Contains("body > .pmd h2 { font-size: 1.5em; }", css, StringComparison.Ordinal);
             Assert.Contains("body > .pmd h3 { font-size: 1.25em; }", css, StringComparison.Ordinal);

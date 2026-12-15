@@ -35,8 +35,9 @@ internal static class PreviewLayout
     {
         var css = new StringBuilder();
         // The viewer spaces its top-level blocks by the document's font size, whatever their own size; a heading's em
-        // would be its own, larger size, so the space is written in pixels.
-        css.Append("body > .pmd > * + * { margin-top: ").Append(Number(BlockSpacing * fontSize)).Append("px; }\n");
+        // would be its own, larger size, so the space is written in pixels. The `:is` list carries a class, so the rule
+        // outweighs the package's own spacing around alerts and footnotes, which names two classes.
+        css.Append("body > .pmd > * + :is(*, .pmd-alert, .pmd-footnotes) { margin-top: ").Append(Number(BlockSpacing * fontSize)).Append("px; }\n");
         for (var level = 1; level <= HeadingScale.Count; level++)
         {
             css.Append("body > .pmd h").Append(level).Append(" { font-size: ").Append(Number(HeadingScale[level - 1])).Append("em; }\n");
