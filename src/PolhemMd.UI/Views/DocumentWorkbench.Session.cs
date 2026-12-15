@@ -91,7 +91,11 @@ internal sealed partial class DocumentWorkbench
     private string? FindSavedFile(string path, string? bookmark)
     {
         var found = bookmark is null ? null : _appSession.Bookmarks.Resolve(bookmark, out _);
-        return File.Exists(path) ? path : found is not null && File.Exists(found) ? found : null;
+        if (File.Exists(path))
+        {
+            return path;
+        }
+        return found is not null && File.Exists(found) ? found : null;
     }
 
     private async Task RestoreTabsAsync(SavedWindow saved)

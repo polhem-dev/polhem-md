@@ -1,6 +1,7 @@
 using System.Net;
 using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
+using Avalonia.Input;
 using Avalonia.Threading;
 using PolhemMd.Credentials;
 using PolhemMd.GitHub;
@@ -92,6 +93,47 @@ public sealed class GitHubRepositoryDialogTests : IDisposable
         Dialogs.Click(Dialogs.All<Button>(dialog).Single(b => ToolTip.GetTip(b) as string == Loc.T(nameof(Strings.Sidebar_Refresh))));
         await UntilAsync(() => dialog.Picker.Message == Loc.T(nameof(Strings.GitHub_RepositoryNone)));
     }
+
+    [AvaloniaFact(DisplayName = "The arrow keys in the filter move the choice in the list, and Open opens the repository chosen")]
+    public async Task ArrowKeysAndOpen()
+    {
+        _github.On(Installations, """{"installations":[{"id":1}]}""")
+            .On(Repositories, """{"repositories":[{"name":"a","owner":{"login":"o"}},{"name":"b","owner":{"login":"o"}},{"name":"c","owner":{"login":"o"}}]}""");
+        await SignInAsync();
+        var dialog = Dialog();
+        await UntilAsync(() => dialog.Picker.Repositories.Any());
+        var filter = Dialogs.All<TextBox>(dialog).Single(t => t.PlaceholderText == Loc.T(nameof(Strings.GitHub_Filter)));
+
+        Press(filter, Key.Down);
+        Press(filter, Key.Down);
+        Press(filter, Key.Down);
+        Press(filter, Key.Up);
+        Dialogs.Click(Dialogs.Button(dialog, Loc.T(nameof(Strings.Url_Open))));
+
+        Assert.Equal("o/b", dialog.Picker.Result?.FullName);
+        Assert.False(dialog.Picker.SettingsRequested);
+    }
+
+    [AvaloniaFact(DisplayName = "Manage repositories ends the picker asking for the GitHub settings, with no repository picked")]
+    public async Task AsksForSettings()
+    {
+        _github.On(Installations, """{"installations":[{"id":1}]}""")
+            .On(Repositories, """{"repositories":[{"name":"a","owner":{"login":"o"}}]}""");
+        await SignInAsync();
+        var dialog = Dialog();
+        await UntilAsync(() => dialog.Picker.Repositories.Any());
+        var finished = false;
+        dialog.Picker.Finished += (_, _) => finished = true;
+
+        Dialogs.Click(Dialogs.Button(dialog, Loc.T(nameof(Strings.GitHub_ManageRepositories))));
+
+        Assert.True(finished);
+        Assert.True(dialog.Picker.SettingsRequested);
+        Assert.Null(dialog.Picker.Result);
+    }
+
+    private static void Press(TextBox box, Key key) =>
+        box.RaiseEvent(new KeyEventArgs { Key = key, RoutedEvent = Avalonia.Input.InputElement.KeyDownEvent });
 
     private static async Task UntilAsync(Func<bool> condition)
     {

@@ -6,13 +6,13 @@ namespace PolhemMd.Views;
 /// <summary>Keyboard shortcuts with the platform's command key: ⌘ on macOS, Ctrl on Windows and Linux.</summary>
 internal static class Shortcuts
 {
-    public static KeyModifiers CommandModifier(bool isMacOS) => isMacOS ? KeyModifiers.Meta : KeyModifiers.Control;
-
     /// <summary>
     /// Whether the keyboard is a Mac's, which takes ⌘ for commands. The app on macOS is; the web app sets it from the
     /// browser's platform before it starts, so a page on a Mac takes ⌘ too (polhem-dev/polhem-md#311).
     /// </summary>
     public static bool IsMac { get; set; } = OperatingSystem.IsMacOS();
+
+    public static KeyModifiers CommandModifier(bool isMacOS) => isMacOS ? KeyModifiers.Meta : KeyModifiers.Control;
 
     public static KeyModifiers CommandModifier() => CommandModifier(IsMac);
 

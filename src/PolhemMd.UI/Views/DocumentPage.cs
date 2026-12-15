@@ -204,7 +204,7 @@ internal sealed partial class DocumentPage : ContentPage
 
     private ContextMenu EditorMenu()
     {
-        MenuItem Item(string name, Action click)
+        static MenuItem Item(string name, Action click)
         {
             var item = LocBindings.Bind(new MenuItem(), Avalonia.Controls.Primitives.HeaderedSelectingItemsControl.HeaderProperty, name);
             item.Click += (_, _) => click();

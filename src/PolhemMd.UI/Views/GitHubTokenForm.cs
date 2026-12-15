@@ -34,7 +34,7 @@ internal sealed class GitHubTokenForm : UserControl
         var create = LocBindings.Bind(new Button { HorizontalAlignment = HorizontalAlignment.Left }, ContentProperty, nameof(Strings.GitHub_TokenCreate));
         create.Click += (_, _) => _ = TopLevel.GetTopLevel(this)?.Launcher.LaunchUriAsync(GitHubApp.NewTokenPage);
         _token = new TextBox { PasswordChar = '•', PlaceholderText = "github_pat_…" };
-        _token.KeyDown += (_, e) =>
+        _token.KeyDown += (sender, e) =>
         {
             if (e.Key == Key.Enter)
             {

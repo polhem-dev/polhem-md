@@ -48,8 +48,12 @@ internal sealed partial class FolderSearchPanel
         _driveNames?.GetValueOrDefault(key).Name ?? Path.GetFileName(key);
 
     /// <summary>The tip of a file of the workspace: its full path, or a Drive file's folder and name.</summary>
-    private string FileTip(string key) =>
-        _driveNames is not null && _driveNames.TryGetValue(key, out var drive)
-            ? (drive.Folder.Length == 0 ? drive.Name : $"{drive.Folder}/{drive.Name}")
-            : key;
+    private string FileTip(string key)
+    {
+        if (_driveNames is null || !_driveNames.TryGetValue(key, out var drive))
+        {
+            return key;
+        }
+        return drive.Folder.Length == 0 ? drive.Name : $"{drive.Folder}/{drive.Name}";
+    }
 }

@@ -1,5 +1,6 @@
 using System.Net;
 using System.Text;
+using System.Text.RegularExpressions;
 using PolhemMd.Credentials;
 using PolhemMd.GoogleDrive;
 
@@ -15,7 +16,7 @@ namespace PolhemMd.UnitTests.GoogleDrive;
 /// the items of a name in it, <c>POST files</c> for a new folder, <c>POST files upload</c> for a new file,
 /// <c>GET about</c> and <c>POST token</c>.
 /// </remarks>
-internal sealed class FakeDrive : HttpMessageHandler
+internal sealed partial class FakeDrive : HttpMessageHandler
 {
     private readonly Dictionary<string, Queue<Func<HttpResponseMessage>>> _answers = new(StringComparer.Ordinal);
 
@@ -84,13 +85,22 @@ internal sealed class FakeDrive : HttpMessageHandler
     // Turns a listing's query, such as `'f' in parents and name = 'images' and trashed = false`, into its key.
     private static string ListKey(string q)
     {
-        var parent = System.Text.RegularExpressions.Regex.Match(q, @"^'((?:[^'\\]|\\.)*)' in parents").Groups[1].Value;
-        var name = System.Text.RegularExpressions.Regex.Match(q, @"name = '((?:[^'\\]|\\.)*)'");
+        var parent = ParentPattern().Match(q).Groups[1].Value;
+        var name = NamePattern().Match(q);
         var key = $"LIST {Unquote(parent)}";
         return name.Success ? $"{key} {Unquote(name.Groups[1].Value)}" : key;
 
-        static string Unquote(string value) => System.Text.RegularExpressions.Regex.Replace(value, @"\\(.)", "$1");
+        static string Unquote(string value) => EscapePattern().Replace(value, "$1");
     }
+
+    [GeneratedRegex(@"^'((?:[^'\\]|\\.)*)' in parents")]
+    private static partial Regex ParentPattern();
+
+    [GeneratedRegex(@"name = '((?:[^'\\]|\\.)*)'")]
+    private static partial Regex NamePattern();
+
+    [GeneratedRegex(@"\\(.)")]
+    private static partial Regex EscapePattern();
 
     protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
     {

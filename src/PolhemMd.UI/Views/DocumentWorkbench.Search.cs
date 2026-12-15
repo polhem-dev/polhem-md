@@ -50,9 +50,15 @@ internal sealed partial class DocumentWorkbench
         var client = _appSession.DriveClient;
         var cache = _appSession.DriveTexts;
         return (id, token) =>
-            unsaved.TryGetValue(id, out var text) ? Task.FromResult<string?>(text)
-            : files is not null && files.TryGetValue(id, out var file) ? cache.TextAsync(client, file, token)
-            : Task.FromResult<string?>(null);
+        {
+            if (unsaved.TryGetValue(id, out var text))
+            {
+                return Task.FromResult<string?>(text);
+            }
+            return files is not null && files.TryGetValue(id, out var file)
+                ? cache.TextAsync(client, file, token)
+                : Task.FromResult<string?>(null);
+        };
     }
 
     /// <summary>The icon and the detail that name where a GitHub file is from in the search panel.</summary>

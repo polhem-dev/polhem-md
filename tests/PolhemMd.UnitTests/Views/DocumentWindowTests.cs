@@ -468,6 +468,66 @@ public sealed class DocumentWindowTests : IDisposable
         window.Close();
     }
 
+    [AvaloniaFact(DisplayName = "The Edit menu's clipboard commands go to a text box that has the focus, not to the document")]
+    public async Task EditMenuClipboardTextBox()
+    {
+        var path = _temp.File("a.md", "# Notes\n\nA paragraph.\n");
+        var appSession = NewAppSession();
+        var window = appSession.NewWindow();
+        window.Show();
+        await window.Workbench.ActiveDocument.LoadFileAsync(path);
+        window.Workbench.SetMode(DocumentMode.Edit);
+        window.Workbench.ActiveDocument.Editor.CaretOffset = 12;
+        Assert.True(window.Workbench.ActiveDocument.Inline.Open());
+        var box = window.Workbench.ActiveDocument.Inline.Input;
+        box.Text = "Shorten it";
+        box.Focus();
+        Dispatcher.UIThread.RunJobs();
+        Assert.Same(box, window.Workbench.FocusTarget());
+
+        window.Workbench.SelectAll();
+        Assert.Equal("Shorten it", box.SelectedText);
+        await Avalonia.Input.Platform.ClipboardExtensions.SetTextAsync(window.Clipboard!, string.Empty);
+        await window.Workbench.CopyAsync();
+        Dispatcher.UIThread.RunJobs();
+        Assert.Equal("Shorten it", await Avalonia.Input.Platform.ClipboardExtensions.TryGetTextAsync(window.Clipboard!));
+        Assert.Equal("Shorten it", box.Text);
+        window.Workbench.Cut();
+        Dispatcher.UIThread.RunJobs();
+        Assert.Equal(string.Empty, box.Text);
+        await window.Workbench.PasteAsync();
+        Dispatcher.UIThread.RunJobs();
+
+        Assert.Equal("Shorten it", box.Text);
+        Assert.Equal("# Notes\n\nA paragraph.\n", window.Workbench.ActiveDocument.Editor.Markdown);
+        window.Close();
+    }
+
+    [AvaloniaFact(DisplayName = "The Edit menu's clipboard commands do nothing when the focus is on a control that does not take them")]
+    public async Task EditMenuClipboardNothingFocused()
+    {
+        var path = _temp.File("a.md", "one two");
+        var appSession = NewAppSession();
+        var window = appSession.NewWindow();
+        window.Show();
+        await window.Workbench.ActiveDocument.LoadFileAsync(path);
+        await Avalonia.Input.Platform.ClipboardExtensions.SetTextAsync(window.Clipboard!, "pasted");
+        var button = window.GetVisualDescendants().OfType<Avalonia.Controls.Button>().First(b => b.IsEffectivelyVisible && b.Focusable);
+        button.Focus();
+        Dispatcher.UIThread.RunJobs();
+        Assert.Same(button, window.FocusManager!.GetFocusedElement());
+        Assert.Null(window.Workbench.FocusTarget());
+
+        window.Workbench.SelectAll();
+        window.Workbench.Cut();
+        await window.Workbench.CopyAsync();
+        await window.Workbench.PasteAsync();
+
+        Assert.Equal("one two", window.Workbench.ActiveDocument.Editor.Markdown);
+        Assert.Equal("pasted", await Avalonia.Input.Platform.ClipboardExtensions.TryGetTextAsync(window.Clipboard!));
+        window.Close();
+    }
+
     [AvaloniaFact(DisplayName = "Select All and Copy from the Edit menu work in the preview, through its own commands")]
     public async Task EditMenuCopiesPreview()
     {
