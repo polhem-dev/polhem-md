@@ -25,9 +25,32 @@ internal sealed class WorkbenchView : UserControl, IWorkbenchHost, IDisposable
         _showTitle = showTitle;
         Workbench = new DocumentWorkbench(appSession, this);
         Content = new Panel { Children = { Workbench, _overlay } };
-        // The desktop's menu holds Save and Save As; the page has no menu, so its keys do them here.
-        KeyBindings.Add(new KeyBinding { Gesture = Shortcuts.Save, Command = new RelayCommand(() => _ = Workbench.ActiveDocument.SaveAsync()) });
-        KeyBindings.Add(new KeyBinding { Gesture = Shortcuts.Command(Key.S, shift: true), Command = new RelayCommand(() => _ = Workbench.ActiveDocument.SaveAsAsync()) });
+        BindMenuKeys();
+    }
+
+    /// <summary>
+    /// Binds the keys of the desktop's menu bar, which the page does not have (polhem-dev/polhem-md#342). Cmd+N, Cmd+W
+    /// and Cmd+T are left out: the browser keeps them for its own windows and tabs.
+    /// </summary>
+    private void BindMenuKeys()
+    {
+        void Bind(KeyGesture gesture, Action action) => KeyBindings.Add(new KeyBinding { Gesture = gesture, Command = new RelayCommand(action) });
+
+        Bind(Shortcuts.Save, () => _ = Workbench.ActiveDocument.SaveAsync());
+        Bind(Shortcuts.Command(Key.S, shift: true), () => _ = Workbench.ActiveDocument.SaveAsAsync());
+        Bind(Shortcuts.Command(Key.O), () => _ = Workbench.OpenAsync());
+        Bind(Shortcuts.Command(Key.O, shift: true), () => _ = Workbench.OpenFolderAsync());
+        Bind(Shortcuts.Command(Key.L), () => _ = Workbench.OpenAddressAsync());
+        Bind(Shortcuts.Command(Key.F), Workbench.Find);
+        Bind(Shortcuts.Replace, Workbench.Replace);
+        Bind(DocumentWorkbench.FindInFolderGesture, Workbench.FindInFolder);
+        Bind(Shortcuts.SplitPreview, Workbench.ToggleSplitPreview);
+        Bind(Shortcuts.Command(Key.L, shift: true), Workbench.ToggleSidebar);
+        Bind(Shortcuts.ToggleChat, Workbench.ToggleChat);
+        Bind(Shortcuts.Command(Key.J), () => Workbench.ActiveDocument.EditWithAi());
+        Bind(Shortcuts.Command(Key.OemOpenBrackets), Workbench.GoBack);
+        Bind(Shortcuts.Command(Key.OemCloseBrackets), Workbench.GoForward);
+        Bind(Shortcuts.Command(Key.OemComma), () => ShowSettings());
     }
 
     /// <summary>The documents, the sidebar, the chat and the bars around them.</summary>
