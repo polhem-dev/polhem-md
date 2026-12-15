@@ -4,9 +4,31 @@ import { dotnet } from './_framework/dotnet.js';
 // Avalonia.Browser 12.x writes the key of an unhandled keydown as text, so the Latin letters typed into the input
 // method would land in the editor. Those keydowns are kept from Avalonia here; the composed text still arrives through
 // compositionend.
+let keyTask = false;
 globalThis.addEventListener('keydown', event => {
     if (event.isComposing || event.keyCode === 229) {
         event.stopImmediatePropagation();
+    }
+    // Ctrl+Cmd+Space opens the macOS emoji picker as the keydown's default action, which Avalonia.Browser prevents for a
+    // key it reports as handled. The key is kept from Avalonia so the browser opens the picker (#344).
+    if (event.code === 'Space' && event.ctrlKey && event.metaKey && !event.altKey && !event.shiftKey) {
+        event.stopImmediatePropagation();
+    }
+    // The browser inserts a typed key's text in the task that delivers its keydown, so this marks that task.
+    keyTask = true;
+    setTimeout(() => keyTask = false);
+}, { capture: true });
+
+// Avalonia.Browser 12.x hands .NET the kind of a beforeinput but not its text, so text the browser inserts with no key
+// press of its own never reaches the app: the emoji picker inserts that way when no input method is composing (#344).
+// Such an insert goes to Avalonia as the end of a composition, whose text it does insert. A key's own text, and an input
+// method's, go through as before.
+globalThis.addEventListener('beforeinput', event => {
+    if (event.inputType === 'insertText' && event.data && !event.isComposing && !keyTask
+        && event.target instanceof HTMLElement && event.target.classList.contains('avalonia-input-element')) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        event.target.dispatchEvent(new CompositionEvent('compositionend', { data: event.data, bubbles: true, cancelable: true }));
     }
 }, { capture: true });
 
