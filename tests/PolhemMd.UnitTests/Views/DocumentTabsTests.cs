@@ -191,7 +191,7 @@ public sealed class DocumentTabsTests : IDisposable
         CloseAll(appSession);
     }
 
-    [AvaloniaFact(DisplayName = "Files a later start of the app hands over open in tabs, and the minimized window comes back to the front")]
+    [AvaloniaFact(DisplayName = "Files a later start of the app hands over open in tabs, and the minimized window comes back maximized, as it was")]
     public async Task OpensFilesFromLaterStart()
     {
         var a = _temp.File("a.md", "a");
@@ -203,6 +203,31 @@ public sealed class DocumentTabsTests : IDisposable
 
         Assert.Single(appSession.Windows);
         Assert.Equal(["a.md"], window.Workbench.TabNames);
+        Assert.Equal(WindowState.Maximized, window.WindowState);
+        CloseAll(appSession);
+    }
+
+    [AvaloniaFact(DisplayName = "A new window opens maximized")]
+    public void NewWindowOpensMaximized()
+    {
+        var appSession = NewAppSession();
+
+        var window = appSession.NewWindow();
+
+        Assert.Equal(WindowState.Maximized, window.WindowState);
+        CloseAll(appSession);
+    }
+
+    [AvaloniaFact(DisplayName = "A window minimized from its restored size comes back at that size")]
+    public async Task MinimizedRestoredWindowComesBackRestored()
+    {
+        var appSession = NewAppSession();
+        var window = appSession.NewWindow();
+        window.WindowState = WindowState.Normal;
+        window.WindowState = WindowState.Minimized;
+
+        await appSession.OnStartedAgainAsync([]);
+
         Assert.Equal(WindowState.Normal, window.WindowState);
         CloseAll(appSession);
     }
@@ -219,7 +244,7 @@ public sealed class DocumentTabsTests : IDisposable
 
         Assert.Single(appSession.Windows);
         Assert.Equal(tabs, window.Workbench.TabNames);
-        Assert.Equal(WindowState.Normal, window.WindowState);
+        Assert.Equal(WindowState.Maximized, window.WindowState);
         CloseAll(appSession);
     }
 

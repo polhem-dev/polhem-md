@@ -57,6 +57,9 @@ internal sealed partial class DocumentWindow : Window, IWorkbenchHost
         MinWidth = 480;
         MinHeight = 320;
         WindowStartupLocation = WindowStartupLocation.CenterScreen;
+        // The size above can be larger than a small screen's work area, which leaves the title bar above the top edge
+        // on Windows (#354). The window opens maximized, and that size is what leaving the maximized state gives.
+        WindowState = WindowState.Maximized;
 
         var mac = OperatingSystem.IsMacOS();
         Workbench = new DocumentWorkbench(appSession, this, CreateUpdateControl(), toolbarIsTitleBar: mac);
@@ -82,6 +85,29 @@ internal sealed partial class DocumentWindow : Window, IWorkbenchHost
         Activated += (_, _) => Workbench.OnHostActivated();
         Closing += OnClosing;
         Closed += (_, _) => Workbench.Dispose();
+    }
+
+    /// <summary>The state the window had before it was minimized, which bringing it back returns it to.</summary>
+    private WindowState _stateBeforeMinimized = WindowState.Maximized;
+
+    /// <inheritdoc/>
+    protected override void OnPropertyChanged(Avalonia.AvaloniaPropertyChangedEventArgs change)
+    {
+        base.OnPropertyChanged(change);
+        if (change.Property == WindowStateProperty && WindowState != WindowState.Minimized)
+        {
+            _stateBeforeMinimized = WindowState;
+        }
+    }
+
+    /// <summary>Brings the window to the front, out of the minimized state when it is in it.</summary>
+    public void BringToFront()
+    {
+        if (WindowState == WindowState.Minimized)
+        {
+            WindowState = _stateBeforeMinimized;
+        }
+        Activate();
     }
 
     /// <summary>The documents, the sidebar, the chat and the bars around them.</summary>
