@@ -52,14 +52,14 @@ internal sealed partial class DocumentWorkbench
     {
         if (await StorageItemFile.OpenAsync(StorageProvider, bookmark, _appSession.PickedFilesWritable, recent.StoredName) is { } stored)
         {
-            // Stays null when no tab took the file, as when the user kept the document of the tab shown.
-            bool? read = null;
-            await OpenInTabAsync(preview: false, async view => read = await view.LoadStoredAsync(stored));
-            if (read == false)
+            await OpenInTabAsync(preview: false, async view =>
             {
-                // The view said why the file cannot be read.
-                _appSession.ForgetRecent(recent);
-            }
+                // The view says why the file cannot be read.
+                if (!await view.LoadStoredAsync(stored))
+                {
+                    _appSession.ForgetRecent(recent);
+                }
+            });
             return;
         }
         _appSession.ForgetRecent(recent);
