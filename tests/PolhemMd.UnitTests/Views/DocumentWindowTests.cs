@@ -487,7 +487,11 @@ public sealed class DocumentWindowTests : IDisposable
 
         window.Workbench.SelectAll();
         Assert.Equal("Shorten it", box.SelectedText);
+        await Avalonia.Input.Platform.ClipboardExtensions.SetTextAsync(window.Clipboard!, string.Empty);
         await window.Workbench.CopyAsync();
+        Dispatcher.UIThread.RunJobs();
+        Assert.Equal("Shorten it", await Avalonia.Input.Platform.ClipboardExtensions.TryGetTextAsync(window.Clipboard!));
+        Assert.Equal("Shorten it", box.Text);
         window.Workbench.Cut();
         Dispatcher.UIThread.RunJobs();
         Assert.Equal(string.Empty, box.Text);
@@ -499,15 +503,19 @@ public sealed class DocumentWindowTests : IDisposable
         window.Close();
     }
 
-    [AvaloniaFact(DisplayName = "The Edit menu's clipboard commands do nothing when no control that takes them has the focus")]
+    [AvaloniaFact(DisplayName = "The Edit menu's clipboard commands do nothing when the focus is on a control that does not take them")]
     public async Task EditMenuClipboardNothingFocused()
     {
         var path = _temp.File("a.md", "one two");
         var appSession = NewAppSession();
         var window = appSession.NewWindow();
+        window.Show();
         await window.Workbench.ActiveDocument.LoadFileAsync(path);
-        window.Focus();
+        await Avalonia.Input.Platform.ClipboardExtensions.SetTextAsync(window.Clipboard!, "pasted");
+        var button = window.GetVisualDescendants().OfType<Avalonia.Controls.Button>().First(b => b.IsEffectivelyVisible && b.Focusable);
+        button.Focus();
         Dispatcher.UIThread.RunJobs();
+        Assert.Same(button, window.FocusManager!.GetFocusedElement());
         Assert.Null(window.Workbench.FocusTarget());
 
         window.Workbench.SelectAll();
@@ -516,6 +524,7 @@ public sealed class DocumentWindowTests : IDisposable
         await window.Workbench.PasteAsync();
 
         Assert.Equal("one two", window.Workbench.ActiveDocument.Editor.Markdown);
+        Assert.Equal("pasted", await Avalonia.Input.Platform.ClipboardExtensions.TryGetTextAsync(window.Clipboard!));
         window.Close();
     }
 
