@@ -17,7 +17,7 @@ internal sealed class MemoryStoredFolder(string name, string key, string? bookma
     public string? Bookmark => bookmark;
 
     /// <summary>Whether listing the folder fails, as one the system no longer lets the app read.</summary>
-    public bool Fails { get; init; }
+    public bool Fails { get; set; }
 
     public MemoryStoredFolder Folder(string folderName, bool fails = false)
     {
@@ -26,9 +26,9 @@ internal sealed class MemoryStoredFolder(string name, string key, string? bookma
         return folder;
     }
 
-    public MemoryStoredFolder File(string fileName)
+    public MemoryStoredFolder File(string fileName, string text = "")
     {
-        _files.Add(new MemoryStoredFile(fileName, []) { Key = $"{key}/{fileName}" });
+        _files.Add(new MemoryStoredFile(fileName, System.Text.Encoding.UTF8.GetBytes(text)) { Key = $"{key}/{fileName}" });
         return this;
     }
 

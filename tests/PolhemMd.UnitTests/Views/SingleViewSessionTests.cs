@@ -2,8 +2,10 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
 using Avalonia.Styling;
+using Avalonia.Threading;
 using PolhemMd.Credentials;
 using PolhemMd.Folders;
+using PolhemMd.Localization;
 using PolhemMd.Settings;
 using PolhemMd.UnitTests.Documents;
 using PolhemMd.Views;
@@ -142,7 +144,7 @@ public sealed class SingleViewSessionTests : IDisposable
         Assert.Equal(file, await session.PathOfPickedAsync(picked));
     }
 
-    [AvaloniaFact(DisplayName = "Nothing picked to open, as a file or a folder, leaves the view on the page it was")]
+    [AvaloniaFact(DisplayName = "Nothing picked to open leaves the view on the page it was")]
     public async Task NothingPicked()
     {
         using var session = NewSession();
@@ -150,7 +152,26 @@ public sealed class SingleViewSessionTests : IDisposable
         var home = session.Main.Pages.CurrentPage;
 
         await session.Main.OpenFileAsync();
-        await session.Main.OpenFolderAsync();
+
+        Assert.Same(home, session.Main.Pages.CurrentPage);
+        window.Close();
+    }
+
+    [AvaloniaFact(DisplayName = "Where the system cannot pick a folder, opening one says so and leaves the view on the page it was")]
+    public async Task CannotPickFolder()
+    {
+        using var session = NewSession();
+        var window = Host(session);
+        var home = session.Main.Pages.CurrentPage;
+        Assert.False(window.StorageProvider.CanPickFolder);
+
+        var opening = session.Main.OpenFolderAsync();
+        Dispatcher.UIThread.RunJobs();
+        var overlay = session.Main.Overlay;
+        Assert.True(overlay.IsShowing);
+        Assert.Contains(Dialogs.All<TextBlock>(overlay), t => t.Text == Loc.T(nameof(Strings.Dialog_CannotPickFolder)));
+        Dialogs.Click(Dialogs.All<Button>(overlay).Single(b => b.IsDefault));
+        await opening;
 
         Assert.Same(home, session.Main.Pages.CurrentPage);
         window.Close();

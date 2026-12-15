@@ -71,6 +71,7 @@
   <data name="Picker_SaveAs" xml:space="preserve"><value>另存为</value></data>
   <data name="Dialog_CannotOpenTitle" xml:space="preserve"><value>无法打开文件</value></data>
   <data name="Dialog_CannotOpenFolderTitle" xml:space="preserve"><value>无法打开文件夹</value></data>
+  <data name="Dialog_CannotPickFolder" xml:space="preserve"><value>此浏览器无法打开电脑上的文件夹。请改用可以打开的浏览器（例如 Chrome 或 Edge）或桌面版；仍可逐个打开文件。</value></data>
   <data name="Dialog_CannotOpenMessage" xml:space="preserve"><value>无法读取 {0}。
 
 {1}</value></data>

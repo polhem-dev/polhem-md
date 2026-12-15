@@ -15,11 +15,17 @@ namespace PolhemMd.Views;
 /// </summary>
 internal sealed partial class MainView
 {
-    /// <summary>Asks for a folder on this computer and opens it.</summary>
+    /// <summary>Asks for a folder on this computer and opens it; where the system cannot pick a folder, says so.</summary>
     internal async Task OpenFolderAsync()
     {
         if (TopLevel.GetTopLevel(this)?.StorageProvider is not { } storage)
         {
+            return;
+        }
+        if (!storage.CanPickFolder)
+        {
+            // Safari and Firefox cannot hand a folder over (polhem-dev/polhem-md#336).
+            await this.ShowMessageAsync(Loc.T(nameof(Strings.Dialog_CannotOpenFolderTitle)), Loc.T(nameof(Strings.Dialog_CannotPickFolder)), Loc.T(nameof(Strings.Action_OK)));
             return;
         }
         var folders = await storage.OpenFolderPickerAsync(new FolderPickerOpenOptions { Title = Loc.T(nameof(Strings.MenuItem_OpenFolder)) });

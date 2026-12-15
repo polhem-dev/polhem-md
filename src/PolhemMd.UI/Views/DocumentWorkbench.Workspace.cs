@@ -52,7 +52,8 @@ internal sealed partial class DocumentWorkbench
 
     /// <summary>
     /// Opens a workspace the settings kept, from the recent list or from the last run: a folder where it is now, found
-    /// through its bookmark, a Drive folder by its ID, or a repository at the branch last listed. With
+    /// through its bookmark, a folder handed over without a path by its bookmark, a Drive folder by its ID, or a repository
+    /// at the branch last listed. With
     /// <paramref name="quiet"/>, as when a window is restored, the sidebar stays as it was, and a folder that is gone or a
     /// Drive folder or repository that cannot be listed is left closed without a message.
     /// </summary>
@@ -61,6 +62,10 @@ internal sealed partial class DocumentWorkbench
         if (saved.DriveFolderId is { } folderId)
         {
             await ListDriveFolderAsync(folderId, quiet);
+        }
+        else if (saved.StoredFolderBookmark is { } bookmark)
+        {
+            await OpenSavedStoredFolderAsync(saved, bookmark, quiet);
         }
         else if (saved.ToRepository() is { } repository)
         {

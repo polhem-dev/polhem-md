@@ -146,5 +146,5 @@ internal sealed partial class DocumentWorkbench
     /// folder, a Drive file in the Drive folder, or a GitHub file of the repository and branch shown.
     /// </summary>
     public void HighlightInSidebar(MarkdownDocument document) =>
-        _sidebar.Highlight(Workspace?.Contains(document) == true ? document.GitHub?.File.Path ?? document.Drive?.File.Id ?? document.Path : null);
+        _sidebar.Highlight(Workspace?.Contains(document) == true ? document.GitHub?.File.Path ?? document.Drive?.File.Id ?? document.Stored?.Key ?? document.Path : null);
 }

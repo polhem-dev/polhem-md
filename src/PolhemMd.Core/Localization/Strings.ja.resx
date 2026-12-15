@@ -71,6 +71,7 @@
   <data name="Picker_SaveAs" xml:space="preserve"><value>別名で保存</value></data>
   <data name="Dialog_CannotOpenTitle" xml:space="preserve"><value>ファイルを開けません</value></data>
   <data name="Dialog_CannotOpenFolderTitle" xml:space="preserve"><value>フォルダーを開けません</value></data>
+  <data name="Dialog_CannotPickFolder" xml:space="preserve"><value>このブラウザーではパソコン上のフォルダーを開けません。Chrome や Edge など開けるブラウザーか、デスクトップ版をお使いください。ファイルは 1 つずつ開けます。</value></data>
   <data name="Dialog_CannotOpenMessage" xml:space="preserve"><value>{0} を読み込めませんでした。
 
 {1}</value></data>

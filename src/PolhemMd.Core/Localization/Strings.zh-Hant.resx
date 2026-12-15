@@ -71,6 +71,7 @@
   <data name="Picker_SaveAs" xml:space="preserve"><value>另存新檔</value></data>
   <data name="Dialog_CannotOpenTitle" xml:space="preserve"><value>無法開啟檔案</value></data>
   <data name="Dialog_CannotOpenFolderTitle" xml:space="preserve"><value>無法開啟資料夾</value></data>
+  <data name="Dialog_CannotPickFolder" xml:space="preserve"><value>這個瀏覽器無法開啟電腦上的資料夾。請改用可以開啟的瀏覽器（例如 Chrome 或 Edge）或桌面版；仍可逐一開啟檔案。</value></data>
   <data name="Dialog_CannotOpenMessage" xml:space="preserve"><value>無法讀取 {0}。
 
 {1}</value></data>

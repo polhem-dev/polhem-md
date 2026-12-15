@@ -50,6 +50,7 @@ internal sealed partial class FolderSidebar
             _expanded.Clear();
         }
         _folder = null;
+        _stored = null;
         SetRepositoryMode(null, null, [], false);
         _drive = listing;
         _import.IsVisible = true;

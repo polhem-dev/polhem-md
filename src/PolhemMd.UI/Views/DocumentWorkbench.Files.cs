@@ -49,12 +49,35 @@ internal sealed partial class DocumentWorkbench
     /// <summary>Opens a file the system handed over without a path, as a browser does, in a tab of its own.</summary>
     internal Task OpenStoredFileAsync(IStoredFile file) => OpenInTabAsync(preview: false, view => view.LoadStoredAsync(file));
 
+    /// <summary>
+    /// Asks for a folder and opens it as the workspace: by its path on this computer, or, as a browser hands one over
+    /// without a path, through the system (polhem-dev/polhem-md#336). Where the system cannot pick a folder, as Safari and
+    /// Firefox cannot, that is said instead.
+    /// </summary>
     public async Task OpenFolderAsync()
     {
+        if (!StorageProvider.CanPickFolder)
+        {
+            await this.ShowMessageAsync(Loc.T(nameof(Strings.Dialog_CannotOpenFolderTitle)), Loc.T(nameof(Strings.Dialog_CannotPickFolder)), Loc.T(nameof(Strings.Action_OK)));
+            return;
+        }
         var folders = await StorageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions { Title = Loc.T(nameof(Strings.Picker_OpenFolder)) });
-        if (folders is [var folder, ..] && folder.TryGetLocalPath() is { } path)
+        if (folders is [var folder, ..])
+        {
+            await OpenPickedFolderAsync(folder);
+        }
+    }
+
+    /// <summary>Opens a picked or dropped folder as the workspace, by its path or else through the system.</summary>
+    private async Task OpenPickedFolderAsync(IStorageFolder folder)
+    {
+        if (folder.TryGetLocalPath() is { } path)
         {
             await OpenFolderWorkspaceAsync(path);
+        }
+        else
+        {
+            await ListStoredFolderAsync(await Folders.StorageItemFolder.CreateAsync(folder, _appSession.PickedFilesWritable));
         }
     }
 
@@ -137,7 +160,7 @@ internal sealed partial class DocumentWorkbench
         {
             return Task.WhenAll(files.Select(path => _appSession.OpenFileAsync(path, this)));
         }
-        return DroppedFolder(data) is { } folder ? OpenFolderWorkspaceAsync(folder) : null;
+        return DroppedFolder(data) is { } folder ? OpenPickedFolderAsync(folder) : null;
     }
 
     /// <summary>The files to open of several: in Read, which shows one document at a time, only the first.</summary>
@@ -146,9 +169,12 @@ internal sealed partial class DocumentWorkbench
     private static Uri? DroppedAddress(IDataTransfer data) =>
         RemoteAddress.TryParse(data.TryGetText(), out var address) ? address : null;
 
-    /// <summary>The first folder dropped, if any.</summary>
-    private static string? DroppedFolder(IDataTransfer data) =>
-        (data.TryGetFiles() ?? []).OfType<IStorageFolder>().Select(f => f.TryGetLocalPath()).OfType<string>().FirstOrDefault(Directory.Exists);
+    /// <summary>
+    /// The first folder dropped, if any: one on this computer that is there, or one handed over without a path, as a
+    /// browser hands one over.
+    /// </summary>
+    private static IStorageFolder? DroppedFolder(IDataTransfer data) =>
+        (data.TryGetFiles() ?? []).OfType<IStorageFolder>().FirstOrDefault(f => f.TryGetLocalPath() is not { } path || Directory.Exists(path));
 
     private static IEnumerable<string> DroppedFiles(IDataTransfer data) =>
         (data.TryGetFiles() ?? []).Select(f => f.TryGetLocalPath()).OfType<string>().Where(DocumentFile.IsMarkdownFile);
