@@ -96,6 +96,10 @@
   <data name="Settings_Theme" xml:space="preserve"><value>外观</value></data>
   <data name="Settings_DocumentFont" xml:space="preserve"><value>文档字体</value></data>
   <data name="Settings_FontSize" xml:space="preserve"><value>字号</value></data>
+  <data name="Settings_ReadingWidth" xml:space="preserve"><value>阅读宽度</value></data>
+  <data name="ReadingWidth_Standard" xml:space="preserve"><value>标准</value></data>
+  <data name="ReadingWidth_Wide" xml:space="preserve"><value>宽</value></data>
+  <data name="ReadingWidth_Full" xml:space="preserve"><value>填满</value></data>
   <data name="Settings_Version" xml:space="preserve"><value>版本</value></data>
   <data name="Settings_AutoSave" xml:space="preserve"><value>自动保存更改</value></data>
   <data name="Settings_MarkAiText" xml:space="preserve"><value>以紫色显示 AI 写的文字，直到你修改为止</value></data>

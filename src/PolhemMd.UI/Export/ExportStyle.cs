@@ -23,9 +23,10 @@ internal static class ExportStyle
     /// <summary>The CSS for the given settings, to pass as the page's extra style sheet.</summary>
     /// <param name="font">The kind of font the document is in.</param>
     /// <param name="fontSize">The size of the document's text, in pixels.</param>
+    /// <param name="readingWidth">How wide the column of text grows, as in the preview.</param>
     /// <param name="theme">The app's theme: following the system keeps the page following the reader's browser.</param>
     /// <param name="culture">The interface language, which decides the order of the CJK fonts, as in the preview.</param>
-    public static string StyleSheet(EditorFont font, double fontSize, ThemePreference theme, CultureInfo culture)
+    public static string StyleSheet(EditorFont font, double fontSize, ReadingWidth readingWidth, ThemePreference theme, CultureInfo culture)
     {
         var css = new StringBuilder();
         // NOTE: the package's page sets `color-scheme: light dark`, and light for print. A fixed theme applies to the
@@ -38,7 +39,8 @@ internal static class ExportStyle
             .Append(Pixels(fontSize)).Append("; }\n");
         css.Append(".pmd { --pmd-code-font: ").Append(FontList([.. Split(AppFonts.Mono), "monospace"])).Append("; }\n");
         // The package's page has a column of its own, and no column at all when printed; on screen it takes the preview's.
-        css.Append("@media screen { body > .pmd { max-width: ").Append(Pixels(PreviewColumn.TextMaxWidth(fontSize)))
+        var textWidth = PreviewColumn.TextMaxWidth(readingWidth);
+        css.Append("@media screen { body > .pmd { max-width: ").Append(double.IsPositiveInfinity(textWidth) ? "none" : Pixels(textWidth))
             .Append("; padding: ").Append(Pixels(PreviewColumn.TopPadding)).Append(' ').Append(Pixels(PreviewColumn.SidePadding))
             .Append(' ').Append(Pixels(PreviewColumn.BottomPadding)).Append("; } }\n");
         return css.ToString();
