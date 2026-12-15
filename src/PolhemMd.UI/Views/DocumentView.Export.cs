@@ -102,7 +102,7 @@ internal sealed partial class DocumentView
         return HtmlExport.WritePageAsync(
             _editor.Markdown ?? string.Empty,
             CreateExportOptions,
-            ExportStyle.StyleSheet(settings.EditorFont, settings.EditorFontSize, settings.Theme, Loc.Culture),
+            ExportStyle.StyleSheet(settings.EditorFont, settings.EditorFontSize, settings.ReadingWidth, settings.Theme, Loc.Culture),
             ImageFilter(),
             ReadImageAsync,
             cancellationToken);
@@ -120,12 +120,14 @@ internal sealed partial class DocumentView
     }
 
     /// <summary>
-    /// The PDF of the document as the editor has it, drawn as the preview is with the preview's font and images, in
-    /// light colors on paper of the user's region.
+    /// The PDF of the document as the editor has it, with the preview's font and images, in light colors on paper of the
+    /// user's region.
     /// </summary>
     /// <remarks>
     /// <see cref="MarkdownPdf"/> lays the document out in a viewer of its own, out of sight, so the preview the user
-    /// sees does not change. It loads the images the preview would, and no others.
+    /// sees does not change. It loads the images the preview would, and no others. Its viewer keeps the package's
+    /// default layout, not <see cref="PreviewLayout"/>, because <see cref="MarkdownPdfOptions"/> has no block spacing,
+    /// heading scale or heading rules to set.
     /// </remarks>
     internal async Task<byte[]> WritePdfAsync(CancellationToken cancellationToken)
     {

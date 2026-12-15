@@ -31,6 +31,9 @@ internal sealed class AppSettings : IJsonOnDeserialized
     /// <summary>The size of the document's text, in points.</summary>
     public double EditorFontSize { get; set; } = 15;
 
+    /// <summary>How wide the preview's text grows, counted in the document's font size.</summary>
+    public ReadingWidth ReadingWidth { get; set; } = ReadingWidth.Standard;
+
     /// <summary>Whether a new window shows the AI chat; off by default, so the first window has room for the document.</summary>
     public bool ShowChat { get; set; }
 

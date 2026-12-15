@@ -205,7 +205,8 @@ Service on Linux), not in the settings file. On Linux without a keyring service,
 
 - The interface is in English, Traditional Chinese, Simplified Chinese and Japanese, and switches at once.
 - Light and dark themes, or the system's.
-- A choice of document font (sans-serif, serif or monospaced) and size.
+- A choice of document font (sans-serif, serif or monospaced) and size, and of reading width (standard, wide, or the
+  whole pane).
 
 ![The welcome page of a new window, with Open Folder…, Open GitHub Repository…, Open Google Drive Folder…, Open File…, the recent workspaces and the version](docs/images/welcome.png)
 

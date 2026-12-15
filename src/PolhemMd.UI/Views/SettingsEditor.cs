@@ -28,6 +28,7 @@ internal sealed class SettingsEditor
     private readonly ComboBox _theme;
     private readonly ComboBox _font;
     private readonly ComboBox _fontSize;
+    private readonly ComboBox _readingWidth;
     private readonly CheckBox _autoSave;
     private readonly CheckBox _markAiText;
     private readonly CheckBox _loadRemoteImages;
@@ -77,7 +78,14 @@ internal sealed class SettingsEditor
             SelectedIndex = Math.Max(0, Array.IndexOf(s_fontSizes, settings.EditorFontSize)),
             MinWidth = 100,
         };
+        _readingWidth = new ComboBox { MinWidth = 160 };
+        SettingsLayout.Choices(
+            _readingWidth,
+            () => [Loc.T(nameof(Strings.ReadingWidth_Standard)), Loc.T(nameof(Strings.ReadingWidth_Wide)), Loc.T(nameof(Strings.ReadingWidth_Full))],
+            (int)settings.ReadingWidth,
+            _filling);
         _font.SelectionChanged += (_, _) => ApplyGeneral();
+        _readingWidth.SelectionChanged += (_, _) => ApplyGeneral();
         _fontSize.SelectionChanged += (_, _) => ApplyGeneral();
         _theme.SelectionChanged += (_, _) => ApplyGeneral();
         _autoSave = CheckBox(settings.AutoSave, nameof(Strings.Settings_AutoSave));
@@ -208,6 +216,7 @@ internal sealed class SettingsEditor
             (nameof(Strings.Settings_Theme), _theme),
             (nameof(Strings.Settings_DocumentFont), _font),
             (nameof(Strings.Settings_FontSize), _fontSize),
+            (nameof(Strings.Settings_ReadingWidth), _readingWidth),
             (string.Empty, _autoSave),
             (string.Empty, _markAiText),
             (string.Empty, _loadRemoteImages),
@@ -269,6 +278,7 @@ internal sealed class SettingsEditor
         settings.Theme = (ThemePreference)Math.Max(0, _theme.SelectedIndex);
         settings.EditorFont = (EditorFont)Math.Max(0, _font.SelectedIndex);
         settings.EditorFontSize = s_fontSizes[Math.Max(0, _fontSize.SelectedIndex)];
+        settings.ReadingWidth = (ReadingWidth)Math.Max(0, _readingWidth.SelectedIndex);
         settings.AutoSave = _autoSave.IsChecked == true;
         settings.MarkAiText = _markAiText.IsChecked == true;
         settings.LoadRemoteImages = _loadRemoteImages.IsChecked == true;
