@@ -10,7 +10,7 @@ using PolhemMd.Views;
 
 namespace PolhemMd.UnitTests.Views;
 
-public sealed class ReadingWidthTests : IDisposable
+public sealed class ReadingColumnTests : IDisposable
 {
     private readonly TempDirectory _temp = new();
 
@@ -92,6 +92,19 @@ public sealed class ReadingWidthTests : IDisposable
         var pane = Avalonia.VisualTree.VisualExtensions.FindAncestorOfType<ScrollViewer>(viewer)!;
         var room = pane.Bounds.Width - (2 * PreviewColumn.SidePadding);
         Assert.Equal(Math.Min(PreviewColumn.TextMaxWidth(appSession.Settings.ReadingWidth, appSession.Settings.EditorFontSize), room), viewer.Bounds.Width, 0.5);
+        window.Close();
+    }
+
+    [AvaloniaFact(DisplayName = "The preview lays a document out with GitHub's proportions: a font size between blocks, its heading sizes and rules under the first two levels")]
+    public void GitHubProportions()
+    {
+        var appSession = NewAppSession();
+        var window = appSession.NewWindow();
+        var viewer = window.Workbench.ActiveDocument.Viewer;
+
+        Assert.Equal(1, viewer.BlockSpacing);
+        Assert.Equal([2, 1.5, 1.25, 1, 0.875, 0.85], viewer.HeadingScale);
+        Assert.True(viewer.ShowHeadingRules);
         window.Close();
     }
 

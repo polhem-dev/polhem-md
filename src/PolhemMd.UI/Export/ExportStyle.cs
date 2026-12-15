@@ -7,7 +7,7 @@ namespace PolhemMd.Export;
 
 /// <summary>
 /// The CSS an exported page adds after the package's own, so the page reads as the preview does: the document's font
-/// and size, the preview's column of text, and the app's light or dark theme.
+/// and size, the preview's column of text and layout, and the app's light or dark theme.
 /// </summary>
 internal static class ExportStyle
 {
@@ -43,6 +43,7 @@ internal static class ExportStyle
         css.Append("@media screen { body > .pmd { max-width: ").Append(double.IsPositiveInfinity(textWidth) ? "none" : Pixels(textWidth))
             .Append("; padding: ").Append(Pixels(PreviewColumn.TopPadding)).Append(' ').Append(Pixels(PreviewColumn.SidePadding))
             .Append(' ').Append(Pixels(PreviewColumn.BottomPadding)).Append("; } }\n");
+        css.Append(PreviewLayout.Css(fontSize));
         return css.ToString();
     }
 
