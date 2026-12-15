@@ -34,6 +34,9 @@ internal sealed partial class DocumentWorkbench
     /// <summary>The button that exports the document shown, where the app has no menu bar to do it from.</summary>
     internal Button? ExportButton { get; private set; }
 
+    /// <summary>The button whose menu holds what only the menu bar has elsewhere, where the app has no menu bar.</summary>
+    internal Button? MoreActionsButton { get; private set; }
+
     private Border BuildToolbar(bool mac)
     {
         var modes = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 2, VerticalAlignment = VerticalAlignment.Center };
@@ -53,6 +56,8 @@ internal sealed partial class DocumentWorkbench
         {
             ExportButton = Views.ExportButton.Create(() => ActiveDocument);
             right.Children.Insert(right.Children.IndexOf(_chatButton), ExportButton);
+            MoreActionsButton = Views.MoreActionsButton.Create(this, _appSession);
+            right.Children.Insert(right.Children.IndexOf(_chatButton), MoreActionsButton);
         }
         var left = new StackPanel
         {

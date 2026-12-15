@@ -20,31 +20,13 @@ internal sealed partial class AppSession
     /// </summary>
     public async Task OpenRecentAsync(RecentDocument recent, DocumentWorkbench workbench)
     {
-        if (recent.DriveFileId is { } fileId)
-        {
-            if (!ShowOpenDriveDocument(fileId) && await workbench.OpenDriveFileAsync(fileId) == GoogleDrive.DriveFailure.NotFound)
-            {
-                ForgetRecent(recent);
-            }
-            return;
-        }
-        if (recent.GitHubFile is { } file)
-        {
-            if (!ShowOpenDocument(file) && await workbench.OpenGitHubFileAsync(file) == GitHubFailure.NotFound)
-            {
-                ForgetRecent(recent);
-            }
-            return;
-        }
+        // A file of this computer may need its folder's access back first; every other kind opens as the workbench does.
         if (recent.Path is not null)
         {
             await OpenRecentFileAsync(recent, workbench);
             return;
         }
-        if (recent.Address is { } address)
-        {
-            await OpenAddressAsync(address, workbench);
-        }
+        await workbench.OpenRecentDocumentAsync(recent);
     }
 
     private async Task OpenRecentFileAsync(RecentDocument recent, DocumentWorkbench workbench)

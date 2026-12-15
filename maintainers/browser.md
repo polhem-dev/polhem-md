@@ -130,8 +130,11 @@ install it, and an installed app opens in a window of its own and starts without
   the File System Access API (Chromium browsers) saving writes the file in place. Without it (Safari, Firefox)
   Avalonia.Browser downloads a new file instead, so `main.js` tells the app (`canSaveInPlace`), such a document is
   never auto-saved, Save asks where to download, and the status bar says so
-  ([#241](https://github.com/polhem-dev/polhem-md/issues/241)). The wide layout has no menu, so `WorkbenchView` binds
-  Save and Save As to their keys.
+  ([#241](https://github.com/polhem-dev/polhem-md/issues/241)).
+- **No menu bar.** The wide layout's toolbar has a More actions button (`MoreActionsButton`) for what only the desktop's
+  menu bar holds: Open Recent, the Drive file and folder commands, Find, Replace, Find in Folder, the formatting bar and
+  the split preview. `WorkbenchView` binds the menu's keys, except Cmd+N, Cmd+W and Cmd+T, which the browser keeps
+  ([#342](https://github.com/polhem-dev/polhem-md/issues/342)).
 - **Loading.** Until the app draws, `index.html` shows a loading screen in the scheme's colors, with the runtime's files
   arriving as progress; `splash.js` says the app couldn't start when `main.js`, the runtime or the app fails first, in the
   browser's language as the app's settings are not read yet. `BrowserApp` takes the screen away after its first view
