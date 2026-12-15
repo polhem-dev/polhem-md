@@ -53,6 +53,31 @@ public sealed class ExportStyleTests
         Assert.Contains("@media screen { body > .pmd { max-width: " + maxWidth + "; padding: 20px 32px 40px; } }", css, StringComparison.Ordinal);
     }
 
+    [Fact(DisplayName = "The page takes the preview's layout: a font size between blocks, GitHub's heading sizes and a rule under the first two levels, written the same in every culture")]
+    public void Layout()
+    {
+        var culture = CultureInfo.CurrentCulture;
+        try
+        {
+            CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("de-DE");
+            var css = ExportStyle.StyleSheet(EditorFont.Sans, 16, ReadingWidth.Standard, ThemePreference.System, s_english);
+
+            Assert.Contains("body > .pmd > * + * { margin-top: 16px; }", css, StringComparison.Ordinal);
+            Assert.Contains("body > .pmd h1 { font-size: 2em; }", css, StringComparison.Ordinal);
+            Assert.Contains("body > .pmd h2 { font-size: 1.5em; }", css, StringComparison.Ordinal);
+            Assert.Contains("body > .pmd h3 { font-size: 1.25em; }", css, StringComparison.Ordinal);
+            Assert.Contains("body > .pmd h4 { font-size: 1em; }", css, StringComparison.Ordinal);
+            Assert.Contains("body > .pmd h5 { font-size: 0.875em; }", css, StringComparison.Ordinal);
+            Assert.Contains("body > .pmd h6 { font-size: 0.85em; }", css, StringComparison.Ordinal);
+            Assert.Contains("body > .pmd .pmd-front-matter-title { font-size: 2em; }", css, StringComparison.Ordinal);
+            Assert.Contains("body > .pmd :is(h1, h2) { padding-bottom: 0.3em; border-bottom: 1px solid", css, StringComparison.Ordinal);
+        }
+        finally
+        {
+            CultureInfo.CurrentCulture = culture;
+        }
+    }
+
     [Theory(DisplayName = "A fixed theme fixes the page's colors on screen only, and following the system leaves them to the browser")]
     [InlineData("System", null)]
     [InlineData("Light", "@media screen { html { color-scheme: light; } }")]
