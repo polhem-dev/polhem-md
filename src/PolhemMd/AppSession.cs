@@ -145,7 +145,7 @@ internal sealed partial class AppSession(SettingsStore settingsStore, Task<ICred
         }
         if (opened && LastWindow is { } window)
         {
-            BringToFront(window);
+            window.BringToFront();
         }
     }
 
@@ -159,17 +159,8 @@ internal sealed partial class AppSession(SettingsStore settingsStore, Task<ICred
         {
             return OpenFromSystemAsync(paths);
         }
-        BringToFront(LastWindow ?? NewWindow());
+        (LastWindow ?? NewWindow()).BringToFront();
         return Task.CompletedTask;
-    }
-
-    private static void BringToFront(Avalonia.Controls.Window window)
-    {
-        if (window.WindowState == Avalonia.Controls.WindowState.Minimized)
-        {
-            window.WindowState = Avalonia.Controls.WindowState.Normal;
-        }
-        window.Activate();
     }
 
     /// <summary>

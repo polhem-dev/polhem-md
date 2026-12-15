@@ -191,7 +191,7 @@ public sealed class DocumentTabsTests : IDisposable
         CloseAll(appSession);
     }
 
-    [AvaloniaFact(DisplayName = "Files a later start of the app hands over open in tabs, and the minimized window comes back to the front")]
+    [AvaloniaFact(DisplayName = "Files a later start of the app hands over open in tabs, and the minimized window comes back maximized, as it was")]
     public async Task OpensFilesFromLaterStart()
     {
         var a = _temp.File("a.md", "a");
@@ -203,6 +203,67 @@ public sealed class DocumentTabsTests : IDisposable
 
         Assert.Single(appSession.Windows);
         Assert.Equal(["a.md"], window.Workbench.TabNames);
+        Assert.Equal(WindowState.Maximized, window.WindowState);
+        CloseAll(appSession);
+    }
+
+    [AvaloniaFact(DisplayName = "A new window opens maximized")]
+    public void NewWindowOpensMaximized()
+    {
+        var appSession = NewAppSession();
+
+        var window = appSession.NewWindow();
+
+        Assert.Equal(WindowState.Maximized, window.WindowState);
+        CloseAll(appSession);
+    }
+
+    [AvaloniaFact(DisplayName = "A window at a restored size larger than its screen is brought inside the screen's work area")]
+    public void RestoredWindowLargerThanScreenIsFitted()
+    {
+        var appSession = NewAppSession();
+        var window = appSession.NewWindow();
+        var screen = window.Screens.ScreenFromWindow(window)!;
+        var workArea = screen.WorkingArea;
+        window.WindowState = WindowState.Normal;
+        window.Width = workArea.Width / screen.Scaling + 400;
+        window.Height = workArea.Height / screen.Scaling + 300;
+        window.Position = new Avalonia.PixelPoint(workArea.X - 50, workArea.Y - 60);
+        Dispatcher.UIThread.RunJobs();
+
+        window.FitRestoredBoundsToScreen();
+        Dispatcher.UIThread.RunJobs();
+
+        Assert.Equal(workArea.Width / screen.Scaling, window.Width);
+        Assert.Equal(workArea.Height / screen.Scaling, window.Height);
+        Assert.Equal(workArea.Position, window.Position);
+        CloseAll(appSession);
+    }
+
+    [AvaloniaFact(DisplayName = "A maximized window is left as it is by the fitting of restored bounds")]
+    public void MaximizedWindowIsNotFitted()
+    {
+        var appSession = NewAppSession();
+        var window = appSession.NewWindow();
+        var (width, height) = (window.Width, window.Height);
+
+        window.FitRestoredBoundsToScreen();
+
+        Assert.Equal(WindowState.Maximized, window.WindowState);
+        Assert.Equal((width, height), (window.Width, window.Height));
+        CloseAll(appSession);
+    }
+
+    [AvaloniaFact(DisplayName = "A window minimized from its restored size comes back at that size")]
+    public async Task MinimizedRestoredWindowComesBackRestored()
+    {
+        var appSession = NewAppSession();
+        var window = appSession.NewWindow();
+        window.WindowState = WindowState.Normal;
+        window.WindowState = WindowState.Minimized;
+
+        await appSession.OnStartedAgainAsync([]);
+
         Assert.Equal(WindowState.Normal, window.WindowState);
         CloseAll(appSession);
     }
@@ -219,7 +280,7 @@ public sealed class DocumentTabsTests : IDisposable
 
         Assert.Single(appSession.Windows);
         Assert.Equal(tabs, window.Workbench.TabNames);
-        Assert.Equal(WindowState.Normal, window.WindowState);
+        Assert.Equal(WindowState.Maximized, window.WindowState);
         CloseAll(appSession);
     }
 

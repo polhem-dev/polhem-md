@@ -1,3 +1,4 @@
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Chrome;
 using Avalonia.Input;
@@ -57,6 +58,9 @@ internal sealed partial class DocumentWindow : Window, IWorkbenchHost
         MinWidth = 480;
         MinHeight = 320;
         WindowStartupLocation = WindowStartupLocation.CenterScreen;
+        // The size above can be larger than a small screen's work area, which leaves the title bar above the top edge
+        // on Windows (#354). The window opens maximized, and that size is what leaving the maximized state gives.
+        WindowState = WindowState.Maximized;
 
         var mac = OperatingSystem.IsMacOS();
         Workbench = new DocumentWorkbench(appSession, this, CreateUpdateControl(), toolbarIsTitleBar: mac);
@@ -82,6 +86,66 @@ internal sealed partial class DocumentWindow : Window, IWorkbenchHost
         Activated += (_, _) => Workbench.OnHostActivated();
         Closing += OnClosing;
         Closed += (_, _) => Workbench.Dispose();
+    }
+
+    /// <summary>The state the window had before it was minimized, which bringing it back returns it to.</summary>
+    private WindowState _stateBeforeMinimized = WindowState.Maximized;
+
+    /// <inheritdoc/>
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+    {
+        base.OnPropertyChanged(change);
+        if (change.Property == WindowStateProperty && WindowState != WindowState.Minimized)
+        {
+            _stateBeforeMinimized = WindowState;
+            // Posted, because the platform has not given the window its restored bounds yet when the state changes.
+            Avalonia.Threading.Dispatcher.UIThread.Post(FitRestoredBoundsToScreen, Avalonia.Threading.DispatcherPriority.Background);
+        }
+    }
+
+    /// <inheritdoc/>
+    protected override void OnOpened(EventArgs e)
+    {
+        base.OnOpened(e);
+        FitRestoredBoundsToScreen();
+    }
+
+    /// <summary>
+    /// Shrinks and moves the window, when it is neither maximized nor minimized, so that all of it, the title bar
+    /// included, is inside the work area of its screen (#354).
+    /// </summary>
+    internal void FitRestoredBoundsToScreen()
+    {
+        if (WindowState != WindowState.Normal || !IsVisible || Screens.ScreenFromWindow(this) is not { } screen)
+        {
+            return;
+        }
+        var scaling = screen.Scaling;
+        var client = ClientSize;
+        var frame = FrameSize ?? client;
+        var bounds = new PixelRect(Position, PixelSize.FromSize(frame, scaling));
+        var fitted = WindowPlacement.FitInside(bounds, screen.WorkingArea);
+        if (fitted == bounds)
+        {
+            return;
+        }
+        if (fitted.Size != bounds.Size)
+        {
+            // The frame around the client area keeps its thickness, so only the client area gives way.
+            Width = Math.Max(MinWidth, fitted.Width / scaling - (frame.Width - client.Width));
+            Height = Math.Max(MinHeight, fitted.Height / scaling - (frame.Height - client.Height));
+        }
+        Position = fitted.Position;
+    }
+
+    /// <summary>Brings the window to the front, out of the minimized state when it is in it.</summary>
+    public void BringToFront()
+    {
+        if (WindowState == WindowState.Minimized)
+        {
+            WindowState = _stateBeforeMinimized;
+        }
+        Activate();
     }
 
     /// <summary>The documents, the sidebar, the chat and the bars around them.</summary>
