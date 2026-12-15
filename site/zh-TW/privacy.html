@@ -139,6 +139,7 @@
       <li><strong>Google 雲端硬碟。</strong>在彈出視窗中、於 Google 自己的頁面連線，權限同樣只有 <code>drive.file</code>。Google 給瀏覽器的 token 約一小時有效，而且沒有 refresh token，所以之後 App 會請你重新連線。Google 的挑選器在同一頁開啟，並從 Google 載入它的程式。</li>
       <li><strong>GitHub。</strong>以你在 GitHub 建立、再貼進 App 的 fine-grained personal access token 連線。它只能存取你建立時允許的範圍；在 GitHub 刪除它就能收回存取權。</li>
       <li><strong>AI 模型。</strong>請求從你的瀏覽器直接送到你設定的網址。網頁版不提供 Apple Intelligence，助理也不會讀取網頁。</li>
+      <li><strong>GitHub 工作流程徽章。</strong>GitHub 不讓網頁讀取它的工作流程狀態徽章，所以網頁版改向 Shields.io（<code>img.shields.io</code>）取得同一個工作流程的徽章。Shields.io 會看到徽章所指的儲存庫與工作流程，以及你的 IP 位址。以網址開啟的文件中，這個徽章會和其他網站的圖片一起等你選擇後才載入。</li>
       <li><strong>沒有更新檢查。</strong>網頁版啟動時就是最新的正式版；開著時推出的新版，下次啟動時套用。你可以從瀏覽器把它安裝成 App，那仍是同一個網頁版。</li>
     </ul>
 

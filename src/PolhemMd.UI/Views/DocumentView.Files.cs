@@ -561,12 +561,21 @@ internal sealed partial class DocumentView
     }
 
     /// <summary>Whether the preview loads the image at an address, as things stand now.</summary>
-    private Func<Uri, bool> ImageFilter() =>
-        _document.Address is { } source
+    /// <remarks>
+    /// Where a workflow badge is read from another site (<see cref="AppSessionBase.ReadsImagesAsWebPage"/>), that site
+    /// has to be allowed as well, so the badge is held back with the other sites' images.
+    /// </remarks>
+    private Func<Uri, bool> ImageFilter()
+    {
+        Func<Uri, bool> allows = _document.Address is { } source
             ? image => AllowsImage(image, source)
             // A local image is read only from this computer, never from a share another computer offers, and only once its
             // folder may be read, which in the App Sandbox waits until the user allows it.
             : image => !image.IsFile || (LocalFile.TryGetPath(image, out var path) && CanReadBeside(path));
+        return _appSession.ReadsImagesAsWebPage
+            ? image => allows(image) && (WorkflowBadge.ReadableAddress(image) is not { } badge || allows(badge))
+            : allows;
+    }
 
     /// <summary>
     /// Writes what auto save may, and returns whether changes are left that closing has to ask about.

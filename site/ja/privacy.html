@@ -141,6 +141,7 @@
       <li><strong>Google ドライブ。</strong>ポップアップで開く Google 自身のページで接続し、権限は同じく <code>drive.file</code> だけです。Google がブラウザーに渡すトークンの有効期間は約 1 時間で、リフレッシュ トークンはないため、その後はアプリが再接続を求めます。Google のピッカーは同じページで開き、そのスクリプトを Google から読み込みます。</li>
       <li><strong>GitHub。</strong>GitHub で作成してアプリに貼り付ける fine-grained personal access token で接続します。作成時に許可した範囲にしかアクセスできず、GitHub で削除すればアクセスを取り消せます。</li>
       <li><strong>AI モデル。</strong>リクエストはブラウザーから設定したアドレスへ直接送られます。Apple Intelligence は使えず、アシスタントは Web ページを読みません。</li>
+      <li><strong>GitHub ワークフローのバッジ。</strong>GitHub はワークフローの状態バッジを Web ページから読み取らせないため、Web 版は同じワークフローのバッジを Shields.io（<code>img.shields.io</code>）から取得します。Shields.io には、バッジが示すリポジトリとワークフロー、そしてあなたの IP アドレスが見えます。Web アドレスで開いた文書では、このバッジはほかのサイトの画像と同じく、あなたが選んだときだけ読み込みます。</li>
       <li><strong>アップデートの確認なし。</strong>Web 版は起動時に最新のリリースを使います。開いている間に出た新しいリリースは、次に起動したときに使います。ブラウザーからアプリとしてインストールできますが、中身は同じ Web 版です。</li>
     </ul>
 

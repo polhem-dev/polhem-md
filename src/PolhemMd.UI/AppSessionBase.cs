@@ -105,6 +105,13 @@ internal abstract partial class AppSessionBase(SettingsStore settingsStore, Task
     public bool ReadsWebPages { get; init; } = true;
 
     /// <summary>
+    /// Whether images are read as a web page reads them: only from a site that lets another site's page read it. The
+    /// web app does, and reads a GitHub workflow badge, which GitHub does not let it read, from where
+    /// <see cref="Documents.WorkflowBadge"/> says (polhem-dev/polhem-md#351).
+    /// </summary>
+    public bool ReadsImagesAsWebPage { get; init; }
+
+    /// <summary>
     /// Gets ready for an interface language before the interface switches to it. The web app downloads the language's
     /// font there: text laid out before its font arrives keeps its boxes (polhem-dev/polhem-md#323).
     /// </summary>

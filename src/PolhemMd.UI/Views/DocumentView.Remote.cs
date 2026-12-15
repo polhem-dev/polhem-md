@@ -31,6 +31,9 @@ internal sealed partial class DocumentView
     /// <summary>Whether the bar about images from other sites shows; for tests.</summary>
     internal bool ShowsImagesBar => _imagesBar.IsVisible;
 
+    /// <summary>What the bar says, which names the sites the held back images are asked from; for tests.</summary>
+    internal string? ImagesBarText => _imagesBarText.Text;
+
     /// <summary>
     /// Reads the document at <paramref name="address"/> and shows it, read-only, in Read. A document that cannot be read
     /// is said so in a message, unless <paramref name="quiet"/> is set.
@@ -133,7 +136,7 @@ internal sealed partial class DocumentView
         _imagesBar.IsVisible = held.Count > 0;
         if (held.Count > 0)
         {
-            var sites = string.Join(", ", held.Select(u => u.Host).Distinct(StringComparer.OrdinalIgnoreCase));
+            var sites = string.Join(", ", held.Select(u => RequestedAddress(u).Host).Distinct(StringComparer.OrdinalIgnoreCase));
             _imagesBarText.Text = Loc.F(nameof(Strings.Images_HeldBack), sites);
         }
     }

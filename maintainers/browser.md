@@ -108,6 +108,11 @@ install it, and an installed app opens in a window of its own and starts without
   `SettingsJsonContext` and the others for the app's data, `ToolJsonContext` for the arguments of the AI tools.
 - **HTTP.** There is no `SocketsHttpHandler`; requests go through the browser's `fetch`, which follows redirects itself and
   is bound by the browser's cross-origin rules.
+- **Images.** An image shows only when its server lets another site's page read it. GitHub's workflow status badges
+  do not, so `BrowserApp` sets `ReadsImagesAsWebPage` and the app reads them from Shields.io, at the address
+  `WorkflowBadge` gives, labeled with the workflow file's name
+  ([#351](https://github.com/polhem-dev/polhem-md/issues/351)). The request to Shields.io follows the rules for images
+  from other sites, and the bar that holds them back names `img.shields.io`.
 - **AI.** The hosted services in the model templates answer a web page's requests. Anthropic's does only with the
   `anthropic-dangerous-direct-browser-access` header, which `ChatClientFactory` sends to it
   ([#244](https://github.com/polhem-dev/polhem-md/issues/244)). A local server answers only once it allows the page's

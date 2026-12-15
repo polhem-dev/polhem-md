@@ -253,18 +253,20 @@ public sealed class WorkbenchSessionTests : IDisposable
         Assert.True(NewSession().PickedFilesWritable);
     }
 
-    [AvaloniaFact(DisplayName = "The sessions the app starts offer no update checks, and read web pages unless the app says not")]
+    [AvaloniaFact(DisplayName = "The sessions the app starts offer no update checks, and read web pages and images as the app says")]
     public void SessionChoicesFromApp()
     {
         var app = new TestApp(new SettingsStore(Path.Combine(_temp.Path, "settings.json")), readsWebPages: false) { WideLayout = true };
         app.Start();
         Assert.False(app.WorkbenchSession!.ReadsWebPages);
+        Assert.True(app.WorkbenchSession.ReadsImagesAsWebPage);
         Assert.False(app.WorkbenchSession.OffersUpdates);
         app.WorkbenchSession.Dispose();
 
         var narrow = new TestApp(new SettingsStore(Path.Combine(_temp.Path, "settings.json")));
         narrow.Start();
         Assert.True(narrow.Session!.ReadsWebPages);
+        Assert.False(narrow.Session.ReadsImagesAsWebPage);
         Assert.False(narrow.Session.OffersUpdates);
     }
 
@@ -417,6 +419,9 @@ public sealed class WorkbenchSessionTests : IDisposable
         protected override bool PickedFilesWritable => writable;
 
         protected override bool ReadsWebPages => readsWebPages;
+
+        // The web app is the one that sets both.
+        protected override bool ReadsImagesAsWebPage => !readsWebPages;
 
         public List<string> Titles { get; } = [];
 

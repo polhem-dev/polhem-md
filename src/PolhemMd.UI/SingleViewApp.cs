@@ -47,12 +47,12 @@ internal class SingleViewApp : Application
     {
         if (WideLayout)
         {
-            WorkbenchSession = new WorkbenchSession(CreateSettingsStore(), Task.Run(CreateCredentialStore), CreateBookmarks(), CreateDriveSignIn, ShowTitle) { GitHubByToken = GitHubByToken, KeepsUnsavedTexts = KeepsUnsavedTexts, PickedFilesWritable = PickedFilesWritable, PageOrigin = PageOrigin, ReadsWebPages = ReadsWebPages, PrepareLanguageAsync = PrepareLanguageAsync, OffersUpdates = false };
+            WorkbenchSession = new WorkbenchSession(CreateSettingsStore(), Task.Run(CreateCredentialStore), CreateBookmarks(), CreateDriveSignIn, ShowTitle) { GitHubByToken = GitHubByToken, KeepsUnsavedTexts = KeepsUnsavedTexts, PickedFilesWritable = PickedFilesWritable, PageOrigin = PageOrigin, ReadsWebPages = ReadsWebPages, ReadsImagesAsWebPage = ReadsImagesAsWebPage, PrepareLanguageAsync = PrepareLanguageAsync, OffersUpdates = false };
             // The language is set before any text is shown, so the first page is drawn in it.
             Loc.SetCulture(Loc.Resolve(WorkbenchSession.Settings.Language));
             return WorkbenchSession.Show();
         }
-        Session = new SingleViewSession(CreateSettingsStore(), Task.Run(CreateCredentialStore), CreateBookmarks(), CreateDriveSignIn) { GitHubByToken = GitHubByToken, KeepsUnsavedTexts = KeepsUnsavedTexts, PickedFilesWritable = PickedFilesWritable, PageOrigin = PageOrigin, ReadsWebPages = ReadsWebPages, PrepareLanguageAsync = PrepareLanguageAsync, OffersUpdates = false };
+        Session = new SingleViewSession(CreateSettingsStore(), Task.Run(CreateCredentialStore), CreateBookmarks(), CreateDriveSignIn) { GitHubByToken = GitHubByToken, KeepsUnsavedTexts = KeepsUnsavedTexts, PickedFilesWritable = PickedFilesWritable, PageOrigin = PageOrigin, ReadsWebPages = ReadsWebPages, ReadsImagesAsWebPage = ReadsImagesAsWebPage, PrepareLanguageAsync = PrepareLanguageAsync, OffersUpdates = false };
         Loc.SetCulture(Loc.Resolve(Session.Settings.Language));
         return Session.Show();
     }
@@ -68,6 +68,9 @@ internal class SingleViewApp : Application
 
     /// <summary>Whether the assistant may read a web page the user names; see <see cref="AppSessionBase.ReadsWebPages"/>.</summary>
     protected virtual bool ReadsWebPages => true;
+
+    /// <summary>Whether images are read as a web page reads them; see <see cref="AppSessionBase.ReadsImagesAsWebPage"/>.</summary>
+    protected virtual bool ReadsImagesAsWebPage => false;
 
     /// <summary>Gets ready for an interface language before the interface switches to it; see <see cref="AppSessionBase.PrepareLanguageAsync"/>.</summary>
     protected virtual Task PrepareLanguageAsync(CultureInfo culture) => Task.CompletedTask;
