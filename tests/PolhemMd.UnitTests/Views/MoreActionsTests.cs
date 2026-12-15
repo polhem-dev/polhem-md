@@ -140,7 +140,15 @@ public sealed class MoreActionsTests : IDisposable
         workbench.ActiveDocument.Editor.CloseFind();
         workbench.ActiveDocument.FocusEditor();
 
-        window.KeyPressQwerty(PhysicalKey.F, CommandKey | RawInputModifiers.Alt);
+        // Replace is Option+Cmd+F on macOS and Ctrl+H on Windows and Linux.
+        if (OperatingSystem.IsMacOS())
+        {
+            window.KeyPressQwerty(PhysicalKey.F, CommandKey | RawInputModifiers.Alt);
+        }
+        else
+        {
+            window.KeyPressQwerty(PhysicalKey.H, CommandKey);
+        }
         Assert.True(workbench.ActiveDocument.Editor.IsReplaceOpen);
         workbench.ActiveDocument.Editor.CloseFind();
         workbench.ActiveDocument.FocusEditor();
