@@ -34,7 +34,7 @@ public sealed class ExportStyleTests
             var css = ExportStyle.StyleSheet(EditorFont.Sans, 15.5, ReadingWidth.Standard, ThemePreference.System, s_english);
 
             Assert.Contains("font-size: 15.5px;", css, StringComparison.Ordinal);
-            Assert.Contains("@media screen { body > .pmd { max-width: 756px; padding: 20px 32px 40px; } }", css, StringComparison.Ordinal);
+            Assert.Contains("@media screen { body > .pmd { max-width: 775px; padding: 20px 32px 40px; } }", css, StringComparison.Ordinal);
         }
         finally
         {
@@ -42,9 +42,9 @@ public sealed class ExportStyleTests
         }
     }
 
-    [Theory(DisplayName = "The page's column on screen follows the reading width, and Full leaves it as wide as the window")]
-    [InlineData("Standard", "756px")]
-    [InlineData("Wide", "1012px")]
+    [Theory(DisplayName = "The page's column on screen follows the reading width in the font size, and Full leaves it as wide as the window")]
+    [InlineData("Standard", "1000px")]
+    [InlineData("Wide", "1260px")]
     [InlineData("Full", "none")]
     public void Column(string width, string maxWidth)
     {

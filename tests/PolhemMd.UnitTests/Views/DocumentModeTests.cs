@@ -75,7 +75,7 @@ public sealed class DocumentModeTests : IDisposable
         var viewer = window.Workbench.ActiveDocument.Viewer;
         var pane = Avalonia.VisualTree.VisualExtensions.FindAncestorOfType<Avalonia.Controls.ScrollViewer>(viewer)!;
         var left = Avalonia.VisualExtensions.TranslatePoint(viewer, default, pane)!.Value.X;
-        Assert.Equal(PolhemMd.Theme.PreviewColumn.TextMaxWidth(appSession.Settings.ReadingWidth), viewer.Bounds.Width, 0.5);
+        Assert.Equal(PolhemMd.Theme.PreviewColumn.TextMaxWidth(appSession.Settings.ReadingWidth, appSession.Settings.EditorFontSize), viewer.Bounds.Width, 0.5);
         Assert.Equal((pane.Bounds.Width - viewer.Bounds.Width) / 2, left, 0.5);
         window.Close();
     }

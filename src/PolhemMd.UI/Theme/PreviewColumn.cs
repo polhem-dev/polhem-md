@@ -8,16 +8,17 @@ namespace PolhemMd.Theme;
 /// exported page lays its text out in the same column.
 /// </summary>
 /// <remarks>
-/// The width is in pixels whatever the font size, as a page on the web keeps its column when its text is larger. A pane
-/// narrower than the column shows the text at the pane's width.
+/// The width is counted in the document's font size, so a line holds about as many characters at any size the user
+/// chooses: 50 ems is about 50 CJK characters, or 100 Latin ones. A pane narrower than the column shows the text at the
+/// pane's width.
 /// </remarks>
 internal static class PreviewColumn
 {
-    /// <summary>The widest the text grows at <see cref="ReadingWidth.Standard"/>.</summary>
-    public const double StandardTextWidth = 756;
+    /// <summary>The widest the text grows at <see cref="ReadingWidth.Standard"/>, in multiples of the font size.</summary>
+    public const double StandardWidthInEms = 50;
 
-    /// <summary>The widest the text grows at <see cref="ReadingWidth.Wide"/>.</summary>
-    public const double WideTextWidth = 1012;
+    /// <summary>The widest the text grows at <see cref="ReadingWidth.Wide"/>, in multiples of the font size.</summary>
+    public const double WideWidthInEms = 63;
 
     /// <summary>The space at the left and the right of the text.</summary>
     public const double SidePadding = 32;
@@ -32,16 +33,20 @@ internal static class PreviewColumn
     public static Thickness TextPadding => new(SidePadding, TopPadding, SidePadding, BottomPadding);
 
     /// <summary>
-    /// The widest the text itself grows at the given reading width; <see cref="double.PositiveInfinity"/> for
-    /// <see cref="ReadingWidth.Full"/>, where it takes the pane.
+    /// The widest the text itself grows at the given reading width and font size; <see cref="double.PositiveInfinity"/>
+    /// for <see cref="ReadingWidth.Full"/>, where it takes the pane.
     /// </summary>
-    public static double TextMaxWidth(ReadingWidth width) => width switch
+    /// <param name="width">The reading width the user chose.</param>
+    /// <param name="fontSize">The size of the document's text, in pixels.</param>
+    public static double TextMaxWidth(ReadingWidth width, double fontSize) => width switch
     {
-        ReadingWidth.Wide => WideTextWidth,
+        ReadingWidth.Wide => Math.Round(WideWidthInEms * fontSize),
         ReadingWidth.Full => double.PositiveInfinity,
-        _ => StandardTextWidth,
+        _ => Math.Round(StandardWidthInEms * fontSize),
     };
 
-    /// <summary>The widest the column grows, its padding included, at the given reading width.</summary>
-    public static double MaxWidth(ReadingWidth width) => TextMaxWidth(width) + (2 * SidePadding);
+    /// <summary>The widest the column grows, its padding included, at the given reading width and font size.</summary>
+    /// <param name="width">The reading width the user chose.</param>
+    /// <param name="fontSize">The size of the document's text, in pixels.</param>
+    public static double MaxWidth(ReadingWidth width, double fontSize) => TextMaxWidth(width, fontSize) + (2 * SidePadding);
 }

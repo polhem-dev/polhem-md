@@ -383,10 +383,11 @@ internal sealed partial class DocumentView : UserControl, IDocumentHost, IDispos
         Avalonia.Controls.Documents.TextElement.SetFontSize(_editor, settings.EditorFontSize);
         Avalonia.Controls.Documents.TextElement.SetFontFamily(_viewer, family);
         Avalonia.Controls.Documents.TextElement.SetFontSize(_viewer, settings.EditorFontSize);
-        // The editor, the preview beside it and the reader keep their text in a column of the same width.
-        var textWidth = PreviewColumn.TextMaxWidth(settings.ReadingWidth);
+        // The reading column is counted in the font size, so a larger font keeps about as many characters to a line; the
+        // editor, the preview beside it and the reader keep their text in a column of the same width.
+        var textWidth = PreviewColumn.TextMaxWidth(settings.ReadingWidth, settings.EditorFontSize);
         _editor.TextMaxWidth = textWidth;
-        _viewerColumn.MaxWidth = PreviewColumn.MaxWidth(settings.ReadingWidth);
+        _viewerColumn.MaxWidth = PreviewColumn.MaxWidth(settings.ReadingWidth, settings.EditorFontSize);
         _reader.TextMaxWidth = textWidth;
     }
 

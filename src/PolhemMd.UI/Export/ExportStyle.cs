@@ -39,7 +39,7 @@ internal static class ExportStyle
             .Append(Pixels(fontSize)).Append("; }\n");
         css.Append(".pmd { --pmd-code-font: ").Append(FontList([.. Split(AppFonts.Mono), "monospace"])).Append("; }\n");
         // The package's page has a column of its own, and no column at all when printed; on screen it takes the preview's.
-        var textWidth = PreviewColumn.TextMaxWidth(readingWidth);
+        var textWidth = PreviewColumn.TextMaxWidth(readingWidth, fontSize);
         css.Append("@media screen { body > .pmd { max-width: ").Append(double.IsPositiveInfinity(textWidth) ? "none" : Pixels(textWidth))
             .Append("; padding: ").Append(Pixels(PreviewColumn.TopPadding)).Append(' ').Append(Pixels(PreviewColumn.SidePadding))
             .Append(' ').Append(Pixels(PreviewColumn.BottomPadding)).Append("; } }\n");

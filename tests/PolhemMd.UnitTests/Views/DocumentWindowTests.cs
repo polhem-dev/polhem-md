@@ -306,6 +306,28 @@ public sealed class DocumentWindowTests : IDisposable
         window.Close();
     }
 
+    [AvaloniaTheory(DisplayName = "The reading column widens with the document's font size, the editor, the preview and the reader keeping the same text width, and the reader the preview's padding")]
+    [InlineData("Standard", 750, 1000)]
+    [InlineData("Wide", 945, 1260)]
+    public void ReadingColumnFollowsFontSize(string readingWidth, double at15, double at20)
+    {
+        var width = Enum.Parse<ReadingWidth>(readingWidth);
+        var appSession = NewAppSession();
+        appSession.Settings.ReadingWidth = width;
+        var window = appSession.NewWindow();
+        var document = window.Workbench.ActiveDocument;
+        Assert.Equal(at15, document.Editor.TextMaxWidth);
+
+        appSession.Settings.EditorFontSize = 20;
+        appSession.OnSettingsChanged();
+
+        Assert.Equal(at20, document.Editor.TextMaxWidth);
+        Assert.Equal(PolhemMd.Theme.PreviewColumn.TextMaxWidth(width, 20), document.Editor.TextMaxWidth);
+        Assert.Equal(document.Editor.TextMaxWidth, document.Reader.TextMaxWidth);
+        Assert.Equal(PolhemMd.Theme.PreviewColumn.TextPadding, document.Reader.TextPadding);
+        window.Close();
+    }
+
     [AvaloniaFact(DisplayName = "A file made with New File opens with the caret in the editor, shown beside the preview even when only the preview was")]
     public async Task NewFileFocusesEditor()
     {

@@ -16,7 +16,7 @@ public sealed class ReadingWidthTests : IDisposable
 
     public void Dispose() => _temp.Dispose();
 
-    [AvaloniaFact(DisplayName = "The reading width is Standard by default, 756 pixels of text in the editor and the reader alike")]
+    [AvaloniaFact(DisplayName = "The reading width is Standard by default, 50 ems of text in the editor and the reader alike")]
     public void StandardByDefault()
     {
         var appSession = NewAppSession();
@@ -24,16 +24,16 @@ public sealed class ReadingWidthTests : IDisposable
         var document = window.Workbench.ActiveDocument;
 
         Assert.Equal(ReadingWidth.Standard, appSession.Settings.ReadingWidth);
-        Assert.Equal(756, document.Editor.TextMaxWidth);
-        Assert.Equal(756, document.Reader.TextMaxWidth);
+        Assert.Equal(750, document.Editor.TextMaxWidth);
+        Assert.Equal(750, document.Reader.TextMaxWidth);
         Assert.Equal(PreviewColumn.TextPadding, document.Reader.TextPadding);
         window.Close();
     }
 
     [AvaloniaTheory(DisplayName = "The reading width chosen in Settings is saved, and an open document's editor and reader take it at once")]
-    [InlineData(nameof(Strings.ReadingWidth_Wide), "Wide", 1012)]
+    [InlineData(nameof(Strings.ReadingWidth_Wide), "Wide", 945)]
     [InlineData(nameof(Strings.ReadingWidth_Full), "Full", double.PositiveInfinity)]
-    [InlineData(nameof(Strings.ReadingWidth_Standard), "Standard", 756)]
+    [InlineData(nameof(Strings.ReadingWidth_Standard), "Standard", 750)]
     public void ChosenInSettings(string option, string width, double textWidth)
     {
         var chosen = Enum.Parse<ReadingWidth>(width);
@@ -55,19 +55,19 @@ public sealed class ReadingWidthTests : IDisposable
         window.Close();
     }
 
-    [AvaloniaFact(DisplayName = "The reading width stays in pixels whatever the font size")]
-    public void NotScaledByFontSize()
+    [AvaloniaFact(DisplayName = "At Full the column takes the pane whatever the font size")]
+    public void FullAtAnyFontSize()
     {
         var appSession = NewAppSession();
-        appSession.Settings.ReadingWidth = ReadingWidth.Wide;
+        appSession.Settings.ReadingWidth = ReadingWidth.Full;
         var window = appSession.NewWindow();
         var document = window.Workbench.ActiveDocument;
 
         appSession.Settings.EditorFontSize = 22;
         appSession.OnSettingsChanged();
 
-        Assert.Equal(1012, document.Editor.TextMaxWidth);
-        Assert.Equal(1012, document.Reader.TextMaxWidth);
+        Assert.Equal(double.PositiveInfinity, document.Editor.TextMaxWidth);
+        Assert.Equal(double.PositiveInfinity, document.Reader.TextMaxWidth);
         window.Close();
     }
 
@@ -91,7 +91,7 @@ public sealed class ReadingWidthTests : IDisposable
         var viewer = window.Workbench.ActiveDocument.Viewer;
         var pane = Avalonia.VisualTree.VisualExtensions.FindAncestorOfType<ScrollViewer>(viewer)!;
         var room = pane.Bounds.Width - (2 * PreviewColumn.SidePadding);
-        Assert.Equal(Math.Min(PreviewColumn.TextMaxWidth(appSession.Settings.ReadingWidth), room), viewer.Bounds.Width, 0.5);
+        Assert.Equal(Math.Min(PreviewColumn.TextMaxWidth(appSession.Settings.ReadingWidth, appSession.Settings.EditorFontSize), room), viewer.Bounds.Width, 0.5);
         window.Close();
     }
 
