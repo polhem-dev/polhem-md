@@ -78,7 +78,7 @@ Settings > General turns the daily check off. A new version is installed the sam
   each tab, or Option+Cmd+P (Ctrl+Alt+P), shows or hides that tab's preview; a new tab follows your last choice.
 - The editor colors Markdown as you write, keeps the text in a centred column with room between the lines, and draws
   code in a monospaced font even when the text is in a proportional one.
-- A **formatting bar** for bold, headings, lists, links, tables and more, from the View menu.
+- A **formatting bar** above the editor for bold, headings, lists, links, tables and more; the View menu hides it.
 - **Find and replace** in the editor, with match case, whole word and regular expressions.
 - A window works in one **workspace**: a folder on this computer, a GitHub repository or a folder on Google Drive,
   opened with File > Open Folder…, Open GitHub Repository… or Open Google Drive Folder…, from the welcome page, or by dropping a folder, or a repository's `github.com` address, on the window. The explorer in the

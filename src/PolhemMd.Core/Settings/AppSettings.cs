@@ -40,8 +40,8 @@ internal sealed class AppSettings : IJsonOnDeserialized
     /// <summary>The interface language as a culture name, such as zh-TW, or <see langword="null"/> to follow the system.</summary>
     public string? Language { get; set; }
 
-    /// <summary>Whether the editor shows its formatting buttons above the text; off by default, as Markdown is typed.</summary>
-    public bool ShowFormattingBar { get; set; }
+    /// <summary>Whether the editor shows its formatting buttons above the text; on by default, so they are found.</summary>
+    public bool ShowFormattingBar { get; set; } = true;
 
     /// <summary>Whether the preview's table of contents is pinned beside the text, while only the preview shows.</summary>
     public bool PinOutline { get; set; }
