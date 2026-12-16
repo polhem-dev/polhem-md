@@ -2,6 +2,7 @@ using System.Globalization;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
+using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Platform.Storage;
@@ -135,9 +136,7 @@ internal sealed partial class DocumentView : UserControl, IDocumentHost, IDispos
             }
         };
         _inline.Applied += (_, range) => _aiText.Add(range.Start, range.Length);
-        var editWithAi = LocBindings.Bind(new MenuItem { InputGesture = Shortcuts.Command(Avalonia.Input.Key.J) }, HeaderedSelectingItemsControl.HeaderProperty, nameof(Strings.MenuItem_EditWithAi));
-        editWithAi.Click += (_, _) => EditWithAi();
-        _editor.ContextMenu = new ContextMenu { Items = { editWithAi } };
+        _editor.ContextMenu = EditorMenu();
         var editorArea = new DockPanel();
         DockPanel.SetDock(_review.Bar, Dock.Top);
         editorArea.Children.Add(_review.Bar);
@@ -269,6 +268,32 @@ internal sealed partial class DocumentView : UserControl, IDocumentHost, IDispos
     {
         ShowEditor();
         _inline.Open(touch);
+    }
+
+    /// <summary>
+    /// The editor's context menu: Edit with AI, then the clipboard commands, which paste images as the Edit menu does.
+    /// </summary>
+    private ContextMenu EditorMenu()
+    {
+        MenuItem Item(string name, Action click, KeyGesture gesture)
+        {
+            var item = LocBindings.Bind(new MenuItem { InputGesture = gesture }, HeaderedSelectingItemsControl.HeaderProperty, name);
+            item.Click += (_, _) => click();
+            return item;
+        }
+        return new ContextMenu
+        {
+            Items =
+            {
+                Item(nameof(Strings.MenuItem_EditWithAi), () => EditWithAi(), Shortcuts.Command(Key.J)),
+                new Separator(),
+                Item(nameof(Strings.MenuItem_Cut), _editor.Cut, Shortcuts.Command(Key.X)),
+                Item(nameof(Strings.MenuItem_Copy), _editor.Copy, Shortcuts.Command(Key.C)),
+                Item(nameof(Strings.MenuItem_Paste), () => _ = PasteAsync(), Shortcuts.Command(Key.V)),
+                new Separator(),
+                Item(nameof(Strings.MenuItem_SelectAll), _editor.SelectAll, Shortcuts.Command(Key.A)),
+            },
+        };
     }
 
     /// <summary>Switches the window to Edit when it is in Read, for something to be done in the editor.</summary>
