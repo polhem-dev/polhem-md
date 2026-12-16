@@ -5,6 +5,7 @@ using Avalonia.Media.Imaging;
 using Avalonia.Styling;
 using Avalonia.Threading;
 using PolhemMd.Credentials;
+using PolhemMd.Localization;
 using PolhemMd.Settings;
 using PolhemMd.Views;
 
@@ -465,6 +466,52 @@ public sealed class DocumentWindowTests : IDisposable
         Assert.Equal(string.Empty, window.Workbench.ActiveDocument.Editor.Markdown);
         window.Workbench.Undo();
         Assert.Equal("one two", window.Workbench.ActiveDocument.Editor.Markdown);
+        window.Close();
+    }
+
+    [AvaloniaFact(DisplayName = "The editor's context menu cuts, copies, pastes and selects all")]
+    public async Task EditorContextMenuClipboard()
+    {
+        var path = _temp.File("a.md", "one two");
+        var appSession = NewAppSession();
+        var window = appSession.NewWindow();
+        window.Show();
+        await window.Workbench.ActiveDocument.LoadFileAsync(path);
+        window.Workbench.SetMode(DocumentMode.Edit);
+        var editor = window.Workbench.ActiveDocument.Editor;
+        var items = editor.ContextMenu!.Items.OfType<Avalonia.Controls.MenuItem>().ToList();
+        Assert.Equal(
+            new[] { Strings.MenuItem_EditWithAi, Strings.MenuItem_Cut, Strings.MenuItem_Copy, Strings.MenuItem_Paste, Strings.MenuItem_SelectAll }.Select(k => Loc.T(k)),
+            items.Select(i => i.Header));
+        void Click(string name) =>
+            items.Single(i => Equals(i.Header, Loc.T(name))).RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Avalonia.Controls.MenuItem.ClickEvent));
+        async Task<string?> ClipboardText()
+        {
+            Dispatcher.UIThread.RunJobs();
+            return await Avalonia.Input.Platform.ClipboardExtensions.TryGetTextAsync(window.Clipboard!);
+        }
+
+        editor.Select(0, 3);
+        Click(nameof(Strings.MenuItem_Copy));
+        Assert.Equal("one", await ClipboardText());
+        Assert.Equal("one two", editor.Markdown);
+
+        editor.Select(4, 3);
+        Click(nameof(Strings.MenuItem_Cut));
+        Assert.Equal("two", await ClipboardText());
+        Assert.Equal("one ", editor.Markdown);
+
+        editor.Select(0, 3);
+        Click(nameof(Strings.MenuItem_Paste));
+        for (var i = 0; i < 100 && editor.Markdown != "two "; i++)
+        {
+            Dispatcher.UIThread.RunJobs();
+            await Task.Delay(5, TestContext.Current.CancellationToken);
+        }
+        Assert.Equal("two ", editor.Markdown);
+
+        Click(nameof(Strings.MenuItem_SelectAll));
+        Assert.Equal("two ", editor.SelectedText);
         window.Close();
     }
 
