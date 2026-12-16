@@ -2,6 +2,12 @@
 
 **English** | [繁體中文](CHANGELOG.zh-TW.md)
 
+## [0.8.1] - 2026-12-16
+
+- A document window opens maximized, so its title bar is no longer out of reach on a screen smaller than the window.
+  Leaving the maximized state keeps the whole window on the screen, and a minimized window comes back the way it was.
+- The web version shows GitHub workflow status badges instead of their alternative text.
+
 ## [0.8.0] - 2026-12-15
 
 - **Reading width.** Settings > General has a Reading width: Standard, Wide, about as wide as GitHub shows a file, or
