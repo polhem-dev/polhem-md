@@ -13,6 +13,7 @@
 
   <!-- Tests, tools and the download site are analyzed but not measured for coverage. So is code that runs only on
        Windows: coverage is measured on macOS, and its tests run in the Windows job of build-ci.yml instead. So is the
-       browser head, whose code runs only in a browser, where no coverage is measured. -->
-  <Property Name="sonar.coverage.exclusions">tests/**,tools/**,site/**,src/PolhemMd/Associations/WindowsDefaultApp.cs,src/PolhemMd.Browser/**</Property>
+       browser head, whose code runs only in a browser, where no coverage is measured. So is the desktop app's entry
+       point, which starts the whole app and so runs in no test; ProgramTests checks the attribute it carries. -->
+  <Property Name="sonar.coverage.exclusions">tests/**,tools/**,site/**,src/PolhemMd/Associations/WindowsDefaultApp.cs,src/PolhemMd/Program.cs,src/PolhemMd.Browser/**</Property>
 </SonarQubeAnalysisProperties>
