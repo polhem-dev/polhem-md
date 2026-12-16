@@ -2,6 +2,14 @@
 
 **English** | [繁體中文](CHANGELOG.zh-TW.md)
 
+## [0.8.2] - 2026-12-16
+
+- The editor shows its formatting bar by default, so new users find it; View > Show or Hide Formatting Bar still hides
+  it, and the choice is kept. Settings saved by an earlier version keep the bar as they had it.
+- The editor's context menu has Cut, Copy, Paste and Select All.
+- Copying works on Windows.
+- Emoji in the table of contents are drawn as they are in the text.
+
 ## [0.8.1] - 2026-12-16
 
 - A document window opens maximized, so its title bar is no longer out of reach on a screen smaller than the window.
