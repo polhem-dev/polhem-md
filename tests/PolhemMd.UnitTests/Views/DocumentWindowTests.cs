@@ -321,7 +321,7 @@ public sealed class DocumentWindowTests : IDisposable
         Assert.True(Find("Preview Beside Editor").IsChecked);
         Assert.Equal(Avalonia.Controls.MenuItemToggleType.CheckBox, Find("Pin Sidebar").ToggleType);
         Assert.Equal(window.Workbench.ShowsSidebar, Find("Pin Sidebar").IsChecked);
-        Assert.False(Find("Show or Hide Formatting Bar").IsChecked);
+        Assert.True(Find("Show or Hide Formatting Bar").IsChecked);
         Assert.False(Find("Show or Hide AI Chat").IsChecked);
 
         window.Workbench.SetMode(DocumentMode.Read);
@@ -333,7 +333,7 @@ public sealed class DocumentWindowTests : IDisposable
         Assert.True(Find("Read").IsChecked);
         Assert.False(Find("Preview Beside Editor").IsChecked);
         Assert.Equal(window.Workbench.ShowsSidebar, Find("Pin Sidebar").IsChecked);
-        Assert.True(Find("Show or Hide Formatting Bar").IsChecked);
+        Assert.False(Find("Show or Hide Formatting Bar").IsChecked);
         Assert.True(Find("Show or Hide AI Chat").IsChecked);
         window.Close();
 
@@ -354,19 +354,19 @@ public sealed class DocumentWindowTests : IDisposable
         window.Close();
     }
 
-    [AvaloniaFact(DisplayName = "The formatting bar is hidden at first, and showing it is remembered for new windows")]
+    [AvaloniaFact(DisplayName = "The formatting bar shows at first, and hiding it is remembered for new windows")]
     public void FormattingBar()
     {
         var appSession = NewAppSession();
         var window = appSession.NewWindow();
-        Assert.False(window.Workbench.ActiveDocument.Editor.ShowToolbar);
+        Assert.True(window.Workbench.ActiveDocument.Editor.ShowToolbar);
 
         window.Workbench.ToggleFormattingBar();
-        Assert.True(window.Workbench.ActiveDocument.Editor.ShowToolbar);
-        Assert.True(appSession.Settings.ShowFormattingBar);
+        Assert.False(window.Workbench.ActiveDocument.Editor.ShowToolbar);
+        Assert.False(appSession.Settings.ShowFormattingBar);
 
         var second = appSession.NewWindow();
-        Assert.True(second.Workbench.ActiveDocument.Editor.ShowToolbar);
+        Assert.False(second.Workbench.ActiveDocument.Editor.ShowToolbar);
         window.Close();
         second.Close();
     }
