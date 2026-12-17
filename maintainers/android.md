@@ -84,8 +84,8 @@ dotnet build src/PolhemMd.Android/PolhemMd.Android.csproj -t:Run
 ## Fonts
 
 The head adds Inter with `WithInterFont()`. Text in Chinese, Japanese and Korean falls back to Android's Noto Sans
-CJK, so no CJK font is embedded. That font is variable, and the head references Avalonia 12.2.1, the first version
-that draws it at the weight the platform matched; the project file says when that reference can go.
+CJK, so no CJK font is embedded. That font is variable; Avalonia draws it at the weight the platform matched from
+12.2.1 on (AvaloniaUI/Avalonia#22974), while 12.2.0 draws its regular weight as empty boxes.
 
 Android's Noto Sans CJK is one font collection for Chinese, Japanese and Korean. A family list that names two of its
 languages, such as `Noto Sans CJK TC, Noto Sans CJK SC`, makes Avalonia 12.2.1 draw every CJK character in the app as

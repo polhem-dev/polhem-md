@@ -22,15 +22,9 @@
     <GenerateDocumentationFile>false</GenerateDocumentationFile>
   </PropertyGroup>
 
-  <!--
-    Avalonia 12.2.0 draws regular-weight Chinese in Android's Noto Sans CJK, a variable font, as empty boxes; 12.2.1
-    reads variable fonts at the instance the platform drew (AvaloniaUI/Avalonia#22974). The head asks for 12.2.1 until
-    the other projects move to it, after which the Avalonia reference here can go.
-  -->
   <ItemGroup>
-    <PackageReference Include="Avalonia" Version="12.2.1" />
-    <PackageReference Include="Avalonia.Android" Version="12.2.1" />
-    <PackageReference Include="Avalonia.Fonts.Inter" Version="12.2.1" />
+    <PackageReference Include="Avalonia.Android" Version="12.2.2" />
+    <PackageReference Include="Avalonia.Fonts.Inter" Version="12.2.2" />
   </ItemGroup>
 
   <!--
