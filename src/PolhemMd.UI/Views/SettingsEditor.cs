@@ -33,6 +33,7 @@ internal sealed class SettingsEditor
     private readonly CheckBox _autoSave;
     private readonly CheckBox _markAiText;
     private readonly CheckBox _loadRemoteImages;
+    private readonly TrustedImageSitesEditor _trustedImageSites;
     private readonly CheckBox _showFrontMatter;
     private readonly ModelSettingsPage _models;
     private readonly CommandSettingsPage _commands;
@@ -92,6 +93,9 @@ internal sealed class SettingsEditor
         _autoSave = CheckBox(settings.AutoSave, nameof(Strings.Settings_AutoSave));
         _markAiText = CheckBox(settings.MarkAiText, nameof(Strings.Settings_MarkAiText));
         _loadRemoteImages = CheckBox(settings.LoadRemoteImages, nameof(Strings.Settings_LoadRemoteImages));
+        // Every site's images load while the check box is on, so the list of trusted sites is of no use then.
+        _trustedImageSites = new TrustedImageSitesEditor(settings, appSession.OnSettingsChanged) { IsEnabled = !settings.LoadRemoteImages };
+        _loadRemoteImages.IsCheckedChanged += (_, _) => _trustedImageSites.IsEnabled = _loadRemoteImages.IsChecked != true;
         _showFrontMatter = CheckBox(settings.ShowFrontMatter, nameof(Strings.Settings_ShowFrontMatter));
         CheckForUpdates = CheckBox(settings.CheckForUpdates, nameof(Strings.Settings_CheckForUpdates));
         // Selectable, so the version can be copied into a bug report.
@@ -132,6 +136,9 @@ internal sealed class SettingsEditor
 
     /// <summary>The link to the privacy policy under the version.</summary>
     internal HyperlinkButton PrivacyPolicy { get; }
+
+    /// <summary>The sites trusted to load images from, under the check box that loads every site's.</summary>
+    internal TrustedImageSitesEditor TrustedImageSites => _trustedImageSites;
 
     /// <summary>Completes once the stored keys are read; see <see cref="LoadKeys"/>.</summary>
     public Task KeysLoaded { get; private set; } = Task.CompletedTask;
@@ -211,7 +218,7 @@ internal sealed class SettingsEditor
             (nameof(Strings.Settings_DocumentFont), _font),
             (nameof(Strings.Settings_FontSize), _fontSize),
             (nameof(Strings.Settings_ReadingWidth), _readingWidth),
-            (string.Empty, new StackPanel { Children = { _autoSave, _markAiText, _loadRemoteImages, _showFrontMatter } }),
+            (string.Empty, new StackPanel { Children = { _autoSave, _markAiText, _loadRemoteImages, _trustedImageSites, _showFrontMatter } }),
             .. platformRows,
             (nameof(Strings.Settings_Version), Version),
         ];

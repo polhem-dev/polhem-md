@@ -133,6 +133,52 @@ public sealed class RemoteDocumentTests : IDisposable
         window.Close();
     }
 
+    [AvaloniaFact(DisplayName = "Images from a trusted site load without the bar")]
+    public async Task LoadsFromTrustedSite()
+    {
+        var (appSession, _) = NewAppSession();
+        appSession.Settings.TrustedImageSites = ["Tracker.test"];
+        var window = appSession.NewWindow();
+        window.Show();
+        window.Workbench.ActiveDocument.Viewer.ImageLoader = (_, _) => Task.FromResult<Stream?>(null);
+
+        await window.Workbench.ActiveDocument.LoadAddressAsync(new Uri(Raw));
+        Dispatcher.UIThread.RunJobs();
+
+        Assert.Empty(window.Workbench.ActiveDocument.Viewer.HeldBackImages);
+        Assert.False(window.Workbench.ActiveDocument.ShowsImagesBar);
+        window.Close();
+    }
+
+    [AvaloniaFact(DisplayName = "The bar's Always Load button trusts the sites it names and keeps them, so the next document loads their images at once")]
+    public async Task TrustsHeldBackSites()
+    {
+        var (appSession, _) = NewAppSession();
+        var window = appSession.NewWindow();
+        window.Show();
+        window.Workbench.ActiveDocument.Viewer.ImageLoader = (_, _) => Task.FromResult<Stream?>(null);
+        await window.Workbench.ActiveDocument.LoadAddressAsync(new Uri(Raw));
+        Dispatcher.UIThread.RunJobs();
+        Assert.True(window.Workbench.ActiveDocument.ShowsImagesBar);
+
+        window.Workbench.ActiveDocument.TrustHeldBackImageSites();
+        Dispatcher.UIThread.RunJobs();
+
+        Assert.Empty(window.Workbench.ActiveDocument.Viewer.HeldBackImages);
+        Assert.False(window.Workbench.ActiveDocument.ShowsImagesBar);
+        Assert.Equal(["tracker.test"], appSession.Settings.TrustedImageSites);
+        Assert.Equal(["tracker.test"], new SettingsStore(Path.Combine(_temp.Path, "settings.json")).Load().TrustedImageSites);
+        window.Close();
+
+        var next = appSession.NewWindow();
+        next.Show();
+        next.Workbench.ActiveDocument.Viewer.ImageLoader = (_, _) => Task.FromResult<Stream?>(null);
+        await next.Workbench.ActiveDocument.LoadAddressAsync(new Uri(Raw));
+        Dispatcher.UIThread.RunJobs();
+        Assert.False(next.Workbench.ActiveDocument.ShowsImagesBar);
+        next.Close();
+    }
+
     [AvaloniaFact(DisplayName = "An address that cannot be read leaves the window as it was")]
     public async Task Missing()
     {

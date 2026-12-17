@@ -50,6 +50,12 @@ internal sealed class AppSettings : IJsonOnDeserialized
     public bool LoadRemoteImages { get; set; }
 
     /// <summary>
+    /// The host names of the sites whose images a document from the web loads at once, as
+    /// <see cref="Documents.ImageSites"/> matches them.
+    /// </summary>
+    public List<string> TrustedImageSites { get; set; } = [];
+
+    /// <summary>
     /// Whether Read, the preview and the exports show a document's front matter: its title, date, author, tags and other
     /// fields. Off by default, as the sites that publish Markdown do not show it in the text either.
     /// </summary>

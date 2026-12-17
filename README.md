@@ -62,7 +62,8 @@ Settings > General turns the daily check off. A new version is installed the sam
 - **Open a document from the web** with File > Open Web Address…, or by dropping its address on the window. A GitHub or
   GitLab file page, or a gist, opens its file; a GitHub repository's own page opens the repository as the workspace. Its address shows in the status bar; click it to open it in your browser. It
   is shown to read; Save As keeps a copy to edit. Images from the document's own site load at once; those from other
-  sites wait until you choose to load them, so they cannot tell other sites that you read it.
+  sites wait until you choose to load them, so they cannot tell other sites that you read it. **Always Load from These
+  Sites** trusts the sites named, so their images load at once from then on; Settings > General lists them.
 - **File > Open Recent** lists the last ten workspaces you opened, then the last ten documents you opened or saved under
   a new name, the latest first in each: files on this computer, GitHub and Google Drive files and web documents, however
   you opened them.
