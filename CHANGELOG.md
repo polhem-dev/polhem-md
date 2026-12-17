@@ -2,6 +2,19 @@
 
 **English** | [繁體中文](CHANGELOG.zh-TW.md)
 
+## [0.9.0] - 2026-12-17
+
+- **Trust image sites.** A document from the web no longer asks about the same image sites every time it opens: the
+  images bar has Always Load from These Sites beside Load Images, and Settings > General lists the trusted sites, where
+  one can be added or removed.
+- **Expand the selection** to the word, the sentence, the paragraph, the block, the section and the whole text with
+  Ctrl+Shift+Cmd+→ (Shift+Alt+→), and shrink it back with ←; the Edit menu and the editor's context menu have both.
+- The Settings window is tidier: fewer notes, and the same layout on every page.
+- In the web version's narrow layout, the back button is drawn with the app's own arrow, like the other buttons in
+  the bar.
+- Avalonia 12.2.2, with its fixes for a crash on quitting on macOS, file dialogs opened from a popup, and popups that
+  kept an old style.
+
 ## [0.8.2] - 2026-12-16
 
 - The editor shows its formatting bar by default, so new users find it; View > Show or Hide Formatting Bar still hides
