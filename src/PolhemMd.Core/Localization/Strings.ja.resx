@@ -103,8 +103,8 @@
   <data name="Settings_Version" xml:space="preserve"><value>バージョン</value></data>
   <data name="Settings_AutoSave" xml:space="preserve"><value>変更を自動的に保存</value></data>
   <data name="Settings_MarkAiText" xml:space="preserve"><value>AI が書いた文章を、編集するまで紫色で表示する</value></data>
-  <data name="Settings_AppliesAtOnce" xml:space="preserve"><value>これらの設定は変更するとすぐに反映されます。</value></data>
-  <data name="Settings_ModelsIntro" xml:space="preserve"><value>任意です。OpenAI 互換の Chat Completions API を提供するサービス（OpenAI、OpenRouter、ローカルの Ollama や LM Studio サーバーなど）に接続できます。リクエストはこのデバイスから入力したアドレスへ直接送られます。Polhem MD は独自のサーバーを持たず、何も収集しません。</value></data>
+  <data name="Settings_ModelsIntro" xml:space="preserve"><value>OpenAI 互換の Chat Completions API を提供するサービス（OpenAI、OpenRouter、ローカルの Ollama や LM Studio サーバーなど）に接続できます。リクエストはこのデバイスから入力したアドレスへ直接送られます。Polhem MD は独自のサーバーを持たず、何も収集しません。</value></data>
+  <data name="Settings_ModelsIntro_Apple" xml:space="preserve"><value>このデバイスで動く Apple Intelligence を使うか、OpenAI 互換の Chat Completions API を提供するサービス（OpenAI、OpenRouter、ローカルの Ollama や LM Studio サーバーなど）に接続できます。サービスへのリクエストはこのデバイスから入力したアドレスへ直接送られます。Polhem MD は独自のサーバーを持たず、何も収集しません。</value></data>
   <data name="Label_Template" xml:space="preserve"><value>テンプレート</value></data>
   <data name="Label_Name" xml:space="preserve"><value>名前</value></data>
   <data name="Label_BaseUrl" xml:space="preserve"><value>ベース URL</value></data>
@@ -409,7 +409,6 @@
   <data name="Image_Checking" xml:space="preserve"><value>リポジトリの images フォルダーにあるファイル名を確認しています…</value></data>
   <data name="MenuItem_CheckForUpdates" xml:space="preserve"><value>アップデートを確認…</value></data>
   <data name="Settings_CheckForUpdates" xml:space="preserve"><value>新しいバージョンを自動で確認する</value></data>
-  <data name="Settings_CheckForUpdatesNote" xml:space="preserve"><value>1 日に 1 回、GitHub に Polhem MD の最新バージョンを問い合わせます。あなたや文書に関する情報は送信されません。</value></data>
   <data name="Settings_DefaultApp" xml:space="preserve"><value>Markdown ファイル</value></data>
   <data name="Settings_DefaultApp_IsDefault" xml:space="preserve"><value>Polhem MD で開きます</value></data>
   <data name="Settings_DefaultApp_Other" xml:space="preserve"><value>別のアプリで開きます</value></data>

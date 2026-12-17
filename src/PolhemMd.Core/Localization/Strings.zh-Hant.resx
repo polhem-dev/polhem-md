@@ -103,8 +103,8 @@
   <data name="Settings_Version" xml:space="preserve"><value>版本</value></data>
   <data name="Settings_AutoSave" xml:space="preserve"><value>自動儲存變更</value></data>
   <data name="Settings_MarkAiText" xml:space="preserve"><value>以紫色顯示 AI 寫的文字，直到你修改為止</value></data>
-  <data name="Settings_AppliesAtOnce" xml:space="preserve"><value>這些設定一改就會生效。</value></data>
-  <data name="Settings_ModelsIntro" xml:space="preserve"><value>選用。可連接任何提供 OpenAI 相容 Chat Completions API 的服務，例如 OpenAI、OpenRouter，或本機的 Ollama、LM Studio 伺服器。請求會從這台裝置直接送到你輸入的網址；Polhem MD 沒有自己的伺服器，也不蒐集任何資料。</value></data>
+  <data name="Settings_ModelsIntro" xml:space="preserve"><value>可連接任何提供 OpenAI 相容 Chat Completions API 的服務，例如 OpenAI、OpenRouter，或本機的 Ollama、LM Studio 伺服器。請求會從這台裝置直接送到你輸入的網址；Polhem MD 沒有自己的伺服器，也不蒐集任何資料。</value></data>
+  <data name="Settings_ModelsIntro_Apple" xml:space="preserve"><value>可使用在這台裝置上執行的 Apple Intelligence，或連接任何提供 OpenAI 相容 Chat Completions API 的服務，例如 OpenAI、OpenRouter，或本機的 Ollama、LM Studio 伺服器。送往服務的請求會從這台裝置直接送到你輸入的網址；Polhem MD 沒有自己的伺服器，也不蒐集任何資料。</value></data>
   <data name="Label_Template" xml:space="preserve"><value>範本</value></data>
   <data name="Label_Name" xml:space="preserve"><value>名稱</value></data>
   <data name="Label_BaseUrl" xml:space="preserve"><value>基礎網址</value></data>
@@ -409,7 +409,6 @@
   <data name="Image_Checking" xml:space="preserve"><value>正在檢查 repository 的 images 資料夾裡的檔名…</value></data>
   <data name="MenuItem_CheckForUpdates" xml:space="preserve"><value>檢查更新…</value></data>
   <data name="Settings_CheckForUpdates" xml:space="preserve"><value>自動檢查新版本</value></data>
-  <data name="Settings_CheckForUpdatesNote" xml:space="preserve"><value>每天向 GitHub 查詢一次 Polhem MD 的最新版本，不會傳送任何關於你或你的文件的資訊。</value></data>
   <data name="Settings_DefaultApp" xml:space="preserve"><value>Markdown 檔案</value></data>
   <data name="Settings_DefaultApp_IsDefault" xml:space="preserve"><value>由 Polhem MD 開啟</value></data>
   <data name="Settings_DefaultApp_Other" xml:space="preserve"><value>目前由其他程式開啟</value></data>

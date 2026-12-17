@@ -53,20 +53,18 @@ internal sealed class CommandSettingsPage : UserControl
             (nameof(Strings.Label_Instruction), _prompt),
             (nameof(Strings.Label_Model), _model));
         _empty = SettingsLayout.Note(nameof(Strings.Command_Empty));
-        var notes = new StackPanel
-        {
-            Spacing = 6,
-            Children =
-            {
-                new Panel { Children = { _form, _empty } },
-                SettingsLayout.Note(() => Loc.F(
-                    nameof(Strings.Command_Note),
-                    Shortcuts.Display(Shortcuts.Command(Avalonia.Input.Key.J)),
-                    string.Join(Loc.T(nameof(Strings.List_Separator)), CommandLibrary.BuiltIn.Select(c => c.Name)))),
-            },
-        };
+        // Above the list, as the Models page puts its own, since it is about the page and not the command chosen.
+        var intro = SettingsLayout.Note(() => Loc.F(
+            nameof(Strings.Command_Note),
+            Shortcuts.Display(Shortcuts.Command(Avalonia.Input.Key.J)),
+            string.Join(Loc.T(nameof(Strings.List_Separator)), CommandLibrary.BuiltIn.Select(c => c.Name))));
+        intro.Margin = new Avalonia.Thickness(0, 0, 0, AppTheme.Space3);
+        DockPanel.SetDock(intro, Dock.Top);
 
-        Content = SettingsLayout.ListAndForm(_list, add, remove, notes);
+        Content = new DockPanel
+        {
+            Children = { intro, SettingsLayout.ListAndForm(_list, add, remove, new Panel { Children = { _form, _empty } }) },
+        };
         RefreshModels();
         RefreshList(_drafts.FirstOrDefault());
         // "Default model" and "New command" are in the interface language.
