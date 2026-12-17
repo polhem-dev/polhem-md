@@ -18,8 +18,8 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="Avalonia.Browser" Version="12.2.0" />
-    <PackageReference Include="Avalonia.Fonts.Inter" Version="12.2.0" />
+    <PackageReference Include="Avalonia.Browser" Version="12.2.2" />
+    <PackageReference Include="Avalonia.Fonts.Inter" Version="12.2.2" />
     <!-- Google Drive sign-in in a popup, with the callback page it serves under _content/Polhem.OAuth2.Wasm/. The range
          stops before 1.8, as PolhemMd.Core's reference to Polhem.OAuth2 does. -->
     <PackageReference Include="Polhem.OAuth2.Wasm" Version="[1.7,1.8)" />
