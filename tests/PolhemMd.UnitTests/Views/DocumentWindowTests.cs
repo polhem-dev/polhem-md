@@ -449,7 +449,7 @@ public sealed class DocumentWindowTests : IDisposable
         window.Close();
     }
 
-    [AvaloniaFact(DisplayName = "The Edit menu's clipboard commands go to the editor when it has the focus")]
+    [AvaloniaFact(DisplayName = "The Edit menu's clipboard and selection commands go to the editor when it has the focus")]
     public async Task EditMenuClipboard()
     {
         var path = _temp.File("a.md", "one two");
@@ -460,6 +460,12 @@ public sealed class DocumentWindowTests : IDisposable
         Dispatcher.UIThread.RunJobs();
         Assert.IsType<Polhem.Markdown.Avalonia.MarkdownEditor>(window.Workbench.FocusTarget());
 
+        window.Workbench.ActiveDocument.Editor.Select(1, 0);
+        window.Workbench.ExpandSelection();
+        Assert.Equal("one", window.Workbench.ActiveDocument.Editor.SelectedText);
+        window.Workbench.ShrinkSelection();
+        Assert.Equal(string.Empty, window.Workbench.ActiveDocument.Editor.SelectedText);
+
         window.Workbench.SelectAll();
         Assert.Equal("one two", window.Workbench.ActiveDocument.Editor.SelectedText);
         window.Workbench.Cut();
@@ -469,7 +475,7 @@ public sealed class DocumentWindowTests : IDisposable
         window.Close();
     }
 
-    [AvaloniaFact(DisplayName = "The editor's context menu cuts, copies, pastes and selects all")]
+    [AvaloniaFact(DisplayName = "The editor's context menu cuts, copies, pastes, selects all, and expands and shrinks the selection")]
     public async Task EditorContextMenuClipboard()
     {
         var path = _temp.File("a.md", "one two");
@@ -481,7 +487,11 @@ public sealed class DocumentWindowTests : IDisposable
         var editor = window.Workbench.ActiveDocument.Editor;
         var items = editor.ContextMenu!.Items.OfType<Avalonia.Controls.MenuItem>().ToList();
         Assert.Equal(
-            new[] { Strings.MenuItem_EditWithAi, Strings.MenuItem_Cut, Strings.MenuItem_Copy, Strings.MenuItem_Paste, Strings.MenuItem_SelectAll }.Select(k => Loc.T(k)),
+            new[]
+            {
+                Strings.MenuItem_EditWithAi, Strings.MenuItem_Cut, Strings.MenuItem_Copy, Strings.MenuItem_Paste,
+                Strings.MenuItem_SelectAll, Strings.MenuItem_ExpandSelection, Strings.MenuItem_ShrinkSelection,
+            }.Select(k => Loc.T(k)),
             items.Select(i => i.Header));
         void Click(string name) =>
             items.Single(i => Equals(i.Header, Loc.T(name))).RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Avalonia.Controls.MenuItem.ClickEvent));
@@ -512,6 +522,12 @@ public sealed class DocumentWindowTests : IDisposable
 
         Click(nameof(Strings.MenuItem_SelectAll));
         Assert.Equal("two ", editor.SelectedText);
+
+        editor.Select(1, 0);
+        Click(nameof(Strings.MenuItem_ExpandSelection));
+        Assert.Equal("two", editor.SelectedText);
+        Click(nameof(Strings.MenuItem_ShrinkSelection));
+        Assert.Equal((1, 0), (editor.SelectionStart, editor.SelectionLength));
         window.Close();
     }
 

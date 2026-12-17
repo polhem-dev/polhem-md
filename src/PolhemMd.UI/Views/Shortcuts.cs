@@ -84,6 +84,8 @@ internal static class Shortcuts
         Key.OemPipe => "\\",
         Key.OemTilde => "`",
         Key.Escape => "Esc",
+        Key.Right => "→",
+        Key.Left => "←",
         _ => key.ToString(),
     };
 
@@ -99,6 +101,18 @@ internal static class Shortcuts
 
     /// <summary>The keys that save the document.</summary>
     public static KeyGesture Save => Command(Key.S);
+
+    /// <summary>
+    /// The keys that expand the editor's selection, as the editor itself takes them: Ctrl+Shift+Cmd+Right on macOS, where
+    /// Shift+Option+Right selects by word, and Shift+Alt+Right on Windows and Linux.
+    /// </summary>
+    public static KeyGesture ExpandSelection => SelectionScope(Key.Right);
+
+    /// <summary>The keys that shrink the editor's selection back: as <see cref="ExpandSelection"/>, with Left.</summary>
+    public static KeyGesture ShrinkSelection => SelectionScope(Key.Left);
+
+    private static KeyGesture SelectionScope(Key key) =>
+        new(key, IsMac ? KeyModifiers.Control | KeyModifiers.Shift | KeyModifiers.Meta : KeyModifiers.Shift | KeyModifiers.Alt);
 
     /// <summary>The keys that show or hide the preview beside the editor in the tab shown.</summary>
     public static KeyGesture SplitPreview => new(Key.P, CommandModifier() | KeyModifiers.Alt);

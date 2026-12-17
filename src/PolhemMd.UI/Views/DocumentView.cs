@@ -271,7 +271,8 @@ internal sealed partial class DocumentView : UserControl, IDocumentHost, IDispos
     }
 
     /// <summary>
-    /// The editor's context menu: Edit with AI, then the clipboard commands, which paste images as the Edit menu does.
+    /// The editor's context menu: Edit with AI, then the clipboard commands, which paste images as the Edit menu does, then
+    /// the selection commands.
     /// </summary>
     private ContextMenu EditorMenu()
     {
@@ -292,6 +293,8 @@ internal sealed partial class DocumentView : UserControl, IDocumentHost, IDispos
                 Item(nameof(Strings.MenuItem_Paste), () => _ = PasteAsync(), Shortcuts.Command(Key.V)),
                 new Separator(),
                 Item(nameof(Strings.MenuItem_SelectAll), _editor.SelectAll, Shortcuts.Command(Key.A)),
+                Item(nameof(Strings.MenuItem_ExpandSelection), _editor.ExpandSelection, Shortcuts.ExpandSelection),
+                Item(nameof(Strings.MenuItem_ShrinkSelection), _editor.ShrinkSelection, Shortcuts.ShrinkSelection),
             },
         };
     }
