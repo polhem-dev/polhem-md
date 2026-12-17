@@ -311,6 +311,11 @@
   <data name="Images_HeldBack" xml:space="preserve"><value>Images from other sites are not loaded yet: {0}</value></data>
   <data name="Images_Load" xml:space="preserve"><value>Load Images</value></data>
   <data name="Settings_LoadRemoteImages" xml:space="preserve"><value>Load images from other sites in documents from the web without asking</value></data>
+  <data name="Images_Trust" xml:space="preserve"><value>Always Load from These Sites</value></data>
+  <data name="Settings_TrustedImageSites" xml:space="preserve"><value>Sites to always load images from</value></data>
+  <data name="Settings_TrustedImageSites_Add" xml:space="preserve"><value>Add Site</value></data>
+  <data name="Settings_TrustedImageSites_Remove" xml:space="preserve"><value>Remove {0}</value></data>
+  <data name="Settings_TrustedImageSites_Invalid" xml:space="preserve"><value>Enter the name of a site, such as img.shields.io, or its address.</value></data>
   <data name="Settings_ShowFrontMatter" xml:space="preserve"><value>Show front matter (title, date, tags) at the top of a document</value></data>
   <data name="Remote_Loading" xml:space="preserve"><value>Opening {0}…</value></data>
   <data name="Access_Needed" xml:space="preserve"><value>Images and linked files beside this document are in “{0}”. Allow the folder to show them.</value></data>

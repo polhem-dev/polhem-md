@@ -311,6 +311,11 @@
   <data name="Images_HeldBack" xml:space="preserve"><value>ほかのサイトの画像はまだ読み込んでいません：{0}</value></data>
   <data name="Images_Load" xml:space="preserve"><value>画像を読み込む</value></data>
   <data name="Settings_LoadRemoteImages" xml:space="preserve"><value>Web 上の文書で、ほかのサイトの画像を確認せずに読み込む</value></data>
+  <data name="Images_Trust" xml:space="preserve"><value>これらのサイトは常に読み込む</value></data>
+  <data name="Settings_TrustedImageSites" xml:space="preserve"><value>画像を常に読み込むサイト</value></data>
+  <data name="Settings_TrustedImageSites_Add" xml:space="preserve"><value>サイトを追加</value></data>
+  <data name="Settings_TrustedImageSites_Remove" xml:space="preserve"><value>{0} を削除</value></data>
+  <data name="Settings_TrustedImageSites_Invalid" xml:space="preserve"><value>サイト名（img.shields.io など）またはアドレスを入力してください。</value></data>
   <data name="Settings_ShowFrontMatter" xml:space="preserve"><value>文書の先頭に front matter（タイトル、日付、タグ）を表示する</value></data>
   <data name="Remote_Loading" xml:space="preserve"><value>{0} を開いています…</value></data>
   <data name="Access_Needed" xml:space="preserve"><value>この文書の横にある画像やリンク先のファイルは「{0}」フォルダにあります。表示するにはアクセスを許可してください。</value></data>

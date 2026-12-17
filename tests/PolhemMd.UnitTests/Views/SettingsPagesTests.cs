@@ -7,6 +7,26 @@ namespace PolhemMd.UnitTests.Views;
 
 public sealed class SettingsPagesTests
 {
+    [AvaloniaFact(DisplayName = "Sites to load images from are added from a name or an address, refused when the text names none, and removed")]
+    public void TrustedImageSites()
+    {
+        var settings = new AppSettings();
+        var saves = 0;
+        var editor = new TrustedImageSitesEditor(settings, () => saves++);
+
+        editor.Add("https://img.shields.io/badge/a-b-green");
+        editor.Add("IMG.shields.io");
+        editor.Add("not a site");
+        Assert.True(editor.ShowsError);
+        editor.Add("sonarcloud.io");
+        Assert.False(editor.ShowsError);
+        Assert.Equal(["img.shields.io", "sonarcloud.io"], settings.TrustedImageSites);
+
+        editor.Remove("IMG.SHIELDS.IO");
+        Assert.Equal(["sonarcloud.io"], editor.Sites);
+        Assert.Equal(3, saves);
+    }
+
     [AvaloniaFact(DisplayName = "A command without a name, or without an instruction, cannot be saved, and says why")]
     public void CommandValidation()
     {

@@ -311,6 +311,11 @@
   <data name="Images_HeldBack" xml:space="preserve"><value>尚未加载其他网站的图片：{0}</value></data>
   <data name="Images_Load" xml:space="preserve"><value>加载图片</value></data>
   <data name="Settings_LoadRemoteImages" xml:space="preserve"><value>网络文档中其他网站的图片直接加载，不先询问</value></data>
+  <data name="Images_Trust" xml:space="preserve"><value>始终加载这些网站</value></data>
+  <data name="Settings_TrustedImageSites" xml:space="preserve"><value>始终加载图片的网站</value></data>
+  <data name="Settings_TrustedImageSites_Add" xml:space="preserve"><value>添加网站</value></data>
+  <data name="Settings_TrustedImageSites_Remove" xml:space="preserve"><value>移除 {0}</value></data>
+  <data name="Settings_TrustedImageSites_Invalid" xml:space="preserve"><value>请输入网站名称（例如 img.shields.io）或网址。</value></data>
   <data name="Settings_ShowFrontMatter" xml:space="preserve"><value>在文档开头显示 front matter（标题、日期、标签）</value></data>
   <data name="Remote_Loading" xml:space="preserve"><value>正在打开 {0}…</value></data>
   <data name="Access_Needed" xml:space="preserve"><value>这份文档旁的图片与链接的文件在“{0}”文件夹中，允许访问后才能显示。</value></data>

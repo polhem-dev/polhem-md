@@ -72,9 +72,13 @@ internal sealed partial class DocumentView
         SetDocument(MarkdownDocument.FromAddress(address, text));
     }
 
-    /// <summary>Whether an image of a web document loads now: from its own site, or once the user let them all load.</summary>
+    /// <summary>
+    /// Whether an image of a web document loads now: from its own site, from a site the user trusts, or once the user let
+    /// them all load. A site is trusted by the address the image is asked for at, the one the bar names.
+    /// </summary>
     private bool AllowsImage(Uri image, Uri document) =>
-        _imagesAllowed || _appSession.Settings.LoadRemoteImages || RemoteAddress.IsSameOrigin(image, document);
+        _imagesAllowed || _appSession.Settings.LoadRemoteImages || RemoteAddress.IsSameOrigin(image, document)
+        || ImageSites.Allows(_appSession.Settings.TrustedImageSites, RequestedAddress(image), document);
 
     /// <summary>Lets the images held back load, as the bar's button does.</summary>
     internal void LoadHeldBackImages()
@@ -83,6 +87,24 @@ internal sealed partial class DocumentView
         _viewer.ReloadHeldBackImages();
         UpdateImagesBar();
     }
+
+    /// <summary>
+    /// Trusts the sites the bar names, so their images load at once in every document from the web, and lets the images
+    /// held back load, as the bar's second button does.
+    /// </summary>
+    internal void TrustHeldBackImageSites()
+    {
+        if (ImageSites.Add(_appSession.Settings.TrustedImageSites, HeldBackSites()))
+        {
+            _appSession.SaveSettings();
+        }
+        _viewer.ReloadHeldBackImages();
+        UpdateImagesBar();
+    }
+
+    /// <summary>The hosts the images held back are asked from; local images wait for their folder instead.</summary>
+    private List<string> HeldBackSites() =>
+        _viewer.HeldBackImages.Where(u => !u.IsFile).Select(u => RequestedAddress(u).Host).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
 
     private Border CreateLoadingBar()
     {
@@ -108,17 +130,20 @@ internal sealed partial class DocumentView
         _imagesBarText = new TextBlock { TextWrapping = TextWrapping.Wrap, VerticalAlignment = VerticalAlignment.Center };
         var load = LocBindings.Bind(new Button { VerticalAlignment = VerticalAlignment.Center }, ContentControl.ContentProperty, nameof(Strings.Images_Load));
         load.Click += (_, _) => LoadHeldBackImages();
+        var trust = LocBindings.Bind(new Button { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, AppTheme.Space2, 0) }, ContentControl.ContentProperty, nameof(Strings.Images_Trust));
+        trust.Click += (_, _) => TrustHeldBackImageSites();
         var icon = new IconGlyph(AppIcons.Image, 16) { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, AppTheme.Space2, 0) };
         TextElement.SetForeground(icon, AppTheme.AccentForeground);
         DockPanel.SetDock(icon, Dock.Left);
         DockPanel.SetDock(load, Dock.Right);
+        DockPanel.SetDock(trust, Dock.Right);
         _imagesBar = AppTheme.Bind(
             new Border
             {
                 IsVisible = false,
                 Padding = new Thickness(AppTheme.Space3, AppTheme.Space2),
                 BorderThickness = new Thickness(0, 0, 0, 1),
-                Child = new DockPanel { Children = { icon, load, _imagesBarText } },
+                Child = new DockPanel { Children = { icon, load, trust, _imagesBarText } },
             },
             Border.BackgroundProperty,
             AppTheme.PanelBackground);
@@ -132,12 +157,11 @@ internal sealed partial class DocumentView
     private void UpdateImagesBar()
     {
         // Local images held back wait for their folder, which the access bar asks for.
-        var held = _viewer.HeldBackImages.Where(u => !u.IsFile).ToList();
-        _imagesBar.IsVisible = held.Count > 0;
-        if (held.Count > 0)
+        var sites = HeldBackSites();
+        _imagesBar.IsVisible = sites.Count > 0;
+        if (sites.Count > 0)
         {
-            var sites = string.Join(", ", held.Select(u => RequestedAddress(u).Host).Distinct(StringComparer.OrdinalIgnoreCase));
-            _imagesBarText.Text = Loc.F(nameof(Strings.Images_HeldBack), sites);
+            _imagesBarText.Text = Loc.F(nameof(Strings.Images_HeldBack), string.Join(", ", sites));
         }
     }
 }
