@@ -3,6 +3,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Layout;
+using PolhemMd.AI;
 using PolhemMd.Credentials;
 using PolhemMd.Localization;
 using PolhemMd.Settings;
@@ -103,17 +104,9 @@ internal sealed class SettingsEditor
         _models.Edited += (_, _) => MarkEdited();
         _commands.Edited += (_, _) => MarkEdited();
 
-        var general = new StackPanel
-        {
-            Spacing = AppTheme.Space3,
-            Children =
-            {
-                SettingsLayout.Form(GeneralRows(platformRows)),
-                SettingsLayout.Note(nameof(Strings.Settings_AppliesAtOnce)),
-            },
-        };
+        var general = SettingsLayout.Form(GeneralRows(platformRows));
         var models = new DockPanel();
-        var modelsIntro = SettingsLayout.Note(nameof(Strings.Settings_ModelsIntro));
+        var modelsIntro = SettingsLayout.Note(AppleModelSupport.SupportedHere ? nameof(Strings.Settings_ModelsIntro_Apple) : nameof(Strings.Settings_ModelsIntro));
         modelsIntro.Margin = new Thickness(0, 0, 0, AppTheme.Space3);
         DockPanel.SetDock(modelsIntro, Dock.Top);
         models.Children.Add(modelsIntro);
@@ -201,8 +194,9 @@ internal sealed class SettingsEditor
         LocBindings.Bind(new CheckBox { IsChecked = isChecked }, ContentControl.ContentProperty, key);
 
     /// <summary>
-    /// The rows of the General page: the front end's own before the version, and the update check's only where the app
-    /// looks for its own updates.
+    /// The rows of the General page: the front end's own before the version, the update check's only where the app looks
+    /// for its own updates, and the privacy policy last. The privacy policy says what the update check sends, so the check
+    /// needs no note of its own.
     /// </summary>
     private (string Label, Control Control)[] GeneralRows(IEnumerable<(string Label, Control Control)> platformRows)
     {
@@ -217,18 +211,15 @@ internal sealed class SettingsEditor
             (nameof(Strings.Settings_DocumentFont), _font),
             (nameof(Strings.Settings_FontSize), _fontSize),
             (nameof(Strings.Settings_ReadingWidth), _readingWidth),
-            (string.Empty, _autoSave),
-            (string.Empty, _markAiText),
-            (string.Empty, _loadRemoteImages),
-            (string.Empty, _showFrontMatter),
+            (string.Empty, new StackPanel { Children = { _autoSave, _markAiText, _loadRemoteImages, _showFrontMatter } }),
             .. platformRows,
             (nameof(Strings.Settings_Version), Version),
-            (string.Empty, PrivacyPolicy),
         ];
         if (_appSession.OffersUpdates)
         {
-            rows.Add((string.Empty, new StackPanel { Spacing = AppTheme.Space1, Children = { CheckForUpdates, SettingsLayout.Note(nameof(Strings.Settings_CheckForUpdatesNote)) } }));
+            rows.Add((string.Empty, CheckForUpdates));
         }
+        rows.Add((string.Empty, PrivacyPolicy));
         return [.. rows];
     }
 
