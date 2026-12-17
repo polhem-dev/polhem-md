@@ -5,6 +5,7 @@ using Avalonia.Media;
 using Avalonia.Input;
 using Avalonia.Platform.Storage;
 using PolhemMd.Localization;
+using PolhemMd.Theme;
 
 namespace PolhemMd.Views;
 
@@ -39,11 +40,28 @@ internal sealed partial class MainView : UserControl, IDialogHost
         _pages.TemplateApplied += (_, e) =>
         {
             back = e.NameScope.Find<Button>("PART_BackButton");
+            if (back is not null)
+            {
+                LookLikeIconButton(back);
+            }
             NameBack();
         };
         _pages.Pushed += (_, _) => NameBack();
         _pages.Popped += (_, _) => NameBack();
         _pages.PoppedToRoot += (_, _) => NameBack();
+    }
+
+    /// <summary>
+    /// Makes the bar's back button, which comes with the theme's own arrow, look like the icon buttons at the other end
+    /// of the bar: the same arrow of <see cref="AppIcons"/>, size, color and inset from the edge of the screen.
+    /// </summary>
+    private static void LookLikeIconButton(Button back)
+    {
+        IconButtonLook.ApplyLook(back, AppIcons.ArrowLeft);
+        back.VerticalAlignment = VerticalAlignment.Center;
+        back.Margin = new Avalonia.Thickness(AppTheme.Space2, 0, 0, 0);
+        // The theme colors the arrow like the bar's title; the buttons at the other end take a button's text color.
+        back.Bind(ForegroundProperty, back.GetResourceObservable("ButtonForeground"));
     }
 
     /// <summary>
@@ -93,7 +111,7 @@ internal sealed partial class MainView : UserControl, IDialogHost
     /// </summary>
     internal static void SetCommandBar(Page page, Control bar)
     {
-        bar.Margin = new Avalonia.Thickness(0, 0, PolhemMd.Theme.AppTheme.Space2, 0);
+        bar.Margin = new Avalonia.Thickness(0, 0, AppTheme.Space2, 0);
         NavigationPage.SetTopCommandBar(page, bar);
     }
 

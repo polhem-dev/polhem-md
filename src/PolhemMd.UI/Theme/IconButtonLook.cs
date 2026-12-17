@@ -15,6 +15,18 @@ internal static class IconButtonLook
 
     public static void Apply(ContentControl button, Geometry icon, string name, KeyGesture? shortcut)
     {
+        ApplyLook(button, icon);
+        // The name follows the interface language, in the tooltip and for screen readers alike.
+        LocBindings.Bind(button, ToolTip.TipProperty, () => Tooltip(Loc.T(name), shortcut));
+        LocBindings.Bind(button, AutomationProperties.NameProperty, () => Loc.T(name));
+    }
+
+    /// <summary>
+    /// Gives <paramref name="button"/> the size and look of an icon button, for a button the app does not create, whose
+    /// name is set elsewhere.
+    /// </summary>
+    public static void ApplyLook(ContentControl button, Geometry icon)
+    {
         button.Content = new IconGlyph(icon);
         button.Width = Size;
         button.Height = Size;
@@ -30,9 +42,6 @@ internal static class IconButtonLook
         button.Resources["ToggleButtonBorderBrushDisabled"] = Brushes.Transparent;
         button.HorizontalContentAlignment = HorizontalAlignment.Center;
         button.VerticalContentAlignment = VerticalAlignment.Center;
-        // The name follows the interface language, in the tooltip and for screen readers alike.
-        LocBindings.Bind(button, ToolTip.TipProperty, () => Tooltip(Loc.T(name), shortcut));
-        LocBindings.Bind(button, AutomationProperties.NameProperty, () => Loc.T(name));
     }
 
     /// <summary>The tooltip of an icon button: its name, and its keys when it has some.</summary>
