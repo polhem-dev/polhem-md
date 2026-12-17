@@ -102,6 +102,8 @@ internal static class AppMenu
             Item(nameof(Strings.MenuItem_Copy), () => _ = window.Workbench.CopyAsync(), Shortcuts.Command(Key.C)),
             Item(nameof(Strings.MenuItem_Paste), () => _ = window.Workbench.PasteAsync(), Shortcuts.Command(Key.V)),
             Item(nameof(Strings.MenuItem_SelectAll), window.Workbench.SelectAll, Shortcuts.Command(Key.A)),
+            Item(nameof(Strings.MenuItem_ExpandSelection), window.Workbench.ExpandSelection, Shortcuts.ExpandSelection),
+            Item(nameof(Strings.MenuItem_ShrinkSelection), window.Workbench.ShrinkSelection, Shortcuts.ShrinkSelection),
             new NativeMenuItemSeparator(),
             Item(nameof(Strings.MenuItem_Find), window.Workbench.Find, Shortcuts.Command(Key.F)),
             Item(nameof(Strings.MenuItem_Replace), window.Workbench.Replace, Shortcuts.Replace),

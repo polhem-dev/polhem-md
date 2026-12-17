@@ -37,6 +37,12 @@ public sealed class ShortcutsTests
     public void KeyCharacter(Key key, bool isMacOS, string expected) =>
         Assert.Equal(expected, Shortcuts.Display(new KeyGesture(key, Shortcuts.CommandModifier(isMacOS)), isMacOS));
 
+    [Theory(DisplayName = "The arrow keys are written as arrows")]
+    [InlineData(Key.Right, KeyModifiers.Control | KeyModifiers.Shift | KeyModifiers.Meta, true, "⌃⇧⌘→")]
+    [InlineData(Key.Left, KeyModifiers.Shift | KeyModifiers.Alt, false, "Alt+Shift+←")]
+    public void ArrowNames(Key key, KeyModifiers modifiers, bool isMacOS, string expected) =>
+        Assert.Equal(expected, Shortcuts.Display(new KeyGesture(key, modifiers), isMacOS));
+
     [Fact(DisplayName = "Escape is written as Esc")]
     public void EscapeName() => Assert.Equal("Esc", Shortcuts.Display(new KeyGesture(Key.Escape), isMacOS: false));
 

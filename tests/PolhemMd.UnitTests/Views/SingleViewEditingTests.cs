@@ -141,21 +141,33 @@ public sealed class SingleViewEditingTests : IDisposable
         window.Close();
     }
 
-    [AvaloniaFact(DisplayName = "The editor's context menu holds Edit with AI, Cut, Copy, Paste and Select all, and Select all selects the text")]
+    [AvaloniaFact(DisplayName = "The editor's context menu holds Edit with AI, the clipboard commands and the selection commands, which select the text")]
     public async Task EditorMenu()
     {
         var (window, main, _) = Show();
         var page = await OpenAsync(main);
         page.SetMode(DocumentMode.Edit);
-        var menu = page.View.Editor.ContextMenu!;
+        var editor = page.View.Editor;
+        var items = editor.ContextMenu!.Items.OfType<MenuItem>().ToList();
+        void Click(string name) =>
+            items.Single(i => Equals(i.Header, Loc.T(name))).RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(MenuItem.ClickEvent));
 
         Assert.Equal(
-            new[] { Strings.MenuItem_EditWithAi, Strings.MenuItem_Cut, Strings.MenuItem_Copy, Strings.MenuItem_Paste, Strings.MenuItem_SelectAll }.Select(k => Loc.T(k)),
-            menu.Items.OfType<MenuItem>().Select(i => i.Header as string));
+            new[]
+            {
+                Strings.MenuItem_EditWithAi, Strings.MenuItem_Cut, Strings.MenuItem_Copy, Strings.MenuItem_Paste,
+                Strings.MenuItem_SelectAll, Strings.MenuItem_ExpandSelection, Strings.MenuItem_ShrinkSelection,
+            }.Select(k => Loc.T(k)),
+            items.Select(i => i.Header as string));
 
-        menu.Items.OfType<MenuItem>().Last().RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(MenuItem.ClickEvent));
+        Click(nameof(Strings.MenuItem_SelectAll));
+        Assert.Equal(Text, editor.SelectedText);
 
-        Assert.Equal(Text, page.View.Editor.SelectedText);
+        editor.Select(10, 0);
+        Click(nameof(Strings.MenuItem_ExpandSelection));
+        Assert.Equal("One", editor.SelectedText);
+        Click(nameof(Strings.MenuItem_ShrinkSelection));
+        Assert.Equal((10, 0), (editor.SelectionStart, editor.SelectionLength));
         window.Close();
     }
 

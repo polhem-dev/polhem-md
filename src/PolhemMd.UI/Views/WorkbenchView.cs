@@ -41,6 +41,8 @@ internal sealed class WorkbenchView : UserControl, IWorkbenchHost, IDisposable
         Bind(Shortcuts.Command(Key.O), () => _ = Workbench.OpenAsync());
         Bind(Shortcuts.Command(Key.O, shift: true), () => _ = Workbench.OpenFolderAsync());
         Bind(Shortcuts.Command(Key.L), () => _ = Workbench.OpenAddressAsync());
+        Bind(Shortcuts.ExpandSelection, Workbench.ExpandSelection);
+        Bind(Shortcuts.ShrinkSelection, Workbench.ShrinkSelection);
         Bind(Shortcuts.Command(Key.F), Workbench.Find);
         Bind(Shortcuts.Replace, Workbench.Replace);
         Bind(DocumentWorkbench.FindInFolderGesture, Workbench.FindInFolder);
