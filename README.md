@@ -80,6 +80,8 @@ Settings > General turns the daily check off. A new version is installed the sam
   code in a monospaced font even when the text is in a proportional one.
 - A **formatting bar** above the editor for bold, headings, lists, links, tables and more; the View menu hides it.
 - **Find and replace** in the editor, with match case, whole word and regular expressions.
+- **Expand the selection** to the word, the sentence, the paragraph, the block, the section and the whole text with
+  Ctrl+Shift+Cmd+→ (Shift+Alt+→), and shrink it back with ←; the Edit menu and the editor's context menu have both.
 - A window works in one **workspace**: a folder on this computer, a GitHub repository or a folder on Google Drive,
   opened with File > Open Folder…, Open GitHub Repository… or Open Google Drive Folder…, from the welcome page, or by dropping a folder, or a repository's `github.com` address, on the window. The explorer in the
   sidebar lists its Markdown files, and the window's title and the status bar name it; New File creates one there.

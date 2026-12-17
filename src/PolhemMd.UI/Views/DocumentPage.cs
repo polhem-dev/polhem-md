@@ -221,6 +221,8 @@ internal sealed partial class DocumentPage : ContentPage
                 Item(nameof(Strings.MenuItem_Paste), () => _ = View.Editor.PasteAsync()),
                 new Separator(),
                 Item(nameof(Strings.MenuItem_SelectAll), View.Editor.SelectAll),
+                Item(nameof(Strings.MenuItem_ExpandSelection), View.Editor.ExpandSelection),
+                Item(nameof(Strings.MenuItem_ShrinkSelection), View.Editor.ShrinkSelection),
             },
         };
     }
