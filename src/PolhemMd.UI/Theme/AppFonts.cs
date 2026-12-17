@@ -73,10 +73,11 @@ internal static class AppFonts
 
     /// <summary>The CJK families, for Android or for the other platforms.</summary>
     /// <remarks>
-    /// On Android a family list that names two of Noto Sans CJK's languages, such as TC and SC, makes Avalonia 12.2.1 draw
-    /// every CJK character in the app as empty boxes or wrong glyphs, not only in that list (polhem-dev/polhem-md#252).
-    /// Android's Noto Sans CJK is one font collection for all of them, and Android finds the language's face by the text's
-    /// culture rather than by name, so the list there is the language's own name alone.
+    /// On Android a family list that names two of Noto Sans CJK's languages, such as TC and SC, made Avalonia 12.2.1 draw
+    /// every CJK character in the app as empty boxes or wrong glyphs, not only in that list (polhem-dev/polhem-md#252);
+    /// with 12.2.2 the same list drew correctly in the emulator. Android's Noto Sans CJK is one font collection for all of
+    /// them, and Android finds the language's face by the text's culture rather than by name, so the list there is the
+    /// language's own name alone.
     /// </remarks>
     internal static IReadOnlyList<string> CjkFamilies(CultureInfo culture, bool android)
     {
