@@ -2,27 +2,27 @@ import type { Env } from './env';
 import { signOut, token } from './session';
 import { callback, page, start } from './signIn';
 
-type Endpoint = (request: Request, env: Env, context: ExecutionContext) => Promise<Response>;
+type Endpoint = (request: Request, env: Env) => Promise<Response>;
 
 const pages = new Map<string, Endpoint>([['/github/start', start], ['/github/callback', callback]]);
 const calls = new Map<string, Endpoint>([['/github/token', token], ['/github/signout', signOut]]);
 
 export default {
-  async fetch(request, env, context): Promise<Response> {
+  async fetch(request, env): Promise<Response> {
     const { pathname } = new URL(request.url);
     const openPage = request.method === 'GET' ? pages.get(pathname) : undefined;
     const call = calls.get(pathname);
     let response: Response;
-    if (openPage === start && request.headers.get('Sec-Fetch-Site') === 'cross-site') {
-      // Only the app begins a sign-in. This comes before the limit, or another site could use up its visitors' share.
+    if (openPage && isForeign(request, openPage)) {
+      // Before the limit, or a page on another site could use up its visitors' share by loading these as images.
       return page('Connect from Polhem MD.', 403);
     }
     if (openPage) {
-      response = await answer(request, env, context, openPage, message => page(message, 500), () => page('Too many requests.', 429));
+      response = await answer(request, env, openPage, message => page(message, 500), () => page('Too many requests.', 429));
     } else if (call && request.method === 'OPTIONS') {
       return preflight(request, env);
     } else if (call && request.method === 'POST') {
-      response = await answerApp(request, env, context, call);
+      response = await answerApp(request, env, call);
     } else {
       return page('Not found.', 404);
     }
@@ -32,15 +32,22 @@ export default {
   },
 } satisfies ExportedHandler<Env>;
 
+/** Whether another site caused this: only the app begins a sign-in, and both pages open in a window of their own. */
+function isForeign(request: Request, openPage: Endpoint): boolean {
+  // Older browsers send neither header, and are let through.
+  return (request.headers.get('Sec-Fetch-Dest') ?? 'document') !== 'document'
+    || (openPage === start && request.headers.get('Sec-Fetch-Site') === 'cross-site');
+}
+
 async function answer(
-  request: Request, env: Env, context: ExecutionContext, endpoint: Endpoint,
+  request: Request, env: Env, endpoint: Endpoint,
   failed: (message: string) => Response, limited: () => Response,
 ): Promise<Response> {
   const { pathname } = new URL(request.url);
   try {
-    // Each endpoint has a count of its own, so requests another site causes to the callback do not hold up the app's.
+    // Each endpoint has a count of its own, so one that is asked too often does not hold up the others.
     const { success } = await env.RATE_LIMIT.limit({ key: `${pathname} ${request.headers.get('CF-Connecting-IP')}` });
-    return success ? await endpoint(request, env, context) : limited();
+    return success ? await endpoint(request, env) : limited();
   } catch (error) {
     // The message can come from anywhere, so only the kind of error is logged.
     console.error({ endpoint: `${request.method} ${pathname}`, error: error instanceof Error ? error.name : 'unknown' });
@@ -48,14 +55,14 @@ async function answer(
   }
 }
 
-async function answerApp(request: Request, env: Env, context: ExecutionContext, endpoint: Endpoint): Promise<Response> {
+async function answerApp(request: Request, env: Env, endpoint: Endpoint): Promise<Response> {
   // A JSON body makes the browser ask first (a preflight), so no other site can send this with a plain form.
   const type = request.headers.get('Content-Type')?.split(';')[0]?.trim().toLowerCase();
   if (request.headers.get('Origin') !== env.APP_ORIGIN || type !== 'application/json') {
     return page('Forbidden.', 403);
   }
   const response = await answer(
-    request, env, context, endpoint,
+    request, env, endpoint,
     () => Response.json({ error: 'server_error' }, { status: 500 }),
     () => Response.json({ error: 'too_many_requests' }, { status: 429 }));
   allowApp(response.headers, env);

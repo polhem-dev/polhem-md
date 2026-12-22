@@ -1,4 +1,3 @@
-import { createExecutionContext, waitOnExecutionContext } from 'cloudflare:test';
 import { env as settings } from 'cloudflare:workers';
 import type { Env } from '../src/env';
 import worker from '../src/index';
@@ -26,9 +25,7 @@ export class Browser {
       headers.set('Cookie', [...this.jar].map(([name, value]) => `${name}=${value}`).join('; '));
     }
     const request = new Request(new URL(path, service), { ...init, headers }) as Parameters<typeof worker.fetch>[0];
-    const context = createExecutionContext();
-    const response = await worker.fetch(request, this.env, context);
-    await waitOnExecutionContext(context);
+    const response = await worker.fetch(request, this.env);
     for (const line of response.headers.getSetCookie()) {
       const [, name, value] = /^([^=]+)=([^;]*)/.exec(line)!;
       this.lines.set(name!, line);

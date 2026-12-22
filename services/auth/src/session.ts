@@ -48,8 +48,7 @@ export async function signOut(request: Request, env: Env): Promise<Response> {
   return Response.json({ revoked }, { headers: { 'Set-Cookie': dropSession } });
 }
 
-/** Ends a sign-in at GitHub, and returns whether GitHub did. */
-export async function end(session: Session, env: Env): Promise<boolean> {
+async function end(session: Session, env: Env): Promise<boolean> {
   let access = session.access;
   if (isDue(session)) {
     // GitHub revokes only an access token that still works. One that ran out has to be renewed first, or its refresh
@@ -60,7 +59,7 @@ export async function end(session: Session, env: Env): Promise<boolean> {
       if (!(error instanceof GitHubError)) {
         throw error;
       }
-      console.warn({ ending: 'refresh', github: error.code });
+      console.warn({ endpoint: 'POST /github/signout', github: error.code });
       return false;
     }
   }
