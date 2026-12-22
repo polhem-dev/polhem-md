@@ -15,7 +15,7 @@ namespace PolhemMd.GitHub;
 /// target first, and sends the token only with the first request, which goes to GitHub's API. A redirect is followed
 /// without the token, wherever it leads.
 /// </remarks>
-internal sealed class GitHubImageReader(HttpClient http, GitHubSession session)
+internal sealed class GitHubImageReader(HttpClient http, IGitHubSession session)
 {
     /// <summary>The most redirects followed for one image.</summary>
     public const int MaxRedirects = 5;

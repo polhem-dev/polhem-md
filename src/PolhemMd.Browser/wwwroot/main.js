@@ -110,6 +110,24 @@ const pickFromDrive = async (token, developerKey, appId, pick, locale) => {
     });
 };
 
+// The sign-in service that keeps the GitHub sign-in in a cookie of its own; maintainers/auth-service.md describes it.
+// One request runs at a time across the browser's tabs, as a refresh token works once and a refresh that ends after a
+// sign-out would sign the user in again. With keepalive, closing the page does not stop a refresh half way.
+const postToAuthService = (address, body) => {
+    const post = async () => {
+        const response = await fetch(address, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body,
+            credentials: 'include',
+            keepalive: true,
+            signal: AbortSignal.timeout(40_000),
+        });
+        return JSON.stringify({ status: response.status, body: await response.text() });
+    };
+    return navigator.locks ? navigator.locks.request('polhem-md.github', post) : post();
+};
+
 // The runtime loads the resources of the browser's language only, and the app switches language while it runs.
 // The loading screen of index.html shows the runtime's files arriving, and the app's fonts take the rest of the bar.
 const runtime = await dotnet
@@ -126,6 +144,7 @@ runtime.setModuleImports('main.js', {
     appStarted: () => globalThis.polhemSplash?.started(),
     canSaveInPlace: () => 'showSaveFilePicker' in globalThis,
     pickFromDrive,
+    postToAuthService,
     ...dataImports,
 });
 // The service worker caches the app's files, so that an installed app starts without the network (polhem-dev/polhem-md#297).

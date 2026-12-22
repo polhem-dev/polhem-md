@@ -16,7 +16,7 @@ namespace PolhemMd.GitHub;
 /// Changes are committed with GraphQL's <c>createCommitOnBranch</c>, whose commits GitHub signs; a commit made through the
 /// REST contents endpoint is not signed, which a branch that requires signed commits refuses.
 /// </remarks>
-internal sealed class GitHubClient(HttpClient http, GitHubSession session)
+internal sealed class GitHubClient(HttpClient http, IGitHubSession session)
 {
     // The property of an account in GitHub's answers that holds its name.
     private const string LoginProperty = "login";
@@ -96,35 +96,6 @@ internal sealed class GitHubClient(HttpClient http, GitHubSession session)
     {
         var json = await GetAsync("user", cancellationToken);
         return GitHubHttp.String(json, LoginProperty) ?? throw new GitHubException(GitHubFailure.Other, "GitHub did not say which account is signed in.");
-    }
-
-    /// <summary>
-    /// The account a personal access token belongs to, asked with that token before it is kept, so a token GitHub
-    /// refuses never signs the user in.
-    /// </summary>
-    /// <exception cref="GitHubException">
-    /// GitHub refused the token (<see cref="GitHubFailure.SignInNeeded"/>), or could not be asked.
-    /// </exception>
-    public async Task<string> TokenLoginAsync(string token, CancellationToken cancellationToken)
-    {
-        using var request = Request(HttpMethod.Get, "user", token);
-        var (status, json) = await GitHubHttp.SendAsync(http, request, cancellationToken);
-        if (status == HttpStatusCode.Unauthorized)
-        {
-            throw new GitHubException(GitHubFailure.SignInNeeded, GitHubHttp.Message(json, "GitHub did not accept the token."));
-        }
-        await CheckStatusAsync(status, json);
-        return GitHubHttp.String(json, LoginProperty) ?? throw new GitHubException(GitHubFailure.Other, "GitHub did not say which account the token belongs to.");
-    }
-
-    /// <summary>
-    /// The repositories the signed-in user may read, by name. For a personal access token these are the ones the token
-    /// was given; the app's installations are only known to a GitHub App's token.
-    /// </summary>
-    public async Task<IReadOnlyList<GitHubRepository>> UserRepositoriesAsync(CancellationToken cancellationToken)
-    {
-        var pages = await GetPagesAsync("user/repos", null, cancellationToken);
-        return [.. pages.Select(ReadRepository).OfType<GitHubRepository>().DistinctBy(r => r.FullName, StringComparer.OrdinalIgnoreCase).Order(Comparer<GitHubRepository>.Create((a, b) => StringComparer.OrdinalIgnoreCase.Compare(a.FullName, b.FullName)))];
     }
 
     /// <summary>The accounts and organizations the app is installed on that the signed-in user can see, by name.</summary>
@@ -240,10 +211,8 @@ internal sealed class GitHubClient(HttpClient http, GitHubSession session)
             },
         };
         var payload = new JsonObject { ["query"] = Mutation, ["variables"] = new JsonObject { ["input"] = input } };
-        using var request = await RequestAsync(HttpMethod.Post, "graphql", cancellationToken);
-        request.Content = new StringContent(payload.ToJsonString(), Encoding.UTF8, JsonMediaType);
-        var (status, json) = await GitHubHttp.SendAsync(http, request, cancellationToken);
-        await CheckStatusAsync(status, json);
+        var (status, json) = await SendAsync(HttpMethod.Post, "graphql", payload.ToJsonString(), cancellationToken);
+        CheckStatus(status, json);
         if (json.TryGetProperty("errors", out var errors) && errors.ValueKind == JsonValueKind.Array && errors.GetArrayLength() > 0)
         {
             // NOTE: GraphQL reports its errors with a success status, so only the errors list tells them.
@@ -267,24 +236,20 @@ internal sealed class GitHubClient(HttpClient http, GitHubSession session)
     public async Task<bool> CreateBranchAsync(string owner, string repository, string branch, string commit, CancellationToken cancellationToken)
     {
         var body = new JsonObject { ["ref"] = $"refs/heads/{branch}", ["sha"] = commit };
-        using var request = await RequestAsync(HttpMethod.Post, $"repos/{Escape(owner)}/{Escape(repository)}/git/refs", cancellationToken);
-        request.Content = new StringContent(body.ToJsonString(), Encoding.UTF8, JsonMediaType);
-        var (status, json) = await GitHubHttp.SendAsync(http, request, cancellationToken);
+        var (status, json) = await SendAsync(HttpMethod.Post, $"repos/{Escape(owner)}/{Escape(repository)}/git/refs", body.ToJsonString(), cancellationToken);
         if (status == HttpStatusCode.UnprocessableEntity && GitHubHttp.Message(json, string.Empty).Contains("already exists", StringComparison.OrdinalIgnoreCase))
         {
             return false;
         }
-        await CheckStatusAsync(status, json);
+        CheckStatus(status, json);
         return true;
     }
 
     /// <summary>The user's fork of the repository, made when they have none; GitHub may take a moment to fill a new one.</summary>
     public async Task<GitHubRepository> ForkAsync(string owner, string repository, CancellationToken cancellationToken)
     {
-        using var request = await RequestAsync(HttpMethod.Post, $"repos/{Escape(owner)}/{Escape(repository)}/forks", cancellationToken);
-        request.Content = new StringContent("{}", Encoding.UTF8, JsonMediaType);
-        var (status, json) = await GitHubHttp.SendAsync(http, request, cancellationToken);
-        await CheckStatusAsync(status, json);
+        var (status, json) = await SendAsync(HttpMethod.Post, $"repos/{Escape(owner)}/{Escape(repository)}/forks", "{}", cancellationToken);
+        CheckStatus(status, json);
         var forkOwner = json.TryGetProperty("owner", out var ownerJson) ? GitHubHttp.String(ownerJson, LoginProperty) : null;
         return forkOwner is not null && GitHubHttp.String(json, "name") is { } name
             ? new GitHubRepository(forkOwner, name, true)
@@ -304,10 +269,8 @@ internal sealed class GitHubClient(HttpClient http, GitHubSession session)
         {
             fields["body"] = body;
         }
-        using var request = await RequestAsync(HttpMethod.Post, $"repos/{Escape(file.Owner)}/{Escape(file.Repository)}/pulls", cancellationToken);
-        request.Content = new StringContent(fields.ToJsonString(), Encoding.UTF8, JsonMediaType);
-        var (status, json) = await GitHubHttp.SendAsync(http, request, cancellationToken);
-        await CheckStatusAsync(status, json);
+        var (status, json) = await SendAsync(HttpMethod.Post, $"repos/{Escape(file.Owner)}/{Escape(file.Repository)}/pulls", fields.ToJsonString(), cancellationToken);
+        CheckStatus(status, json);
         return Uri.TryCreate(GitHubHttp.String(json, "html_url"), UriKind.Absolute, out var page)
             ? page
             : throw new GitHubException(GitHubFailure.Other, "GitHub did not give the pull request's address.");
@@ -371,15 +334,37 @@ internal sealed class GitHubClient(HttpClient http, GitHubSession session)
 
     private async Task<JsonElement> GetAsync(string path, CancellationToken cancellationToken)
     {
-        using var request = await RequestAsync(HttpMethod.Get, path, cancellationToken);
-        var (status, json) = await GitHubHttp.SendAsync(http, request, cancellationToken);
-        await CheckStatusAsync(status, json);
+        var (status, json) = await SendAsync(HttpMethod.Get, path, null, cancellationToken);
+        CheckStatus(status, json);
         return json;
+    }
+
+    /// <summary>
+    /// Sends a request as the signed-in user and returns GitHub's answer. A token GitHub refuses is tried again once when
+    /// the session has another; GitHub did nothing with the refused request.
+    /// </summary>
+    private async Task<(HttpStatusCode Status, JsonElement Json)> SendAsync(HttpMethod method, string path, string? body, CancellationToken cancellationToken)
+    {
+        for (var retried = false; ; retried = true)
+        {
+            var token = await session.AccessTokenAsync(cancellationToken);
+            using var request = Request(method, path, token);
+            if (body is not null)
+            {
+                request.Content = new StringContent(body, Encoding.UTF8, JsonMediaType);
+            }
+            var answer = await GitHubHttp.SendAsync(http, request, cancellationToken);
+            if (answer.Status != HttpStatusCode.Unauthorized || !await session.RefusedAsync(token) || retried)
+            {
+                return answer;
+            }
+        }
     }
 
     private async Task<byte[]> GetRawAsync(string path, CancellationToken cancellationToken)
     {
-        using var request = await RequestAsync(HttpMethod.Get, path, cancellationToken);
+        var token = await session.AccessTokenAsync(cancellationToken);
+        using var request = Request(HttpMethod.Get, path, token);
         request.Headers.Accept.Clear();
         request.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("application/vnd.github.raw+json"));
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
@@ -387,10 +372,11 @@ internal sealed class GitHubClient(HttpClient http, GitHubSession session)
         try
         {
             using var response = await http.SendAsync(request, timeout.Token);
-            if (!response.IsSuccessStatusCode)
+            if (response.StatusCode == HttpStatusCode.Unauthorized)
             {
-                await CheckStatusAsync(response.StatusCode, default);
+                await session.RefusedAsync(token);
             }
+            CheckStatus(response.StatusCode, default);
             return await response.Content.ReadAsByteArrayAsync(timeout.Token);
         }
         catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
@@ -403,12 +389,6 @@ internal sealed class GitHubClient(HttpClient http, GitHubSession session)
         }
     }
 
-    private async Task<HttpRequestMessage> RequestAsync(HttpMethod method, string path, CancellationToken cancellationToken)
-    {
-        var token = await session.AccessTokenAsync(cancellationToken);
-        return Request(method, path, token);
-    }
-
     private static HttpRequestMessage Request(HttpMethod method, string path, string token)
     {
         var request = new HttpRequestMessage(method, new Uri(GitHubApp.Api, path));
@@ -418,7 +398,7 @@ internal sealed class GitHubClient(HttpClient http, GitHubSession session)
         return request;
     }
 
-    private async Task CheckStatusAsync(HttpStatusCode status, JsonElement json)
+    private static void CheckStatus(HttpStatusCode status, JsonElement json)
     {
         if ((int)status < 400)
         {
@@ -428,8 +408,6 @@ internal sealed class GitHubClient(HttpClient http, GitHubSession session)
         switch (status)
         {
             case HttpStatusCode.Unauthorized:
-                // The token was revoked, or the user uninstalled the app; the user signs in again.
-                await session.SignOutAsync();
                 throw new GitHubException(GitHubFailure.SignInNeeded, message);
             case HttpStatusCode.Forbidden when IsNotInstalled(message):
                 throw new GitHubException(GitHubFailure.NotInstalled, message);

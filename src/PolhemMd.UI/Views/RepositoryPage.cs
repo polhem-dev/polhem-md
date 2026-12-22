@@ -12,7 +12,7 @@ namespace PolhemMd.Views;
 /// <summary>
 /// The single-view UI's way to pick a GitHub repository to open, from those the app is installed on, with a filter, as
 /// the desktop's repository dialog does. Until GitHub is connected it points to the settings' Connections page, which
-/// connects it, or takes a pasted personal access token in place where the app asks for one.
+/// connects it with a code, or connects it in place where GitHub opens in a popup.
 /// </summary>
 internal sealed class RepositoryPage : ContentPage
 {
@@ -34,33 +34,15 @@ internal sealed class RepositoryPage : ContentPage
         connect.Classes.Add("accent");
         connect.Click += (_, _) => _ = main.ShowSettingsAsync(SettingsPage.Connections);
         ConnectButton = connect;
-        var icon = AppTheme.Bind(new IconGlyph(AppIcons.GitHub, 32) { HorizontalAlignment = HorizontalAlignment.Center }, TextElement.ForegroundProperty, AppTheme.SecondaryText);
-        _notConnected = new StackPanel
+        if (appSession.GitHubSession.ConnectsWithCode)
         {
-            Spacing = AppTheme.Space2,
-            Margin = new Thickness(AppTheme.Space4),
-            VerticalAlignment = VerticalAlignment.Center,
-            IsVisible = false,
-            Children =
-            {
-                icon,
-                LocBindings.Bind(new TextBlock { FontWeight = FontWeight.SemiBold, HorizontalAlignment = HorizontalAlignment.Center, TextWrapping = TextWrapping.Wrap }, TextBlock.TextProperty, nameof(Strings.GitHub_NotConnected)),
-                LocBindings.Bind(
-                    AppTheme.Secondary(new TextBlock { FontSize = 12, TextWrapping = TextWrapping.Wrap, TextAlignment = TextAlignment.Center }),
-                    TextBlock.TextProperty,
-                    appSession.GitHubByToken ? nameof(Strings.Repository_SignInHintToken) : nameof(Strings.Repository_SignInHint)),
-                new Border { Height = AppTheme.Space1 },
-            },
-        };
-        if (appSession.GitHubByToken)
-        {
-            TokenForm = new GitHubTokenForm(appSession.GitHubSession, () => appSession.GitHubClient, brief: true);
-            TokenForm.Connected += (_, _) => Loading = LoadAsync();
-            ((StackPanel)_notConnected).Children.Add(TokenForm);
+            _notConnected = RepositoryPicker.NotConnected(connect, appSession.GitHubSession);
         }
         else
         {
-            ((StackPanel)_notConnected).Children.Add(connect);
+            ConnectForm = new GitHubConnectForm(appSession.GitHubSession, centered: true);
+            ConnectForm.Connected += (_, _) => Loading = LoadAsync();
+            _notConnected = RepositoryPicker.NotConnected(ConnectForm, appSession.GitHubSession);
         }
 
         Filter = LocBindings.Bind(new TextBox { Margin = new Thickness(AppTheme.Space4, AppTheme.Space2) }, TextBox.PlaceholderTextProperty, nameof(Strings.GitHub_Filter));
@@ -84,8 +66,8 @@ internal sealed class RepositoryPage : ContentPage
     /// <summary>Opens the settings at GitHub's card while GitHub is not connected.</summary>
     internal Button ConnectButton { get; }
 
-    /// <summary>Where the token is pasted, when GitHub connects with one.</summary>
-    internal GitHubTokenForm? TokenForm { get; }
+    /// <summary>Connects GitHub in place, where GitHub opens in a popup.</summary>
+    internal GitHubConnectForm? ConnectForm { get; }
 
     /// <summary>Whether the page points to the settings to connect GitHub.</summary>
     internal bool ShowsNotConnected => _notConnected.IsVisible;
@@ -105,6 +87,13 @@ internal sealed class RepositoryPage : ContentPage
         Loading = LoadAsync();
     }
 
+    /// <summary>Stops connecting, once the page is left.</summary>
+    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        ConnectForm?.Cancel();
+        base.OnDetachedFromVisualTree(e);
+    }
+
     private async Task LoadAsync()
     {
         var connected = await _appSession.GitHubSession.IsSignedInAsync();
@@ -120,12 +109,15 @@ internal sealed class RepositoryPage : ContentPage
         _status.IsVisible = true;
         try
         {
-            _repositories = _appSession.GitHubByToken
-                ? await _appSession.GitHubClient.UserRepositoriesAsync(CancellationToken.None)
-                : await _appSession.GitHubClient.InstalledRepositoriesAsync(CancellationToken.None);
+            _repositories = await _appSession.GitHubClient.InstalledRepositoriesAsync(CancellationToken.None);
             _status.Text = Loc.T(nameof(Strings.GitHub_RepositoryNone));
             _status.IsVisible = _repositories.Count == 0;
             Fill();
+        }
+        catch (GitHubException ex) when (ex.Failure == GitHubFailure.SignInNeeded)
+        {
+            // The sign-in ran out; the session has forgotten it, so the way to connect shows again.
+            await LoadAsync();
         }
         catch (GitHubException ex)
         {

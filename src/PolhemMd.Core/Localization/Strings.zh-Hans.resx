@@ -332,17 +332,13 @@
   <data name="GitHub_SignInAgain" xml:space="preserve"><value>GitHub 的登录已失效。请重新登录后再试一次。</value></data>
   <data name="GitHub_SignedOutTitle" xml:space="preserve"><value>已断开 GitHub 连接</value></data>
   <data name="GitHub_SignedOutMessage" xml:space="preserve"><value>Polhem MD 已不再保留你的 GitHub 登录。若要完全收回它的访问权限，请在 GitHub 设置中撤销 Polhem MD。</value></data>
-  <data name="GitHub_TokenHint" xml:space="preserve"><value>请到 GitHub 创建一个 fine-grained 访问令牌，选好要打开的 repository，并授予这些权限：Contents 读取与写入；Pull requests 读取与写入。</value></data>
-  <data name="GitHub_TokenHintShort" xml:space="preserve"><value>粘贴 fine-grained 访问令牌（Contents 与 Pull requests：读取与写入）。</value></data>
-  <data name="GitHub_TokenCreate" xml:space="preserve"><value>在 GitHub 创建令牌</value></data>
-  <data name="GitHub_TokenConnect" xml:space="preserve"><value>连接</value></data>
-  <data name="GitHub_TokenKept" xml:space="preserve"><value>令牌按“模型”页的设置保存在这个浏览器。</value></data>
-  <data name="GitHub_TokenTitle" xml:space="preserve"><value>访问令牌</value></data>
-  <data name="GitHub_TokenScope" xml:space="preserve"><value>能打开哪些 repository，由令牌决定。要增减 repository 或权限，请到 GitHub 修改令牌。</value></data>
-  <data name="GitHub_TokenManage" xml:space="preserve"><value>在 GitHub 管理令牌</value></data>
-  <data name="GitHub_TokenRefused" xml:space="preserve"><value>GitHub 不接受这个令牌：{0}</value></data>
-  <data name="GitHub_SignedOutTokenMessage" xml:space="preserve"><value>Polhem MD 已不再保存你的令牌。若要完全收回它的访问权限，请到 GitHub 设置删除这个令牌。</value></data>
-  <data name="Repository_SignInHintToken" xml:space="preserve"><value>连接 GitHub 后，这里会列出可以打开的 repository。</value></data>
+  <data name="GitHub_PopupWaiting" xml:space="preserve"><value>请在打开的 GitHub 窗口完成授权。</value></data>
+  <data name="GitHub_CancelConnecting" xml:space="preserve"><value>取消连接</value></data>
+  <data name="GitHub_Connecting" xml:space="preserve"><value>正在连接 GitHub</value></data>
+  <data name="GitHub_ServiceUnavailable" xml:space="preserve"><value>目前无法连接登录服务，请稍后再试。</value></data>
+  <data name="GitHub_PopupBlocked" xml:space="preserve"><value>浏览器拦截了 GitHub 的窗口。请允许这个网站打开弹出窗口，再试一次。</value></data>
+  <data name="GitHub_SignInNotKept" xml:space="preserve"><value>浏览器没有保留登录。请允许这个网站使用 Cookie，再试一次。</value></data>
+  <data name="Repository_SignInHintPopup" xml:space="preserve"><value>连接 GitHub 后，这里会列出可以打开的 repository。</value></data>
   <data name="GitHub_OpenSettings" xml:space="preserve"><value>打开 GitHub 设置</value></data>
   <data name="GitHub_SubmitTitle" xml:space="preserve"><value>提交更改</value></data>
   <data name="GitHub_SubmitDirect" xml:space="preserve"><value>更改会直接 commit 到 {0} 的 {1} 分支。</value></data>

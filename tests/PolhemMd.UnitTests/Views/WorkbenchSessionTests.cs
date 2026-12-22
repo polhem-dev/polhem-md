@@ -108,32 +108,6 @@ public sealed class WorkbenchSessionTests : IDisposable
         window.Close();
     }
 
-    [AvaloniaFact(DisplayName = "Where GitHub connects with a token, the repository picker takes one in place and then lists the repositories it reaches")]
-    public async Task RepositoryPickerWithToken()
-    {
-        using var github = new FakeGitHub();
-        github.On("GET user", """{"login":"octo"}""")
-            .On("GET user/repos?per_page=100&page=1", """[{"name":"site","owner":{"login":"acme"}},{"name":"notes","owner":{"login":"octo"}}]""");
-        using var session = new WorkbenchSession(new SettingsStore(Path.Combine(_temp.Path, "settings.json")), Task.FromResult<ICredentialStore>(new InMemoryCredentialStore()), NoFolderBookmarks.Instance)
-        {
-            GitHubByToken = true,
-            Http = new HttpClient(github, disposeHandler: false),
-        };
-        var window = Host(session);
-
-        _ = session.View.PickRepositoryAsync();
-        Dispatcher.UIThread.RunJobs();
-        var picker = session.View.Overlay.GetVisualDescendants().OfType<RepositoryPicker>().Single();
-        await UntilAsync(() => picker.ShowsNotConnected);
-        var form = Assert.IsType<GitHubTokenForm>(picker.TokenForm);
-        form.Token.Text = "github_pat_x";
-        await form.ConnectAsync();
-
-        await UntilAsync(() => picker.Repositories.Any());
-        Assert.Equal(["acme/site", "octo/notes"], picker.Repositories.Select(r => r.FullName));
-        window.Close();
-    }
-
     [AvaloniaFact(DisplayName = "A recent folder that is gone is said so and taken off the list")]
     public async Task RecentFolderGone()
     {

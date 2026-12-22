@@ -79,12 +79,6 @@ internal abstract partial class AppSessionBase(SettingsStore settingsStore, Task
     public abstract void ShowConnection(IDialogHost? owner, ConnectionService service);
 
     /// <summary>
-    /// Whether GitHub connects with a personal access token the user pastes, in place of the device flow, whose endpoints
-    /// a web page cannot call (polhem-dev/polhem-md#243).
-    /// </summary>
-    public bool GitHubByToken { get; init; }
-
-    /// <summary>
     /// Whether the text of a document that nothing writes or keeps, a new document or a picked file the app cannot write
     /// back, is kept as it is typed and opened again in the next run. A web page needs it, as a reload or a closed tab
     /// loses that text without the app's question (polhem-dev/polhem-md#304).
@@ -130,12 +124,12 @@ internal abstract partial class AppSessionBase(SettingsStore settingsStore, Task
         await GitHubSession.SignOutAsync();
         var choice = await owner.ShowMessageAsync(
             Loc.T(nameof(Strings.GitHub_SignedOutTitle)),
-            Loc.T(GitHubByToken ? nameof(Strings.GitHub_SignedOutTokenMessage) : nameof(Strings.GitHub_SignedOutMessage)),
+            Loc.T(nameof(Strings.GitHub_SignedOutMessage)),
             Loc.T(nameof(Strings.GitHub_OpenSettings)),
             Loc.T(nameof(Strings.Action_OK)));
         if (choice == 0)
         {
-            await owner.Launcher.LaunchUriAsync(GitHubByToken ? GitHub.GitHubApp.TokensPage : GitHub.GitHubApp.AuthorizationsPage);
+            await owner.Launcher.LaunchUriAsync(GitHub.GitHubApp.AuthorizationsPage);
         }
     }
 

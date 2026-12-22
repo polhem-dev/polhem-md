@@ -117,10 +117,13 @@ install it, and an installed app opens in a window of its own and starts without
   `anthropic-dangerous-direct-browser-access` header, which `ChatClientFactory` sends to it
   ([#244](https://github.com/polhem-dev/polhem-md/issues/244)). A local server answers only once it allows the page's
   origin, which the Models page says how to do for Ollama and LM Studio. Apple's on-device model is not offered.
-- **GitHub.** The device flow's endpoints on `github.com` refuse cross-origin requests, so `BrowserApp` sets
-  `GitHubByToken` and GitHub connects with a fine-grained personal access token the user pastes
-  ([#243](https://github.com/polhem-dev/polhem-md/issues/243)). `api.github.com` takes cross-origin requests. A personal
-  access token cannot list the GitHub App's installations, so the repositories come from `/user/repos`.
+- **GitHub.** The device flow's endpoints on `github.com` refuse cross-origin requests, so the page signs in through the
+  service in `services/auth` ([#375](https://github.com/polhem-dev/polhem-md/issues/375),
+  [auth-service.md](auth-service.md)). `GitHubWebSession` opens it in a popup that returns to the callback page of
+  `Polhem.OAuth2.Wasm`, keeps the access token in memory, and keeps only a mark that GitHub is connected in
+  `localStorage`, so the start asks the service nothing. `postToAuthService` in `main.js` sends its requests one at a time
+  across the browser's tabs. A page served from this computer uses the service at `http://localhost:8787`, which
+  `npm run dev` runs. `api.github.com` takes cross-origin requests, so everything else goes there directly.
 - **Google Drive.** Google's Web application client refuses a code exchange without its secret, and a page keeps no
   secret, so `WebDriveSignIn` gets an access token with Polhem.OAuth2's implicit grant, in a popup that returns to the
   callback page `Polhem.OAuth2.Wasm` serves under `_content/Polhem.OAuth2.Wasm/` (the Web client's redirect URI). Google

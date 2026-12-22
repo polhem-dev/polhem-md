@@ -29,7 +29,7 @@ public sealed class GitHubDocumentTests : IDisposable
     {
         var handler = new FakeHttpHandler().Text(Raw, "# Project\n");
         var appSession = NewAppSession(handler.Client());
-        await appSession.GitHubSession.SignedInAsync(new GitHubToken("t", null, null, null));
+        await ((GitHubSession)appSession.GitHubSession).SignedInAsync(new GitHubToken("t", null, null, null));
         var window = appSession.NewWindow();
 
         await appSession.OpenAddressAsync(new Uri(Page), window.Workbench);
@@ -601,7 +601,7 @@ public sealed class GitHubDocumentTests : IDisposable
     private async Task<AppSession> SignedInAppSessionAsync(FakeGitHub github)
     {
         var appSession = NewAppSession(new HttpClient(github, disposeHandler: false));
-        await appSession.GitHubSession.SignedInAsync(new GitHubToken("t", null, null, null));
+        await ((GitHubSession)appSession.GitHubSession).SignedInAsync(new GitHubToken("t", null, null, null));
         return appSession;
     }
 

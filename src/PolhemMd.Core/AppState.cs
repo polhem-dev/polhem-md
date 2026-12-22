@@ -50,12 +50,15 @@ internal abstract partial class AppState(SettingsStore settingsStore, Task<ICred
         set => _http = value;
     }
 
-    private GitHub.GitHubSession? _gitHubSession;
+    private GitHub.IGitHubSession? _gitHubSession;
 
-    /// <summary>The user's sign-in to GitHub, made when first needed; tests may give their own.</summary>
-    public GitHub.GitHubSession GitHubSession
+    /// <summary>
+    /// The user's sign-in to GitHub: with the device flow, made when first needed, unless a front end or a test gives its
+    /// own.
+    /// </summary>
+    public GitHub.IGitHubSession GitHubSession
     {
-        get => _gitHubSession ??= new(CredentialStore, new GitHub.GitHubSignIn(Http, TimeProvider.System), TimeProvider.System);
+        get => _gitHubSession ??= new GitHub.GitHubSession(CredentialStore, new GitHub.GitHubSignIn(Http, TimeProvider.System), TimeProvider.System);
         internal set => _gitHubSession = value;
     }
 
