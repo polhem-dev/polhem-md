@@ -5,8 +5,7 @@
 want a client secret, which a page cannot keep, so the service makes those requests. Everything else, such as reading a
 repository, goes straight from the browser to GitHub. The desktop and mobile apps do not use the service.
 
-The web version calls it from `GitHubWebSession` and `BrowserGitHub` ([browser.md](browser.md)). It is **not deployed
-yet**, and no version whose web app calls it may be released before it is.
+The web version calls it from `GitHubWebSession` and `BrowserGitHub` ([browser.md](browser.md)).
 
 ## How a sign-in goes
 

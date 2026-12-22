@@ -37,23 +37,23 @@
 
   <main class="doc wrap">
     <h1>Privacy Policy</h1>
-    <p class="updated">Last updated: 14 December 2026</p>
+    <p class="updated">Last updated: 23 December 2026</p>
 
     <p>Polhem MD is a free, open-source Markdown reader and editor for macOS, Windows and Linux, made by the polhem-dev
-      project. It runs on your computer. It has no server of its own and no accounts, and it collects no analytics: the
-      project receives nothing about you or your documents. This page says what the app reads, where it sends it, and
+      project. It runs on your computer. It has no accounts of its own, and it collects no analytics: the project
+      keeps nothing about you or your documents. This page says what the app reads, where it sends it, and
       what it keeps on your computer. Its source code is on
       <a href="https://github.com/polhem-dev/polhem-md">GitHub</a>, where all of this can be checked.</p>
 
     <h2>In short</h2>
     <ul>
-      <li>The services you connect (Google Drive, GitHub, an AI model) are reached straight from your computer. Nothing
-        passes through a server of ours.</li>
+      <li>The services you connect (Google Drive, GitHub, an AI model) are reached straight from your computer. Your
+        documents never pass through a server of ours.</li>
       <li>Sign-in tokens and API keys are kept in your system's credential store, not in a file.</li>
-      <!-- web-app --><li>In the web version, they are kept in your browser's storage instead; see <a href="#web-app">The web version</a>.</li><!-- /web-app -->
+      <!-- web-app --><li>In the web version, they are kept in your browser instead, and signing in to GitHub goes through a small service of ours; see <a href="#web-app">The web version</a>.</li><!-- /web-app -->
       <li>Your documents go to an AI model only when you use AI on them, and only to the model you set up.</li>
-      <li>We do not sell, share or advertise with anything, and we do not use your data to train AI models: we never
-        receive it.</li>
+      <li>We do not sell, share or advertise with anything, and we do not use your data to train AI models: we keep
+        none of it.</li>
     </ul>
 
     <h2 id="google-drive">Google Drive</h2>
@@ -90,7 +90,7 @@
     <p>Polhem MD never deletes, moves, renames or shares anything on your Drive, and never changes who can see it.</p>
 
     <h3>Where the requests go</h3>
-    <p>Every request goes from your computer straight to Google. Polhem MD has no server, so the project never receives
+    <p>Every request goes from your computer straight to Google, not through a server of ours, so the project never receives
       your files, your tokens or your account.</p>
 
     <h3>What is kept on your computer</h3>
@@ -186,17 +186,26 @@
       <li><strong>Where your data is kept.</strong> The settings, recent files, drafts, backups and chats are kept in
         your browser's storage for this site, not in a folder. The app's own files and fonts are cached there too, so it starts without the network. Clearing this site's data in
         your browser removes them.</li>
-      <li><strong>Keys and sign-ins.</strong> A browser has no credential store, so API keys and the Google Drive and
-        GitHub tokens are kept in this site's storage as plain text, which any page of this site can read. Turn off
-        "Keep keys and sign-ins in this browser" in Settings &gt; Models to keep them only until you close the tab.</li>
+      <li><strong>Keys and sign-ins.</strong> A browser has no credential store, so API keys and the Google Drive
+        token are kept in this site's storage as plain text, which any page of this site can read. The GitHub sign-in is
+        kept in an encrypted cookie, described below. Turn off "Keep keys and sign-ins in this browser" in Settings &gt;
+        Models to keep the keys and the Google Drive token only until you close the tab, and the GitHub sign-in only
+        until you quit the browser.</li>
       <li><strong>Files on your computer.</strong> The app reaches only the files you pick or drop into it. Where your
         browser cannot save a file in place, saving downloads a new copy.</li>
       <li><strong>Google Drive.</strong> You connect in a popup, on Google's own page, with the same
         <code>drive.file</code> permission. Google gives the browser a token that lasts about an hour and no refresh
         token, so the app asks you to connect again after that. Google's picker opens in the same page and loads its
         script from Google.</li>
-      <li><strong>GitHub.</strong> You connect with a fine-grained personal access token you make on GitHub and paste
-        into the app. It reaches only what you allow when you make it, and you take it back by deleting it on GitHub.</li>
+      <li><strong>GitHub.</strong> You connect in a popup, on GitHub's own page. GitHub does not let a web page finish a
+        sign-in by itself, so a small service of ours at <code>auth.polhem.dev</code>, which runs on Cloudflare, does it:
+        it gets the tokens from GitHub, renews them, and ends the sign-in at GitHub when you disconnect. It has no
+        database and keeps nothing about you. The tokens are kept in your browser, in a cookie of that service that only
+        it can decrypt, for up to six months after they were last renewed. The app asks it for an access token that lasts
+        eight hours and keeps that in memory only. Your repositories and files go straight between your browser and
+        GitHub, never through the service. Cloudflare sees your IP address as with any web request, and the service uses
+        it to limit how many requests one address may send. Its logs hold only which of its functions was called, whether
+        it worked, and GitHub's error code. Disconnect in Settings &gt; Connections &gt; GitHub removes the cookie.</li>
       <li><strong>AI models.</strong> Requests go from your browser straight to the address you set. Apple Intelligence
         is not offered, and the assistant does not read web pages.</li>
       <li><strong>GitHub workflow badges.</strong> GitHub does not let a web page read its workflow status badges, so the

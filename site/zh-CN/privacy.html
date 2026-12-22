@@ -37,19 +37,19 @@
 
   <main class="doc wrap">
     <h1>隐私政策</h1>
-    <p class="updated">最后更新：2026 年 12 月 14 日</p>
+    <p class="updated">最后更新：2026 年 12 月 23 日</p>
 
-    <p>Polhem MD 是 polhem-dev 项目制作的免费、开源 Markdown 阅读器与编辑器，支持 macOS、Windows 和 Linux，在你的电脑上运行。它没有自己的服务器、没有账号，也不收集使用统计：项目不会收到任何关于你或你的文档的数据。本页说明这个应用会读取什么、发送到哪里，以及在你的电脑上保留什么。源代码公开在<a href="https://github.com/polhem-dev/polhem-md">GitHub</a>，以下内容都可以对照核实。</p>
+    <p>Polhem MD 是 polhem-dev 项目制作的免费、开源 Markdown 阅读器与编辑器，支持 macOS、Windows 和 Linux，在你的电脑上运行。它没有自己的账号，也不收集使用统计：项目不会保存任何关于你或你的文档的数据。本页说明这个应用会读取什么、发送到哪里，以及在你的电脑上保留什么。源代码公开在<a href="https://github.com/polhem-dev/polhem-md">GitHub</a>，以下内容都可以对照核实。</p>
 
     <p>本页译自<a href="../privacy.html" hreflang="en" lang="en">英文版</a>；两者有出入时，以英文版为准。</p>
 
     <h2>要点</h2>
     <ul>
-      <li>你连接的服务（Google 云端硬盘、GitHub、AI 模型）都由你的电脑直接访问，不经过我们的服务器。</li>
+      <li>你连接的服务（Google 云端硬盘、GitHub、AI 模型）都由你的电脑直接访问。你的文档不会经过我们的服务器。</li>
       <li>登录用的 token 和 API 密钥保存在操作系统的凭据存储中，不写入文件。</li>
-      <!-- web-app --><li>网页版则保存在浏览器的存储空间中，见<a href="#web-app">网页版</a>。</li><!-- /web-app -->
+      <!-- web-app --><li>网页版则保存在浏览器中，登录 GitHub 时会经过我们的一个小型服务，见<a href="#web-app">网页版</a>。</li><!-- /web-app -->
       <li>文档只在你对它使用 AI 时才会发送，而且只发送到你自己设置的模型。</li>
-      <li>我们不出售、不分享任何数据，也不用于投放广告或训练 AI 模型：我们根本不会收到这些数据。</li>
+      <li>我们不出售、不分享任何数据，也不用于投放广告或训练 AI 模型：我们根本不会保存这些数据。</li>
     </ul>
 
     <h2 id="google-drive">Google 云端硬盘</h2>
@@ -76,7 +76,7 @@
     <p>Polhem MD 不会删除、移动、重命名或分享你云端硬盘上的任何内容，也不会更改谁能看到它们。</p>
 
     <h3>请求发送到哪里</h3>
-    <p>所有请求都从你的电脑直接发送到 Google。Polhem MD 没有服务器，所以项目不会收到你的文件、token 或账号数据。</p>
+    <p>所有请求都从你的电脑直接发送到 Google，不经过我们的服务器，所以项目不会收到你的文件、token 或账号数据。</p>
 
     <h3>保留在你电脑上的数据</h3>
     <ul>
@@ -134,10 +134,10 @@
     <p>网页版（<code>md.polhem.dev/app/</code>）就是同一个应用，在你的浏览器中运行。它的文件和这个网站一样由 GitHub Pages 提供，GitHub 会像处理任何网页请求一样看到你的 IP 地址。加载之后它就在浏览器中运行，本页内容同样适用，只有以下不同。</p>
     <ul>
       <li><strong>数据存放位置。</strong>设置、最近打开的文件、草稿、备份和对话，保存在浏览器中这个网站的存储空间，而不是文件夹。应用本身的文件和字体也会缓存在那里，让它不联网也能启动。在浏览器中清除这个网站的数据，就会移除它们。</li>
-      <li><strong>密钥与登录。</strong>浏览器没有凭据存储，所以 API 密钥以及 Google 云端硬盘和 GitHub 的 token，以纯文本保存在这个网站的存储空间中，这个网站的任何网页都能读取。在“设置 &gt; 模型”中关闭“在这个浏览器保存密钥与登录”，就只保留到关闭标签页为止。</li>
+      <li><strong>密钥与登录。</strong>浏览器没有凭据存储，所以 API 密钥和 Google 云端硬盘的 token 以纯文本保存在这个网站的存储空间中，这个网站的任何网页都能读取。GitHub 的登录则保存在加密的 cookie 中，说明如下。在“设置 &gt; 模型”中关闭“在这个浏览器保存密钥与登录”，密钥和 Google 云端硬盘的 token 就只保留到关闭标签页为止，GitHub 的登录只保留到退出浏览器为止。</li>
       <li><strong>电脑上的文件。</strong>应用只能访问你选择或拖进来的文件。浏览器无法直接保存回原文件时，保存会下载一份新文件。</li>
       <li><strong>Google 云端硬盘。</strong>在弹出窗口中、在 Google 自己的页面上连接，权限同样只有 <code>drive.file</code>。Google 给浏览器的 token 大约一小时有效，而且没有 refresh token，所以之后应用会请你重新连接。Google 的选择器在同一页面中打开，并从 Google 加载它的脚本。</li>
-      <li><strong>GitHub。</strong>使用你在 GitHub 创建、再粘贴到应用中的 fine-grained personal access token 连接。它只能访问你创建时允许的范围；在 GitHub 删除它即可收回访问权限。</li>
+      <li><strong>GitHub。</strong>在弹出窗口中、在 GitHub 自己的页面上连接。GitHub 不允许网页自行完成登录，所以由我们在 Cloudflare 上的一个小型服务（<code>auth.polhem.dev</code>）代为处理：向 GitHub 获取 token、更新 token，并在你断开连接时到 GitHub 结束这次登录。它没有数据库，不保存任何关于你的数据。token 保存在你浏览器中这个服务的 cookie 里，只有这个服务能解密，最长保留到最近一次更新后的六个月。应用向它获取有效八小时的 access token，只放在内存中。你的仓库和文件由浏览器与 GitHub 直接传输，不经过这个服务。Cloudflare 会像处理任何网页请求一样看到你的 IP 地址，服务也用它限制同一地址的请求次数。服务的日志只有被调用的功能、是否成功，以及 GitHub 的错误代码。在“设置 &gt; 连接 &gt; GitHub”中断开连接，就会移除这个 cookie。</li>
       <li><strong>AI 模型。</strong>请求从你的浏览器直接发送到你设置的地址。网页版不提供 Apple Intelligence，助手也不会读取网页。</li>
       <li><strong>GitHub 工作流徽章。</strong>GitHub 不允许网页读取它的工作流状态徽章，所以网页版改向 Shields.io（<code>img.shields.io</code>）获取同一个工作流的徽章。Shields.io 会看到徽章所指的仓库与工作流，以及你的 IP 地址。以网址打开的文档中，这个徽章会和其他网站的图片一起等你选择后才加载。</li>
       <li><strong>没有更新检查。</strong>网页版启动时就是最新的正式版本；打开期间发布的新版，下次启动时应用。你可以从浏览器把它安装为应用，那仍是同一个网页版。</li>

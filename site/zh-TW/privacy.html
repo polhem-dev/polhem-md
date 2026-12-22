@@ -37,19 +37,19 @@
 
   <main class="doc wrap">
     <h1>隱私權政策</h1>
-    <p class="updated">最後更新：2026 年 12 月 14 日</p>
+    <p class="updated">最後更新：2026 年 12 月 23 日</p>
 
-    <p>Polhem MD 是 polhem-dev 專案製作的免費、開源 Markdown 閱讀器與編輯器，支援 macOS、Windows 與 Linux，在你的電腦上執行。它沒有自己的伺服器、沒有帳號，也不收集使用統計：專案不會收到任何關於你或你的文件的資料。本頁說明這個 App 會讀取什麼、送到哪裡，以及在你的電腦上留下什麼。原始碼公開在<a href="https://github.com/polhem-dev/polhem-md">GitHub</a>，以下內容都可以對照查證。</p>
+    <p>Polhem MD 是 polhem-dev 專案製作的免費、開源 Markdown 閱讀器與編輯器，支援 macOS、Windows 與 Linux，在你的電腦上執行。它沒有自己的帳號，也不收集使用統計：專案不會保存任何關於你或你的文件的資料。本頁說明這個 App 會讀取什麼、送到哪裡，以及在你的電腦上留下什麼。原始碼公開在<a href="https://github.com/polhem-dev/polhem-md">GitHub</a>，以下內容都可以對照查證。</p>
 
     <p>本頁譯自<a href="../privacy.html" hreflang="en" lang="en">英文版</a>；兩者有出入時，以英文版為準。</p>
 
     <h2>重點</h2>
     <ul>
-      <li>你連線的服務（Google 雲端硬碟、GitHub、AI 模型）都由你的電腦直接連過去，不經過我們的伺服器。</li>
+      <li>你連線的服務（Google 雲端硬碟、GitHub、AI 模型）都由你的電腦直接連過去。你的文件不會經過我們的伺服器。</li>
       <li>登入用的 token 與 API 金鑰存在作業系統的憑證存放區，不寫進檔案。</li>
-      <!-- web-app --><li>網頁版則存在瀏覽器的儲存空間，見<a href="#web-app">網頁版</a>。</li><!-- /web-app -->
+      <!-- web-app --><li>網頁版則存在瀏覽器裡，登入 GitHub 時會經過我們的一個小型服務，見<a href="#web-app">網頁版</a>。</li><!-- /web-app -->
       <li>文件只在你對它使用 AI 時才會送出，而且只送到你自己設定的模型。</li>
-      <li>我們不出售、不分享任何資料，也不拿來投放廣告或訓練 AI 模型：我們根本不會收到這些資料。</li>
+      <li>我們不出售、不分享任何資料，也不拿來投放廣告或訓練 AI 模型：我們根本不會保存這些資料。</li>
     </ul>
 
     <h2 id="google-drive">Google 雲端硬碟</h2>
@@ -76,7 +76,7 @@
     <p>Polhem MD 不會刪除、移動、重新命名或分享你雲端硬碟上的任何內容，也不會更改誰能看到它們。</p>
 
     <h3>請求送往哪裡</h3>
-    <p>所有請求都從你的電腦直接送到 Google。Polhem MD 沒有伺服器，所以專案不會收到你的檔案、token 或帳戶資料。</p>
+    <p>所有請求都從你的電腦直接送到 Google，不經過我們的伺服器，所以專案不會收到你的檔案、token 或帳戶資料。</p>
 
     <h3>留在你電腦上的資料</h3>
     <ul>
@@ -134,10 +134,10 @@
     <p>網頁版（<code>md.polhem.dev/app/</code>）就是同一個 App，在你的瀏覽器裡執行。它的檔案和這個網站一樣由 GitHub Pages 提供，GitHub 會像處理任何網頁請求一樣看到你的 IP 位址。載入之後它就在瀏覽器裡執行，本頁內容同樣適用，只有以下不同。</p>
     <ul>
       <li><strong>資料存放位置。</strong>設定、最近開啟的檔案、草稿、備份與對話，存在瀏覽器中這個網站的儲存空間，不是資料夾。App 本身的檔案與字型也會快取在那裡，讓它不連網也能啟動。在瀏覽器清除這個網站的資料，就會移除它們。</li>
-      <li><strong>金鑰與登入。</strong>瀏覽器沒有憑證存放區，所以 API 金鑰以及 Google 雲端硬碟與 GitHub 的 token，以純文字存在這個網站的儲存空間，這個網站的任何網頁都讀得到。在「設定 &gt; 模型」關閉「在這個瀏覽器保存金鑰與登入」，就只保留到關閉分頁為止。</li>
+      <li><strong>金鑰與登入。</strong>瀏覽器沒有憑證存放區，所以 API 金鑰與 Google 雲端硬碟的 token 以純文字存在這個網站的儲存空間，這個網站的任何網頁都讀得到。GitHub 的登入則存在加密的 cookie 裡，說明如下。在「設定 &gt; 模型」關閉「在這個瀏覽器保存金鑰與登入」，金鑰與 Google 雲端硬碟的 token 就只保留到關閉分頁為止，GitHub 的登入只保留到結束瀏覽器為止。</li>
       <li><strong>電腦上的檔案。</strong>App 只能存取你挑選或拖進來的檔案。瀏覽器無法直接存回原檔時，儲存會下載一份新的檔案。</li>
       <li><strong>Google 雲端硬碟。</strong>在彈出視窗中、於 Google 自己的頁面連線，權限同樣只有 <code>drive.file</code>。Google 給瀏覽器的 token 約一小時有效，而且沒有 refresh token，所以之後 App 會請你重新連線。Google 的挑選器在同一頁開啟，並從 Google 載入它的程式。</li>
-      <li><strong>GitHub。</strong>以你在 GitHub 建立、再貼進 App 的 fine-grained personal access token 連線。它只能存取你建立時允許的範圍；在 GitHub 刪除它就能收回存取權。</li>
+      <li><strong>GitHub。</strong>在彈出視窗中、於 GitHub 自己的頁面連線。GitHub 不讓網頁自行完成登入，所以由我們在 Cloudflare 上的一個小型服務（<code>auth.polhem.dev</code>）代為處理：向 GitHub 取得 token、更新 token，並在你中斷連線時到 GitHub 結束這次登入。它沒有資料庫，不保存任何關於你的資料。token 存在你瀏覽器裡這個服務的 cookie 中，只有這個服務能解密，最長保留到最近一次更新後的六個月。App 向它取得有效八小時的 access token，只放在記憶體裡。你的儲存庫與檔案由瀏覽器與 GitHub 直接傳送，不經過這個服務。Cloudflare 會像處理任何網頁請求一樣看到你的 IP 位址，服務也用它限制同一位址的請求次數。服務的紀錄只有被呼叫的功能、是否成功，以及 GitHub 的錯誤代碼。在「設定 &gt; 連線 &gt; GitHub」中斷連線，就會移除這個 cookie。</li>
       <li><strong>AI 模型。</strong>請求從你的瀏覽器直接送到你設定的網址。網頁版不提供 Apple Intelligence，助理也不會讀取網頁。</li>
       <li><strong>GitHub 工作流程徽章。</strong>GitHub 不讓網頁讀取它的工作流程狀態徽章，所以網頁版改向 Shields.io（<code>img.shields.io</code>）取得同一個工作流程的徽章。Shields.io 會看到徽章所指的儲存庫與工作流程，以及你的 IP 位址。以網址開啟的文件中，這個徽章會和其他網站的圖片一起等你選擇後才載入。</li>
       <li><strong>沒有更新檢查。</strong>網頁版啟動時就是最新的正式版；開著時推出的新版，下次啟動時套用。你可以從瀏覽器把它安裝成 App，那仍是同一個網頁版。</li>
