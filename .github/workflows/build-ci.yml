@@ -129,6 +129,36 @@ jobs:
             exit 1
           fi
 
+  # The web version's sign-in service, a Cloudflare Worker in TypeScript that no .NET build sees;
+  # maintainers/auth-service.md describes it. auth-service.yml deploys it.
+  auth:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: services/auth
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd  # v6.0.2
+
+      - name: Setup Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1  # v7.1.0
+        with:
+          node-version: 24
+
+      - name: Install the tools
+        run: npm ci
+
+      - name: Check the types
+        run: npm run check
+
+      - name: Test
+        run: npm test
+
+      - name: Bundle
+        run: npx wrangler deploy --dry-run
+
   # SonarCloud analysis with test coverage. It runs apart from the build jobs above, because the scanner wraps the build
   # and turns warnings back into warnings, so the build jobs stay the gate for TreatWarningsAsErrors. Settings tied to
   # the files of this repository are in SonarQube.Analysis.xml.
