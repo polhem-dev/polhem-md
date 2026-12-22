@@ -176,8 +176,8 @@ if ('serviceWorker' in globalThis.navigator) {
 }
 // The script of the sign-in popups is fetched early, so that the service worker has it: Polhem.OAuth2.Wasm loads it at the
 // first sign-in, and does not try again when that fails (polhem-dev/polhem-oauth2#74). It is not imported here, as a
-// browser may remember a failed import.
-fetch('./_content/Polhem.OAuth2.Wasm/popup.js').catch(error => console.warn('No sign-in popup:', error));
+// browser may remember a failed import, and it is read to the end, or it is not among the files sent to the worker.
+fetch('./_content/Polhem.OAuth2.Wasm/popup.js').then(response => response.arrayBuffer()).catch(error => console.warn('No sign-in popup:', error));
 const config = runtime.getConfig();
 // Leaving or reloading the page asks first while a document has changes that would be lost (polhem-dev/polhem-md#302).
 const exports = await runtime.getAssemblyExports(config.mainAssemblyName);
