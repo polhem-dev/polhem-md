@@ -335,6 +335,8 @@
   <data name="GitHub_PopupWaiting" xml:space="preserve"><value>開いた GitHub のウィンドウで Polhem MD を許可してください。</value></data>
   <data name="GitHub_CancelConnecting" xml:space="preserve"><value>接続をキャンセル</value></data>
   <data name="GitHub_Connecting" xml:space="preserve"><value>GitHub に接続しています</value></data>
+  <data name="GitHub_ServiceDown" xml:space="preserve"><value>GitHub のサインインサービスに接続できません。しばらくしてからやり直してください。</value></data>
+  <data name="GitHub_StillDisconnecting" xml:space="preserve"><value>GitHub との接続を解除しています。少し待ってからやり直してください。</value></data>
   <data name="GitHub_ServiceUnavailable" xml:space="preserve"><value>サインインサービスに接続できません。しばらくしてからやり直してください。</value></data>
   <data name="GitHub_PopupBlocked" xml:space="preserve"><value>ブラウザーが GitHub のウィンドウをブロックしました。このサイトのポップアップを許可してから、やり直してください。</value></data>
   <data name="GitHub_SignInNotKept" xml:space="preserve"><value>ブラウザーがサインインを保持しませんでした。このサイトの Cookie を許可してから、やり直してください。</value></data>

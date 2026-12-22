@@ -113,8 +113,12 @@ const pickFromDrive = async (token, developerKey, appId, pick, locale) => {
 // The sign-in service that keeps the GitHub sign-in in a cookie of its own; maintainers/auth-service.md describes it.
 // One request runs at a time across the browser's tabs, as a refresh token works once and a refresh that ends after a
 // sign-out would sign the user in again. With keepalive, closing the page does not stop a refresh half way.
-const postToAuthService = (address, body) => {
+// A request that waited for its turn is not sent when the mark the app keeps under markKey is no longer whileMark.
+const postToAuthService = (address, body, markKey, whileMark) => {
     const post = async () => {
+        if (whileMark && globalThis.localStorage.getItem(markKey) !== whileMark) {
+            return JSON.stringify({ status: 409, body: '' });
+        }
         const response = await fetch(address, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
@@ -170,6 +174,9 @@ if ('serviceWorker' in globalThis.navigator) {
         console.warn('No service worker:', error);
     }
 }
+// The script of the sign-in popups is loaded early: Polhem.OAuth2.Wasm loads it at the first sign-in, and does not try
+// again when that fails (polhem-dev/polhem-oauth2#74).
+import('./_content/Polhem.OAuth2.Wasm/popup.js').catch(error => console.warn('No sign-in popup:', error));
 const config = runtime.getConfig();
 // Leaving or reloading the page asks first while a document has changes that would be lost (polhem-dev/polhem-md#302).
 const exports = await runtime.getAssemblyExports(config.mainAssemblyName);

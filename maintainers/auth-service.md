@@ -43,7 +43,8 @@ token.
 - The service does not know when a token was revoked elsewhere, and goes on giving it until it runs out. When GitHub
   answers `401` to a token, the app asks once more, and treats getting the same token as `sign_in_needed`.
 - Signing in again does not end the sign-in there was, whose tokens stay valid at GitHub. An app that still has one signs
-  out first.
+  out first. The web app cannot when the earlier sign-out never reached the service: the browser opens a popup only at
+  once after a click, with no time to wait for a request.
 - Installing the web app on iOS copies Safari's cookies, so both hold the same refresh token until one of them uses it.
   The other one then gets `sign_in_needed`.
 - `/github/signout` drops the cookie even when it answers `revoked: false`. The user can then end the sign-in in GitHub's

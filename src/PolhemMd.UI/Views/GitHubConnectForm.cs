@@ -22,6 +22,9 @@ internal sealed class GitHubConnectForm : UserControl
     private readonly SelectableTextBlock _codeText;
     private readonly Button _openGitHub;
     private readonly TextBlock _codeWaiting;
+    private readonly TextBlock _popupWaiting;
+    private readonly TextBlock _finishing;
+    private readonly Button _cancel;
     private readonly TextBlock _error;
     private CancellationTokenSource? _signingIn;
     private GitHubDeviceCode? _device;
@@ -43,15 +46,17 @@ internal sealed class GitHubConnectForm : UserControl
         _openGitHub.Click += (_, _) => _ = OpenGitHubAsync();
         _codeWaiting = Note(nameof(Strings.GitHub_SignInWaiting), textAlignment);
         _codeWaiting.IsVisible = false;
-        var cancel = LocBindings.Bind(
+        _popupWaiting = Note(nameof(Strings.GitHub_PopupWaiting), textAlignment);
+        _finishing = Note(nameof(Strings.Connections_Connecting), textAlignment);
+        _cancel = LocBindings.Bind(
             new Button { HorizontalAlignment = alignment },
             ContentProperty,
             centered && !session.ConnectsWithCode ? nameof(Strings.GitHub_CancelConnecting) : nameof(Strings.Action_Cancel));
-        cancel.Click += (_, _) => Cancel();
+        _cancel.Click += (_, _) => Cancel();
         _waiting = new StackPanel { Spacing = AppTheme.Space2, IsVisible = false };
         ((StackPanel)_waiting).Children.AddRange(session.ConnectsWithCode
-            ? [_codeText, new StackPanel { Orientation = Orientation.Horizontal, Spacing = AppTheme.Space2, HorizontalAlignment = alignment, Children = { _openGitHub, cancel } }, _codeWaiting]
-            : [Note(nameof(Strings.GitHub_PopupWaiting), textAlignment), cancel]);
+            ? [_codeText, new StackPanel { Orientation = Orientation.Horizontal, Spacing = AppTheme.Space2, HorizontalAlignment = alignment, Children = { _openGitHub, _cancel } }, _codeWaiting]
+            : [_popupWaiting, _finishing, _cancel]);
         _error = AppTheme.Bind(new TextBlock { FontSize = 12, TextWrapping = TextWrapping.Wrap, TextAlignment = textAlignment, IsVisible = false }, TextBlock.ForegroundProperty, AppTheme.ErrorText);
         Content = new StackPanel { Spacing = AppTheme.Space3, Children = { _connect, _waiting, _error } };
     }
@@ -91,13 +96,16 @@ internal sealed class GitHubConnectForm : UserControl
         _codeText.Text = "…";
         _codeWaiting.IsVisible = false;
         _openGitHub.IsEnabled = false;
+        _popupWaiting.IsVisible = true;
+        _finishing.IsVisible = false;
+        _cancel.IsVisible = true;
         _waiting.IsVisible = true;
         ConnectingChanged?.Invoke(this, EventArgs.Empty);
         var connected = false;
         try
         {
             // WARNING: nothing may be awaited before this call, or a browser blocks the popup it opens.
-            await _session.ConnectAsync(ShowCode, cancel.Token);
+            await _session.ConnectAsync(ShowProgress, cancel.Token);
             connected = true;
         }
         catch (OperationCanceledException)
@@ -123,8 +131,16 @@ internal sealed class GitHubConnectForm : UserControl
         }
     }
 
-    private void ShowCode(GitHubDeviceCode device)
+    /// <summary>Shows the code to enter, or, without one, that GitHub's popup is done and connecting goes on.</summary>
+    private void ShowProgress(GitHubDeviceCode? device)
     {
+        if (device is null)
+        {
+            _popupWaiting.IsVisible = false;
+            _finishing.IsVisible = true;
+            _cancel.IsVisible = false;
+            return;
+        }
         _device = device;
         _codeText.Text = device.UserCode;
         _openGitHub.IsEnabled = true;

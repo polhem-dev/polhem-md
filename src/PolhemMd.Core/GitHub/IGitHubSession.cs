@@ -23,11 +23,14 @@ internal interface IGitHubSession
     Task<string> AccessTokenAsync(CancellationToken cancellationToken);
 
     /// <summary>Signs the user in, and returns once they are.</summary>
-    /// <param name="showCode">Called with the code to enter on GitHub, when <see cref="ConnectsWithCode"/>.</param>
+    /// <param name="progress">
+    /// Called with the code to enter on GitHub, when <see cref="ConnectsWithCode"/>; with <see langword="null"/> once the
+    /// popup is done and connecting only has to be finished, which cannot be stopped.
+    /// </param>
     /// <param name="cancellationToken">Stops connecting.</param>
     /// <exception cref="GitHubException">Connecting failed, or the user declined.</exception>
     /// <exception cref="OperationCanceledException">Connecting was cancelled, or the user closed the popup.</exception>
-    Task ConnectAsync(Action<GitHubDeviceCode> showCode, CancellationToken cancellationToken);
+    Task ConnectAsync(Action<GitHubDeviceCode?> progress, CancellationToken cancellationToken);
 
     /// <summary>
     /// Takes note that GitHub refused a token this session gave. Returns whether another one is ready to try; without one,

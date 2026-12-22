@@ -37,15 +37,16 @@ internal static partial class BrowserGitHub
         }
         catch (JSException ex)
         {
-            throw new GitHubException(GitHubFailure.Other, ex.Message, ex);
+            // The popup's script did not load.
+            throw new GitHubException(GitHubFailure.Other, Loc.T(nameof(Strings.GitHub_ServiceUnavailable)), ex);
         }
     }
 
-    private static async Task<(HttpStatusCode Status, string Body)> PostAsync(Uri address, string json)
+    private static async Task<(HttpStatusCode Status, string Body)> PostAsync(Uri address, string json, string? whileMark)
     {
         try
         {
-            using var answer = JsonDocument.Parse(await PostToAuthService(address.AbsoluteUri, json));
+            using var answer = JsonDocument.Parse(await PostToAuthService(address.AbsoluteUri, json, GitHubWebSession.MarkKey, whileMark));
             return ((HttpStatusCode)answer.RootElement.GetProperty("status").GetInt32(), answer.RootElement.GetProperty("body").GetString() ?? string.Empty);
         }
         catch (JSException ex)
@@ -55,5 +56,5 @@ internal static partial class BrowserGitHub
     }
 
     [JSImport("postToAuthService", "main.js")]
-    private static partial Task<string> PostToAuthService(string address, string json);
+    private static partial Task<string> PostToAuthService(string address, string json, string markKey, string? whileMark);
 }

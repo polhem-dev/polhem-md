@@ -335,6 +335,8 @@
   <data name="GitHub_PopupWaiting" xml:space="preserve"><value>请在打开的 GitHub 窗口完成授权。</value></data>
   <data name="GitHub_CancelConnecting" xml:space="preserve"><value>取消连接</value></data>
   <data name="GitHub_Connecting" xml:space="preserve"><value>正在连接 GitHub</value></data>
+  <data name="GitHub_ServiceDown" xml:space="preserve"><value>目前无法连接 GitHub 登录服务，请稍后再试。</value></data>
+  <data name="GitHub_StillDisconnecting" xml:space="preserve"><value>GitHub 仍在断开连接，请稍候再试一次。</value></data>
   <data name="GitHub_ServiceUnavailable" xml:space="preserve"><value>目前无法连接登录服务，请稍后再试。</value></data>
   <data name="GitHub_PopupBlocked" xml:space="preserve"><value>浏览器拦截了 GitHub 的窗口。请允许这个网站打开弹出窗口，再试一次。</value></data>
   <data name="GitHub_SignInNotKept" xml:space="preserve"><value>浏览器没有保留登录。请允许这个网站使用 Cookie，再试一次。</value></data>

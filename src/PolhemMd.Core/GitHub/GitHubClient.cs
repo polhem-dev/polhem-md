@@ -363,21 +363,29 @@ internal sealed class GitHubClient(HttpClient http, IGitHubSession session)
 
     private async Task<byte[]> GetRawAsync(string path, CancellationToken cancellationToken)
     {
-        var token = await session.AccessTokenAsync(cancellationToken);
-        using var request = Request(HttpMethod.Get, path, token);
-        request.Headers.Accept.Clear();
-        request.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("application/vnd.github.raw+json"));
+        for (var retried = false; ; retried = true)
+        {
+            var token = await session.AccessTokenAsync(cancellationToken);
+            using var request = Request(HttpMethod.Get, path, token);
+            request.Headers.Accept.Clear();
+            request.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("application/vnd.github.raw+json"));
+            var (status, content) = await SendRawAsync(request, cancellationToken);
+            if (status != HttpStatusCode.Unauthorized || !await session.RefusedAsync(token) || retried)
+            {
+                CheckStatus(status, default);
+                return content;
+            }
+        }
+    }
+
+    private async Task<(HttpStatusCode Status, byte[] Content)> SendRawAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+    {
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
         timeout.CancelAfter(GitHubHttp.Timeout);
         try
         {
             using var response = await http.SendAsync(request, timeout.Token);
-            if (response.StatusCode == HttpStatusCode.Unauthorized)
-            {
-                await session.RefusedAsync(token);
-            }
-            CheckStatus(response.StatusCode, default);
-            return await response.Content.ReadAsByteArrayAsync(timeout.Token);
+            return (response.StatusCode, response.IsSuccessStatusCode ? await response.Content.ReadAsByteArrayAsync(timeout.Token) : []);
         }
         catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
         {

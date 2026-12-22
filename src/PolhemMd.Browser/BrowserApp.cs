@@ -72,7 +72,7 @@ internal sealed partial class BrowserApp : SingleViewApp
     protected override GitHub.IGitHubSession CreateGitHubSession()
     {
         _gitHub = BrowserGitHub.CreateSession(PageAddress);
-        _ = _gitHub.FinishSignOutAsync();
+        _ = _gitHub.StartAsync();
         return _gitHub;
     }
 

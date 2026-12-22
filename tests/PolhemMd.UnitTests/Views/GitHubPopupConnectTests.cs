@@ -88,7 +88,7 @@ public sealed class GitHubPopupConnectTests : IDisposable
     [AvaloniaFact(DisplayName = "A sign-in that ran out shows the picker as not connected, with no error")]
     public async Task PickerRanOut()
     {
-        _service.Storage.Set(GitHubWebSession.MarkKey, GitHubWebSession.Connected);
+        _service.Storage.Set(GitHubWebSession.MarkKey, GitHubWebSession.ConnectedPrefix + "1");
         _service.SignInNeeded();
         using var session = _service.Session();
         var picker = new RepositoryPicker(session, () => new GitHubClient(new HttpClient(_github, disposeHandler: false), session));
@@ -104,7 +104,7 @@ public sealed class GitHubPopupConnectTests : IDisposable
     public async Task Page()
     {
         Repositories();
-        _service.Storage.Set(GitHubWebSession.MarkKey, GitHubWebSession.Connected);
+        _service.Storage.Set(GitHubWebSession.MarkKey, GitHubWebSession.ConnectedPrefix + "1");
         _service.SignInNeeded().SignInNeeded().Token("a");
         using var session = _service.Session();
         var main = new MainView(AppSession(session));

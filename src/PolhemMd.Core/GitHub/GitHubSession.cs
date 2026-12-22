@@ -85,10 +85,10 @@ internal sealed class GitHubSession(Task<ICredentialStore> store, GitHubSignIn s
     }
 
     /// <inheritdoc/>
-    public async Task ConnectAsync(Action<GitHubDeviceCode> showCode, CancellationToken cancellationToken)
+    public async Task ConnectAsync(Action<GitHubDeviceCode?> progress, CancellationToken cancellationToken)
     {
         var device = await signIn.StartAsync(cancellationToken);
-        showCode(device);
+        progress(device);
         await SignedInAsync(await signIn.WaitAsync(device, cancellationToken));
     }
 

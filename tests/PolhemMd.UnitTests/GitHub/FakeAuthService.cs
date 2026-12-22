@@ -24,6 +24,9 @@ internal sealed class FakeAuthService(TimeProvider time)
     /// <summary>What the service answers to the requests, in turn; the last one repeats.</summary>
     public Queue<Func<(HttpStatusCode Status, string Body)>> Answers { get; } = new();
 
+    /// <summary>When set, the next request gets no answer until this is completed.</summary>
+    public TaskCompletionSource<(HttpStatusCode Status, string Body)>? Held { get; set; }
+
     /// <summary>The address the service sends the popup back to for the sign-in started at <paramref name="address"/>.</summary>
     public static Uri Back(Uri address, string? error = null)
     {
@@ -57,9 +60,18 @@ internal sealed class FakeAuthService(TimeProvider time)
             Popups.Add(address);
             return Popup(address, cancellationToken);
         },
-        (address, body) =>
+        (address, body, whileMark) =>
         {
+            if (whileMark is not null && Storage.Get(GitHubWebSession.MarkKey) != whileMark)
+            {
+                return Task.FromResult((HttpStatusCode.Conflict, string.Empty));
+            }
             Posts.Add($"{address.AbsolutePath} {body}");
+            if (Held is { } held)
+            {
+                Held = null;
+                return held.Task;
+            }
             var answer = Answers.Count > 1 ? Answers.Dequeue() : Answers.Peek();
             try
             {
