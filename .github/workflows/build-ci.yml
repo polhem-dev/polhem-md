@@ -148,7 +148,7 @@ jobs:
           node-version: 24
 
       - name: Install the tools
-        run: npm ci
+        run: npm ci --ignore-scripts
 
       - name: Check the types
         run: npm run check
@@ -157,7 +157,7 @@ jobs:
         run: npm test
 
       - name: Bundle
-        run: npx wrangler deploy --dry-run
+        run: npm run deploy -- --dry-run
 
   # SonarCloud analysis with test coverage. It runs apart from the build jobs above, because the scanner wraps the build
   # and turns warnings back into warnings, so the build jobs stay the gate for TreatWarningsAsErrors. Settings tied to
