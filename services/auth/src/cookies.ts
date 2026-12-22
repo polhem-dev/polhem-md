@@ -12,6 +12,8 @@ export interface Flow {
   /** The state the app expects back. */
   appState: string;
   keep: boolean;
+  /** The sign-in this one replaces. */
+  previous: Session | null;
   until: number;
 }
 

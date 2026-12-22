@@ -3,7 +3,7 @@ import type { Env } from './env';
 import { GitHubError, refresh, revoke } from './github';
 import { now } from './time';
 
-/** A token with less than this left is refreshed, so the app never gets one that runs out during a request. */
+/** A token with less than this left is refreshed, so the app gets one with time to use it. */
 const marginSeconds = 300;
 
 /**
@@ -48,7 +48,8 @@ export async function signOut(request: Request, env: Env): Promise<Response> {
   return Response.json({ revoked }, { headers: { 'Set-Cookie': dropSession } });
 }
 
-async function end(session: Session, env: Env): Promise<boolean> {
+/** Ends a sign-in at GitHub, and returns whether GitHub did. */
+export async function end(session: Session, env: Env): Promise<boolean> {
   let access = session.access;
   if (isDue(session)) {
     // GitHub revokes only an access token that still works. One that ran out has to be renewed first, or its refresh
@@ -59,7 +60,7 @@ async function end(session: Session, env: Env): Promise<boolean> {
       if (!(error instanceof GitHubError)) {
         throw error;
       }
-      console.warn({ endpoint: 'POST /github/signout', github: error.code });
+      console.warn({ ending: 'refresh', github: error.code });
       return false;
     }
   }

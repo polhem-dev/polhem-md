@@ -1,16 +1,12 @@
-import { dropFlow, flowSeconds, readFlow, writeFlow, writeSession, type Flow, type Session } from './cookies';
+import { dropFlow, flowSeconds, readFlow, readSession, writeFlow, writeSession, type Flow, type Session } from './cookies';
 import type { Env } from './env';
 import { authorizeAddress, exchange, GitHubError } from './github';
 import { randomText, sha256 } from './seal';
+import { end } from './session';
 import { now } from './time';
 
 /** `GET /github/start?state=…&keep=0|1`: sends the app's popup to GitHub. */
 export async function start(request: Request, env: Env): Promise<Response> {
-  // Another site could otherwise sign its visitors in here without their asking. Browsers too old to send the header
-  // still have GitHub's own page in between.
-  if (request.headers.get('Sec-Fetch-Site') === 'cross-site') {
-    return page('Connect from Polhem MD.', 403);
-  }
   const { searchParams } = new URL(request.url);
   const appState = searchParams.get('state') ?? '';
   if (!/^[\w-]{16,128}$/.test(appState)) {
@@ -21,13 +17,15 @@ export async function start(request: Request, env: Env): Promise<Response> {
     verifier: randomText(),
     appState,
     keep: searchParams.get('keep') !== '0',
+    // Read here, because the browser leaves the Strict cookie out when GitHub sends it to the callback.
+    previous: await readSession(request, env),
     until: now() + flowSeconds,
   };
   return redirect(authorizeAddress(env, flow.state, await sha256(flow.verifier)), [await writeFlow(flow, env)]);
 }
 
 /** `GET /github/callback`: takes GitHub's answer, keeps the tokens in the cookie and sends the popup back to the app. */
-export async function callback(request: Request, env: Env): Promise<Response> {
+export async function callback(request: Request, env: Env, context: ExecutionContext): Promise<Response> {
   const { searchParams } = new URL(request.url);
   const flow = await readFlow(request, env);
   if (!flow || searchParams.get('state') !== flow.state) {
@@ -48,7 +46,12 @@ export async function callback(request: Request, env: Env): Promise<Response> {
     console.warn({ endpoint: 'GET /github/callback', github: error.code });
     return backToApp(env, flow, 'server_error');
   }
-  return backToApp(env, flow, null, await writeSession(session, env));
+  const cookie = await writeSession(session, env);
+  if (flow.previous) {
+    // The new cookie replaces this sign-in, which would stay valid at GitHub for months with nobody holding it.
+    context.waitUntil(end(flow.previous, env));
+  }
+  return backToApp(env, flow, null, cookie);
 }
 
 // The address carries the app's state or an error, never a token.

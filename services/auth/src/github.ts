@@ -38,7 +38,10 @@ export function refresh(env: Env, refreshToken: string): Promise<Tokens> {
   return askForTokens(env, { grant_type: 'refresh_token', refresh_token: refreshToken });
 }
 
-/** Ends one sign-in: GitHub ends the refresh token with its access token. Returns whether GitHub did. */
+/**
+ * Ends one sign-in, and returns whether GitHub did. GitHub ends the refresh token with its access token, which its
+ * documentation does not say; it was tried on 2026-12-22 (polhem-dev/polhem-md#376).
+ */
 export async function revoke(env: Env, accessToken: string): Promise<boolean> {
   try {
     // `/token`, not `/grant`, which would sign the user out of the desktop and mobile apps as well.

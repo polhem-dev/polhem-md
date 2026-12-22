@@ -31,9 +31,17 @@ token.
 - The `POST` endpoints answer only the app's origin and need `Content-Type: application/json` and the cookies
   (`credentials: 'include'`).
 - `401` with `sign_in_needed` from `/github/token` means signing in again. The cookie stays, because another tab may just
-  have refreshed the token; the app asks once more before it believes it. Every other failure (`429`, `500`, `502`) may
-  pass, and is not a sign-out.
-- A refresh token works once, so the app must not ask from two tabs at the same time.
+  have refreshed the token; the app asks once more before it believes it. Every other failure (`429`, `500`, `502`, or a
+  request that fails altogether, as when the free plan's requests are used up) is not a sign-out, and the app tries later.
+- A refresh token works once. The app holds one lock across its tabs (Web Locks) for `/github/token` and
+  `/github/signout` together: two refreshes at once would refuse one of them, and a refresh that ends after a sign-out
+  would sign the user in again.
+- The app sends both with `keepalive`. A page that closes during a refresh would otherwise cancel it after GitHub has used
+  up the old refresh token, and the user would have to sign in again. The same happens, rarely, when GitHub refreshes the
+  token but its answer does not arrive.
+- The service does not know when a token was revoked elsewhere, and goes on giving it until it runs out. When GitHub
+  answers `401` to a token, the app asks once more, and treats getting the same token as `sign_in_needed`.
+- Signing in again ends the sign-in it replaces.
 - Installing the web app on iOS copies Safari's cookies, so both hold the same refresh token until one of them uses it.
   The other one then gets `sign_in_needed`.
 - `/github/signout` drops the cookie even when it answers `revoked: false`. The user can then end the sign-in in GitHub's
@@ -94,8 +102,11 @@ the old key leaked.
 
 - The free plan allows 100,000 requests a day and 10 ms of processor time each. Above that the service stops answering until
   midnight UTC; it costs nothing.
-- `RATE_LIMIT` allows an IP address 60 requests a minute. Cloudflare counts at each of its locations apart, and
-  approximately.
+- `RATE_LIMIT` allows an IP address 60 requests a minute to each endpoint. Cloudflare counts at each of its locations
+  apart, and approximately. It spares GitHub, not the daily 100,000: a refused request counts as well, so only a rate
+  limiting rule of the `polhem.dev` zone, which comes before the Worker, can protect those.
+- Safari may keep the cookie for seven days only, renewed at each refresh, because the page (GitHub Pages) and the service
+  (Cloudflare) are at different IP addresses. This has not been measured.
 - The logs hold the endpoint, the status and GitHub's error code. Cloudflare's own log of each request is off and query
   strings are redacted, because the address of the callback carries GitHub's code. Do not log an address, a header or an
   error's message.

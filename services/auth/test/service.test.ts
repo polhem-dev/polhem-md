@@ -101,6 +101,35 @@ describe('Signing in', () => {
     expect((await browser.send(path, { headers: { 'Sec-Fetch-Site': 'same-site' } })).status).toBe(302);
   });
 
+  test('Requests another site causes leave the app its share of the limit', async () => {
+    for (let i = 0; i < 61; i++) {
+      await browser.send('/github/start', { headers: { 'Sec-Fetch-Site': 'cross-site' } });
+      await browser.callback({});
+    }
+    expect((await browser.callback({})).status).toBe(429);
+    expect((await browser.send(`/github/start?state=${appState}`)).status).toBe(302);
+    expect((await browser.post('/github/token')).status).toBe(401);
+  });
+
+  test.each([0, 40_000])('Signing in again ends the sign-in it replaces (after %i s)', async seconds => {
+    await browser.signIn();
+    later(seconds);
+    await browser.signIn();
+    expect(github.liveRefreshTokens).toBe(1);
+    expect((await browser.post('/github/token')).status).toBe(200);
+    expect(await (await browser.post('/github/signout')).json()).toEqual({ revoked: true });
+    expect(github.liveRefreshTokens).toBe(0);
+  });
+
+  test('Giving up on signing in again keeps the sign-in there was', async () => {
+    await browser.signIn();
+    const authorize = await browser.start();
+    expect(browser.lines.get(flow)!.length).toBeLessThan(4096);
+    await browser.callback({ error: 'access_denied', state: authorize.searchParams.get('state')! });
+    expect(github.revoked).toEqual([]);
+    expect((await browser.post('/github/token')).status).toBe(200);
+  });
+
   test.each(['', 'short', 'x'.repeat(129), '0123456789abcde&'])('A malformed state is refused (%s)', async state => {
     expect((await browser.send(`/github/start?state=${encodeURIComponent(state)}`)).status).toBe(400);
   });
