@@ -59,7 +59,7 @@ internal sealed class GitHubWebSession(
     internal const string KeepPendingKey = "polhem-md.github-keep-pending";
 
     /// <summary>How long the service is left alone after it could not answer.</summary>
-    private static readonly TimeSpan s_retryDelay = TimeSpan.FromSeconds(30);
+    private static readonly TimeSpan s_retryDelay = TimeSpan.FromSeconds(10);
 
     private readonly SemaphoreSlim _lock = new(1, 1);
     private GitHubToken? _token;
@@ -90,11 +90,13 @@ internal sealed class GitHubWebSession(
                 throw new GitHubException(GitHubFailure.SignInNeeded, "Not signed in to GitHub.");
             }
             var now = time.GetUtcNow();
-            if (_token is { } token && (!token.NeedsRefresh(now) || (now < _retryAt && now < token.ExpiresAt)))
+            // A clock set back since must not make the wait longer.
+            var waits = now < _retryAt && _retryAt - now <= s_retryDelay;
+            if (_token is { } token && (!token.NeedsRefresh(now) || (waits && now < token.ExpiresAt)))
             {
                 return token.AccessToken;
             }
-            if (now < _retryAt)
+            if (waits)
             {
                 throw Unavailable();
             }
@@ -168,7 +170,9 @@ internal sealed class GitHubWebSession(
         }
         finally
         {
-            if (!finished && string.Equals(storage.Get(MarkKey), Replacing, StringComparison.Ordinal))
+            // A user who cancelled gets no sign-in, even if the service had it by then.
+            if (!finished && (storage.Get(MarkKey) is Replacing
+                || (cancellationToken.IsCancellationRequested && storage.Get(MarkKey) is Connecting)))
             {
                 storage.Set(MarkKey, SigningOut);
             }

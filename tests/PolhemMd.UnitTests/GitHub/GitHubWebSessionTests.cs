@@ -278,6 +278,25 @@ public sealed class GitHubWebSessionTests
         Assert.Null(Mark);
     }
 
+    [Fact(DisplayName = "A sign-in the user cancelled is ended by the next run, not used")]
+    public async Task CancelledIsNotAdopted()
+    {
+        using var cancel = new CancellationTokenSource();
+        _service.Popup = async (_, cancellationToken) =>
+        {
+            await cancel.CancelAsync();
+            throw new OperationCanceledException(cancellationToken);
+        };
+        _service.Answer(HttpStatusCode.OK);
+        using var session = _service.Session();
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => session.ConnectAsync(_ => { }, cancel.Token));
+
+        await session.StartAsync();
+
+        Assert.Equal(["/github/signout {}"], _service.Posts);
+        Assert.Null(Mark);
+    }
+
     [Fact(DisplayName = "After another tab connected again, a tab uses the new sign-in, not the token it had")]
     public async Task OtherTabConnectsAgain()
     {
@@ -306,7 +325,7 @@ public sealed class GitHubWebSessionTests
         await Assert.ThrowsAsync<GitHubException>(() => session.AccessTokenAsync(Token));
         Assert.Single(_service.Posts);
 
-        _time.Advance(TimeSpan.FromSeconds(31));
+        _time.Advance(TimeSpan.FromSeconds(11));
         Assert.Equal("a", await session.AccessTokenAsync(Token));
     }
 
