@@ -42,8 +42,8 @@ jobs:
           # SonarCloud reads the history to find new code and to assign issues to authors.
           fetch-depth: 0
 
-      # Without a token, as in a fork, the analysis is skipped instead of failing the run, and every later step, which is
-      # gated on `enabled`, is skipped with it. The warning tells such a run from one whose quality gate passed.
+      # Without a token, as in a fork, the analysis is skipped instead of failing the run, and every later step, which
+      # is gated on `enabled`, is skipped with it. The warning tells such a run from one whose quality gate passed.
       - name: Check for the SonarCloud token
         id: token
         env:

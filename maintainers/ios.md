@@ -2,7 +2,9 @@
 
 `src/PolhemMd.iOS` runs the single-view UI of `PolhemMd.UI` on iPhone and iPad: `SingleViewApp` sets `MainView` as the
 whole screen. The project is not in `PolhemMd.slnx`, so the tests and the desktop builds run on Linux and Windows
-without the iOS workload. The `ios` job of `.github/workflows/build-ci.yml` builds it on macOS.
+without the iOS workload. The `ios` job of `.github/workflows/build-ci.yml` builds it on macOS: on every push to `main`,
+and in a pull request when a changed file can affect this build, which the `changes` job of that workflow decides. A
+project outside `src/`, or a file elsewhere, that the iOS head comes to depend on has to be added there.
 
 ## Build and run in the simulator
 
