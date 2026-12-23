@@ -18,6 +18,9 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.sha }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
+# The macOS jobs run on `macos-26-intel`, a separate pool of machines: `macos-latest` is arm64, which GitHub is short of
+# (https://github.com/actions/runner-images/issues/15291), and a job that waits 15 minutes for a machine is cancelled.
+# release-check.yml runs the tests on arm64 before a release.
 jobs:
   build:
     name: build (${{ matrix.os }})
@@ -25,7 +28,8 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, macos-latest, windows-latest]
-    runs-on: ${{ matrix.os }}
+    # The job keeps the name `build (macos-latest)`, which branch protection requires.
+    runs-on: ${{ matrix.os == 'macos-latest' && 'macos-26-intel' || matrix.os }}
     # A hung test or restore ends the run instead of holding the runner for the default six hours.
     timeout-minutes: 20
 
@@ -47,7 +51,7 @@ jobs:
   # The iOS head is not in the solution, so the build jobs above do not see it. This job builds it for the simulator,
   # which needs no signing; maintainers/ios.md describes the project.
   ios:
-    runs-on: macos-latest
+    runs-on: macos-26-intel
     timeout-minutes: 30
 
     steps:
@@ -167,8 +171,7 @@ jobs:
   # project, or this analysis is refused.
   #
   # It runs on macOS because the app's macOS interop, such as the folder bookmarks, runs its tests only there, and
-  # coverage counts only the code the tests run. The Intel image is a separate pool of machines: `macos-latest` is arm64,
-  # which GitHub can be short of, and a job that waits 15 minutes for a machine is cancelled.
+  # coverage counts only the code the tests run.
   sonarcloud:
     runs-on: macos-26-intel
     timeout-minutes: 30
