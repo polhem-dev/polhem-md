@@ -250,7 +250,7 @@ public sealed class DriveWorkspaceTests : IDisposable
     {
         window.Workbench.SearchPanel.FocusField(query);
         window.Workbench.SearchPanel.Search();
-        await window.Workbench.SearchPanel.Running;
+        await FolderSearchPanelTests.SearchDoneAsync(window.Workbench.SearchPanel);
     }
 
     private async Task<(AppSession AppSession, DocumentWindow Window)> ListedAsync()
