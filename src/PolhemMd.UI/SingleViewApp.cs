@@ -47,18 +47,17 @@ internal class SingleViewApp : Application
     {
         if (WideLayout)
         {
-            WorkbenchSession = new WorkbenchSession(CreateSettingsStore(), Task.Run(CreateCredentialStore), CreateBookmarks(), CreateDriveSignIn, ShowTitle) { GitHubByToken = GitHubByToken, KeepsUnsavedTexts = KeepsUnsavedTexts, PickedFilesWritable = PickedFilesWritable, PageOrigin = PageOrigin, ReadsWebPages = ReadsWebPages, ReadsImagesAsWebPage = ReadsImagesAsWebPage, PrepareLanguageAsync = PrepareLanguageAsync, OffersUpdates = false };
+            WorkbenchSession = new WorkbenchSession(CreateSettingsStore(), Task.Run(CreateCredentialStore), CreateBookmarks(), CreateDriveSignIn, ShowTitle) { KeepsUnsavedTexts = KeepsUnsavedTexts, PickedFilesWritable = PickedFilesWritable, PageOrigin = PageOrigin, ReadsWebPages = ReadsWebPages, ReadsImagesAsWebPage = ReadsImagesAsWebPage, PrepareLanguageAsync = PrepareLanguageAsync, OffersUpdates = false };
+            UseGitHubSession(WorkbenchSession);
             // The language is set before any text is shown, so the first page is drawn in it.
             Loc.SetCulture(Loc.Resolve(WorkbenchSession.Settings.Language));
             return WorkbenchSession.Show();
         }
-        Session = new SingleViewSession(CreateSettingsStore(), Task.Run(CreateCredentialStore), CreateBookmarks(), CreateDriveSignIn) { GitHubByToken = GitHubByToken, KeepsUnsavedTexts = KeepsUnsavedTexts, PickedFilesWritable = PickedFilesWritable, PageOrigin = PageOrigin, ReadsWebPages = ReadsWebPages, ReadsImagesAsWebPage = ReadsImagesAsWebPage, PrepareLanguageAsync = PrepareLanguageAsync, OffersUpdates = false };
+        Session = new SingleViewSession(CreateSettingsStore(), Task.Run(CreateCredentialStore), CreateBookmarks(), CreateDriveSignIn) { KeepsUnsavedTexts = KeepsUnsavedTexts, PickedFilesWritable = PickedFilesWritable, PageOrigin = PageOrigin, ReadsWebPages = ReadsWebPages, ReadsImagesAsWebPage = ReadsImagesAsWebPage, PrepareLanguageAsync = PrepareLanguageAsync, OffersUpdates = false };
+        UseGitHubSession(Session);
         Loc.SetCulture(Loc.Resolve(Session.Settings.Language));
         return Session.Show();
     }
-
-    /// <summary>Whether GitHub connects with a pasted personal access token; with the device flow, unless overridden.</summary>
-    protected virtual bool GitHubByToken => false;
 
     /// <summary>Whether the text nothing writes or keeps is kept for the next run; see <see cref="AppSessionBase.KeepsUnsavedTexts"/>.</summary>
     protected virtual bool KeepsUnsavedTexts => false;
@@ -88,6 +87,17 @@ internal class SingleViewApp : Application
 
     /// <summary>How folders and files are found again in a later run; by path alone, unless a front end has a way.</summary>
     protected virtual IFolderBookmarks CreateBookmarks() => NoFolderBookmarks.Instance;
+
+    /// <summary>The front end's own way to sign in to GitHub; <see langword="null"/>, for the device flow, unless it has one.</summary>
+    protected virtual GitHub.IGitHubSession? CreateGitHubSession() => null;
+
+    private void UseGitHubSession(AppSessionBase session)
+    {
+        if (CreateGitHubSession() is { } own)
+        {
+            session.GitHubSession = own;
+        }
+    }
 
     /// <summary>
     /// How the front end asks Google for access to Drive, over the session's HTTP client; none, which leaves Google Drive

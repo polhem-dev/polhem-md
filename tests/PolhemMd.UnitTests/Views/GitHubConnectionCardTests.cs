@@ -83,7 +83,7 @@ public sealed class GitHubConnectionCardTests : IDisposable
     {
         Connected();
         var (appSession, card) = Open();
-        await appSession.GitHubSession.SignedInAsync(new GitHubToken("t", null, null, null));
+        await ((GitHubSession)appSession.GitHubSession).SignedInAsync(new GitHubToken("t", null, null, null));
         await UntilAsync(() => card.Installations.Any());
 
         Dialogs.Click(Dialogs.All<Button>(card).Single(b => b.IsEffectivelyVisible && b.Content as string == Loc.T(nameof(Strings.GitHub_Disconnect))));
@@ -99,50 +99,21 @@ public sealed class GitHubConnectionCardTests : IDisposable
     {
         _github.On("GET user", """{"login":"octo"}""").On("GET user/installations?per_page=100&page=1", """{"installations":[]}""");
         var (appSession, card) = Open();
-        await appSession.GitHubSession.SignedInAsync(new GitHubToken("t", null, null, null));
+        await ((GitHubSession)appSession.GitHubSession).SignedInAsync(new GitHubToken("t", null, null, null));
 
         await UntilAsync(() => card.Account == Loc.F(nameof(Strings.GitHub_Connected), "octo"));
         Assert.Empty(card.Installations);
-    }
-
-    [AvaloniaFact(DisplayName = "Where GitHub connects with a token, the card takes one, says when GitHub refuses it, and lists no installations once connected")]
-    public async Task ConnectsWithToken()
-    {
-        _github.On("GET user", System.Net.HttpStatusCode.Unauthorized, """{"message":"Bad credentials"}""").On("GET user", """{"login":"octo"}""");
-        var (appSession, card) = Open(byToken: true);
-        await card.ActivateAsync();
-        Assert.True(card.ShowsConnect);
-        var form = Assert.IsType<GitHubTokenForm>(card.TokenForm);
-
-        form.Token.Text = "bad";
-        await form.ConnectAsync();
-        Assert.Equal(Loc.F(nameof(Strings.GitHub_TokenRefused), "Bad credentials"), form.Error);
-        Assert.False(await appSession.GitHubSession.IsSignedInAsync());
-
-        form.Token.Text = " github_pat_x ";
-        await form.ConnectAsync();
-        Assert.Null(form.Error);
-        Assert.Equal(string.Empty, form.Token.Text);
-        Assert.Equal("github_pat_x", await appSession.GitHubSession.AccessTokenAsync(CancellationToken.None));
-        await UntilAsync(() => card.Account == Loc.F(nameof(Strings.GitHub_Connected), "octo"));
-        Assert.True(card.ShowsConnected);
-        Assert.DoesNotContain(_github.Keys, k => k.Contains("installations", StringComparison.Ordinal));
-
-        Dialogs.Click(Dialogs.All<Button>(card).Single(b => b.IsEffectivelyVisible && b.Content as string == Loc.T(nameof(Strings.GitHub_Disconnect))));
-        var message = await Dialogs.NextAsync(_window!);
-        await Dialogs.ClickAsync(_window!, message, Loc.T(nameof(Strings.Action_OK)));
-        Assert.False(await appSession.GitHubSession.IsSignedInAsync());
     }
 
     private void Connected() =>
         _github.On("GET user", """{"login":"octo"}""")
             .On("GET user/installations?per_page=100&page=1", """{"installations":[{"id":2,"account":{"login":"polhem-dev","type":"Organization"},"repository_selection":"selected"},{"id":1,"account":{"login":"octo","type":"User"},"repository_selection":"all"}]}""");
 
-    private (AppSession AppSession, GitHubConnectionCard Card) Open(bool byToken = false)
+    private (AppSession AppSession, GitHubConnectionCard Card) Open()
     {
         var http = new HttpClient(_github, disposeHandler: false);
         var credentials = Task.FromResult<ICredentialStore>(new InMemoryCredentialStore());
-        var appSession = new AppSession(new SettingsStore(Path.Combine(_temp.Path, "settings.json")), credentials) { Http = http, GitHubByToken = byToken };
+        var appSession = new AppSession(new SettingsStore(Path.Combine(_temp.Path, "settings.json")), credentials) { Http = http };
         appSession.GitHubSession = new GitHubSession(credentials, new GitHubSignIn(http, TimeProvider.System, (wait, token) => _delay(wait, token)), TimeProvider.System);
         _window = new SettingsWindow(appSession);
         _window.Show();

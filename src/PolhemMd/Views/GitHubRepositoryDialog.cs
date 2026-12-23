@@ -9,7 +9,7 @@ namespace PolhemMd.Views;
 /// <summary>The desktop's window for <see cref="RepositoryPicker"/>, modal over a document window.</summary>
 internal sealed class GitHubRepositoryDialog : Window
 {
-    public GitHubRepositoryDialog(GitHubSession session, Func<GitHubClient> client)
+    public GitHubRepositoryDialog(IGitHubSession session, Func<GitHubClient> client)
     {
         Width = 460;
         Height = 480;
@@ -30,7 +30,7 @@ internal sealed class GitHubRepositoryDialog : Window
     /// Shows the dialog over <paramref name="owner"/>. Returns the repository picked, or <see langword="null"/> when it was
     /// cancelled; <paramref name="showSettings"/> is called when the user asked for the settings' Connections page.
     /// </summary>
-    public static async Task<GitHubRepository?> ShowAsync(Window owner, GitHubSession session, Func<GitHubClient> client, Action showSettings)
+    public static async Task<GitHubRepository?> ShowAsync(Window owner, IGitHubSession session, Func<GitHubClient> client, Action showSettings)
     {
         var dialog = new GitHubRepositoryDialog(session, client);
         await dialog.ShowDialog(owner);

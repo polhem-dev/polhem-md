@@ -165,7 +165,7 @@ public sealed class SingleViewReadingTests : IDisposable
             a.Http = new HttpClient(github, disposeHandler: false);
             a.GitHubImageHttp = new FakeHttpHandler().Client();
         });
-        await appSession.GitHubSession.SignedInAsync(new GitHubToken("t", null, null, null));
+        await ((GitHubSession)appSession.GitHubSession).SignedInAsync(new GitHubToken("t", null, null, null));
         await main.OpenRepositoryAsync(new GitHubRepository("octo", "notes", null), null);
         await MainViewTests.SettledAsync(main);
         Dialogs.Click(Assert.IsType<WorkspacePage>(main.Pages.CurrentPage).Rows.Single());
@@ -233,7 +233,7 @@ public sealed class SingleViewReadingTests : IDisposable
             a.Settings.RecentDocuments.Add(new RecentDocument { GitHubOwner = "octo", GitHubRepository = "gone", GitHubBranch = "main", GitHubPath = "old.md" });
             a.Settings.RecentDocuments.Add(new RecentDocument { GitHubOwner = "octo", GitHubRepository = "notes", GitHubBranch = "main", GitHubPath = "guide.md", OnDefaultBranch = true });
         });
-        await appSession.GitHubSession.SignedInAsync(new GitHubToken("t", null, null, null));
+        await ((GitHubSession)appSession.GitHubSession).SignedInAsync(new GitHubToken("t", null, null, null));
 
         var opening = main.OpenRecentDocumentAsync(appSession.Settings.RecentDocuments[0], "old.md");
         await AnswerAsync(main);

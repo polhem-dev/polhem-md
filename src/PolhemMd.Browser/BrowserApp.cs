@@ -7,17 +7,14 @@ namespace PolhemMd;
 
 /// <summary>
 /// The app in the browser, which names the document shown in the browser's tab, says whether the browser writes a
-/// picked file back in place, keeps the keys in the site's storage while the user lets it, connects GitHub with a
-/// pasted token and Google Drive in a popup, does not let the assistant read web pages, and reads
+/// picked file back in place, keeps the keys in the site's storage while the user lets it, connects GitHub
+/// and Google Drive in a popup, does not let the assistant read web pages, and reads
 /// images as a web page may.
 /// </summary>
 internal sealed partial class BrowserApp : SingleViewApp
 {
     /// <inheritdoc/>
     protected override void ShowTitle(string title) => SetTitle($"{title} - Polhem MD");
-
-    /// <inheritdoc/>
-    protected override bool GitHubByToken => true;
 
     /// <inheritdoc/>
     protected override bool KeepsUnsavedTexts => true;
@@ -60,7 +57,24 @@ internal sealed partial class BrowserApp : SingleViewApp
     private static partial bool CanSaveInPlace();
 
     /// <inheritdoc/>
-    protected override ICredentialStore CreateCredentialStore() => new SiteCredentialStore(BrowserData.Instance);
+    protected override ICredentialStore CreateCredentialStore()
+    {
+        var store = new SiteCredentialStore(BrowserData.Instance);
+        // Up to 0.9.0 the user pasted a personal access token here, which nothing uses now.
+        store.Remove(GitHub.GitHubApp.CredentialAccount);
+        store.KeepsSecretsChanged += (_, _) => _ = _gitHub?.KeepChangedAsync();
+        return store;
+    }
+
+    private GitHub.GitHubWebSession? _gitHub;
+
+    /// <inheritdoc/>
+    protected override GitHub.IGitHubSession CreateGitHubSession()
+    {
+        _gitHub = BrowserGitHub.CreateSession(PageAddress);
+        _ = _gitHub.StartAsync();
+        return _gitHub;
+    }
 
     /// <summary>The page's address, which the callback page of the Google sign-in is found under.</summary>
     public required Uri PageAddress { get; init; }

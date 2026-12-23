@@ -110,6 +110,28 @@ const pickFromDrive = async (token, developerKey, appId, pick, locale) => {
     });
 };
 
+// The sign-in service that keeps the GitHub sign-in in a cookie of its own; maintainers/auth-service.md describes it.
+// One request runs at a time across the browser's tabs, as a refresh token works once and a refresh that ends after a
+// sign-out would sign the user in again. With keepalive, closing the page does not stop a refresh half way.
+// A request that waited for its turn is not sent when the mark the app keeps under markKey is no longer whileMark.
+const postToAuthService = (address, body, markKey, whileMark) => {
+    const post = async () => {
+        if (whileMark && globalThis.localStorage.getItem(markKey) !== whileMark) {
+            return JSON.stringify({ status: 409, body: '' });
+        }
+        const response = await fetch(address, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body,
+            credentials: 'include',
+            keepalive: true,
+            signal: AbortSignal.timeout(40_000),
+        });
+        return JSON.stringify({ status: response.status, body: await response.text() });
+    };
+    return navigator.locks ? navigator.locks.request('polhem-md.github', post) : post();
+};
+
 // The runtime loads the resources of the browser's language only, and the app switches language while it runs.
 // The loading screen of index.html shows the runtime's files arriving, and the app's fonts take the rest of the bar.
 const runtime = await dotnet
@@ -126,6 +148,7 @@ runtime.setModuleImports('main.js', {
     appStarted: () => globalThis.polhemSplash?.started(),
     canSaveInPlace: () => 'showSaveFilePicker' in globalThis,
     pickFromDrive,
+    postToAuthService,
     ...dataImports,
 });
 // The service worker caches the app's files, so that an installed app starts without the network (polhem-dev/polhem-md#297).
@@ -151,6 +174,10 @@ if ('serviceWorker' in globalThis.navigator) {
         console.warn('No service worker:', error);
     }
 }
+// The script of the sign-in popups is fetched early, so that the service worker has it: Polhem.OAuth2.Wasm loads it at the
+// first sign-in, and does not try again when that fails (polhem-dev/polhem-oauth2#74). It is not imported here, as a
+// browser may remember a failed import, and it is read to the end, or it is not among the files sent to the worker.
+fetch('./_content/Polhem.OAuth2.Wasm/popup.js').then(response => response.arrayBuffer()).catch(error => console.warn('No sign-in popup:', error));
 const config = runtime.getConfig();
 // Leaving or reloading the page asks first while a document has changes that would be lost (polhem-dev/polhem-md#302).
 const exports = await runtime.getAssemblyExports(config.mainAssemblyName);

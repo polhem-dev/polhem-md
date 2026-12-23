@@ -3,18 +3,20 @@ using PolhemMd.Credentials;
 namespace PolhemMd.GitHub;
 
 /// <summary>
-/// The user's sign-in to GitHub: the token, kept in the credential store, and refreshed before it runs out.
+/// The user's sign-in to GitHub with the device flow: the token, kept in the credential store, and refreshed before it
+/// runs out.
 /// </summary>
-internal sealed class GitHubSession(Task<ICredentialStore> store, GitHubSignIn signIn, TimeProvider time) : IDisposable
+internal sealed class GitHubSession(Task<ICredentialStore> store, GitHubSignIn signIn, TimeProvider time) : IGitHubSession, IDisposable
 {
     private readonly SemaphoreSlim _lock = new(1, 1);
     private GitHubToken? _token;
     private bool _loaded;
 
-    /// <summary>Raised on the thread that signed in or out, after the sign-in changed.</summary>
+    /// <inheritdoc/>
     public event EventHandler? Changed;
 
-    public GitHubSignIn SignIn => signIn;
+    /// <inheritdoc/>
+    public bool ConnectsWithCode => true;
 
     /// <summary>Whether the user is signed in, as far as the kept token tells.</summary>
     public async Task<bool> IsSignedInAsync()
@@ -80,6 +82,22 @@ internal sealed class GitHubSession(Task<ICredentialStore> store, GitHubSignIn s
         // Only a sign-in that ran out gets here; every other way out of the lock returned or threw.
         Changed?.Invoke(this, EventArgs.Empty);
         throw new GitHubException(GitHubFailure.SignInNeeded, "The GitHub sign-in ran out.");
+    }
+
+    /// <inheritdoc/>
+    public async Task ConnectAsync(Action<GitHubDeviceCode?> progress, CancellationToken cancellationToken)
+    {
+        var device = await signIn.StartAsync(cancellationToken);
+        progress(device);
+        await SignedInAsync(await signIn.WaitAsync(device, cancellationToken));
+    }
+
+    /// <inheritdoc/>
+    public async Task<bool> RefusedAsync(string accessToken)
+    {
+        // The token was revoked, or the user uninstalled the app; the user signs in again.
+        await SignOutAsync();
+        return false;
     }
 
     /// <summary>Keeps the token of a finished sign-in.</summary>

@@ -24,6 +24,9 @@ internal sealed class SiteCredentialStore : IOptionalCredentialStore
         _secrets = KeepsSecretsCore ? Read(storage.Get(SecretsKey)) : new Dictionary<string, string>(StringComparer.Ordinal);
     }
 
+    /// <summary>Raised after the user changed <see cref="KeepsSecrets"/>.</summary>
+    public event EventHandler? KeepsSecretsChanged;
+
     public string Description => Localization.Loc.T(nameof(Localization.Strings.Store_Browser));
 
     public bool IsPersistent => KeepsSecretsCore;
@@ -48,6 +51,7 @@ internal sealed class SiteCredentialStore : IOptionalCredentialStore
                 _storage.Set(KeepKey, "false");
                 _storage.Remove(SecretsKey);
             }
+            KeepsSecretsChanged?.Invoke(this, EventArgs.Empty);
         }
     }
 

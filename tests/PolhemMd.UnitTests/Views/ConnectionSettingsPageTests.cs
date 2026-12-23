@@ -81,7 +81,7 @@ public sealed class ConnectionSettingsPageTests : IDisposable
         await page.ActivateAsync();
         Assert.Equal(Loc.T(nameof(Strings.Connections_NotConnected)), page.StatusOf(page.GitHub));
 
-        await _appSession!.GitHubSession.SignedInAsync(new GitHubToken("t", null, null, null));
+        await ((GitHubSession)_appSession!.GitHubSession).SignedInAsync(new GitHubToken("t", null, null, null));
 
         await UntilAsync(() => page.StatusOf(page.GitHub) == Loc.F(nameof(Strings.GitHub_Connected), "octo"));
     }

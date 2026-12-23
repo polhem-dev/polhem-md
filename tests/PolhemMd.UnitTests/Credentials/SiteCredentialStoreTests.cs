@@ -57,13 +57,4 @@ public sealed class SiteCredentialStoreTests
         Assert.Null(store.Get("a"));
         Assert.False(string.IsNullOrEmpty(store.Description));
     }
-
-    private sealed class MapStorage : Dictionary<string, string>, ISiteStorage
-    {
-        public string? Get(string key) => TryGetValue(key, out var value) ? value : null;
-
-        public void Set(string key, string value) => this[key] = value;
-
-        void ISiteStorage.Remove(string key) => Remove(key);
-    }
 }

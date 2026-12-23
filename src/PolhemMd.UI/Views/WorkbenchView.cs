@@ -73,7 +73,7 @@ internal sealed class WorkbenchView : UserControl, IWorkbenchHost, IDisposable
     /// <inheritdoc/>
     public async Task<GitHubRepository?> PickRepositoryAsync()
     {
-        var picker = new RepositoryPicker(_appSession.GitHubSession, () => _appSession.GitHubClient, _appSession.GitHubByToken) { Height = 440 };
+        var picker = new RepositoryPicker(_appSession.GitHubSession, () => _appSession.GitHubClient) { Height = 440 };
         var form = new DialogForm<GitHubRepository?>(Loc.T(nameof(Strings.Repository_Title)), 460, null) { Content = picker };
         picker.Finished += (_, _) => form.Close(picker.Result);
         picker.AttachedToVisualTree += (_, _) => _ = picker.LoadAsync();
