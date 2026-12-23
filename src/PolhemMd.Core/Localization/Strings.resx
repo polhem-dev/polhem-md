@@ -103,8 +103,8 @@
   <data name="Settings_Version" xml:space="preserve"><value>Version</value></data>
   <data name="Settings_AutoSave" xml:space="preserve"><value>Save changes automatically</value></data>
   <data name="Settings_MarkAiText" xml:space="preserve"><value>Show text written by AI in violet until you change it</value></data>
-  <data name="Settings_ModelsIntro" xml:space="preserve"><value>Connect any service with an OpenAI-compatible Chat Completions API, such as OpenAI, OpenRouter, or a local Ollama or LM Studio server. Requests go straight from this device to the address you enter; Polhem MD has no server of its own and collects nothing.</value></data>
-  <data name="Settings_ModelsIntro_Apple" xml:space="preserve"><value>Use Apple Intelligence, which runs on this device, or connect any service with an OpenAI-compatible Chat Completions API, such as OpenAI, OpenRouter, or a local Ollama or LM Studio server. Requests to a service go straight from this device to the address you enter; Polhem MD has no server of its own and collects nothing.</value></data>
+  <data name="Settings_ModelsIntro" xml:space="preserve"><value>Connect any service with an OpenAI-compatible Chat Completions API, such as OpenAI, OpenRouter, or a local Ollama or LM Studio server. Requests go straight from this device to the address you enter, never through a server of ours, and Polhem MD collects nothing.</value></data>
+  <data name="Settings_ModelsIntro_Apple" xml:space="preserve"><value>Use Apple Intelligence, which runs on this device, or connect any service with an OpenAI-compatible Chat Completions API, such as OpenAI, OpenRouter, or a local Ollama or LM Studio server. Requests to a service go straight from this device to the address you enter, never through a server of ours, and Polhem MD collects nothing.</value></data>
   <data name="Label_Template" xml:space="preserve"><value>Template</value></data>
   <data name="Label_Name" xml:space="preserve"><value>Name</value></data>
   <data name="Label_BaseUrl" xml:space="preserve"><value>Base URL</value></data>

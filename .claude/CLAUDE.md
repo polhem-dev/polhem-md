@@ -16,10 +16,9 @@ A desktop Markdown reader and editor for macOS, Windows and Linux, built with th
   `ChatView` from Polhem.Chat (`polhem-dev/polhem-chat`).
 - The app references the published packages on nuget.org, not project references, so it only uses their public API.
   A missing API is asked for as an issue in the package's repository.
-- AI help uses a model the user configures (their own API key, or a local model). The app has no server of its own.
-- `services/auth/` is a Cloudflare Worker in TypeScript that signs the web version in to GitHub (#375). It is not
-  deployed yet, and must be before the next release. `maintainers/auth-service.md` describes it; `npm run check` and
-  `npm test` there check it.
+- AI help uses a model the user configures (their own API key, or a local model), which the app calls directly.
+- `services/auth/` is a Cloudflare Worker in TypeScript that signs the web version in to GitHub (#375), the only server
+  the app has. `maintainers/auth-service.md` describes it; `npm run check` and `npm test` there check it.
 
 ## User interface
 

@@ -188,7 +188,7 @@ Settings > General turns the daily check off. A new version is installed the sam
 
 ### Connect a model
 
-Polhem MD has no server of its own: requests go from your computer straight to the model you set up. In Settings, under
+Requests go from your computer straight to the model you set up, never through a server of ours. In Settings, under
 Models, add any service with an OpenAI-compatible Chat Completions API. There are templates for OpenAI, Claude,
 Meta, OpenRouter, Ollama and LM Studio; a model running on your computer needs no key. A model that takes no tools still
 chats; it only cannot propose edits or read web pages.

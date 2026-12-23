@@ -103,8 +103,8 @@
   <data name="Settings_Version" xml:space="preserve"><value>版本</value></data>
   <data name="Settings_AutoSave" xml:space="preserve"><value>自動儲存變更</value></data>
   <data name="Settings_MarkAiText" xml:space="preserve"><value>以紫色顯示 AI 寫的文字，直到你修改為止</value></data>
-  <data name="Settings_ModelsIntro" xml:space="preserve"><value>可連接任何提供 OpenAI 相容 Chat Completions API 的服務，例如 OpenAI、OpenRouter，或本機的 Ollama、LM Studio 伺服器。請求會從這台裝置直接送到你輸入的網址；Polhem MD 沒有自己的伺服器，也不蒐集任何資料。</value></data>
-  <data name="Settings_ModelsIntro_Apple" xml:space="preserve"><value>可使用在這台裝置上執行的 Apple Intelligence，或連接任何提供 OpenAI 相容 Chat Completions API 的服務，例如 OpenAI、OpenRouter，或本機的 Ollama、LM Studio 伺服器。送往服務的請求會從這台裝置直接送到你輸入的網址；Polhem MD 沒有自己的伺服器，也不蒐集任何資料。</value></data>
+  <data name="Settings_ModelsIntro" xml:space="preserve"><value>可連接任何提供 OpenAI 相容 Chat Completions API 的服務，例如 OpenAI、OpenRouter，或本機的 Ollama、LM Studio 伺服器。請求會從這台裝置直接送到你輸入的網址，不經過我們的伺服器；Polhem MD 也不蒐集任何資料。</value></data>
+  <data name="Settings_ModelsIntro_Apple" xml:space="preserve"><value>可使用在這台裝置上執行的 Apple Intelligence，或連接任何提供 OpenAI 相容 Chat Completions API 的服務，例如 OpenAI、OpenRouter，或本機的 Ollama、LM Studio 伺服器。送往服務的請求會從這台裝置直接送到你輸入的網址，不經過我們的伺服器；Polhem MD 也不蒐集任何資料。</value></data>
   <data name="Label_Template" xml:space="preserve"><value>範本</value></data>
   <data name="Label_Name" xml:space="preserve"><value>名稱</value></data>
   <data name="Label_BaseUrl" xml:space="preserve"><value>基礎網址</value></data>

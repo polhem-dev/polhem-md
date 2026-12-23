@@ -1,8 +1,8 @@
 # Browser build
 
 `src/PolhemMd.Browser` runs `PolhemMd.UI` in the browser: Avalonia.Browser draws it on a canvas, on WebAssembly, and
-`dotnet publish` writes it out as static files, trimmed, that any web server can serve. The app has no server of its
-own.
+`dotnet publish` writes it out as static files, trimmed, that any web server can serve. The only server
+of ours it uses is the one that signs it in to GitHub ([auth-service.md](auth-service.md)).
 
 A window at least 900 px wide when the app starts gets the desktop layout (`WorkbenchView`), with dialogs, the settings
 and the repository picker as cards over the page; a narrower one gets the single-view UI (`MainView`). The layout does

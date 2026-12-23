@@ -6,7 +6,7 @@ namespace PolhemMd.Updates;
 
 /// <summary>
 /// Reads the latest version of the app from the repository's GitHub Releases, where every version is published. The
-/// app has no server of its own, so this is how it learns of a new one.
+/// app has no update server, so this is how it learns of a new one.
 /// </summary>
 internal static class ReleaseFeed
 {
