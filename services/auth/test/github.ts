@@ -5,6 +5,7 @@ import { sha256 } from '../src/seal';
  * work once, as GitHub's do.
  */
 export class FakeGitHub {
+  readonly id = 'github';
   accessSeconds = 28_800;
   /** Answers every request with a page instead of JSON, as GitHub does while it is down. */
   down = false;

@@ -1,73 +1,57 @@
 import { dropSession, readSession, writeSession, type Session } from './cookies';
 import type { Env } from './env';
-import { GitHubError, refresh, revoke } from './github';
-import { now } from './time';
-
-/** A token with less than this left is refreshed, so the app gets one with time to use it. */
-const marginSeconds = 300;
+import { ProviderError, type Provider, type Tokens } from './provider';
 
 /**
- * `POST /github/token`: the access token, refreshed when it is about to run out. The body may hold `keep`, which changes
- * whether the sign-in outlives the browser session.
+ * `POST /…/token`: an access token that still has time to be used. The body may hold `keep`, which changes whether the
+ * sign-in outlives the browser session.
  */
-export async function token(request: Request, env: Env): Promise<Response> {
+export async function token<T extends Tokens>(provider: Provider<T>, request: Request, env: Env): Promise<Response> {
   const body = await request.json<{ keep?: unknown } | null>().catch(() => undefined);
   if (typeof body !== 'object' || (body?.keep !== undefined && typeof body.keep !== 'boolean')) {
     return Response.json({ error: 'bad_request' }, { status: 400 });
   }
-  const kept = await readSession(request, env);
-  if (!kept) {
+  const session = await readSession(provider, request, env);
+  if (!session) {
     return signInNeeded();
   }
-  let session: Session = { ...kept, keep: body?.keep ?? kept.keep };
-  const due = isDue(session);
-  if (due) {
-    try {
-      session = { ...session, ...await refresh(env, session.refresh) };
-    } catch (error) {
-      if (!(error instanceof GitHubError)) {
-        throw error;
-      }
-      console.warn({ endpoint: 'POST /github/token', github: error.code });
-      // The cookie stays in both cases: another tab may have refreshed a moment ago and stored a newer one. Only a
-      // refused token means signing in again; anything else may pass.
-      return error.code === 'bad_refresh_token' ? signInNeeded() : Response.json({ error: 'server_error' }, { status: 502 });
+  const keep = body?.keep ?? session.keep;
+  let given: Awaited<ReturnType<typeof provider.access>>;
+  try {
+    given = await provider.access(env, session.tokens);
+  } catch (error) {
+    if (!(error instanceof ProviderError)) {
+      throw error;
     }
+    console.warn({ endpoint: `POST /${provider.id}/token`, [provider.id]: error.code });
+    // The cookie stays in both cases: another tab may have refreshed or signed in a moment ago and stored a newer one.
+    // Only a refused token means signing in again; anything else may pass.
+    return error.code === provider.refused ? signInNeeded() : Response.json({ error: 'server_error' }, { status: 502 });
   }
-  const answer = Response.json({ access_token: session.access, expires_at: session.accessUntil });
-  if (due || session.keep !== kept.keep) {
-    answer.headers.append('Set-Cookie', await writeSession(session, env));
+  const answer = Response.json({ access_token: given.access.token, expires_at: given.access.until });
+  if (given.tokens !== session.tokens || keep !== session.keep) {
+    answer.headers.append('Set-Cookie', await writeSession(provider, { tokens: given.tokens, keep }, env));
   }
   return answer;
 }
 
-/** `POST /github/signout`: ends this sign-in at GitHub and drops the cookie, which goes even when GitHub was not told. */
-export async function signOut(request: Request, env: Env): Promise<Response> {
-  const session = await readSession(request, env);
-  const revoked = session !== null && await end(session, env);
-  return Response.json({ revoked }, { headers: { 'Set-Cookie': dropSession } });
+/** `POST /…/signout`: ends this sign-in and drops the cookie, which goes even when the provider was not told. */
+export async function signOut<T extends Tokens>(provider: Provider<T>, request: Request, env: Env): Promise<Response> {
+  const session = await readSession(provider, request, env);
+  const revoked = session !== null && await end(provider, session, env);
+  return Response.json({ revoked }, { headers: { 'Set-Cookie': dropSession(provider) } });
 }
 
-async function end(session: Session, env: Env): Promise<boolean> {
-  let access = session.access;
-  if (isDue(session)) {
-    // GitHub revokes only an access token that still works. One that ran out has to be renewed first, or its refresh
-    // token would stay valid for months.
-    try {
-      access = (await refresh(env, session.refresh)).access;
-    } catch (error) {
-      if (!(error instanceof GitHubError)) {
-        throw error;
-      }
-      console.warn({ endpoint: 'POST /github/signout', github: error.code });
-      return false;
+async function end<T extends Tokens>(provider: Provider<T>, session: Session<T>, env: Env): Promise<boolean> {
+  try {
+    return await provider.end(env, session.tokens);
+  } catch (error) {
+    if (!(error instanceof ProviderError)) {
+      throw error;
     }
+    console.warn({ endpoint: `POST /${provider.id}/signout`, [provider.id]: error.code });
+    return false;
   }
-  return revoke(env, access);
-}
-
-function isDue(session: Session): boolean {
-  return session.accessUntil - marginSeconds <= now();
 }
 
 function signInNeeded(): Response {

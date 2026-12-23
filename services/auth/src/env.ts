@@ -8,6 +8,8 @@ export interface Env {
   APP_CALLBACK: string;
   GITHUB_CLIENT_ID: string;
   GITHUB_CLIENT_SECRET: string;
+  GOOGLE_CLIENT_ID: string;
+  GOOGLE_CLIENT_SECRET: string;
   /** `id:key` pairs separated by commas. The first key seals; the others only open what was sealed before a rotation. */
   COOKIE_KEYS: string;
   RATE_LIMIT: RateLimit;

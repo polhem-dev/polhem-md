@@ -11,6 +11,7 @@ export default defineConfig({
         APP_ORIGIN: 'https://md.polhem.dev',
         APP_CALLBACK: 'https://md.polhem.dev/app/_content/Polhem.OAuth2.Wasm/callback.html',
         GITHUB_CLIENT_SECRET: 'test-secret',
+        GOOGLE_CLIENT_SECRET: 'google-secret',
         COOKIE_KEYS: `1:${'A'.repeat(43)}`,
       },
     },

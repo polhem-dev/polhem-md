@@ -1,11 +1,11 @@
 import type { Env } from './env';
-import type { Tokens } from './github';
+import type { Provider, Tokens } from './provider';
 import { open, seal } from './seal';
 import { now } from './time';
 
-/** A sign-in under way, from the start until GitHub's callback. */
+/** A sign-in under way, from the start until the provider's callback. */
 export interface Flow {
-  /** The state GitHub gives back. */
+  /** The state the provider gives back. */
   state: string;
   /** The PKCE verifier. */
   verifier: string;
@@ -16,41 +16,46 @@ export interface Flow {
 }
 
 /** A finished sign-in. */
-export interface Session extends Tokens {
+export interface Session<T extends Tokens> {
+  tokens: T;
   /** Whether it outlives the browser session. */
   keep: boolean;
 }
 
-// The __Host- prefix makes the browser refuse these cookies from any other subdomain.
-const flowName = '__Host-gh-flow';
-const sessionName = '__Host-gh';
+// The __Host- prefix of the names makes the browser refuse these cookies from any other subdomain.
+type Named = Pick<Provider<never>, 'cookie'>;
+const flowName = (provider: Named) => `${provider.cookie}-flow`;
 
-/** How long a user has to finish on GitHub's pages. */
+/** How long a user has to finish on the provider's pages. */
 export const flowSeconds = 600;
 
-export async function readFlow(request: Request, env: Env): Promise<Flow | null> {
-  const flow = await open<Flow>(read(request, flowName), flowName, env.COOKIE_KEYS);
+export async function readFlow(provider: Named, request: Request, env: Env): Promise<Flow | null> {
+  const name = flowName(provider);
+  const flow = await open<Flow>(read(request, name), name, env.COOKIE_KEYS);
   return flow && flow.until > now() ? flow : null;
 }
 
-// Lax, because GitHub's redirect to the callback is a navigation from another site, which Strict would leave out.
-export async function writeFlow(flow: Flow, env: Env): Promise<string> {
-  return write(flowName, await seal(flow, flowName, env.COOKIE_KEYS), 'Lax', flowSeconds);
+// Lax, because the provider's redirect to the callback is a navigation from another site, which Strict would leave out.
+export async function writeFlow(provider: Named, flow: Flow, env: Env): Promise<string> {
+  const name = flowName(provider);
+  return write(name, await seal(flow, name, env.COOKIE_KEYS), 'Lax', flowSeconds);
 }
 
-export const dropFlow = write(flowName, '', 'Lax', 0);
+export const dropFlow = (provider: Named) => write(flowName(provider), '', 'Lax', 0);
 
-export async function readSession(request: Request, env: Env): Promise<Session | null> {
-  const session = await open<Session>(read(request, sessionName), sessionName, env.COOKIE_KEYS);
-  return session && session.refreshUntil > now() ? session : null;
+export async function readSession<T extends Tokens>(
+  provider: Provider<T>, request: Request, env: Env): Promise<Session<T> | null> {
+  const sealed = await open<T & { keep: boolean }>(read(request, provider.cookie), provider.cookie, env.COOKIE_KEYS);
+  return sealed && sealed.refreshUntil > now() ? { tokens: sealed, keep: sealed.keep } : null;
 }
 
-export async function writeSession(session: Session, env: Env): Promise<string> {
-  return write(
-    sessionName, await seal(session, sessionName, env.COOKIE_KEYS), 'Strict', session.keep ? session.refreshUntil - now() : null);
+export async function writeSession<T extends Tokens>(provider: Provider<T>, { tokens, keep }: Session<T>, env: Env): Promise<string> {
+  // One flat object, which is what the cookies of the first version hold.
+  const sealed = await seal({ ...tokens, keep }, provider.cookie, env.COOKIE_KEYS);
+  return write(provider.cookie, sealed, 'Strict', keep ? tokens.refreshUntil - now() : null);
 }
 
-export const dropSession = write(sessionName, '', 'Strict', 0);
+export const dropSession = (provider: Named) => write(provider.cookie, '', 'Strict', 0);
 
 function write(name: string, value: string, sameSite: 'Lax' | 'Strict', maxAge: number | null): string {
   return `${name}=${value}; Path=/; Secure; HttpOnly; SameSite=${sameSite}${maxAge === null ? '' : `; Max-Age=${maxAge}`}`;

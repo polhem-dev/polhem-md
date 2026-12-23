@@ -1,11 +1,26 @@
 import type { Env } from './env';
+import { github } from './github';
+import { google } from './google';
+import type { Provider, Tokens } from './provider';
 import { signOut, token } from './session';
 import { callback, page, start } from './signIn';
 
 type Endpoint = (request: Request, env: Env) => Promise<Response>;
 
-const pages = new Map<string, Endpoint>([['/github/start', start], ['/github/callback', callback]]);
-const calls = new Map<string, Endpoint>([['/github/token', token], ['/github/signout', signOut]]);
+const pages = new Map<string, Endpoint>();
+const calls = new Map<string, Endpoint>();
+/** The pages that begin a sign-in. */
+const starts = new Set<string>();
+add(github);
+add(google);
+
+function add<T extends Tokens>(provider: Provider<T>): void {
+  starts.add(`/${provider.id}/start`);
+  pages.set(`/${provider.id}/start`, (request, env) => start(provider, request, env));
+  pages.set(`/${provider.id}/callback`, (request, env) => callback(provider, request, env));
+  calls.set(`/${provider.id}/token`, (request, env) => token(provider, request, env));
+  calls.set(`/${provider.id}/signout`, (request, env) => signOut(provider, request, env));
+}
 
 export default {
   async fetch(request, env): Promise<Response> {
@@ -13,7 +28,7 @@ export default {
     const openPage = request.method === 'GET' ? pages.get(pathname) : undefined;
     const call = calls.get(pathname);
     let response: Response;
-    if (openPage && isForeign(request, openPage)) {
+    if (openPage && isForeign(request, pathname)) {
       // Before the limit, or a page on another site could use up its visitors' share by loading these as images.
       return page('Connect from Polhem MD.', 403);
     }
@@ -26,17 +41,17 @@ export default {
     } else {
       return page('Not found.', 404);
     }
-    // Only the endpoint and the status: never the address, whose query can hold GitHub's code.
+    // Only the endpoint and the status: never the address, whose query can hold a provider's code.
     console.log({ endpoint: `${request.method} ${pathname}`, status: response.status });
     return response;
   },
 } satisfies ExportedHandler<Env>;
 
 /** Whether another site caused this: only the app begins a sign-in, and both pages open in a window of their own. */
-function isForeign(request: Request, openPage: Endpoint): boolean {
+function isForeign(request: Request, pathname: string): boolean {
   // Older browsers send neither header, and are let through.
   return (request.headers.get('Sec-Fetch-Dest') ?? 'document') !== 'document'
-    || (openPage === start && request.headers.get('Sec-Fetch-Site') === 'cross-site');
+    || (starts.has(pathname) && request.headers.get('Sec-Fetch-Site') === 'cross-site');
 }
 
 async function answer(
