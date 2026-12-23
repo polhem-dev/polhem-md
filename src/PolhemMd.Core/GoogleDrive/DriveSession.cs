@@ -59,6 +59,9 @@ internal sealed class DriveSession(Task<ICredentialStore> store, IDriveSignIn? s
     }
 
     /// <inheritdoc/>
+    public bool LacksAccount => false;
+
+    /// <inheritdoc/>
     public Task<DriveAuthorization> AuthorizeAsync(DrivePick pick) =>
         signIn is null
             ? Task.FromResult(DriveAuthorization.Failed("This build of Polhem MD has no Google client secret."))

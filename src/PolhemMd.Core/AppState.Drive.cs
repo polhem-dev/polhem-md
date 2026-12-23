@@ -28,9 +28,7 @@ internal abstract partial class AppState
     public async Task<GoogleDrive.DriveAuthorization> ConnectDriveAsync(GoogleDrive.DrivePick pick)
     {
         var authorization = await DriveSession.AuthorizeAsync(pick);
-        // The web app can be connected although picking was cancelled or failed.
-        if (authorization.Status == GoogleDrive.DriveAuthorizationStatus.Authorized
-            || (await DriveSession.ConnectionAsync() == GoogleDrive.DriveConnection.Connected && await DriveSession.AccountAsync() is null))
+        if (authorization.Status == GoogleDrive.DriveAuthorizationStatus.Authorized || DriveSession.LacksAccount)
         {
             try
             {

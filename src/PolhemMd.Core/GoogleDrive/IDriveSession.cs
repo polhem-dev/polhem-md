@@ -28,6 +28,12 @@ internal interface IDriveSession
     Task<string?> AccountAsync();
 
     /// <summary>
+    /// Whether the account is still to be read although the last authorization did not end as authorized: the web app can
+    /// be connected while picking was cancelled or failed.
+    /// </summary>
+    bool LacksAccount { get; }
+
+    /// <summary>
     /// Connects in the browser when that is needed, shows Google's picker offering what <paramref name="pick"/> says, and
     /// keeps the connection. While one authorization runs, another call gets the same one rather than a second browser
     /// page, or, when it asks to pick something else, ends at once as cancelled. Cancelling, or running out of time, ends

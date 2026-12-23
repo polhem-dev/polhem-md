@@ -194,7 +194,7 @@ public sealed class DriveWebSessionTests
         Assert.Equal(DriveConnection.NotConnected, await session.ConnectionAsync());
     }
 
-    [Fact(DisplayName = "Cancelling while the token is on its way signs out again, so nothing is connected")]
+    [Fact(DisplayName = "Cancelling while the token is on its way ends at once and signs out again, so nothing is connected")]
     public async Task CancelsLate()
     {
         var held = _service.Held = new TaskCompletionSource<(HttpStatusCode, string)>();
@@ -203,11 +203,55 @@ public sealed class DriveWebSessionTests
         var connecting = session.AuthorizeAsync(DrivePick.None);
 
         session.CancelAuthorization();
+        Assert.Equal(DriveAuthorizationStatus.Cancelled, (await connecting).Status);
+        Assert.Equal(DriveConnection.NotConnected, await session.ConnectionAsync());
+
+        held.SetResult((HttpStatusCode.OK, """{"access_token":"a","expires_at":99999999999}"""));
+        for (var i = 0; i < 400 && _service.Storage.Get(MarkKey) is not null; i++)
+        {
+            await Task.Delay(5, Token);
+        }
+        Assert.Null(_service.Storage.Get(MarkKey));
+        Assert.Equal("/google/signout {}", _service.Posts[^1]);
+        Assert.Equal(DriveConnection.NotConnected, await session.ConnectionAsync());
+    }
+
+    [Fact(DisplayName = "Another tab disconnecting while the token is on its way ends connecting as cancelled, with nothing to reconnect")]
+    public async Task OtherTabDisconnects()
+    {
+        var held = _service.Held = new TaskCompletionSource<(HttpStatusCode, string)>();
+        _service.Answer(HttpStatusCode.OK, """{"revoked":false}""");
+        using var here = Session();
+        using var other = Session();
+        var connecting = here.AuthorizeAsync(DrivePick.None);
+
+        await other.DisconnectAsync();
         held.SetResult((HttpStatusCode.OK, """{"access_token":"a","expires_at":99999999999}"""));
 
         Assert.Equal(DriveAuthorizationStatus.Cancelled, (await connecting).Status);
-        Assert.Equal(DriveConnection.NotConnected, await session.ConnectionAsync());
-        Assert.Equal("/google/signout {}", _service.Posts[^1]);
+        Assert.Equal(DriveConnection.NotConnected, await here.ConnectionAsync());
+    }
+
+    [Fact(DisplayName = "A sign-in adopted while the user opens and closes another popup does not show the earlier account")]
+    public async Task AdoptsWhileConnecting()
+    {
+        _service.Storage.Set(DriveWebSession.AccountKey, "earlier@example.com");
+        _service.Storage.Set(MarkKey, WebSignIn.Connecting);
+        var held = _service.Held = new TaskCompletionSource<(HttpStatusCode, string)>();
+        var popup = new TaskCompletionSource<Uri>();
+        _service.Popup = (_, _) => popup.Task;
+        using var session = Session();
+        var starting = session.StartAsync();
+        var connecting = session.AuthorizeAsync(DrivePick.None);
+
+        held.SetResult((HttpStatusCode.OK, """{"access_token":"b","expires_at":99999999999}"""));
+        await starting;
+        popup.SetException(new OperationCanceledException());
+
+        Assert.Equal(DriveAuthorizationStatus.Cancelled, (await connecting).Status);
+        Assert.Equal(DriveConnection.Connected, await session.ConnectionAsync());
+        Assert.Null(await session.AccountAsync());
+        Assert.True(session.LacksAccount);
     }
 
     [Fact(DisplayName = "A popup that fails says why, and one the user declines ends as cancelled")]

@@ -190,6 +190,10 @@ internal sealed class WebSignIn(
         await _lock.WaitAsync();
         try
         {
+            if (Mark is SigningOut)
+            {
+                throw new OperationCanceledException("The user signed out meanwhile.");
+            }
             MarkConnected();
             _token = await AskAsync();
             if (_token is null)
@@ -259,7 +263,8 @@ internal sealed class WebSignIn(
     }
 
     /// <summary>Finishes with the service what an earlier run of the app did not get to finish; asks it nothing otherwise.</summary>
-    public async Task StartAsync()
+    /// <returns>Whether it found the user signed in by a popup that ended without this page.</returns>
+    public async Task<bool> StartAsync()
     {
         if (storage.Get(provider.KeepPendingKey) is not null)
         {
@@ -273,8 +278,7 @@ internal sealed class WebSignIn(
         switch (Mark)
         {
             case Connecting:
-                await AdoptAsync();
-                break;
+                return await AdoptAsync();
             case Replacing:
                 storage.Set(provider.MarkKey, SigningOut);
                 await EndSignInAsync();
@@ -283,10 +287,11 @@ internal sealed class WebSignIn(
                 await EndSignInAsync();
                 break;
         }
+        return false;
     }
 
     /// <summary>Uses the sign-in of a popup that ended without this page, if the service got one.</summary>
-    private async Task AdoptAsync()
+    private async Task<bool> AdoptAsync()
     {
         await _lock.WaitAsync();
         try
@@ -294,12 +299,12 @@ internal sealed class WebSignIn(
             var token = await AskAsync();
             if (!string.Equals(Mark, Connecting, StringComparison.Ordinal))
             {
-                return;
+                return false;
             }
             if (token is null)
             {
                 storage.Remove(provider.MarkKey);
-                return;
+                return false;
             }
             MarkConnected();
             _token = token;
@@ -307,13 +312,14 @@ internal sealed class WebSignIn(
         catch (WebSignInException)
         {
             // The mark stays, so the next run asks again.
-            return;
+            return false;
         }
         finally
         {
             _lock.Release();
         }
         RaiseChanged();
+        return true;
     }
 
     /// <summary>Tells the service of the sign-out the mark says it has not heard of.</summary>

@@ -61,13 +61,18 @@ internal sealed class DriveWebSession(
     public async Task<string?> AccountAsync()
     {
         await MoveEarlierTokenAsync();
-        return storage.Get(AccountKey) switch
-        {
-            null => null,
-            "" => _account is { } known && known.Mark == signIn.Mark ? known.Account : null,
-            var account => account,
-        };
+        return KnownAccount;
     }
+
+    /// <inheritdoc/>
+    public bool LacksAccount => signIn.IsConnected && KnownAccount is null;
+
+    private string? KnownAccount => storage.Get(AccountKey) switch
+    {
+        null => null,
+        "" => _account is { } known && known.Mark == signIn.Mark ? known.Account : null,
+        var account => account,
+    };
 
     /// <inheritdoc/>
     // WARNING: nothing may be awaited before the popup opens, or the browser no longer takes it for the user's click.
@@ -118,9 +123,7 @@ internal sealed class DriveWebSession(
     public async Task StartAsync()
     {
         await MoveEarlierTokenAsync();
-        var connected = signIn.IsConnected;
-        await signIn.StartAsync();
-        if (!connected && signIn.IsConnected && !IsAuthorizing)
+        if (await signIn.StartAsync())
         {
             // The sign-in of a popup that ended without the page: which account it is was not read.
             storage.Set(AccountKey, string.Empty);
@@ -171,12 +174,29 @@ internal sealed class DriveWebSession(
     private async Task ConnectAsync(CancellationToken cancellationToken)
     {
         var signedIn = false;
-        await signIn.ConnectAsync(() => signedIn = true, cancellationToken);
-        if (cancellationToken.IsCancellationRequested)
+        var connecting = signIn.ConnectAsync(
+            () =>
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                signedIn = true;
+            },
+            cancellationToken);
+        try
         {
-            // Disconnected, or stopped, while the service's answer was on its way.
-            await signIn.SignOutAsync();
-            throw new OperationCanceledException(cancellationToken);
+            await connecting.WaitAsync(cancellationToken);
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+            // Stopped, or disconnected. The service's answer, which may take long, is not waited for.
+            if (signedIn)
+            {
+                _ = signIn.SignOutAsync();
+            }
+            throw;
+        }
+        if (!signIn.IsConnected)
+        {
+            throw new OperationCanceledException("Another tab disconnected meanwhile.");
         }
         if (signedIn)
         {
