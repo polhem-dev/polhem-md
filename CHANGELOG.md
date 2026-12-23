@@ -2,6 +2,15 @@
 
 **English** | [繁體中文](CHANGELOG.zh-TW.md)
 
+## [0.11.0] - 2026-12-23
+
+- **Google Drive stays connected in the web version.** It no longer asks you to connect again every hour, and it is
+  still connected after you restart the browser. You connect as before, on Google's own page in a popup.
+- If you use the web version with Google Drive now, connect once more. The token the last version kept in the browser is
+  removed.
+- The Google sign-in goes through the same small service as the GitHub one, which stores nothing; your files still go
+  straight between the browser and Google. The privacy policy describes it.
+
 ## [0.10.0] - 2026-12-23
 
 - **Connect GitHub with a button in the web version.** Connect GitHub opens GitHub in a window of its own, where you
