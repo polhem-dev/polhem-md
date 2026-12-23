@@ -15,7 +15,7 @@ namespace PolhemMd.GoogleDrive;
 /// and uploads only when it is still the one the text was read at. A change made elsewhere in the moment between the
 /// two is not caught; Drive keeps it as an earlier revision.
 /// </remarks>
-internal sealed partial class DriveClient(HttpClient http, DriveSession session)
+internal sealed partial class DriveClient(HttpClient http, IDriveSession session)
 {
     /// <summary>How long a request may take.</summary>
     public static readonly TimeSpan Timeout = TimeSpan.FromSeconds(30);

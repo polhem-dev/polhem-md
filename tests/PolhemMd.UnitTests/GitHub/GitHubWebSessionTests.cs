@@ -1,6 +1,8 @@
 using System.Net;
 using PolhemMd.GitHub;
 using PolhemMd.Localization;
+using PolhemMd.SignIn;
+using PolhemMd.UnitTests.SignIn;
 
 namespace PolhemMd.UnitTests.GitHub;
 
@@ -13,7 +15,7 @@ public sealed class GitHubWebSessionTests
 
     private static CancellationToken Token => TestContext.Current.CancellationToken;
 
-    private string? Mark => _service.Storage.Get(GitHubWebSession.MarkKey);
+    private string? Mark => _service.Storage.Get(WebSignInProvider.GitHub.MarkKey);
 
     [Fact(DisplayName = "Connecting opens the service in a popup at once, then gets the token, and keeps only a mark in the browser")]
     public async Task Connects()
@@ -32,7 +34,7 @@ public sealed class GitHubWebSessionTests
         Assert.True(await session.IsSignedInAsync());
         Assert.Equal("a", await session.AccessTokenAsync(Token));
         Assert.Equal(["""/github/token {"keep":true}"""], _service.Posts);
-        Assert.StartsWith(GitHubWebSession.ConnectedPrefix, Assert.Single(_service.Storage.Values), StringComparison.Ordinal);
+        Assert.StartsWith(WebSignIn.ConnectedPrefix, Assert.Single(_service.Storage.Values), StringComparison.Ordinal);
         Assert.Equal(1, changes);
     }
 
@@ -63,7 +65,7 @@ public sealed class GitHubWebSessionTests
 
         _service.Popup = (address, _) => Task.FromResult(FakeAuthService.Back(address, "server_error"));
         var failed = await Assert.ThrowsAsync<GitHubException>(() => session.ConnectAsync(_ => { }, Token));
-        Assert.Equal(Loc.T(nameof(Strings.GitHub_ServiceUnavailable)), failed.Message);
+        Assert.Equal(Loc.T(nameof(Strings.SignIn_ServiceUnavailable)), failed.Message);
 
         _service.Popup = (_, _) => Task.FromResult(new Uri("https://app.test/callback.html?state=other"));
         await Assert.ThrowsAsync<GitHubException>(() => session.ConnectAsync(_ => { }, Token));
@@ -80,7 +82,7 @@ public sealed class GitHubWebSessionTests
 
         var ex = await Assert.ThrowsAsync<GitHubException>(() => session.ConnectAsync(_ => { }, Token));
 
-        Assert.Equal(Loc.T(nameof(Strings.GitHub_SignInNotKept)), ex.Message);
+        Assert.Equal(Loc.T(nameof(Strings.SignIn_NotKept)), ex.Message);
         Assert.Null(Mark);
     }
 
@@ -99,7 +101,7 @@ public sealed class GitHubWebSessionTests
     [Fact(DisplayName = "A later run knows it is connected without asking the service, and asks for the token when first needed")]
     public async Task LaterRun()
     {
-        _service.Storage.Set(GitHubWebSession.MarkKey, GitHubWebSession.ConnectedPrefix + "1");
+        _service.Storage.Set(WebSignInProvider.GitHub.MarkKey, WebSignIn.ConnectedPrefix + "1");
         _service.Token("a").Token("b");
         using var session = _service.Session();
         Assert.True(await session.IsSignedInAsync());
@@ -120,7 +122,7 @@ public sealed class GitHubWebSessionTests
     [InlineData(HttpStatusCode.OK, "[]")]
     public async Task Transient(HttpStatusCode status, string body)
     {
-        _service.Storage.Set(GitHubWebSession.MarkKey, GitHubWebSession.ConnectedPrefix + "1");
+        _service.Storage.Set(WebSignInProvider.GitHub.MarkKey, WebSignIn.ConnectedPrefix + "1");
         _service.Answer(status, body);
         using var session = _service.Session();
 
@@ -148,7 +150,7 @@ public sealed class GitHubWebSessionTests
     [Fact(DisplayName = "The service refusing twice means the sign-in ran out; refusing once does not")]
     public async Task RunsOut()
     {
-        _service.Storage.Set(GitHubWebSession.MarkKey, GitHubWebSession.ConnectedPrefix + "1");
+        _service.Storage.Set(WebSignInProvider.GitHub.MarkKey, WebSignIn.ConnectedPrefix + "1");
         _service.SignInNeeded().Token("a", minutes: 1).SignInNeeded();
         using var session = _service.Session();
         var changes = 0;
@@ -191,7 +193,7 @@ public sealed class GitHubWebSessionTests
         await session.SignOutAsync();
         Assert.False(await session.IsSignedInAsync());
         await Assert.ThrowsAsync<GitHubException>(() => session.AccessTokenAsync(Token));
-        Assert.Equal(GitHubWebSession.SigningOut, Mark);
+        Assert.Equal(WebSignIn.SigningOut, Mark);
 
         using var later = _service.Session();
         await later.StartAsync();
@@ -227,7 +229,7 @@ public sealed class GitHubWebSessionTests
         var signingOut = session.SignOutAsync();
 
         var ex = await Assert.ThrowsAsync<GitHubException>(() => session.ConnectAsync(_ => { }, Token));
-        Assert.Equal(Loc.T(nameof(Strings.GitHub_StillDisconnecting)), ex.Message);
+        Assert.Equal(Loc.F(nameof(Strings.SignIn_StillDisconnecting), "GitHub"), ex.Message);
         Assert.Single(_service.Popups);
 
         held.SetResult((HttpStatusCode.OK, "{}"));
@@ -239,16 +241,16 @@ public sealed class GitHubWebSessionTests
     [Fact(DisplayName = "Connecting takes over from a sign-out the service has not heard of, which another tab then does not send; closing the popup leaves it to send")]
     public async Task ReplacesPendingSignOut()
     {
-        _service.Storage.Set(GitHubWebSession.MarkKey, GitHubWebSession.SigningOut);
+        _service.Storage.Set(WebSignInProvider.GitHub.MarkKey, WebSignIn.SigningOut);
         _service.Token("a");
         using var session = _service.Session();
         _service.Popup = (_, _) => Task.FromException<Uri>(new OperationCanceledException());
         await Assert.ThrowsAsync<OperationCanceledException>(() => session.ConnectAsync(_ => { }, Token));
-        Assert.Equal(GitHubWebSession.SigningOut, Mark);
+        Assert.Equal(WebSignIn.SigningOut, Mark);
 
         _service.Popup = (address, _) =>
         {
-            Assert.Equal(GitHubWebSession.Replacing, Mark);
+            Assert.Equal(WebSignIn.Replacing, Mark);
             return Task.FromResult(FakeAuthService.Back(address));
         };
         await session.ConnectAsync(_ => { }, Token);
@@ -270,7 +272,7 @@ public sealed class GitHubWebSessionTests
         await after.StartAsync();
         Assert.Equal("a", await after.AccessTokenAsync(Token));
 
-        _service.Storage.Set(GitHubWebSession.MarkKey, GitHubWebSession.Connecting);
+        _service.Storage.Set(WebSignInProvider.GitHub.MarkKey, WebSignIn.Connecting);
         _service.Answers.Clear();
         _service.SignInNeeded();
         using var none = _service.Session();
@@ -317,7 +319,7 @@ public sealed class GitHubWebSessionTests
     [Fact(DisplayName = "A service that could not answer is left alone for a while")]
     public async Task WaitsBeforeAskingAgain()
     {
-        _service.Storage.Set(GitHubWebSession.MarkKey, GitHubWebSession.ConnectedPrefix + "1");
+        _service.Storage.Set(WebSignInProvider.GitHub.MarkKey, WebSignIn.ConnectedPrefix + "1");
         _service.Unreachable().Token("a");
         using var session = _service.Session();
 

@@ -110,9 +110,9 @@ const pickFromDrive = async (token, developerKey, appId, pick, locale) => {
     });
 };
 
-// The sign-in service that keeps the GitHub sign-in in a cookie of its own; maintainers/auth-service.md describes it.
-// One request runs at a time across the browser's tabs, as a refresh token works once and a refresh that ends after a
-// sign-out would sign the user in again. With keepalive, closing the page does not stop a refresh half way.
+// The sign-in service that keeps the GitHub and the Google sign-in, each in a cookie of its own; maintainers/auth-service.md describes it.
+// One request of a sign-in runs at a time across the browser's tabs, as GitHub's refresh token works once and a refresh
+// that ends after a sign-out would sign the user in again. With keepalive, closing the page does not stop a refresh half way.
 // A request that waited for its turn is not sent when the mark the app keeps under markKey is no longer whileMark.
 const postToAuthService = (address, body, markKey, whileMark) => {
     const post = async () => {
@@ -129,7 +129,7 @@ const postToAuthService = (address, body, markKey, whileMark) => {
         });
         return JSON.stringify({ status: response.status, body: await response.text() });
     };
-    return navigator.locks ? navigator.locks.request('polhem-md.github', post) : post();
+    return navigator.locks ? navigator.locks.request(markKey, post) : post();
 };
 
 // The runtime loads the resources of the browser's language only, and the app switches language while it runs.

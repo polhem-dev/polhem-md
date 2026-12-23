@@ -6,7 +6,7 @@ using PolhemMd.GoogleDrive;
 namespace PolhemMd;
 
 /// <summary>
-/// Google Picker on the app's page, which <c>main.js</c> shows, because the implicit grant of the browser has no picker
+/// Google Picker on the app's page, which <c>main.js</c> shows, because the sign-in service's popup comes back without one
 /// (polhem-dev/polhem-md#242).
 /// </summary>
 internal static partial class BrowserDrivePicker
