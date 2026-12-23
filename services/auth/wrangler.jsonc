@@ -11,12 +11,14 @@
     "APP_ORIGIN": "https://md.polhem.dev",
     "APP_CALLBACK": "https://md.polhem.dev/app/_content/Polhem.OAuth2.Wasm/callback.html",
     // The Polhem MD GitHub App. A client ID is public.
-    "GITHUB_CLIENT_ID": "Iv23li6TtlbZ2Jm7S41e"
+    "GITHUB_CLIENT_ID": "Iv23li6TtlbZ2Jm7S41e",
+    // The Web application client of the Google Cloud project `polhem-md`, which `DriveApp.WebClientId` names as well.
+    "GOOGLE_CLIENT_ID": "342233969311-lcfks2v67lkvockbsap2qm02qnah0mnm.apps.googleusercontent.com"
   },
   // A deployment fails while the Worker lacks one of these.
-  "secrets": { "required": ["GITHUB_CLIENT_SECRET", "COOKIE_KEYS"] },
+  "secrets": { "required": ["GITHUB_CLIENT_SECRET", "GOOGLE_CLIENT_SECRET", "COOKIE_KEYS"] },
   "ratelimits": [{ "name": "RATE_LIMIT", "namespace_id": "3761", "simple": { "limit": 60, "period": 60 } }],
-  // Only what the code logs is kept. The address of the callback carries GitHub's code, so no log may hold a query string.
+  // Only what the code logs is kept. The address of the callback carries the provider's code, so no log may hold a query string.
   "observability": {
     "redact_query_string": true,
     "logs": { "enabled": true, "invocation_logs": false },

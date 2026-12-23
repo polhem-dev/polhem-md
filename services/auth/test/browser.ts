@@ -1,12 +1,19 @@
 import { env as settings } from 'cloudflare:workers';
 import type { Env } from '../src/env';
 import worker from '../src/index';
-import type { FakeGitHub } from './github';
 
 export const app = 'https://md.polhem.dev';
 export const service = 'https://auth.polhem.dev';
 export const appCallback = `${app}/app/_content/Polhem.OAuth2.Wasm/callback.html`;
 export const appState = '0123456789abcdef';
+
+/** A stand-in for a provider. */
+interface Fake {
+  /** The first part of the endpoints' paths. */
+  readonly id: string;
+  /** The user allowing the app: gives the code for an authorization address. */
+  allow(authorize: URL): string;
+}
 
 /** A browser as far as the service sees it: it keeps the cookies. Each has an IP address of its own. */
 export class Browser {
@@ -16,7 +23,7 @@ export class Browser {
   env = settings as unknown as Env;
   readonly #address = crypto.randomUUID();
 
-  constructor(readonly github: FakeGitHub) {}
+  constructor(readonly provider: Fake) {}
 
   async send(path: string, init: RequestInit = {}): Promise<Response> {
     const headers = new Headers(init.headers);
@@ -38,21 +45,21 @@ export class Browser {
     return response;
   }
 
-  /** Opens the popup and returns the address at GitHub it is sent to. */
+  /** Opens the popup and returns the address at the provider it is sent to. */
   async start(keep = '1'): Promise<URL> {
-    const response = await this.send(`/github/start?state=${appState}&keep=${keep}`);
+    const response = await this.send(`/${this.provider.id}/start?state=${appState}&keep=${keep}`);
     return new URL(response.headers.get('Location')!);
   }
 
   /** A whole sign-in. Returns the address the popup ends at. */
   async signIn(keep = '1'): Promise<string> {
     const authorize = await this.start(keep);
-    const response = await this.callback({ code: this.github.allow(authorize), state: authorize.searchParams.get('state')! });
+    const response = await this.callback({ code: this.provider.allow(authorize), state: authorize.searchParams.get('state')! });
     return response.headers.get('Location')!;
   }
 
   callback(parameters: Record<string, string>): Promise<Response> {
-    return this.send(`/github/callback?${new URLSearchParams(parameters)}`);
+    return this.send(`/${this.provider.id}/callback?${new URLSearchParams(parameters)}`);
   }
 
   post(path: string, body: unknown = {}, headers: Record<string, string> = {}): Promise<Response> {
@@ -65,6 +72,6 @@ export class Browser {
   }
 
   async accessToken(): Promise<string> {
-    return (await (await this.post('/github/token')).json<{ access_token: string }>()).access_token;
+    return (await (await this.post(`/${this.provider.id}/token`)).json<{ access_token: string }>()).access_token;
   }
 }
