@@ -52,7 +52,8 @@ jobs:
   # which needs no signing; maintainers/ios.md describes the project.
   ios:
     runs-on: macos-26-intel
-    timeout-minutes: 30
+    # The build alone takes 25 to 30 minutes.
+    timeout-minutes: 60
 
     steps:
       - name: Checkout code

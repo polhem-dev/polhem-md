@@ -58,7 +58,7 @@ public sealed class FolderSearchPanelTests : IDisposable
             Assert.Equal(2, window.Workbench.SearchPanel.Results().Count);
 
             window.Workbench.SearchPanel.SetScope(SearchScope.OpenTabs);
-            await window.Workbench.SearchPanel.Running;
+            await SearchDoneAsync(window.Workbench.SearchPanel);
 
             Assert.Equal(Loc.F(nameof(Strings.Search_OpenTabs), 2), window.Workbench.SearchPanel.ScopeText);
             Assert.Equal(["word in the folder", "a word typed"], window.Workbench.SearchPanel.Results().Select(r => r.Matches[0].LineText));
@@ -108,7 +108,7 @@ public sealed class FolderSearchPanelTests : IDisposable
         Assert.Equal("3 matches in 2 files", window.Workbench.SearchPanel.Status);
 
         window.Workbench.SearchPanel.MatchCase = true;
-        await window.Workbench.SearchPanel.Running;
+        await SearchDoneAsync(window.Workbench.SearchPanel);
         Assert.Equal("1 match in 1 file", window.Workbench.SearchPanel.Status);
 
         await SearchAsync(window, "absent");
@@ -253,7 +253,7 @@ public sealed class FolderSearchPanelTests : IDisposable
 
         _temp.File("b.md", "word");
         window.Workbench.Sidebar.Refresh();
-        await window.Workbench.SearchPanel.Running;
+        await SearchDoneAsync(window.Workbench.SearchPanel);
 
         Assert.Equal(2, window.Workbench.SearchPanel.Results().Count);
         CloseAll(appSession);
@@ -272,7 +272,22 @@ public sealed class FolderSearchPanelTests : IDisposable
     {
         window.Workbench.SearchPanel.FocusField(query);
         window.Workbench.SearchPanel.Search();
-        await window.Workbench.SearchPanel.Running;
+        await SearchDoneAsync(window.Workbench.SearchPanel);
+    }
+
+    /// <summary>
+    /// Waits for the search whose results stay. A search that starts while another runs, as when the folder is read again
+    /// or a tab's text changes, cancels it: the cancelled one ends without results.
+    /// </summary>
+    internal static async Task SearchDoneAsync(FolderSearchPanel panel)
+    {
+        Task running;
+        do
+        {
+            running = panel.Running;
+            await running;
+        }
+        while (running != panel.Running);
     }
 
     private static async Task WaitForAsync(Func<bool> condition)
