@@ -2,15 +2,15 @@ namespace PolhemMd;
 
 internal abstract partial class AppState
 {
-    private GoogleDrive.DriveSession? _driveSession;
+    private GoogleDrive.IDriveSession? _driveSession;
 
     /// <summary>
-    /// The app's connection to Google Drive, made when first needed; tests may give their own. A build without the
+    /// The app's connection to Google Drive, made when first needed, unless a front end or a test gives its own. A build without the
     /// client secret Google requires has a session that cannot connect.
     /// </summary>
-    public GoogleDrive.DriveSession DriveSession
+    public GoogleDrive.IDriveSession DriveSession
     {
-        get => _driveSession ??= new(CredentialStore, CreateDriveSignIn(), TimeProvider.System);
+        get => _driveSession ??= new GoogleDrive.DriveSession(CredentialStore, CreateDriveSignIn(), TimeProvider.System);
         internal set => _driveSession = value;
     }
 
@@ -28,7 +28,7 @@ internal abstract partial class AppState
     public async Task<GoogleDrive.DriveAuthorization> ConnectDriveAsync(GoogleDrive.DrivePick pick)
     {
         var authorization = await DriveSession.AuthorizeAsync(pick);
-        if (authorization.Status == GoogleDrive.DriveAuthorizationStatus.Authorized)
+        if (authorization.Status == GoogleDrive.DriveAuthorizationStatus.Authorized || DriveSession.LacksAccount)
         {
             try
             {

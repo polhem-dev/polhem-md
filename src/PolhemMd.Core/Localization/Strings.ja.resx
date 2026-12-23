@@ -335,11 +335,11 @@
   <data name="GitHub_PopupWaiting" xml:space="preserve"><value>開いた GitHub のウィンドウで Polhem MD を許可してください。</value></data>
   <data name="GitHub_CancelConnecting" xml:space="preserve"><value>接続をキャンセル</value></data>
   <data name="GitHub_Connecting" xml:space="preserve"><value>GitHub に接続しています</value></data>
-  <data name="GitHub_ServiceDown" xml:space="preserve"><value>GitHub のサインインサービスに接続できません。しばらくしてからやり直してください。</value></data>
-  <data name="GitHub_StillDisconnecting" xml:space="preserve"><value>GitHub との接続を解除しています。少し待ってからやり直してください。</value></data>
-  <data name="GitHub_ServiceUnavailable" xml:space="preserve"><value>サインインサービスに接続できません。しばらくしてからやり直してください。</value></data>
-  <data name="GitHub_PopupBlocked" xml:space="preserve"><value>ブラウザーが GitHub のウィンドウをブロックしました。このサイトのポップアップを許可してから、やり直してください。</value></data>
-  <data name="GitHub_SignInNotKept" xml:space="preserve"><value>ブラウザーがサインインを保持しませんでした。このサイトの Cookie を許可してから、やり直してください。</value></data>
+  <data name="SignIn_ServiceDown" xml:space="preserve"><value>{0} のサインインサービスに接続できません。しばらくしてからやり直してください。</value></data>
+  <data name="SignIn_StillDisconnecting" xml:space="preserve"><value>{0} との接続を解除しています。少し待ってからやり直してください。</value></data>
+  <data name="SignIn_ServiceUnavailable" xml:space="preserve"><value>サインインサービスに接続できません。しばらくしてからやり直してください。</value></data>
+  <data name="SignIn_PopupBlocked" xml:space="preserve"><value>ブラウザーが {0} のウィンドウをブロックしました。このサイトのポップアップを許可してから、やり直してください。</value></data>
+  <data name="SignIn_NotKept" xml:space="preserve"><value>ブラウザーがサインインを保持しませんでした。このサイトの Cookie を許可してから、やり直してください。</value></data>
   <data name="Repository_SignInHintPopup" xml:space="preserve"><value>GitHub に接続すると、開けるリポジトリがここに表示されます。</value></data>
   <data name="GitHub_OpenSettings" xml:space="preserve"><value>GitHub の設定を開く</value></data>
   <data name="GitHub_SubmitTitle" xml:space="preserve"><value>変更を送信</value></data>
@@ -487,6 +487,7 @@
   <data name="Drive_Unavailable" xml:space="preserve"><value>このビルドの Polhem MD は Google ドライブに接続できません。</value></data>
   <data name="Drive_ConnectFailed" xml:space="preserve"><value>Google ドライブに接続できませんでした：{0}</value></data>
   <data name="PrivacyPolicy" xml:space="preserve"><value>プライバシーポリシー</value></data>
+  <data name="Drive_RanOut" xml:space="preserve"><value>接続の有効期限が切れました。もう一度操作すると再接続できます。</value></data>
   <data name="Drive_DisconnectedTitle" xml:space="preserve"><value>Google ドライブの接続を解除しました</value></data>
   <data name="Drive_DisconnectedMessage" xml:space="preserve"><value>Polhem MD はこのデバイスで Google ドライブの接続を保持しなくなりました。アクセス権を完全に取り消すには、Google アカウントで Polhem MD を削除してください。すべてのデバイスで接続が解除されます。</value></data>
   <data name="Drive_OpenGoogleAccount" xml:space="preserve"><value>Google アカウントを開く</value></data>

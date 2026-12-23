@@ -48,13 +48,13 @@ internal class SingleViewApp : Application
         if (WideLayout)
         {
             WorkbenchSession = new WorkbenchSession(CreateSettingsStore(), Task.Run(CreateCredentialStore), CreateBookmarks(), CreateDriveSignIn, ShowTitle) { KeepsUnsavedTexts = KeepsUnsavedTexts, PickedFilesWritable = PickedFilesWritable, PageOrigin = PageOrigin, ReadsWebPages = ReadsWebPages, ReadsImagesAsWebPage = ReadsImagesAsWebPage, PrepareLanguageAsync = PrepareLanguageAsync, OffersUpdates = false };
-            UseGitHubSession(WorkbenchSession);
+            UseOwnSessions(WorkbenchSession);
             // The language is set before any text is shown, so the first page is drawn in it.
             Loc.SetCulture(Loc.Resolve(WorkbenchSession.Settings.Language));
             return WorkbenchSession.Show();
         }
         Session = new SingleViewSession(CreateSettingsStore(), Task.Run(CreateCredentialStore), CreateBookmarks(), CreateDriveSignIn) { KeepsUnsavedTexts = KeepsUnsavedTexts, PickedFilesWritable = PickedFilesWritable, PageOrigin = PageOrigin, ReadsWebPages = ReadsWebPages, ReadsImagesAsWebPage = ReadsImagesAsWebPage, PrepareLanguageAsync = PrepareLanguageAsync, OffersUpdates = false };
-        UseGitHubSession(Session);
+        UseOwnSessions(Session);
         Loc.SetCulture(Loc.Resolve(Session.Settings.Language));
         return Session.Show();
     }
@@ -91,11 +91,22 @@ internal class SingleViewApp : Application
     /// <summary>The front end's own way to sign in to GitHub; <see langword="null"/>, for the device flow, unless it has one.</summary>
     protected virtual GitHub.IGitHubSession? CreateGitHubSession() => null;
 
-    private void UseGitHubSession(AppSessionBase session)
+    /// <summary>
+    /// The front end's own connection to Google Drive; <see langword="null"/>, for one that keeps its tokens in the
+    /// credential store, unless it has one.
+    /// </summary>
+    /// <param name="credentials">The session's credential store.</param>
+    protected virtual GoogleDrive.IDriveSession? CreateDriveSession(Task<ICredentialStore> credentials) => null;
+
+    private void UseOwnSessions(AppSessionBase session)
     {
-        if (CreateGitHubSession() is { } own)
+        if (CreateGitHubSession() is { } gitHub)
         {
-            session.GitHubSession = own;
+            session.GitHubSession = gitHub;
+        }
+        if (CreateDriveSession(session.CredentialStore) is { } drive)
+        {
+            session.DriveSession = drive;
         }
     }
 

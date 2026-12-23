@@ -1,11 +1,12 @@
 using System.Net;
 using PolhemMd.Credentials;
 using PolhemMd.GitHub;
+using PolhemMd.SignIn;
 using PolhemMd.UnitTests.Credentials;
 
-namespace PolhemMd.UnitTests.GitHub;
+namespace PolhemMd.UnitTests.SignIn;
 
-/// <summary>The sign-in service and GitHub's popup, as the web app's session sees them.</summary>
+/// <summary>The sign-in service and the provider's popup, as the web app sees them.</summary>
 internal sealed class FakeAuthService(TimeProvider time)
 {
     public MapStorage Storage { get; } = new();
@@ -51,7 +52,10 @@ internal sealed class FakeAuthService(TimeProvider time)
         return this;
     }
 
-    public GitHubWebSession Session() => new(
+    public GitHubWebSession Session() => new(SignIn(WebSignInProvider.GitHub));
+
+    public WebSignIn SignIn(WebSignInProvider provider) => new(
+        provider,
         Storage,
         new Uri("https://auth.test/"),
         new Uri("https://app.test/callback.html"),
@@ -62,7 +66,7 @@ internal sealed class FakeAuthService(TimeProvider time)
         },
         (address, body, whileMark) =>
         {
-            if (whileMark is not null && Storage.Get(GitHubWebSession.MarkKey) != whileMark)
+            if (whileMark is not null && Storage.Get(provider.MarkKey) != whileMark)
             {
                 return Task.FromResult((HttpStatusCode.Conflict, string.Empty));
             }

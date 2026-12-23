@@ -6,8 +6,8 @@ GitHub's sign-in endpoints refuse a web page's requests altogether, so the servi
 such as reading a repository or a file on Drive, goes straight from the browser to GitHub or Google. The desktop and
 mobile apps do not use the service.
 
-The web version calls it for GitHub from `GitHubWebSession` and `BrowserGitHub` ([browser.md](browser.md)). It does not
-use the Google endpoints yet ([#387](https://github.com/polhem-dev/polhem-md/issues/387)).
+The web version calls it from `WebSignIn`, for both, through `BrowserSignIn` ([browser.md](browser.md)). Versions up to
+0.10.0 use it for GitHub only ([#387](https://github.com/polhem-dev/polhem-md/issues/387)).
 
 ## How a sign-in goes
 
@@ -37,7 +37,7 @@ token.
 - `401` with `sign_in_needed` from `/github/token` means signing in again. The cookie stays, because another tab may just
   have refreshed the token; the app asks once more before it believes it. Every other failure (`429`, `500`, `502`, or a
   request that fails altogether, as when the free plan's requests are used up) is not a sign-out, and the app tries later.
-- A refresh token works once. The app holds one lock across its tabs (Web Locks) for `/github/token` and
+- A refresh token works once. The app holds one lock for GitHub across its tabs (Web Locks) for `/github/token` and
   `/github/signout` together: two refreshes at once would refuse one of them, and a refresh that ends after a sign-out
   would sign the user in again.
 - The app sends both with `keepalive`. A page that closes during a refresh would otherwise cancel it after GitHub has used

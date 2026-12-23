@@ -3,43 +3,27 @@ using PolhemMd.Credentials;
 namespace PolhemMd.GoogleDrive;
 
 /// <summary>
-/// The app's connection to Google Drive: the tokens, kept in the credential store and refreshed before they run out,
-/// and the one authorization in the browser that may run at a time.
+/// The connection to Google Drive of an app that keeps the tokens itself, in the credential store, and refreshes them
+/// before they run out.
 /// </summary>
-/// <remarks>
-/// IMPORTANT: nothing here opens the browser except <see cref="AuthorizeAsync"/>, which only a user's action calls. A
-/// token that stops working only changes <see cref="ConnectionAsync"/> to <see cref="DriveConnection.ReconnectNeeded"/>, so a
-/// wrong judgement can never start a loop of sign-ins.
-/// </remarks>
-internal sealed class DriveSession(Task<ICredentialStore> store, IDriveSignIn? signIn, TimeProvider time) : IDisposable
+internal sealed class DriveSession(Task<ICredentialStore> store, IDriveSignIn? signIn, TimeProvider time) : IDriveSession, IDisposable
 {
     private readonly SemaphoreSlim _lock = new(1, 1);
-    private readonly Lock _authorizing = new();
-    private Task<DriveAuthorization>? _authorization;
-    private DrivePick _authorizationPick;
-    private CancellationTokenSource? _authorizationCancel;
+    private readonly DriveAuthorizationRun _run = new();
     private DriveToken? _token;
     private bool _loaded;
 
-    /// <summary>Raised, on any thread, after the connection changed.</summary>
+    /// <inheritdoc/>
     public event EventHandler? Changed;
 
-    /// <summary>Whether this build can connect at all: it has the client secret Google requires.</summary>
+    /// <inheritdoc/>
+    /// <remarks>A desktop build needs the client secret Google requires.</remarks>
     public bool IsAvailable => signIn is not null;
 
-    /// <summary>Whether an authorization is waiting for the user in the browser.</summary>
-    public bool IsAuthorizing
-    {
-        get
-        {
-            lock (_authorizing)
-            {
-                return _authorization is { IsCompleted: false };
-            }
-        }
-    }
+    /// <inheritdoc/>
+    public bool IsAuthorizing => _run.IsRunning;
 
-    /// <summary>Where the connection stands, as the kept tokens tell.</summary>
+    /// <inheritdoc/>
     public async Task<DriveConnection> ConnectionAsync()
     {
         await _lock.WaitAsync(CancellationToken.None);
@@ -59,7 +43,7 @@ internal sealed class DriveSession(Task<ICredentialStore> store, IDriveSignIn? s
         }
     }
 
-    /// <summary>The connected account's email address, when it is known.</summary>
+    /// <inheritdoc/>
     public async Task<string?> AccountAsync()
     {
         await _lock.WaitAsync(CancellationToken.None);
@@ -74,44 +58,19 @@ internal sealed class DriveSession(Task<ICredentialStore> store, IDriveSignIn? s
         }
     }
 
-    /// <summary>
-    /// Opens Google's consent page, with the picker offering what <paramref name="pick"/> says, and keeps the tokens the user's
-    /// consent gave. While one authorization runs, another call gets the same one rather than a second browser page, or,
-    /// when it asks to pick something else, ends at once as cancelled. Cancelling, or running out of time, ends it
-    /// without trying again.
-    /// </summary>
-    public Task<DriveAuthorization> AuthorizeAsync(DrivePick pick)
-    {
-        if (signIn is null)
-        {
-            return Task.FromResult(DriveAuthorization.Failed("This build of Polhem MD has no Google client secret."));
-        }
-        lock (_authorizing)
-        {
-            if (_authorization is { IsCompleted: false } running)
-            {
-                // The one running gives a connection to a caller that only wants one, but not what another kind of pick wants.
-                return pick == DrivePick.None || pick == _authorizationPick ? running : Task.FromResult(DriveAuthorization.Cancelled);
-            }
-            _authorizationPick = pick;
-            var cancel = new CancellationTokenSource();
-            _authorizationCancel?.Dispose();
-            _authorizationCancel = cancel;
-            _authorization = RunAuthorizationAsync(signIn, pick, cancel);
-            return _authorization;
-        }
-    }
+    /// <inheritdoc/>
+    public bool LacksAccount => false;
 
-    /// <summary>Stops the authorization waiting in the browser, if any; it ends as cancelled.</summary>
-    public void CancelAuthorization()
-    {
-        lock (_authorizing)
-        {
-            _authorizationCancel?.Cancel();
-        }
-    }
+    /// <inheritdoc/>
+    public Task<DriveAuthorization> AuthorizeAsync(DrivePick pick) =>
+        signIn is null
+            ? Task.FromResult(DriveAuthorization.Failed("This build of Polhem MD has no Google client secret."))
+            : _run.Start(pick, cancellationToken => RunAuthorizationAsync(signIn, pick, cancellationToken));
 
-    /// <summary>Keeps the account's email address, read once connected.</summary>
+    /// <inheritdoc/>
+    public void CancelAuthorization() => _run.Cancel();
+
+    /// <inheritdoc/>
     public async Task SetAccountAsync(string account)
     {
         await _lock.WaitAsync(CancellationToken.None);
@@ -131,14 +90,7 @@ internal sealed class DriveSession(Task<ICredentialStore> store, IDriveSignIn? s
         Changed?.Invoke(this, EventArgs.Empty);
     }
 
-    /// <summary>
-    /// A token to send with a request, refreshed first when it is about to run out, or when Drive just refused
-    /// <paramref name="refused"/>.
-    /// </summary>
-    /// <exception cref="DriveException">
-    /// The app is not connected, or the connection stopped working (<see cref="DriveFailure.ReconnectNeeded"/>); or Google
-    /// could not be reached to refresh it.
-    /// </exception>
+    /// <inheritdoc/>
     public async Task<string> AccessTokenAsync(CancellationToken cancellationToken, string? refused = null)
     {
         await _lock.WaitAsync(cancellationToken);
@@ -186,10 +138,7 @@ internal sealed class DriveSession(Task<ICredentialStore> store, IDriveSignIn? s
         throw new DriveException(DriveFailure.ReconnectNeeded, "The Google Drive connection stopped working.");
     }
 
-    /// <summary>
-    /// Forgets the tokens on this computer. Google's grant is not revoked: revoking one token revokes the app's access on
-    /// every computer of the account (polhem-dev/polhem-md#157).
-    /// </summary>
+    /// <inheritdoc/>
     public async Task DisconnectAsync()
     {
         CancelAuthorization();
@@ -218,28 +167,20 @@ internal sealed class DriveSession(Task<ICredentialStore> store, IDriveSignIn? s
     public void Dispose()
     {
         _lock.Dispose();
-        lock (_authorizing)
-        {
-            _authorizationCancel?.Dispose();
-            _authorizationCancel = null;
-        }
+        _run.Dispose();
     }
 
-    private async Task<DriveAuthorization> RunAuthorizationAsync(IDriveSignIn signIn, DrivePick pick, CancellationTokenSource cancel)
+    private async Task<DriveAuthorization> RunAuthorizationAsync(IDriveSignIn signIn, DrivePick pick, CancellationToken cancellationToken)
     {
         // The work starts off the caller's thread, so the call returns the running task at once.
         await Task.Yield();
-        if (pick != DrivePick.None && signIn is IDrivePicker picker && await UsableAccessTokenAsync() is { } accessToken)
-        {
-            return await picker.PickAsync(accessToken, pick, cancel.Token);
-        }
-        var authorization = await signIn.AuthorizeAsync(pick, cancel.Token);
+        var authorization = await signIn.AuthorizeAsync(pick, cancellationToken);
         if (authorization is { Status: DriveAuthorizationStatus.Authorized, Token: { } response })
         {
             await _lock.WaitAsync(CancellationToken.None);
             try
             {
-                if (cancel.IsCancellationRequested)
+                if (cancellationToken.IsCancellationRequested)
                 {
                     // Disconnected, or stopped, while Google's answer was on its way: the tokens are not kept.
                     return DriveAuthorization.Cancelled;
@@ -258,21 +199,6 @@ internal sealed class DriveSession(Task<ICredentialStore> store, IDriveSignIn? s
             Changed?.Invoke(this, EventArgs.Empty);
         }
         return authorization;
-    }
-
-    /// <summary>The kept access token when it is not about to run out, without refreshing it.</summary>
-    private async Task<string?> UsableAccessTokenAsync()
-    {
-        await _lock.WaitAsync(CancellationToken.None);
-        try
-        {
-            await LoadAsync();
-            return _token is { NeedsReconnect: false } token && !token.NeedsRefresh(time.GetUtcNow()) ? token.AccessToken : null;
-        }
-        finally
-        {
-            _lock.Release();
-        }
     }
 
     private async Task LoadAsync()

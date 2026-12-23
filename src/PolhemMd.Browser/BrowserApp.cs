@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Runtime.InteropServices.JavaScript;
 using Avalonia.Threading;
 using PolhemMd.Credentials;
+using PolhemMd.SignIn;
 
 namespace PolhemMd;
 
@@ -62,29 +63,42 @@ internal sealed partial class BrowserApp : SingleViewApp
         var store = new SiteCredentialStore(BrowserData.Instance);
         // Up to 0.9.0 the user pasted a personal access token here, which nothing uses now.
         store.Remove(GitHub.GitHubApp.CredentialAccount);
-        store.KeepsSecretsChanged += (_, _) => _ = _gitHub?.KeepChangedAsync();
+        store.KeepsSecretsChanged += (_, _) => KeepChanged();
         return store;
     }
 
     private GitHub.GitHubWebSession? _gitHub;
+    private GoogleDrive.DriveWebSession? _drive;
+
+    private void KeepChanged()
+    {
+        _ = _gitHub?.KeepChangedAsync();
+        _ = _drive?.KeepChangedAsync();
+    }
 
     /// <inheritdoc/>
     protected override GitHub.IGitHubSession CreateGitHubSession()
     {
-        _gitHub = BrowserGitHub.CreateSession(PageAddress);
+        _gitHub = new GitHub.GitHubWebSession(BrowserSignIn.Create(WebSignInProvider.GitHub, PageAddress));
         _ = _gitHub.StartAsync();
         return _gitHub;
     }
 
-    /// <summary>The page's address, which the callback page of the Google sign-in is found under.</summary>
+    /// <summary>The page's address, which the callback page of the sign-ins is found under.</summary>
     public required Uri PageAddress { get; init; }
 
     /// <inheritdoc/>
-    protected override GoogleDrive.IDriveSignIn? CreateDriveSignIn(HttpClient http) =>
-        new GoogleDrive.WebDriveSignIn(
-            new Uri(PageAddress, "_content/Polhem.OAuth2.Wasm/callback.html").AbsoluteUri,
-            Polhem.OAuth2.Wasm.BrowserPopup.AuthenticateAsync,
+    protected override GoogleDrive.IDriveSession CreateDriveSession(Task<ICredentialStore> credentials)
+    {
+        _drive = new GoogleDrive.DriveWebSession(
+            BrowserSignIn.Create(WebSignInProvider.GoogleDrive, PageAddress),
+            BrowserData.Instance,
+            BrowserSignIn.Keeps,
+            credentials,
             BrowserDrivePicker.PickAsync);
+        _ = _drive.StartAsync();
+        return _drive;
+    }
 
     [JSImport("setTitle", "main.js")]
     private static partial void SetTitle(string title);

@@ -12,7 +12,7 @@
     "APP_CALLBACK": "https://md.polhem.dev/app/_content/Polhem.OAuth2.Wasm/callback.html",
     // The Polhem MD GitHub App. A client ID is public.
     "GITHUB_CLIENT_ID": "Iv23li6TtlbZ2Jm7S41e",
-    // The Web application client of the Google Cloud project `polhem-md`, which `DriveApp.WebClientId` names as well.
+    // The Web application client of the Google Cloud project `polhem-md`.
     "GOOGLE_CLIENT_ID": "342233969311-lcfks2v67lkvockbsap2qm02qnah0mnm.apps.googleusercontent.com"
   },
   // A deployment fails while the Worker lacks one of these.

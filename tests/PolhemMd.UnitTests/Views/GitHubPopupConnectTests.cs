@@ -6,7 +6,9 @@ using PolhemMd.Credentials;
 using PolhemMd.GitHub;
 using PolhemMd.Localization;
 using PolhemMd.Settings;
+using PolhemMd.SignIn;
 using PolhemMd.UnitTests.GitHub;
+using PolhemMd.UnitTests.SignIn;
 using PolhemMd.Views;
 
 namespace PolhemMd.UnitTests.Views;
@@ -50,7 +52,7 @@ public sealed class GitHubPopupConnectTests : IDisposable
 
         _service.Popup = (address, _) => Task.FromResult(FakeAuthService.Back(address, "server_error"));
         await card.SignInAsync();
-        Assert.Equal(Loc.F(nameof(Strings.GitHub_SignInFailed), Loc.T(nameof(Strings.GitHub_ServiceUnavailable))), card.Error);
+        Assert.Equal(Loc.F(nameof(Strings.GitHub_SignInFailed), Loc.T(nameof(Strings.SignIn_ServiceUnavailable))), card.Error);
 
         _service.Token("a");
         _service.Popup = (address, _) => Task.FromResult(FakeAuthService.Back(address));
@@ -88,7 +90,7 @@ public sealed class GitHubPopupConnectTests : IDisposable
     [AvaloniaFact(DisplayName = "A sign-in that ran out shows the picker as not connected, with no error")]
     public async Task PickerRanOut()
     {
-        _service.Storage.Set(GitHubWebSession.MarkKey, GitHubWebSession.ConnectedPrefix + "1");
+        _service.Storage.Set(WebSignInProvider.GitHub.MarkKey, WebSignIn.ConnectedPrefix + "1");
         _service.SignInNeeded();
         using var session = _service.Session();
         var picker = new RepositoryPicker(session, () => new GitHubClient(new HttpClient(_github, disposeHandler: false), session));
@@ -104,7 +106,7 @@ public sealed class GitHubPopupConnectTests : IDisposable
     public async Task Page()
     {
         Repositories();
-        _service.Storage.Set(GitHubWebSession.MarkKey, GitHubWebSession.ConnectedPrefix + "1");
+        _service.Storage.Set(WebSignInProvider.GitHub.MarkKey, WebSignIn.ConnectedPrefix + "1");
         _service.SignInNeeded().SignInNeeded().Token("a");
         using var session = _service.Session();
         var main = new MainView(AppSession(session));

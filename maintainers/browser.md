@@ -117,28 +117,28 @@ install it, and an installed app opens in a window of its own and starts without
   `anthropic-dangerous-direct-browser-access` header, which `ChatClientFactory` sends to it
   ([#244](https://github.com/polhem-dev/polhem-md/issues/244)). A local server answers only once it allows the page's
   origin, which the Models page says how to do for Ollama and LM Studio. Apple's on-device model is not offered.
-- **GitHub.** The device flow's endpoints on `github.com` refuse cross-origin requests, so the page signs in through the
-  service in `services/auth` ([#375](https://github.com/polhem-dev/polhem-md/issues/375),
-  [auth-service.md](auth-service.md)). `GitHubWebSession` opens it in a popup that returns to the callback page of
-  `Polhem.OAuth2.Wasm`, keeps the access token in memory, and keeps only a mark that GitHub is connected in
-  `localStorage`, so the start asks the service nothing. `postToAuthService` in `main.js` sends its requests one at a time
-  across the browser's tabs. A page served from this computer uses the service at `http://localhost:8787`, which
-  `npm run dev` runs. `api.github.com` takes cross-origin requests, so everything else goes there directly.
-- **Google Drive.** Google's Web application client refuses a code exchange without its secret, and a page keeps no
-  secret, so `WebDriveSignIn` gets an access token with Polhem.OAuth2's implicit grant, in a popup that returns to the
-  callback page `Polhem.OAuth2.Wasm` serves under `_content/Polhem.OAuth2.Wasm/` (the Web client's redirect URI). Google
-  gives the browser no refresh token: after an hour the connection asks the user to reconnect, and Google asks for no
-  consent again. Files are picked with Google Picker on the same page (`pickFromDrive` in `main.js`), with the kept token
-  and no popup while that token lasts (`IDrivePicker`). The build takes the Picker's browser key from the
-  `DRIVE_PICKER_API_KEY` environment variable; a build without it connects but cannot pick
-  ([#242](https://github.com/polhem-dev/polhem-md/issues/242)). The redirect must be `https`, so testing it locally
-  needs a server over `https` on an origin the Web client and the Picker key allow, which `https://localhost:5443` is.
+- **Signing in to GitHub and Google.** The device flow's endpoints on `github.com` refuse cross-origin requests, and
+  Google's Web application client refuses a code exchange without its secret, which a page cannot keep, so the page signs
+  in to both through the service in `services/auth` ([#375](https://github.com/polhem-dev/polhem-md/issues/375),
+  [auth-service.md](auth-service.md)). `WebSignIn` opens it in a popup that returns to the callback page of
+  `Polhem.OAuth2.Wasm`, keeps the access token in memory, and keeps only a mark that the user is connected in
+  `localStorage`, so the start asks the service nothing. `postToAuthService` in `main.js` sends the requests of each
+  sign-in one at a time across the browser's tabs. A page served from this computer uses the service at
+  `http://localhost:8787`, which `npm run dev` runs. `GitHubWebSession` and `DriveWebSession` are what the rest of the app
+  sees. `api.github.com` and the Drive API take cross-origin requests, so everything else goes there directly.
+- **Google Drive.** `DriveWebSession` also keeps the account's email address in `localStorage`, unless the user does not
+  let keys be kept: an account without a sign-in is one to reconnect. Files are picked with Google Picker on the same page
+  (`pickFromDrive` in `main.js`), with no popup while the service has the sign-in. The build takes the Picker's browser
+  key from the `DRIVE_PICKER_API_KEY` environment variable; a build without it connects but cannot pick
+  ([#242](https://github.com/polhem-dev/polhem-md/issues/242)). Testing the Picker locally needs an origin its key allows,
+  which `https://localhost:5443` is.
 - **Data.** The app's data folder (settings, recent files, drafts, chat history) lives in the runtime's in-memory file
   system. `Program.cs` puts it back from IndexedDB before the app starts, and `FolderMirror` copies what changed back
   every second, so the code that writes those files is the same as on the desktop. The last second of changes before
   the tab closes can be lost.
-- **Keys.** Keys and sign-ins go to `localStorage` through `SiteCredentialStore`, as plain text, which is all a browser
-  offers. The Models page lets the user turn that off; the keys then stay in memory for the tab only.
+- **Keys.** Keys go to `localStorage` through `SiteCredentialStore`, as plain text, which is all a browser offers. The
+  Models page lets the user turn that off; the keys then stay in memory for the tab only, and the sign-ins end with the
+  browser session.
 - **Files.** A picked file has no path; it is read and written through Avalonia's storage item (`StorageItemFile`). With
   the File System Access API (Chromium browsers) saving writes the file in place. Without it (Safari, Firefox)
   Avalonia.Browser downloads a new file instead, so `main.js` tells the app (`canSaveInPlace`), such a document is
