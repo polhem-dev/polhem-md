@@ -107,6 +107,11 @@ the old key leaked.
 - `RATE_LIMIT` allows an IP address 60 requests a minute to each endpoint. Cloudflare counts at each of its locations
   apart, and approximately. It spares GitHub, not the daily 100,000: a refused request counts as well, so only a rate
   limiting rule of the `polhem.dev` zone, which comes before the Worker, can protect those.
+- There is no such rule yet. Running out costs nothing and stops only the web version's GitHub connection for the rest of
+  the day, while a limit strict enough to help could refuse people who share an address. Add one if the daily requests
+  run out. The free plan has one rule, which counts for 10 seconds, blocks for 10 seconds and matches a path, not a host:
+  10 requests per 10 seconds from an IP address, for every path, keeps one address below 100,000 a day. It applies to
+  every host of the zone that Cloudflare proxies, so check first that `auth.polhem.dev` is still the only one.
 - Safari may keep the cookie for seven days only, renewed at each refresh, because the page (GitHub Pages) and the service
   (Cloudflare) are at different IP addresses. This has not been measured.
 - The logs hold the endpoint, the status and GitHub's error code. Cloudflare's own log of each request is off and query
