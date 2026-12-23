@@ -2,6 +2,17 @@
 
 **English** | [繁體中文](CHANGELOG.zh-TW.md)
 
+## [0.10.0] - 2026-12-23
+
+- **Connect GitHub with a button in the web version.** Connect GitHub opens GitHub in a window of its own, where you
+  allow Polhem MD; there is no access token to create and paste any more. You stay connected across restarts, and
+  Disconnect ends the sign-in at GitHub too.
+- If you use the web version with GitHub now, connect once more. The token you pasted is removed from the browser; you
+  can delete it in your GitHub settings.
+- In the web version, the repositories listed are the ones Polhem MD is installed on at GitHub, as in the desktop app.
+- The sign-in goes through a small service of ours, which stores nothing; your repositories and files still go straight
+  between the browser and GitHub. The privacy policy describes it.
+
 ## [0.9.0] - 2026-12-17
 
 - **Trust image sites.** A document from the web no longer asks about the same image sites every time it opens: the
