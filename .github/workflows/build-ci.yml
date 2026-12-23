@@ -48,9 +48,48 @@ jobs:
       - name: Test
         run: dotnet test PolhemMd.slnx --configuration Release --no-build
 
+  # Decides whether a pull request can affect the iOS build, whose job is by far the longest. The decision is made here
+  # because the workflow itself cannot have a path filter (see the top of this file).
+  changes:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      ios: ${{ steps.filter.outputs.ios }}
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd  # v6.0.2
+        with:
+          # The checkout is the merge of the pull request into main; its first parent is main.
+          fetch-depth: 2
+
+      # The iOS head references PolhemMd.UI, which references PolhemMd.Core. Everything under src/ counts except the
+      # other heads, so a new shared project is not missed. The files at the root are those MSBuild, NuGet and the
+      # compiler read, whether or not the repository has them today.
+      - name: Look for files of the iOS build
+        id: filter
+        run: |
+          files=$(git -c core.quotePath=false diff --name-only --no-renames HEAD^1 HEAD)
+          found=$(grep -vE '^src/PolhemMd(\.Android|\.Browser)?/' <<< "$files" \
+            | grep -iE '^(src/|[^/]+\.(props|targets|rsp|globalconfig)$|(global\.json|nuget\.config|\.editorconfig)$|\.github/workflows/build-ci\.yml$)' \
+            || true)
+          if [ -n "$found" ]; then
+            echo "ios=true" >> "$GITHUB_OUTPUT"
+            printf 'The iOS head is built because of:\n%s\n' "$found"
+          else
+            echo "ios=false" >> "$GITHUB_OUTPUT"
+            echo "No file of the iOS build changed, so the ios job is skipped."
+          fi
+
   # The iOS head is not in the solution, so the build jobs above do not see it. This job builds it for the simulator,
   # which needs no signing; maintainers/ios.md describes the project.
+  #
+  # A pull request that cannot affect it skips the job. Pushes to main and manual runs, where `changes` does not run,
+  # always build it, and so does a pull request whose `changes` job failed. No other job waits for this one.
   ios:
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.outputs.ios != 'false' }}
     runs-on: macos-26-intel
     # The build alone takes 25 to 30 minutes.
     timeout-minutes: 60
