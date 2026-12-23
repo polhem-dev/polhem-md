@@ -1,0 +1,9 @@
+# Local settings for `npm run dev`. Copy to .dev.vars, which git ignores, and fill in the two secrets.
+SERVICE_ORIGIN=http://localhost:8787
+APP_ORIGIN=http://localhost:5443
+APP_CALLBACK=http://localhost:5443/_content/Polhem.OAuth2.Wasm/callback.html
+
+# A client secret of the GitHub App.
+GITHUB_CLIENT_SECRET=
+# "1:" and the output of: openssl rand -base64 32 | tr '+/' '-_' | tr -d '='
+COOKIE_KEYS=

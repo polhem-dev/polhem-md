@@ -17,6 +17,8 @@ A desktop Markdown reader and editor for macOS, Windows and Linux, built with th
 - The app references the published packages on nuget.org, not project references, so it only uses their public API.
   A missing API is asked for as an issue in the package's repository.
 - AI help uses a model the user configures (their own API key, or a local model). The app has no server of its own.
+- `services/auth/` is a Cloudflare Worker in TypeScript that will sign the web version in to GitHub (#375). No released
+  app uses it yet. `maintainers/auth-service.md` describes it; `npm run check` and `npm test` there check it.
 
 ## User interface
 
@@ -40,6 +42,7 @@ A desktop Markdown reader and editor for macOS, Windows and Linux, built with th
 - Every change reaches `main` through a pull request. Agents name their branches `claude/<topic>`.
 - Build and test locally before pushing when the environment allows it.
 - **Never push a `v*` tag without the user's explicit consent.** Once publishing is set up it publishes the app.
+- Before a release tag, run the check `maintainers/releasing.md` describes: pull requests are not tested on arm64 macOS.
 - Never change a test or the source code just to make a check pass.
 - Signing certificates and store credentials are Actions secrets only; never commit them.
 

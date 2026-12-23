@@ -1,0 +1,34 @@
+name: Release check
+
+# Runs the tests on an Apple silicon Mac, which build-ci.yml does not use. It is started by hand before a release, on the
+# commit to be tagged, and publishes nothing; maintainers/releasing.md describes it. It is apart from release.yml because
+# that one starts when the tag is already pushed, too late to wait for a machine or to find a failing test.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test-arm64:
+    name: test (macOS arm64)
+    runs-on: macos-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd  # v6.0.2
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@c2fa09f4bde5ebb9d1777cf28262a3eb3db3ced7  # v5.2.0
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Build
+        run: dotnet build PolhemMd.slnx --configuration Release
+
+      # As in the sonarcloud job of build-ci.yml, the round trip through the macOS Keychain runs too.
+      - name: Test
+        env:
+          POLHEM_MD_TEST_SYSTEM_CREDENTIALS: '1'
+        run: dotnet test PolhemMd.slnx --configuration Release --no-build
