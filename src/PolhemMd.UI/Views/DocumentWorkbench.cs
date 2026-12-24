@@ -131,9 +131,8 @@ internal sealed partial class DocumentWorkbench : UserControl, IDocumentFrame, I
         _activityBar.Add(PanelFiles, AppIcons.Folder, nameof(Strings.Activity_Explorer));
         _activityBar.Add(PanelSearch, AppIcons.Search, nameof(Strings.Activity_Search), FindInFolderGesture);
         _activityBar.Picked += (_, key) => PickPanel(key);
-        Control sidebarColumn = _panelHost;
         _body = new Grid { ColumnDefinitions = new ColumnDefinitions("240,Auto,*") };
-        _body.Children.Add(_sidebarHost);
+        _body.Children.Add(_panelHost);
         var sidebarSplitter = AppTheme.PaneSplitter();
         Grid.SetColumn(sidebarSplitter, 1);
         _body.Children.Add(sidebarSplitter);
@@ -146,7 +145,6 @@ internal sealed partial class DocumentWorkbench : UserControl, IDocumentFrame, I
         _backButton.Click += (_, _) => GoBack();
         _forwardButton = new IconButton(AppIcons.ArrowRight, nameof(Strings.MenuItem_Forward), Shortcuts.Command(Avalonia.Input.Key.OemCloseBrackets)) { IsEnabled = false };
         _forwardButton.Click += (_, _) => GoForward();
-        SetUpSidebar(sidebarColumn);
         foreach (var (mode, name, icon) in new[]
         {
             (DocumentMode.Read, nameof(Strings.Mode_Read), AppIcons.BookOpen),
@@ -249,7 +247,7 @@ internal sealed partial class DocumentWorkbench : UserControl, IDocumentFrame, I
     internal static KeyGesture ModeGesture => Shortcuts.ToggleMode;
 
 
-    /// <summary>Whether the folder sidebar is pinned beside the document.</summary>
+    /// <summary>Whether the folder sidebar shows beside the document.</summary>
     internal bool ShowsSidebar => _showSidebar;
 
     /// <summary>Whether the AI chat is shown.</summary>
