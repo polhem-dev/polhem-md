@@ -2,6 +2,14 @@
 
 **English** | [繁體中文](CHANGELOG.zh-TW.md)
 
+## [0.11.1] - 2026-12-24
+
+- **Text you undid or discarded no longer comes back in the web version.** A draft the app had removed could still be
+  read until the page was reloaded, so opening the file again could bring the old text back, or say wrongly that the
+  file had changed on GitHub or Google Drive. A Google Drive file could then be saved with that text.
+- Moving the pointer to the window's left edge no longer shows the hidden sidebar, which used to cover the table of
+  contents. Pointing at the sidebar button still does.
+
 ## [0.11.0] - 2026-12-23
 
 - **Google Drive stays connected in the web version.** It no longer asks you to connect again every hour, and it is
