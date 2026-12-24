@@ -72,7 +72,7 @@ internal static class DocumentFile
                 created.Write(bytes);
                 created.Flush(flushToDisk: true);
             }
-            File.Move(temporary, path, overwrite: true);
+            MoveOver(temporary, path, deleteFirst: OperatingSystem.IsBrowser());
         }
         finally
         {
@@ -81,6 +81,21 @@ internal static class DocumentFile
                 File.Delete(temporary);
             }
         }
+    }
+
+    /// <summary>Moves the temporary file to the path, over the file there if there is one.</summary>
+    /// <remarks>
+    /// The browser needs the file deleted first: its in-memory file system still finds a file that a move
+    /// replaced, by its path, once the file that replaced it is deleted (polhem-dev/polhem-md#395). Elsewhere the file
+    /// would be lost if the app ended between the two steps.
+    /// </remarks>
+    internal static void MoveOver(string temporary, string path, bool deleteFirst)
+    {
+        if (deleteFirst)
+        {
+            File.Delete(path);
+        }
+        File.Move(temporary, path, overwrite: true);
     }
 
     private static void WriteInPlace(string path, ReadOnlySpan<byte> bytes)
