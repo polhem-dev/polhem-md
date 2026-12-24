@@ -11,8 +11,7 @@ namespace PolhemMd.Views;
 
 /// <summary>
 /// The folder sidebar, pinned beside the document or floating over it. While it is not pinned, pointing at the sidebar
-/// toggle or the workbench's left edge shows it floating, and it hides again once the pointer moves away; the toggle pins
-/// and unpins it.
+/// toggle shows it floating, and it hides again once the pointer moves away; the toggle pins and unpins it.
 /// </summary>
 internal sealed partial class DocumentWorkbench
 {
@@ -34,9 +33,6 @@ internal sealed partial class DocumentWorkbench
 
     /// <summary>Holds the sidebar in its column while pinned, and over the document while floating.</summary>
     private readonly Border _sidebarHost = new();
-
-    /// <summary>A strip along the workbench's left edge that shows the sidebar floating while it is not pinned.</summary>
-    private readonly Border _sidebarEdge = new() { Width = 6, HorizontalAlignment = HorizontalAlignment.Left, Background = Brushes.Transparent };
 
     private DispatcherTimer? _floatingClose;
     private double _sidebarWidth = SidebarDefaultWidth;
@@ -90,12 +86,10 @@ internal sealed partial class DocumentWorkbench
         OnPanelBackground(_sidebarHost, Border.BackgroundProperty);
         Divider(_sidebarHost, Border.BorderBrushProperty);
         _sidebarHost.Child = sidebar;
-        _sidebarHost.ZIndex = 2;
-        _sidebarEdge.ZIndex = 1;
-        Grid.SetColumnSpan(_sidebarEdge, 3);
-        _body.Children.Add(_sidebarEdge);
+        _sidebarHost.ZIndex = 1;
 
-        _sidebarEdge.PointerEntered += (_, _) => ShowFloatingSidebar();
+        // Only the toggle shows it, not the window's edge: the table of contents of a document being read is there, and a
+        // pointer on its way to it would bring the sidebar over it (polhem-dev/polhem-md#397).
         _sidebarButton.PointerEntered += (_, _) =>
         {
             if (!_holdFloating)
@@ -140,7 +134,6 @@ internal sealed partial class DocumentWorkbench
         _sidebarHost.BoxShadow = pinned ? default : s_floatingShadow;
         _sidebarHost.IsVisible = shown;
         _body.Children[1].IsVisible = pinned;
-        _sidebarEdge.IsVisible = !shown;
         _sidebarButton.IsChecked = pinned;
         _activityBar.Mark(shown ? _panel : null);
         foreach (var tab in _tabs)

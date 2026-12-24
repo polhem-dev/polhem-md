@@ -135,7 +135,7 @@ public sealed class DocumentWindowTests : IDisposable
         window.Close();
     }
 
-    [AvaloniaFact(DisplayName = "An unpinned sidebar floats over the document while the pointer is at the window's left edge, and the toggle pins it")]
+    [AvaloniaFact(DisplayName = "An unpinned sidebar stays hidden with the pointer at the window's left edge, floats with it on the toggle, and is pinned by the toggle")]
     public void FloatingSidebar()
     {
         var appSession = NewAppSession();
@@ -145,9 +145,14 @@ public sealed class DocumentWindowTests : IDisposable
             window.Workbench.ToggleSidebar();
         }
         Dispatcher.UIThread.RunJobs();
-        Assert.False(window.Workbench.SidebarFloats);
+        foreach (var x in new[] { 1, ActivityBar.BarWidth + 2, 900 })
+        {
+            window.MouseMove(new Avalonia.Point(x, 300));
+            Dispatcher.UIThread.RunJobs();
+            Assert.False(window.Workbench.SidebarFloats);
+        }
 
-        window.MouseMove(new Avalonia.Point(ActivityBar.BarWidth + 2, 300));
+        window.MouseMove(OnSidebarToggle(window));
         Dispatcher.UIThread.RunJobs();
         Assert.True(window.Workbench.SidebarFloats);
         Assert.False(window.Workbench.ShowsSidebar);
@@ -175,7 +180,7 @@ public sealed class DocumentWindowTests : IDisposable
         }
         Dispatcher.UIThread.RunJobs();
 
-        window.MouseMove(new Avalonia.Point(ActivityBar.BarWidth + 2, 300));
+        window.MouseMove(OnSidebarToggle(window));
         window.MouseMove(new Avalonia.Point(ActivityBar.BarWidth + 40, 300));
         Dispatcher.UIThread.RunJobs();
         Assert.True(window.Workbench.SidebarFloats);
@@ -188,7 +193,7 @@ public sealed class DocumentWindowTests : IDisposable
         }
         Assert.False(window.Workbench.SidebarFloats);
 
-        window.MouseMove(new Avalonia.Point(ActivityBar.BarWidth + 2, 300));
+        window.MouseMove(OnSidebarToggle(window));
         Dispatcher.UIThread.RunJobs();
         Assert.True(window.Workbench.SidebarFloats);
         window.MouseMove(new Avalonia.Point(ActivityBar.BarWidth + 40, 300));
@@ -208,8 +213,7 @@ public sealed class DocumentWindowTests : IDisposable
             window.Workbench.ToggleSidebar();
         }
         Dispatcher.UIThread.RunJobs();
-        var toggle = window.Workbench.ToolbarToggles.Single(t => Avalonia.Automation.AutomationProperties.GetName(t) == "Pin Sidebar");
-        var onToggle = Avalonia.VisualExtensions.TranslatePoint(toggle, new Avalonia.Point(toggle.Bounds.Width / 2, toggle.Bounds.Height / 2), window)!.Value;
+        var onToggle = OnSidebarToggle(window);
 
         window.MouseMove(onToggle);
         Dispatcher.UIThread.RunJobs();
@@ -223,6 +227,12 @@ public sealed class DocumentWindowTests : IDisposable
         Dispatcher.UIThread.RunJobs();
         Assert.True(window.Workbench.SidebarFloats);
         window.Close();
+    }
+
+    private static Avalonia.Point OnSidebarToggle(DocumentWindow window)
+    {
+        var toggle = window.Workbench.ToolbarToggles.Single(t => Avalonia.Automation.AutomationProperties.GetName(t) == "Pin Sidebar");
+        return Avalonia.VisualExtensions.TranslatePoint(toggle, new Avalonia.Point(toggle.Bounds.Width / 2, toggle.Bounds.Height / 2), window)!.Value;
     }
 
     [AvaloniaFact(DisplayName = "On macOS the Edit menu ends with Emoji & Symbols on Ctrl+Cmd+Space; elsewhere it has no such item")]
