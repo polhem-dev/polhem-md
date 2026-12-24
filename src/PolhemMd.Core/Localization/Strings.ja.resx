@@ -35,7 +35,7 @@
   <data name="Mode_Read" xml:space="preserve"><value>閲覧</value></data>
   <data name="Mode_Edit" xml:space="preserve"><value>編集</value></data>
   <data name="View_SplitPreview" xml:space="preserve"><value>エディタの横にプレビュー</value></data>
-  <data name="Action_ToggleSidebar" xml:space="preserve"><value>サイドバーの表示／非表示</value></data>
+  <data name="Action_ToggleSidebar" xml:space="preserve"><value>サイドバーを固定</value></data>
   <data name="Action_ToggleFormattingBar" xml:space="preserve"><value>書式バーの表示／非表示</value></data>
   <data name="Action_ToggleChat" xml:space="preserve"><value>AI チャットの表示／非表示</value></data>
   <data name="Action_Settings" xml:space="preserve"><value>設定</value></data>

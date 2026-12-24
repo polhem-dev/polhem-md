@@ -135,34 +135,104 @@ public sealed class DocumentWindowTests : IDisposable
         window.Close();
     }
 
-    [AvaloniaFact(DisplayName = "A hidden sidebar stays hidden while the pointer is at the window's left edge or on the toggle, and the toggle shows it")]
-    public void HiddenSidebarIgnoresPointer()
+    [AvaloniaFact(DisplayName = "An unpinned sidebar stays hidden with the pointer at the window's left edge, floats with it on the toggle, and is pinned by the toggle")]
+    public void FloatingSidebar()
     {
         var appSession = NewAppSession();
         var window = appSession.NewWindow();
-        var sidebar = window.Workbench.Sidebar;
         if (window.Workbench.ShowsSidebar)
         {
             window.Workbench.ToggleSidebar();
         }
         Dispatcher.UIThread.RunJobs();
-        Assert.False(sidebar.IsEffectivelyVisible);
-        var toggle = window.Workbench.ToolbarToggles.Single(t => Avalonia.Automation.AutomationProperties.GetName(t) == "Show or Hide Sidebar");
-        var onToggle = Avalonia.VisualExtensions.TranslatePoint(toggle, new Avalonia.Point(toggle.Bounds.Width / 2, toggle.Bounds.Height / 2), window)!.Value;
-
-        foreach (var point in new[] { new Avalonia.Point(ActivityBar.BarWidth + 2, 300), new Avalonia.Point(900, 400), onToggle })
+        foreach (var x in new[] { 1, ActivityBar.BarWidth + 2, 900 })
         {
-            window.MouseMove(point);
+            window.MouseMove(new Avalonia.Point(x, 300));
             Dispatcher.UIThread.RunJobs();
-            Assert.False(sidebar.IsEffectivelyVisible);
+            Assert.False(window.Workbench.SidebarFloats);
         }
 
-        window.MouseDown(onToggle, Avalonia.Input.MouseButton.Left);
-        window.MouseUp(onToggle, Avalonia.Input.MouseButton.Left);
+        window.MouseMove(OnSidebarToggle(window));
         Dispatcher.UIThread.RunJobs();
-        Assert.True(sidebar.IsEffectivelyVisible);
+        Assert.True(window.Workbench.SidebarFloats);
+        Assert.False(window.Workbench.ShowsSidebar);
+
+        window.Workbench.ToggleSidebar();
+        Assert.True(window.Workbench.ShowsSidebar);
+        Assert.False(window.Workbench.SidebarFloats);
         Assert.True(appSession.Settings.ShowSidebar);
+
+        window.Workbench.ToggleSidebar();
+        Assert.False(window.Workbench.ShowsSidebar);
+        Assert.False(window.Workbench.SidebarFloats);
         window.Close();
+    }
+
+    [AvaloniaFact(DisplayName = "A floating sidebar hides a moment after the pointer moves away, or on Escape")]
+    public async Task FloatingSidebarHides()
+    {
+        var appSession = NewAppSession();
+        var window = appSession.NewWindow();
+        window.Show();
+        if (window.Workbench.ShowsSidebar)
+        {
+            window.Workbench.ToggleSidebar();
+        }
+        Dispatcher.UIThread.RunJobs();
+
+        window.MouseMove(OnSidebarToggle(window));
+        window.MouseMove(new Avalonia.Point(ActivityBar.BarWidth + 40, 300));
+        Dispatcher.UIThread.RunJobs();
+        Assert.True(window.Workbench.SidebarFloats);
+
+        window.MouseMove(new Avalonia.Point(900, 400));
+        for (var i = 0; i < 100 && window.Workbench.SidebarFloats; i++)
+        {
+            await Task.Delay(20);
+            Dispatcher.UIThread.RunJobs();
+        }
+        Assert.False(window.Workbench.SidebarFloats);
+
+        window.MouseMove(OnSidebarToggle(window));
+        Dispatcher.UIThread.RunJobs();
+        Assert.True(window.Workbench.SidebarFloats);
+        window.MouseMove(new Avalonia.Point(ActivityBar.BarWidth + 40, 300));
+        window.KeyPressQwerty(Avalonia.Input.PhysicalKey.Escape, Avalonia.Input.RawInputModifiers.None);
+        Dispatcher.UIThread.RunJobs();
+        Assert.False(window.Workbench.SidebarFloats);
+        window.Close();
+    }
+
+    [AvaloniaFact(DisplayName = "Pointing at the sidebar toggle floats an unpinned sidebar, but not right after the toggle unpinned it")]
+    public void SidebarToggleHover()
+    {
+        var appSession = NewAppSession();
+        var window = appSession.NewWindow();
+        if (!window.Workbench.ShowsSidebar)
+        {
+            window.Workbench.ToggleSidebar();
+        }
+        Dispatcher.UIThread.RunJobs();
+        var onToggle = OnSidebarToggle(window);
+
+        window.MouseMove(onToggle);
+        Dispatcher.UIThread.RunJobs();
+        window.Workbench.ToggleSidebar();
+        Dispatcher.UIThread.RunJobs();
+        Assert.False(window.Workbench.ShowsSidebar);
+        Assert.False(window.Workbench.SidebarFloats);
+
+        window.MouseMove(new Avalonia.Point(900, 400));
+        window.MouseMove(onToggle);
+        Dispatcher.UIThread.RunJobs();
+        Assert.True(window.Workbench.SidebarFloats);
+        window.Close();
+    }
+
+    private static Avalonia.Point OnSidebarToggle(DocumentWindow window)
+    {
+        var toggle = window.Workbench.ToolbarToggles.Single(t => Avalonia.Automation.AutomationProperties.GetName(t) == "Pin Sidebar");
+        return Avalonia.VisualExtensions.TranslatePoint(toggle, new Avalonia.Point(toggle.Bounds.Width / 2, toggle.Bounds.Height / 2), window)!.Value;
     }
 
     [AvaloniaFact(DisplayName = "On macOS the Edit menu ends with Emoji & Symbols on Ctrl+Cmd+Space; elsewhere it has no such item")]
@@ -245,7 +315,7 @@ public sealed class DocumentWindowTests : IDisposable
         window.Close();
     }
 
-    [AvaloniaFact(DisplayName = "The View and AI menus check Read or Edit, the preview beside the editor, and whether the sidebar, the formatting bar and the chat are shown")]
+    [AvaloniaFact(DisplayName = "The View and AI menus check Read or Edit, the preview beside the editor, and whether the sidebar is pinned and the formatting bar and the chat are shown")]
     public void MenuChecks()
     {
         var appSession = NewAppSession();
@@ -259,8 +329,8 @@ public sealed class DocumentWindowTests : IDisposable
         Assert.True(Find("Edit").IsChecked);
         Assert.False(Find("Read").IsChecked);
         Assert.True(Find("Preview Beside Editor").IsChecked);
-        Assert.Equal(Avalonia.Controls.MenuItemToggleType.CheckBox, Find("Show or Hide Sidebar").ToggleType);
-        Assert.Equal(window.Workbench.ShowsSidebar, Find("Show or Hide Sidebar").IsChecked);
+        Assert.Equal(Avalonia.Controls.MenuItemToggleType.CheckBox, Find("Pin Sidebar").ToggleType);
+        Assert.Equal(window.Workbench.ShowsSidebar, Find("Pin Sidebar").IsChecked);
         Assert.True(Find("Show or Hide Formatting Bar").IsChecked);
         Assert.False(Find("Show or Hide AI Chat").IsChecked);
 
@@ -272,7 +342,7 @@ public sealed class DocumentWindowTests : IDisposable
         Assert.False(Find("Edit").IsChecked);
         Assert.True(Find("Read").IsChecked);
         Assert.False(Find("Preview Beside Editor").IsChecked);
-        Assert.Equal(window.Workbench.ShowsSidebar, Find("Show or Hide Sidebar").IsChecked);
+        Assert.Equal(window.Workbench.ShowsSidebar, Find("Pin Sidebar").IsChecked);
         Assert.False(Find("Show or Hide Formatting Bar").IsChecked);
         Assert.True(Find("Show or Hide AI Chat").IsChecked);
         window.Close();

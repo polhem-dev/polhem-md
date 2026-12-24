@@ -35,7 +35,7 @@
   <data name="Mode_Read" xml:space="preserve"><value>Read</value></data>
   <data name="Mode_Edit" xml:space="preserve"><value>Edit</value></data>
   <data name="View_SplitPreview" xml:space="preserve"><value>Preview Beside Editor</value></data>
-  <data name="Action_ToggleSidebar" xml:space="preserve"><value>Show or Hide Sidebar</value></data>
+  <data name="Action_ToggleSidebar" xml:space="preserve"><value>Pin Sidebar</value></data>
   <data name="Action_ToggleFormattingBar" xml:space="preserve"><value>Show or Hide Formatting Bar</value></data>
   <data name="Action_ToggleChat" xml:space="preserve"><value>Show or Hide AI Chat</value></data>
   <data name="Action_Settings" xml:space="preserve"><value>Settings</value></data>

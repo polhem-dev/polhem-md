@@ -35,7 +35,7 @@
   <data name="Mode_Read" xml:space="preserve"><value>阅读</value></data>
   <data name="Mode_Edit" xml:space="preserve"><value>编辑</value></data>
   <data name="View_SplitPreview" xml:space="preserve"><value>在编辑器旁显示预览</value></data>
-  <data name="Action_ToggleSidebar" xml:space="preserve"><value>显示或隐藏侧栏</value></data>
+  <data name="Action_ToggleSidebar" xml:space="preserve"><value>固定侧栏</value></data>
   <data name="Action_ToggleFormattingBar" xml:space="preserve"><value>显示或隐藏格式栏</value></data>
   <data name="Action_ToggleChat" xml:space="preserve"><value>显示或隐藏 AI 对话</value></data>
   <data name="Action_Settings" xml:space="preserve"><value>设置</value></data>

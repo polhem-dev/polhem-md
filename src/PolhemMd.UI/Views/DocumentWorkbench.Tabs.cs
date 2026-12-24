@@ -122,6 +122,8 @@ internal sealed partial class DocumentWorkbench
         if (TopLevel.GetTopLevel(this) is { } top)
         {
             top.KeyBindings.AddRange(_tabKeys);
+            top.AddHandler(PointerMovedEvent, OnPointerMovedForSidebar, Avalonia.Interactivity.RoutingStrategies.Tunnel, handledEventsToo: true);
+            top.AddHandler(KeyDownEvent, OnKeyDownForSidebar, Avalonia.Interactivity.RoutingStrategies.Tunnel);
         }
     }
 
@@ -133,6 +135,8 @@ internal sealed partial class DocumentWorkbench
             {
                 top.KeyBindings.Remove(binding);
             }
+            top.RemoveHandler(PointerMovedEvent, OnPointerMovedForSidebar);
+            top.RemoveHandler(KeyDownEvent, OnKeyDownForSidebar);
         }
         base.OnDetachedFromVisualTree(e);
     }
