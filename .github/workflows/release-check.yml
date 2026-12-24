@@ -27,7 +27,7 @@ jobs:
       - name: Build
         run: dotnet build PolhemMd.slnx --configuration Release
 
-      # As in the sonarcloud job of build-ci.yml, the round trip through the macOS Keychain runs too.
+      # As in sonarcloud.yml, the round trip through the macOS Keychain runs too.
       - name: Test
         env:
           POLHEM_MD_TEST_SYSTEM_CREDENTIALS: '1'

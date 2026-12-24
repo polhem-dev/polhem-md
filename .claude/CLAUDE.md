@@ -42,7 +42,8 @@ A desktop Markdown reader and editor for macOS, Windows and Linux, built with th
 - Every change reaches `main` through a pull request. Agents name their branches `claude/<topic>`.
 - Build and test locally before pushing when the environment allows it.
 - **Never push a `v*` tag without the user's explicit consent.** Once publishing is set up it publishes the app.
-- Before a release tag, run the check `maintainers/releasing.md` describes: pull requests are not tested on arm64 macOS.
+- Before a release tag, run the checks `maintainers/releasing.md` describes: pull requests are not tested on arm64
+  macOS, not analyzed by SonarCloud, and do not always build the iOS head.
 - Never change a test or the source code just to make a check pass.
 - Signing certificates and store credentials are Actions secrets only; never commit them.
 
