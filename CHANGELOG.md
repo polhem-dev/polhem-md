@@ -2,6 +2,15 @@
 
 **English** | [繁體中文](CHANGELOG.zh-TW.md)
 
+## [0.11.2] - 2026-12-25
+
+- **Picking from Google Drive works again in Safari after you restart it.** The web version's picker could stop at
+  "Can't access your Google Account", because Safari blocks the cookies it needs. In Safari, and in every browser on an
+  iPhone or iPad, you now pick in Google's own window, after allowing Polhem MD there each time. Other browsers are
+  unchanged.
+- For this way of picking, our sign-in service passes the IDs of what you picked on to the app and does not keep them.
+  The privacy policy says so.
+
 ## [0.11.1] - 2026-12-24
 
 - **Text you undid or discarded no longer comes back in the web version.** A draft the app had removed could still be
