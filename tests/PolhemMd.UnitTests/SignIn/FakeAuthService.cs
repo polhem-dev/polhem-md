@@ -29,10 +29,10 @@ internal sealed class FakeAuthService(TimeProvider time)
     public TaskCompletionSource<(HttpStatusCode Status, string Body)>? Held { get; set; }
 
     /// <summary>The address the service sends the popup back to for the sign-in started at <paramref name="address"/>.</summary>
-    public static Uri Back(Uri address, string? error = null)
+    public static Uri Back(Uri address, string? error = null, string? picked = null)
     {
         var state = address.Query.TrimStart('?').Split('&').Single(p => p.StartsWith("state=", StringComparison.Ordinal));
-        return new Uri($"https://app.test/callback.html?{state}{(error is null ? "" : "&error=" + error)}");
+        return new Uri($"https://app.test/callback.html?{state}{(error is null ? "" : "&error=" + error)}{(picked is null ? "" : "&picked_file_ids=" + Uri.EscapeDataString(picked))}");
     }
 
     public FakeAuthService Answer(HttpStatusCode status, string body = "{}")

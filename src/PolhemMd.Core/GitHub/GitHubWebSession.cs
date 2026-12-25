@@ -37,7 +37,7 @@ internal sealed class GitHubWebSession(WebSignIn signIn) : IGitHubSession, IDisp
         // WARNING: nothing may be awaited before this, or the browser no longer takes the popup for the user's click.
         try
         {
-            await signIn.ConnectAsync(() => progress(null), cancellationToken);
+            await signIn.ConnectAsync(pick: null, () => progress(null), cancellationToken);
         }
         catch (WebSignInException ex)
         {

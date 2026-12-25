@@ -119,12 +119,17 @@ internal sealed class WebSignIn(
         throw new WebSignInException(signInNeeded: true, $"The {provider.Name} sign-in ran out.");
     }
 
-    /// <summary>Connects the user in a popup, which the browser allows only from a click.</summary>
+    /// <summary>
+    /// Connects the user in a popup, which the browser allows only from a click. With <paramref name="pick"/>, the popup
+    /// also asks what to pick, and opens for a user who is connected too, who signs in again with it.
+    /// </summary>
+    /// <param name="pick">What the service has the user pick, or <see langword="null"/> to only connect.</param>
     /// <param name="finishing">Called once the popup is done and connecting can no longer be stopped.</param>
     /// <param name="cancellationToken">Closes the popup.</param>
+    /// <returns>The IDs picked.</returns>
     /// <exception cref="WebSignInException">Connecting failed.</exception>
     /// <exception cref="OperationCanceledException">Connecting was cancelled, declined, or the user closed the popup.</exception>
-    public async Task ConnectAsync(Action? finishing, CancellationToken cancellationToken)
+    public async Task<IReadOnlyList<string>> ConnectAsync(string? pick, Action? finishing, CancellationToken cancellationToken)
     {
         // WARNING: nothing may be awaited before the popup opens, or the browser no longer takes it for the user's click.
         if (_endingSignIn)
@@ -132,40 +137,49 @@ internal sealed class WebSignIn(
             // Its answer drops the service's cookie, which would then be the new sign-in's.
             throw new WebSignInException(signInNeeded: false, Loc.F(nameof(Strings.SignIn_StillDisconnecting), provider.Name));
         }
-        if (!IsConnected)
+        IReadOnlyList<string> picked = [];
+        if (!IsConnected || pick is not null)
         {
-            await OpenPopupAsync(cancellationToken);
+            picked = await OpenPopupAsync(pick, cancellationToken);
             finishing?.Invoke();
             await StartUsingAsync();
         }
         // Otherwise another tab has connected since.
         RaiseChanged();
+        return picked;
     }
 
     /// <summary>Raises <see cref="Changed"/> for what a user of this class keeps next to the sign-in.</summary>
     public void RaiseChanged() => Changed?.Invoke(this, EventArgs.Empty);
 
-    private async Task OpenPopupAsync(CancellationToken cancellationToken)
+    private async Task<IReadOnlyList<string>> OpenPopupAsync(string? pick, CancellationToken cancellationToken)
     {
+        // A user who is connected stays so, with the mark there is, until the popup has ended.
+        var wasConnected = IsConnected;
         // The mark is left when the popup does not report back, as when this page is reloaded meanwhile: the service may
         // have the sign-in all the same, which `StartAsync` finds out in the next run.
         var replaces = Mark is SigningOut or Replacing;
-        storage.Set(provider.MarkKey, replaces ? Replacing : Connecting);
+        if (!wasConnected)
+        {
+            storage.Set(provider.MarkKey, replaces ? Replacing : Connecting);
+        }
+        var answered = false;
         var finished = false;
         try
         {
             var state = Convert.ToHexString(RandomNumberGenerator.GetBytes(16));
-            var answer = await authenticate(new Uri(service, $"{provider.Id}/start?state={state}&keep={(keepsSignIn() ? 1 : 0)}"), callback, cancellationToken);
+            var answer = await authenticate(new Uri(service, $"{provider.Id}/start?state={state}&keep={(keepsSignIn() ? 1 : 0)}{(pick is null ? "" : "&pick=" + pick)}"), callback, cancellationToken);
             var query = Query(answer);
             if (!string.Equals(query.GetValueOrDefault("state"), state, StringComparison.Ordinal))
             {
                 throw new WebSignInException(signInNeeded: false, "The answer does not belong to this sign-in.");
             }
+            answered = true;
             switch (query.GetValueOrDefault("error"))
             {
                 case null:
                     finished = true;
-                    break;
+                    return (query.GetValueOrDefault("picked_file_ids") ?? string.Empty).Split(',', StringSplitOptions.RemoveEmptyEntries);
                 case "access_denied":
                     throw new OperationCanceledException($"The user declined on {provider.Name}'s page.");
                 default:
@@ -175,10 +189,16 @@ internal sealed class WebSignIn(
         finally
         {
             // A user who cancelled gets no sign-in, even if the service had it by then.
-            if (!finished && (Mark is Replacing
+            if (!finished && !wasConnected && (Mark is Replacing
                 || (cancellationToken.IsCancellationRequested && Mark is Connecting)))
             {
                 storage.Set(provider.MarkKey, SigningOut);
+            }
+            if (wasConnected && (finished || !answered) && IsConnected)
+            {
+                // The service may have another sign-in now, also when the popup was closed before it reported back, so no
+                // tab goes on with the token of the earlier one. An error the service reports leaves the sign-in as it was.
+                storage.Set(provider.MarkKey, NewMark());
             }
         }
     }
@@ -442,9 +462,11 @@ internal sealed class WebSignIn(
         }
     }
 
+    private static string NewMark() => ConnectedPrefix + Convert.ToHexString(RandomNumberGenerator.GetBytes(8));
+
     private void MarkConnected()
     {
-        storage.Set(provider.MarkKey, ConnectedPrefix + Convert.ToHexString(RandomNumberGenerator.GetBytes(8)));
+        storage.Set(provider.MarkKey, NewMark());
         FollowMark();
     }
 

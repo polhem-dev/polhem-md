@@ -46,8 +46,8 @@ export class Browser {
   }
 
   /** Opens the popup and returns the address at the provider it is sent to. */
-  async start(keep = '1'): Promise<URL> {
-    const response = await this.send(`/${this.provider.id}/start?state=${appState}&keep=${keep}`);
+  async start(keep = '1', pick?: string): Promise<URL> {
+    const response = await this.send(`/${this.provider.id}/start?state=${appState}&keep=${keep}${pick ? `&pick=${pick}` : ''}`);
     return new URL(response.headers.get('Location')!);
   }
 

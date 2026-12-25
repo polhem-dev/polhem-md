@@ -16,12 +16,17 @@ namespace PolhemMd.GoogleDrive;
 /// Shows Google Picker with the access token, offering what the pick says, and returns the IDs picked, or
 /// <see langword="null"/> when the user picked nothing.
 /// </param>
+/// <param name="picksInPopup">
+/// Whether the picker has to show in the popup of the sign-in instead, after Google's consent page, because the browser
+/// keeps Google's cookies from a picker on the app's page (polhem-dev/polhem-md#400).
+/// </param>
 internal sealed class DriveWebSession(
     WebSignIn signIn,
     ISiteStorage storage,
     Func<bool> keepsSignIn,
     Task<ICredentialStore> credentials,
-    Func<string, DrivePick, CancellationToken, Task<IReadOnlyList<string>?>> showPicker) : IDriveSession, IDisposable
+    Func<string, DrivePick, CancellationToken, Task<IReadOnlyList<string>?>> showPicker,
+    bool picksInPopup) : IDriveSession, IDisposable
 {
     /// <summary>
     /// Holds the account's email address from connecting until the user disconnects, or an empty text while it is not
@@ -152,9 +157,13 @@ internal sealed class DriveWebSession(
         var wasConnected = signIn.IsConnected;
         try
         {
+            if (picksInPopup && pick != DrivePick.None)
+            {
+                return Picked(await ConnectAsync(pick, cancellationToken));
+            }
             if (!wasConnected)
             {
-                await ConnectAsync(cancellationToken);
+                await ConnectAsync(DrivePick.None, cancellationToken);
             }
             return pick == DrivePick.None
                 ? new DriveAuthorization(DriveAuthorizationStatus.Authorized, null, [], null)
@@ -171,27 +180,47 @@ internal sealed class DriveWebSession(
         }
     }
 
-    private async Task ConnectAsync(CancellationToken cancellationToken)
+    private async Task<IReadOnlyList<string>> ConnectAsync(DrivePick pick, CancellationToken cancellationToken)
     {
+        var wasConnected = signIn.IsConnected;
+        var mark = signIn.Mark;
+        var account = storage.Get(AccountKey);
+        if (wasConnected && pick != DrivePick.None)
+        {
+            // The user may choose another account in the popup, and this page may be reloaded before it hears of that. Then
+            // no address shows, rather than the wrong one. This page goes on showing it while the sign-in is the same.
+            _account = KnownAccount is { } known ? (mark, known) : null;
+            storage.Set(AccountKey, string.Empty);
+        }
         var signedIn = false;
         var connecting = signIn.ConnectAsync(
+            pick == DrivePick.None ? null : pick.ToName(),
             () =>
             {
                 cancellationToken.ThrowIfCancellationRequested();
                 signedIn = true;
             },
             cancellationToken);
+        IReadOnlyList<string> picked;
         try
         {
-            await connecting.WaitAsync(cancellationToken);
+            picked = await connecting.WaitAsync(cancellationToken);
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
         {
             // Stopped, or disconnected. The service's answer, which may take long, is not waited for.
-            if (signedIn)
+            if (signedIn && !wasConnected)
             {
                 _ = signIn.SignOutAsync();
             }
+            // Still connected otherwise, but perhaps with another account, so it is read again.
+            _account = null;
+            throw;
+        }
+        catch when (wasConnected && signIn.Mark == mark)
+        {
+            // Google or the service said no, which leaves the sign-in there was.
+            storage.Set(AccountKey, account ?? string.Empty);
             throw;
         }
         if (!signIn.IsConnected)
@@ -204,6 +233,7 @@ internal sealed class DriveWebSession(
             storage.Set(AccountKey, string.Empty);
             signIn.RaiseChanged();
         }
+        return picked;
     }
 
     private async Task<DriveAuthorization> PickAsync(string accessToken, DrivePick pick, CancellationToken cancellationToken)
@@ -218,11 +248,13 @@ internal sealed class DriveWebSession(
             // Boundary: Google Picker is a script Google serves, and how it fails to load is not listed.
             return DriveAuthorization.Failed(ex.Message);
         }
-        // Picking nothing ends as cancelled, as closing the picker in the authorization of the other apps does.
-        return picked is { Count: > 0 }
-            ? new DriveAuthorization(DriveAuthorizationStatus.Authorized, null, picked, null)
-            : DriveAuthorization.Cancelled;
+        return Picked(picked);
     }
+
+    // Picking nothing ends as cancelled, as closing the picker in the authorization of the other apps does.
+    private static DriveAuthorization Picked(IReadOnlyList<string>? picked) => picked is { Count: > 0 }
+        ? new DriveAuthorization(DriveAuthorizationStatus.Authorized, null, picked, null)
+        : DriveAuthorization.Cancelled;
 
     /// <summary>
     /// Removes the access token an earlier version kept in the browser's storage, once per run. The account stays, shown as

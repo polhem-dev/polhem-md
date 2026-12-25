@@ -37,7 +37,7 @@
 
   <main class="doc wrap">
     <h1>隐私政策</h1>
-    <p class="updated">最后更新：2026 年 12 月 23 日</p>
+    <p class="updated">最后更新：2026 年 12 月 25 日</p>
 
     <p>Polhem MD 是 polhem-dev 项目制作的免费、开源 Markdown 阅读器与编辑器，支持 macOS、Windows 和 Linux，在你的电脑上运行。它没有自己的账号，也不收集使用统计：项目不会保存任何关于你或你的文档的数据。本页说明这个应用会读取什么、发送到哪里，以及在你的电脑上保留什么。源代码公开在<a href="https://github.com/polhem-dev/polhem-md">GitHub</a>，以下内容都可以对照核实。</p>
 
@@ -137,7 +137,7 @@
       <li><strong>密钥与登录。</strong>浏览器没有凭据存储，所以 API 密钥以纯文本保存在这个网站的存储空间中，这个网站的任何网页都能读取。GitHub 和 Google 的登录则保存在加密的 cookie 中，说明如下；网站的存储空间只记下已连接，以及你 Google 帐号的电子邮件地址。在“设置 &gt; 模型”中关闭“在这个浏览器保存密钥与登录”，密钥和电子邮件地址就只保留到关闭标签页为止，登录只保留到退出浏览器为止。</li>
       <li><strong>电脑上的文件。</strong>应用只能访问你选择或拖进来的文件。浏览器无法直接保存回原文件时，保存会下载一份新文件。</li>
       <li><strong>登录 GitHub 和 Google。</strong>在弹出窗口中、在 GitHub 或 Google 自己的页面上连接。两者都不允许网页自行完成能持续使用的登录，所以由我们在 Cloudflare 上的一个小型服务（<code>auth.polhem.dev</code>）代为处理：向 GitHub 或 Google 获取 token 并更新 token。它没有数据库，不保存任何关于你的数据。token 保存在你浏览器中这个服务的 cookie 里，两者各一个，只有这个服务能解密。应用向它获取 access token，只放在内存中。你的仓库和文件由浏览器与 GitHub 或 Google 直接传输，不经过这个服务。Cloudflare 会像处理任何网页请求一样看到你的 IP 地址，服务也用它限制同一地址的请求次数。服务的日志只有被调用的功能、是否成功，以及 GitHub 或 Google 的错误代码。</li>
-      <li><strong>Google 云端硬盘。</strong>权限与应用相同，只有 <code>drive.file</code>。cookie 中是 Google 发给的、用来更新连接的 token，最长保留到你最后一次使用后的六个月；access token 大约一小时有效。这个服务看不到你的文件，也看不到你的电子邮件地址。Google 的选择器在应用的同一页面中打开，并从 Google 加载它的脚本。在“设置 &gt; 连接 &gt; Google Drive”中断开连接，会移除这个 cookie 和电子邮件地址；Polhem MD 在你 Google 帐号中的访问权限仍会保留，如<a href="#google-drive">上文</a>所述。</li>
+      <li><strong>Google 云端硬盘。</strong>权限与应用相同，只有 <code>drive.file</code>。cookie 中是 Google 发给的、用来更新连接的 token，最长保留到你最后一次使用后的六个月；access token 大约一小时有效。这个服务看不到你的文件，也看不到你的电子邮件地址。Google 的选择器在应用的同一页面中打开，并从 Google 加载它的脚本。在 Safari，以及 iPhone 和 iPad 上的所有浏览器中，选择器改在弹出窗口中打开，由这个服务把你选取的文件和文件夹的 ID 转交给应用，不会保存。在“设置 &gt; 连接 &gt; Google Drive”中断开连接，会移除这个 cookie 和电子邮件地址；Polhem MD 在你 Google 帐号中的访问权限仍会保留，如<a href="#google-drive">上文</a>所述。</li>
       <li><strong>GitHub。</strong>cookie 中的 token 最长保留到最近一次更新后的六个月，access token 有效八小时。在“设置 &gt; 连接 &gt; GitHub”中断开连接，会移除这个 cookie，服务也会到 GitHub 结束这次登录。</li>
       <li><strong>AI 模型。</strong>请求从你的浏览器直接发送到你设置的地址。网页版不提供 Apple Intelligence，助手也不会读取网页。</li>
       <li><strong>GitHub 工作流徽章。</strong>GitHub 不允许网页读取它的工作流状态徽章，所以网页版改向 Shields.io（<code>img.shields.io</code>）获取同一个工作流的徽章。Shields.io 会看到徽章所指的仓库与工作流，以及你的 IP 地址。以网址打开的文档中，这个徽章会和其他网站的图片一起等你选择后才加载。</li>

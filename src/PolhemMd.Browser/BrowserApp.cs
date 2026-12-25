@@ -95,7 +95,8 @@ internal sealed partial class BrowserApp : SingleViewApp
             BrowserData.Instance,
             BrowserSignIn.Keeps,
             credentials,
-            BrowserDrivePicker.PickAsync);
+            BrowserDrivePicker.PickAsync,
+            BrowserDrivePicker.PicksInPopup());
         _ = _drive.StartAsync();
         return _drive;
     }

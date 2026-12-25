@@ -93,6 +93,117 @@ public sealed class DriveWebSessionTests
         Assert.Equal("No key.", failed.Error);
     }
 
+    [Fact(DisplayName = "In Safari one popup connects and picks, and a later pick opens another at once; the page shows no picker")]
+    public async Task PicksInPopup()
+    {
+        _service.Token("a", minutes: 60).Token("b", minutes: 60);
+        _service.Popup = (address, _) => Task.FromResult(FakeAuthService.Back(address, picked: "f1,f2"));
+        using var session = Session(picksInPopup: true);
+
+        var first = await session.AuthorizeAsync(DrivePick.Files);
+        await session.SetAccountAsync("octo@example.com");
+        var picking = session.AuthorizeAsync(DrivePick.Folder);
+        Assert.Equal(2, _service.Popups.Count);
+        var second = await picking;
+
+        Assert.Equal(DriveAuthorizationStatus.Authorized, first.Status);
+        Assert.Equal(["f1", "f2"], first.PickedFileIds);
+        Assert.Equal(["f1", "f2"], second.PickedFileIds);
+        Assert.EndsWith("&keep=1&pick=files", _service.Popups[0].Query, StringComparison.Ordinal);
+        Assert.EndsWith("&keep=1&pick=folder", _service.Popups[1].Query, StringComparison.Ordinal);
+        Assert.Empty(_pickers);
+        // The popup may have been used to choose another account, so the token and the address are read again.
+        Assert.Equal("b", await session.AccessTokenAsync(Token));
+        Assert.True(session.LacksAccount);
+    }
+
+    [Fact(DisplayName = "In Safari, connecting alone asks to pick nothing")]
+    public async Task ConnectsAloneInSafari()
+    {
+        _service.Token("a", minutes: 60);
+        using var session = Session(picksInPopup: true);
+
+        Assert.Equal(DriveAuthorizationStatus.Authorized, (await session.AuthorizeAsync(DrivePick.None)).Status);
+
+        Assert.DoesNotContain("pick=", Assert.Single(_service.Popups).Query, StringComparison.Ordinal);
+    }
+
+    [Theory(DisplayName = "In Safari, a pick that is declined, closed, fails or is stopped leaves the user connected, also while the popup is open")]
+    [InlineData("declined", DriveAuthorizationStatus.Cancelled, true)]
+    [InlineData("failed", DriveAuthorizationStatus.Failed, true)]
+    [InlineData("closed", DriveAuthorizationStatus.Cancelled, false)]
+    [InlineData("stopped", DriveAuthorizationStatus.Cancelled, false)]
+    public async Task PopupPickEndsWithoutFiles(string how, object status, bool isSameSignIn)
+    {
+        Connected("octo@example.com");
+        _service.Token("a", minutes: 60).Token("b", minutes: 60);
+        using var session = Session(picksInPopup: true);
+        var popup = new TaskCompletionSource<Uri>();
+        _service.Popup = (_, cancellationToken) => popup.Task.WaitAsync(cancellationToken);
+        var picking = session.AuthorizeAsync(DrivePick.Files);
+        Assert.Equal("a", await session.AccessTokenAsync(Token));
+        Assert.Equal("octo@example.com", await session.AccountAsync());
+
+        switch (how)
+        {
+            case "declined":
+                popup.SetResult(FakeAuthService.Back(_service.Popups[0], "access_denied"));
+                break;
+            case "closed":
+                popup.SetException(new OperationCanceledException());
+                break;
+            case "failed":
+                popup.SetResult(FakeAuthService.Back(_service.Popups[0], "server_error"));
+                break;
+            default:
+                session.CancelAuthorization();
+                break;
+        }
+
+        Assert.Equal((DriveAuthorizationStatus)status, (await picking).Status);
+        Assert.Equal(DriveConnection.Connected, await session.ConnectionAsync());
+        // A popup closed before it reported back may have signed in with another account all the same.
+        Assert.Equal(isSameSignIn ? "octo@example.com" : null, await session.AccountAsync());
+        Assert.Equal(isSameSignIn ? "octo@example.com" : string.Empty, Account);
+        Assert.Equal(isSameSignIn ? "a" : "b", await session.AccessTokenAsync(Token));
+    }
+
+    [Fact(DisplayName = "In Safari, reloading the page during a pick shows no account, as the popup may have signed in with another one")]
+    public async Task ReloadsDuringPopupPick()
+    {
+        Connected("octo@example.com");
+        _service.Token("b", minutes: 60);
+        _service.Popup = (_, _) => new TaskCompletionSource<Uri>().Task;
+        using var session = Session(picksInPopup: true);
+        _ = session.AuthorizeAsync(DrivePick.Files);
+
+        using var later = Session(picksInPopup: true);
+        await later.StartAsync();
+
+        Assert.Equal(DriveConnection.Connected, await later.ConnectionAsync());
+        Assert.Null(await later.AccountAsync());
+        Assert.True(later.LacksAccount);
+    }
+
+    [Fact(DisplayName = "In Safari, stopping a pick while the new token is on its way leaves the user connected, with the account to be read again")]
+    public async Task StopsPopupPickLate()
+    {
+        Connected("octo@example.com");
+        var held = _service.Held = new TaskCompletionSource<(HttpStatusCode, string)>();
+        _service.Popup = (address, _) => Task.FromResult(FakeAuthService.Back(address, picked: "f1"));
+        using var session = Session(picksInPopup: true);
+        var picking = session.AuthorizeAsync(DrivePick.Files);
+
+        session.CancelAuthorization();
+        Assert.Equal(DriveAuthorizationStatus.Cancelled, (await picking).Status);
+        held.SetResult((HttpStatusCode.OK, "{\"access_token\":\"b\",\"expires_at\":99999999999}"));
+
+        Assert.Equal("b", await session.AccessTokenAsync(Token));
+        Assert.Equal(DriveConnection.Connected, await session.ConnectionAsync());
+        Assert.True(session.LacksAccount);
+        Assert.Single(_service.Posts);
+    }
+
     [Fact(DisplayName = "Picking with a connection that stopped working says to try again, which then opens the popup")]
     public async Task PicksAfterRunningOut()
     {
@@ -326,7 +437,7 @@ public sealed class DriveWebSessionTests
         _service.Storage.Set(DriveWebSession.AccountKey, account);
     }
 
-    private DriveWebSession Session() => new(
+    private DriveWebSession Session(bool picksInPopup = false) => new(
         _service.SignIn(WebSignInProvider.GoogleDrive),
         _service.Storage,
         () => _service.Keeps,
@@ -335,5 +446,6 @@ public sealed class DriveWebSessionTests
         {
             _pickers.Add((token, pick));
             return _pick(cancellationToken);
-        });
+        },
+        picksInPopup);
 }

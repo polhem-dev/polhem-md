@@ -128,7 +128,10 @@ install it, and an installed app opens in a window of its own and starts without
   sees. `api.github.com` and the Drive API take cross-origin requests, so everything else goes there directly.
 - **Google Drive.** `DriveWebSession` also keeps the account's email address in `localStorage`, unless the user does not
   let keys be kept: an account without a sign-in is one to reconnect. Files are picked with Google Picker on the same page
-  (`pickFromDrive` in `main.js`), with no popup while the service has the sign-in. The build takes the Picker's browser
+  (`pickFromDrive` in `main.js`), with no popup while the service has the sign-in. WebKit (Safari,
+  and every browser on iOS) keeps Google's cookies from the picker on the page, so `picksInPopup` in `main.js` has it show in
+  the popup of the sign-in there, after Google's consent page each time
+  ([#400](https://github.com/polhem-dev/polhem-md/issues/400)). The build takes the Picker's browser
   key from the `DRIVE_PICKER_API_KEY` environment variable; a build without it connects but cannot pick
   ([#242](https://github.com/polhem-dev/polhem-md/issues/242)). Testing the Picker locally needs an origin its key allows,
   which `https://localhost:5443` is.
