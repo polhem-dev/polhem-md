@@ -183,6 +183,15 @@ internal sealed class DriveWebSession(
     private async Task<IReadOnlyList<string>> ConnectAsync(DrivePick pick, CancellationToken cancellationToken)
     {
         var wasConnected = signIn.IsConnected;
+        var mark = signIn.Mark;
+        var account = storage.Get(AccountKey);
+        if (wasConnected && pick != DrivePick.None)
+        {
+            // The user may choose another account in the popup, and this page may be reloaded before it hears of that. Then
+            // no address shows, rather than the wrong one. This page goes on showing it while the sign-in is the same.
+            _account = KnownAccount is { } known ? (mark, known) : null;
+            storage.Set(AccountKey, string.Empty);
+        }
         var signedIn = false;
         var connecting = signIn.ConnectAsync(
             pick == DrivePick.None ? null : pick.ToName(),
@@ -204,11 +213,14 @@ internal sealed class DriveWebSession(
             {
                 _ = signIn.SignOutAsync();
             }
-            else if (signedIn && signIn.IsConnected)
-            {
-                // Still connected, but perhaps with another account, chosen in the popup.
-                storage.Set(AccountKey, string.Empty);
-            }
+            // Still connected otherwise, but perhaps with another account, so it is read again.
+            _account = null;
+            throw;
+        }
+        catch when (wasConnected && signIn.Mark == mark)
+        {
+            // Google or the service said no, which leaves the sign-in there was.
+            storage.Set(AccountKey, account ?? string.Empty);
             throw;
         }
         if (!signIn.IsConnected)

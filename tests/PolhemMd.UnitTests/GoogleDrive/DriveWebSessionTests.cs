@@ -129,19 +129,20 @@ public sealed class DriveWebSessionTests
     }
 
     [Theory(DisplayName = "In Safari, a pick that is declined, closed, fails or is stopped leaves the user connected, also while the popup is open")]
-    [InlineData("declined", DriveAuthorizationStatus.Cancelled)]
-    [InlineData("closed", DriveAuthorizationStatus.Cancelled)]
-    [InlineData("failed", DriveAuthorizationStatus.Failed)]
-    [InlineData("stopped", DriveAuthorizationStatus.Cancelled)]
-    public async Task PopupPickEndsWithoutFiles(string how, object status)
+    [InlineData("declined", DriveAuthorizationStatus.Cancelled, true)]
+    [InlineData("failed", DriveAuthorizationStatus.Failed, true)]
+    [InlineData("closed", DriveAuthorizationStatus.Cancelled, false)]
+    [InlineData("stopped", DriveAuthorizationStatus.Cancelled, false)]
+    public async Task PopupPickEndsWithoutFiles(string how, object status, bool isSameSignIn)
     {
         Connected("octo@example.com");
-        _service.Token("a", minutes: 60);
+        _service.Token("a", minutes: 60).Token("b", minutes: 60);
         using var session = Session(picksInPopup: true);
         var popup = new TaskCompletionSource<Uri>();
         _service.Popup = (_, cancellationToken) => popup.Task.WaitAsync(cancellationToken);
         var picking = session.AuthorizeAsync(DrivePick.Files);
         Assert.Equal("a", await session.AccessTokenAsync(Token));
+        Assert.Equal("octo@example.com", await session.AccountAsync());
 
         switch (how)
         {
@@ -161,9 +162,27 @@ public sealed class DriveWebSessionTests
 
         Assert.Equal((DriveAuthorizationStatus)status, (await picking).Status);
         Assert.Equal(DriveConnection.Connected, await session.ConnectionAsync());
-        Assert.Equal("octo@example.com", await session.AccountAsync());
-        Assert.Equal("a", await session.AccessTokenAsync(Token));
-        Assert.Single(_service.Posts);
+        // A popup closed before it reported back may have signed in with another account all the same.
+        Assert.Equal(isSameSignIn ? "octo@example.com" : null, await session.AccountAsync());
+        Assert.Equal(isSameSignIn ? "octo@example.com" : string.Empty, Account);
+        Assert.Equal(isSameSignIn ? "a" : "b", await session.AccessTokenAsync(Token));
+    }
+
+    [Fact(DisplayName = "In Safari, reloading the page during a pick shows no account, as the popup may have signed in with another one")]
+    public async Task ReloadsDuringPopupPick()
+    {
+        Connected("octo@example.com");
+        _service.Token("b", minutes: 60);
+        _service.Popup = (_, _) => new TaskCompletionSource<Uri>().Task;
+        using var session = Session(picksInPopup: true);
+        _ = session.AuthorizeAsync(DrivePick.Files);
+
+        using var later = Session(picksInPopup: true);
+        await later.StartAsync();
+
+        Assert.Equal(DriveConnection.Connected, await later.ConnectionAsync());
+        Assert.Null(await later.AccountAsync());
+        Assert.True(later.LacksAccount);
     }
 
     [Fact(DisplayName = "In Safari, stopping a pick while the new token is on its way leaves the user connected, with the account to be read again")]

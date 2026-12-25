@@ -17,6 +17,8 @@ const cacheName = `polhem-md-${self.appVersion}`;
 const scope = self.registration.scope;
 const hashed = /\/_framework\/.+\.[a-z0-9]{8,}\.[a-z]+$/;
 const pinned = /\/(fonts|icons)\//;
+// Where a sign-in's popup ends. Its address holds what the user picked on Google Drive, so it is not to be stored.
+const callback = /\/callback\.html$/;
 
 self.addEventListener('install', () => self.skipWaiting());
 
@@ -64,6 +66,9 @@ self.addEventListener('fetch', event => {
         return;
     }
     const path = new URL(request.url).pathname;
+    if (callback.test(path)) {
+        return;
+    }
     event.respondWith(hashed.test(path) || pinned.test(path) ? cacheFirst(request) : networkFirst(request));
 });
 

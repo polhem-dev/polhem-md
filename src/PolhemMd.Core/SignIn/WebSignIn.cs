@@ -154,7 +154,7 @@ internal sealed class WebSignIn(
 
     private async Task<IReadOnlyList<string>> OpenPopupAsync(string? pick, CancellationToken cancellationToken)
     {
-        // A user who is connected stays so, with the mark there is, until the popup comes back with the new sign-in.
+        // A user who is connected stays so, with the mark there is, until the popup has ended.
         var wasConnected = IsConnected;
         // The mark is left when the popup does not report back, as when this page is reloaded meanwhile: the service may
         // have the sign-in all the same, which `StartAsync` finds out in the next run.
@@ -163,6 +163,7 @@ internal sealed class WebSignIn(
         {
             storage.Set(provider.MarkKey, replaces ? Replacing : Connecting);
         }
+        var answered = false;
         var finished = false;
         try
         {
@@ -173,6 +174,7 @@ internal sealed class WebSignIn(
             {
                 throw new WebSignInException(signInNeeded: false, "The answer does not belong to this sign-in.");
             }
+            answered = true;
             switch (query.GetValueOrDefault("error"))
             {
                 case null:
@@ -191,6 +193,12 @@ internal sealed class WebSignIn(
                 || (cancellationToken.IsCancellationRequested && Mark is Connecting)))
             {
                 storage.Set(provider.MarkKey, SigningOut);
+            }
+            if (wasConnected && (finished || !answered) && IsConnected)
+            {
+                // The service may have another sign-in now, also when the popup was closed before it reported back, so no
+                // tab goes on with the token of the earlier one. An error the service reports leaves the sign-in as it was.
+                storage.Set(provider.MarkKey, NewMark());
             }
         }
     }
@@ -454,9 +462,11 @@ internal sealed class WebSignIn(
         }
     }
 
+    private static string NewMark() => ConnectedPrefix + Convert.ToHexString(RandomNumberGenerator.GetBytes(8));
+
     private void MarkConnected()
     {
-        storage.Set(provider.MarkKey, ConnectedPrefix + Convert.ToHexString(RandomNumberGenerator.GetBytes(8)));
+        storage.Set(provider.MarkKey, NewMark());
         FollowMark();
     }
 
