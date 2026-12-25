@@ -14,6 +14,9 @@ const keptSeconds = 180 * 86_400;
  */
 const rewriteSeconds = 86_400;
 
+const folder = 'application/vnd.google-apps.folder';
+const markdown = 'text/markdown';
+
 /**
  * Google's refresh token stays the same when it is used, so the cookie holds that one alone, and each request for a token
  * asks Google. The answer then also tells at once when the user took back the app's access.
@@ -22,6 +25,16 @@ export const google: Provider<Tokens> = {
   id: 'google',
   cookie: '__Host-gd',
   refused: 'invalid_grant',
+
+  // These make Google show its picker after the consent page, in the same window. A frame of the app's page cannot in
+  // Safari, which keeps Google's cookies from it (polhem-dev/polhem-md#400).
+  picks: new Map<string, Record<string, string>>([
+    ['files', { trigger_onepick: 'true', allow_multiple: 'true', mimetypes: markdown }],
+    ['folder', { trigger_onepick: 'true', allow_folder_selection: 'true', mimetypes: folder }],
+    ['filesAndFolders', {
+      trigger_onepick: 'true', allow_multiple: 'true', allow_folder_selection: 'true', mimetypes: `${markdown},${folder}`,
+    }],
+  ]),
 
   authorizeAddress(env, state, challenge) {
     const address = new URL('https://accounts.google.com/o/oauth2/v2/auth');

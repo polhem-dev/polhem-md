@@ -4,22 +4,31 @@ import { ProviderError, type Provider, type Tokens } from './provider';
 import { randomText, sha256 } from './seal';
 import { now } from './time';
 
-/** `GET /…/start?state=…&keep=0|1`: sends the app's popup to the provider. */
+/** `GET /…/start?state=…&keep=0|1&pick=…`: sends the app's popup to the provider. */
 export async function start<T extends Tokens>(provider: Provider<T>, request: Request, env: Env): Promise<Response> {
   const { searchParams } = new URL(request.url);
   const appState = searchParams.get('state') ?? '';
   if (!/^[\w-]{16,128}$/.test(appState)) {
     return page('The state is missing or malformed.', 400);
   }
+  const pick = searchParams.get('pick');
+  const pickParameters = pick === null ? {} : provider.picks?.get(pick);
+  if (!pickParameters) {
+    return page('There is nothing of this kind to pick.', 400);
+  }
   const flow: Flow = {
     state: randomText(),
     verifier: randomText(),
     appState,
     keep: searchParams.get('keep') !== '0',
+    picks: pick !== null,
     until: now() + flowSeconds,
   };
-  return redirect(
-    provider.authorizeAddress(env, flow.state, await sha256(flow.verifier)), [await writeFlow(provider, flow, env)]);
+  const address = provider.authorizeAddress(env, flow.state, await sha256(flow.verifier));
+  for (const [name, value] of Object.entries(pickParameters)) {
+    address.searchParams.set(name, value);
+  }
+  return redirect(address, [await writeFlow(provider, flow, env)]);
 }
 
 /** `GET /…/callback`: takes the provider's answer, keeps the tokens in the cookie and sends the popup back to the app. */
@@ -32,7 +41,7 @@ export async function callback<T extends Tokens>(provider: Provider<T>, request:
   }
   const code = searchParams.get('code');
   if (!code) {
-    return backToApp(provider, env, flow, searchParams.get('error') === 'access_denied' ? 'access_denied' : 'server_error');
+    return backToApp(provider, env, flow, { error: searchParams.get('error') === 'access_denied' ? 'access_denied' : 'server_error' });
   }
   let tokens: T;
   try {
@@ -42,18 +51,20 @@ export async function callback<T extends Tokens>(provider: Provider<T>, request:
       throw error;
     }
     console.warn({ endpoint: `GET /${provider.id}/callback`, [provider.id]: error.code });
-    return backToApp(provider, env, flow, 'server_error');
+    return backToApp(provider, env, flow, { error: 'server_error' });
   }
-  return backToApp(provider, env, flow, null, await writeSession(provider, { tokens, keep: flow.keep }, env));
+  const picked = flow.picks ? searchParams.get('picked_file_ids') ?? '' : '';
+  const session = await writeSession(provider, { tokens, keep: flow.keep }, env);
+  return backToApp(provider, env, flow, /^[\w,-]+$/.test(picked) ? { picked_file_ids: picked } : {}, session);
 }
 
-// The address carries the app's state or an error, never a token.
+// The address carries the app's state, an error or what the user picked, never a token.
 function backToApp<T extends Tokens>(
-  provider: Provider<T>, env: Env, flow: Flow, error: string | null, ...cookies: string[]): Response {
+  provider: Provider<T>, env: Env, flow: Flow, answer: Record<string, string>, ...cookies: string[]): Response {
   const target = new URL(env.APP_CALLBACK);
   target.searchParams.set('state', flow.appState);
-  if (error) {
-    target.searchParams.set('error', error);
+  for (const [name, value] of Object.entries(answer)) {
+    target.searchParams.set(name, value);
   }
   return redirect(target, [dropFlow(provider), ...cookies]);
 }

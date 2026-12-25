@@ -63,6 +63,10 @@ const dataImports = {
     removeItem: key => globalThis.localStorage.removeItem(key),
 };
 
+// WebKit, which is Safari and every browser on iOS, keeps Google's cookies from the frame of Google Picker, which then says
+// that it cannot access the account (polhem-dev/polhem-md#400). No feature tells this, so it goes by the browser's maker.
+const picksInPopup = () => globalThis.navigator.vendor === 'Apple Computer, Inc.';
+
 // Google Picker, which picks the Drive files the app may reach with its drive.file access. Google serves its script, so
 // it is loaded the first time the user picks. The promise ends with the picked IDs joined by commas, or an empty string
 // when the user closed the picker.
@@ -148,6 +152,7 @@ runtime.setModuleImports('main.js', {
     appStarted: () => globalThis.polhemSplash?.started(),
     canSaveInPlace: () => 'showSaveFilePicker' in globalThis,
     pickFromDrive,
+    picksInPopup,
     postToAuthService,
     ...dataImports,
 });

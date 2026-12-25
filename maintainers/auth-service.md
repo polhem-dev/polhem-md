@@ -69,6 +69,10 @@ answers. What differs:
 - Google gives a refresh token only for `access_type=offline`, and to a user who allowed the app before only with
   `prompt=consent`, so connecting always shows Google's consent page. An account has at most 100 of them for one client;
   above that Google drops the oldest.
+- `/google/start` also takes `pick` (`files`, `folder` or `filesAndFolders`): Google then shows its picker in the popup
+  after the consent page, and the service sends the app the IDs in `picked_file_ids`. Safari needs this, because it keeps
+  Google's cookies from a picker on the app's page ([#400](https://github.com/polhem-dev/polhem-md/issues/400)). Each
+  such pick is a whole sign-in, with a refresh token that replaces the one in the cookie and counts towards the 100.
 - Only `invalid_grant` from `/google/token` means `sign_in_needed`. A wrong client secret is `invalid_client`, which is our
   fault and not a sign-out.
 

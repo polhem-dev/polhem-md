@@ -20,6 +20,8 @@ export interface Provider<T extends Tokens> {
   readonly cookie: string;
   /** The error code that means signing in again. Any other may pass. */
   readonly refused: string;
+  /** What the user can be asked to pick on the provider's pages: the parameters that ask for it, by the name the app uses. */
+  readonly picks?: ReadonlyMap<string, Readonly<Record<string, string>>>;
   authorizeAddress(env: Env, state: string, challenge: string): URL;
   /** Trades the code of a finished authorization for tokens. */
   exchange(env: Env, code: string, verifier: string): Promise<T>;

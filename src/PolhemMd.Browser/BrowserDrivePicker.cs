@@ -7,7 +7,7 @@ namespace PolhemMd;
 
 /// <summary>
 /// Google Picker on the app's page, which <c>main.js</c> shows, because the sign-in service's popup comes back without one
-/// (polhem-dev/polhem-md#242).
+/// (polhem-dev/polhem-md#242). Safari shows it in the popup instead, as <see cref="PicksInPopup"/> says.
 /// </summary>
 internal static partial class BrowserDrivePicker
 {
@@ -28,15 +28,16 @@ internal static partial class BrowserDrivePicker
         {
             throw new InvalidOperationException("This build of Polhem MD has no Google Picker key.");
         }
-        var name = pick switch
-        {
-            DrivePick.Folder => "folder",
-            DrivePick.FilesAndFolders => "filesAndFolders",
-            _ => "files",
-        };
-        var ids = await PickFromDrive(accessToken, s_key, AppId, name, CultureInfo.CurrentUICulture.Name).WaitAsync(cancellationToken);
+        var ids = await PickFromDrive(accessToken, s_key, AppId, pick.ToName(), CultureInfo.CurrentUICulture.Name).WaitAsync(cancellationToken);
         return ids.Length == 0 ? null : ids.Split(',', StringSplitOptions.RemoveEmptyEntries);
     }
+
+    /// <summary>
+    /// Whether the browser keeps Google's cookies from a picker on this page, so that the picker has to show in the popup
+    /// of the sign-in (polhem-dev/polhem-md#400).
+    /// </summary>
+    [JSImport("picksInPopup", "main.js")]
+    public static partial bool PicksInPopup();
 
     [JSImport("pickFromDrive", "main.js")]
     private static partial Task<string> PickFromDrive(string token, string developerKey, string appId, string pick, string locale);

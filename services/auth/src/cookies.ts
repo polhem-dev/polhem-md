@@ -12,6 +12,8 @@ export interface Flow {
   /** The state the app expects back. */
   appState: string;
   keep: boolean;
+  /** Whether the user was asked to pick files too. */
+  picks?: boolean;
   until: number;
 }
 

@@ -84,6 +84,50 @@ describe('Signing in to Google', () => {
     expect(logged.join()).toContain(`{"endpoint":"GET /google/callback","google":"${code}"}`);
   });
 
+  test.each([
+    ['files', { allow_multiple: 'true', mimetypes: 'text/markdown' }],
+    ['folder', { allow_folder_selection: 'true', mimetypes: 'application/vnd.google-apps.folder' }],
+    ['filesAndFolders', {
+      allow_multiple: 'true', allow_folder_selection: 'true', mimetypes: 'text/markdown,application/vnd.google-apps.folder',
+    }],
+  ])('Picking %s shows Google\'s picker in the popup, and the app gets the IDs with a new sign-in', async (pick, expected) => {
+    await browser.signIn();
+    const before = browser.jar.get(session);
+    const authorize = await browser.start('1', pick);
+    const { trigger_onepick, allow_multiple, allow_folder_selection, mimetypes, prompt } = Object.fromEntries(authorize.searchParams);
+    expect({ allow_multiple, allow_folder_selection, mimetypes }).toEqual({ allow_multiple: undefined, allow_folder_selection: undefined, ...expected });
+    expect({ trigger_onepick, prompt }).toEqual({ trigger_onepick: 'true', prompt: 'consent' });
+    const response = await browser.callback(
+      { code: google.allow(authorize), state: authorize.searchParams.get('state')!, picked_file_ids: '1a_B-c,2d' });
+    const back = new URL(response.headers.get('Location')!);
+    expect(Object.fromEntries(back.searchParams)).toEqual({ state: appState, picked_file_ids: '1a_B-c,2d' });
+    expect(browser.jar.get(session)).not.toBe(before);
+    expect(logged.join()).not.toContain('1a_B-c');
+  });
+
+  test('Closing the picker leaves the sign-in there was', async () => {
+    await browser.signIn();
+    const before = browser.jar.get(session);
+    const authorize = await browser.start('1', 'files');
+    const response = await browser.callback({ error: 'access_denied', state: authorize.searchParams.get('state')! });
+    expect(response.headers.get('Location')).toBe(`${appCallback}?state=${appState}&error=access_denied`);
+    expect(browser.jar.get(session)).toBe(before);
+  });
+
+  test('IDs that were not asked for, or do not look like IDs, are not passed on', async () => {
+    for (const [pick, ids] of [[undefined, '1a'], ['files', '1a&error=x'], ['files', '']] as const) {
+      const authorize = await browser.start('1', pick);
+      const response = await browser.callback(
+        { code: google.allow(authorize), state: authorize.searchParams.get('state')!, picked_file_ids: ids });
+      expect(response.headers.get('Location')).toBe(`${appCallback}?state=${appState}`);
+    }
+  });
+
+  test('Only what a provider knows can be picked', async () => {
+    expect((await browser.send(`/google/start?state=${appState}&pick=constructor`)).status).toBe(400);
+    expect((await browser.send(`/github/start?state=${appState}&pick=files`)).status).toBe(400);
+  });
+
   test('A callback this browser did not begin is refused', async () => {
     const authorize = await new Browser(google).start();
     const theirs = { code: google.allow(authorize), state: authorize.searchParams.get('state')! };
