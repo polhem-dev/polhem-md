@@ -1,6 +1,8 @@
 # Proposes updates of the organization's own packages only. Nothing merges by itself: they are 0.x packages or may break
 # in a minor version, so each update is reviewed. One pull request holds all of them, because the packages depend on each
 # other's versions. The directories are the projects that reference a Polhem.* package; a new one is added here.
+# Polhem.OAuth2* is left out: its version range stops before the next minor on purpose (see PolhemMd.Core.csproj), and
+# Dependabot replaces the range with a single version once a newer minor exists. Those packages are updated by hand.
 version: 2
 updates:
   - package-ecosystem: nuget
@@ -15,6 +17,8 @@ updates:
       timezone: Asia/Taipei
     allow:
       - dependency-name: "Polhem.*"
+    ignore:
+      - dependency-name: "Polhem.OAuth2*"
     groups:
       polhem:
         patterns:
