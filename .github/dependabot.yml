@@ -1,0 +1,21 @@
+# Proposes updates of the organization's own packages only. Nothing merges by itself: they are 0.x packages or may break
+# in a minor version, so each update is reviewed. One pull request holds all of them, because the packages depend on each
+# other's versions. The directories are the projects that reference a Polhem.* package; a new one is added here.
+version: 2
+updates:
+  - package-ecosystem: nuget
+    directories:
+      - /src/PolhemMd.Core
+      - /src/PolhemMd.UI
+      - /src/PolhemMd.Browser
+    schedule:
+      interval: weekly
+      day: monday
+      time: "09:00"
+      timezone: Asia/Taipei
+    allow:
+      - dependency-name: "Polhem.*"
+    groups:
+      polhem:
+        patterns:
+          - "Polhem.*"
