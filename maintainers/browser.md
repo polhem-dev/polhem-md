@@ -93,6 +93,9 @@ install it, and an installed app opens in a window of its own and starts without
   `DownloadEmojiFont`), and adds `.ttf` to the files it compresses. `Program.cs` starts downloading it once the app has
   started, about 2.4 MB with Brotli, and it is the last font fallback, after the CJK families, because it also has digits.
   Text laid out before it arrives keeps its boxes until it is laid out again.
+- **Font downloads in the workflows.** MSBuild's `DownloadFile` gives up at the first HTTP error such as 429 or 503, so
+  `build-ci.yml` and `pages.yml` run `tools/fonts/download-fonts.sh` before they publish. It runs the project's own
+  download targets again until every file has arrived.
 - **Input methods.** While an input method composes, the browser still sends `keydown` for each key, and Avalonia.Browser
   types the key of an unhandled `keydown` as text. `wwwroot/main.js` stops those events (`isComposing`, or key code
   229) before Avalonia sees them; the composed text still arrives when the composition ends.

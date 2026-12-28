@@ -112,6 +112,12 @@ jobs:
         working-directory: app-source
         run: dotnet workload install wasm-tools
 
+      # Not cached, unlike in build-ci.yml: the project checks a font's hash only when it downloads it, and this is the
+      # build that is deployed.
+      - name: Download the web app's fonts
+        if: steps.app.outputs.tag != ''
+        run: tools/fonts/download-fonts.sh app-source/src/PolhemMd.Browser/PolhemMd.Browser.csproj
+
       # The project embeds the Drive picker key from this variable, the same key the picker page above uses. The
       # Pages upload does not run Jekyll, so the app's _framework and _content folders are served as they are. GitHub
       # Pages compresses what it serves itself and never serves the .br and .gz copies the publish writes, so they are

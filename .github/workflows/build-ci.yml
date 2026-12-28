@@ -163,6 +163,16 @@ jobs:
       - name: Install the wasm-tools workload
         run: dotnet workload install wasm-tools
 
+      # The project file holds the fonts' addresses and hashes, so a change to it downloads them again.
+      - name: Cache the fonts
+        uses: actions/cache@27d5ce7f107fe9357f9df03efb73ab90386fccae  # v5.0.5
+        with:
+          path: src/PolhemMd.Browser/wwwroot/fonts
+          key: browser-fonts-${{ hashFiles('src/PolhemMd.Browser/PolhemMd.Browser.csproj') }}
+
+      - name: Download the fonts
+        run: tools/fonts/download-fonts.sh src/PolhemMd.Browser/PolhemMd.Browser.csproj
+
       # Without the native build, SkiaSharp's library is left out and the app cannot draw; the SDK only warns.
       - name: Publish
         run: |
