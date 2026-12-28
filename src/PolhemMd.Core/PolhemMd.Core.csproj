@@ -16,7 +16,7 @@
          Polhem.Markdown to its own version, and Polhem.Chat.Avalonia takes Polhem.Chat at its own, so these follow the
          versions the app's views use. -->
     <PackageReference Include="Polhem.Markdown" Version="0.15.0" />
-    <PackageReference Include="Polhem.Chat" Version="0.8.0" />
+    <PackageReference Include="Polhem.Chat" Version="0.9.1" />
     <!-- The way Polhem.Chat's README and gallery connect a model: an OpenAI-compatible client, wrapped so the model can
          call tools. -->
     <PackageReference Include="Microsoft.Extensions.AI" Version="11.0.1" />
@@ -28,7 +28,7 @@
     <!-- Google Drive sign-in: the system browser with a loopback redirect and PKCE, an app's browser session, or the
          implicit grant in the browser. The range stops before 1.8 because Polhem.OAuth2's 1.x minor versions may contain
          breaking changes. -->
-    <PackageReference Include="Polhem.OAuth2" Version="[1.7,1.8)" />
+    <PackageReference Include="Polhem.OAuth2" Version="[1.7.1, 1.8.0)" />
   </ItemGroup>
 
   <!-- Google requires the Desktop client's secret to connect to Google Drive (polhem-dev/polhem-md#157). It never goes into
